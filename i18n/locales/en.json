@@ -680,6 +680,7 @@
       "no_types": "No types"
     },
     "license": {
+      "view": "View license",
       "view_spdx": "View license text on SPDX",
       "none": "None"
     },

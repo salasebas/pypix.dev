@@ -2044,6 +2044,9 @@
         "license": {
           "type": "object",
           "properties": {
+            "view": {
+              "type": "string"
+            },
             "view_spdx": {
               "type": "string"
             },
