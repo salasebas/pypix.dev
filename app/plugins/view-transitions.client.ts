@@ -44,6 +44,7 @@ export default defineNuxtPlugin(nuxtApp => {
     // Skip if browser already handled the visual transition
     if (hasUAVisualTransition) return
 
+    finishTransition?.()
     const promise = new Promise<void>(resolve => {
       finishTransition = resolve
     })
