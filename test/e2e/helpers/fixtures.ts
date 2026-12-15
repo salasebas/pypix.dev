@@ -127,8 +127,8 @@ export interface ConnectorFixtures {
 }
 
 export const test = base.extend<ConnectorFixtures>({
-  mockConnector: async ({ page: _ }, use) => {
-    const client = new MockConnectorClient(TEST_TOKEN, TEST_PORT)
+  mockConnector: async ({ testToken, connectorPort }, use) => {
+    const client = new MockConnectorClient(testToken, connectorPort)
     await client.reset()
     await use(client)
   },

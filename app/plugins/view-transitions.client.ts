@@ -56,7 +56,13 @@ export default defineNuxtPlugin(nuxtApp => {
       return promise
     })
 
-    transition.finished.then(resetTransitionState)
+    const current = transition
+    current.ready.catch(error => {
+      if (error.name !== 'AbortError') throw error
+    })
+    current.finished.then(() => {
+      if (transition === current) resetTransitionState()
+    })
 
     await nuxtApp.callHook('page:view-transition:start', transition)
 

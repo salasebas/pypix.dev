@@ -33,7 +33,7 @@ export function getOauthClientMetadata(pkAlg: string | undefined = undefined): O
   )
 
   const client_id =
-    import.meta.dev || import.meta.test
+    new URL(clientUri).hostname === '127.0.0.1'
       ? `http://localhost?redirect_uri=${encodeURIComponent(redirect_uri)}&scope=${encodeURIComponent(scope)}`
       : `${clientUri}/oauth-client-metadata.json`
 

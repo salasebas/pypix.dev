@@ -941,9 +941,19 @@ describe('Issue #1323 — single-pass rendering correctness', () => {
       const result = await renderReadmeHtml(md, 'test-pkg')
 
       expect(result.html).toContain('href="https://coverage.example/project"')
-      expect(result.html).not.toMatch(/<a\b[^>]*>[\s\S]*<a\b/i)
-      expect(result.html).toContain('<span>')
+      expect(result.html).toContain('</a><a href="https://pypi.org/project/test-pkg"')
       expect(result.html).toContain('alt="Version"')
+    })
+
+    it('unwraps a nested link inside a formatted badge without dropping its text', async () => {
+      const result = await renderReadmeHtml(
+        '<p><a href="https://coverage.example/project"><strong><a href="https://pypi.org/">Version</a></strong></a></p>',
+        'test-pkg',
+      )
+
+      expect(result.html).toContain('href="https://coverage.example/project"')
+      expect(result.html).toContain('<strong><span>Version</span></strong>')
+      expect(result.html).not.toContain('href="https://pypi.org/"')
     })
   })
 })

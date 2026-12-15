@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { noCorrect, noPasswordManager, restoreDoubleSpacePeriod } from '~/utils/input'
+import {
+  noCorrect as correctionAttrs,
+  noPasswordManager as passwordManagerAttrs,
+  restoreDoubleSpacePeriod,
+} from '~/utils/input'
 
 const model = defineModel<string>({ default: '' })
 
@@ -53,8 +57,8 @@ defineExpose({
 })
 
 const inputAttrs = computed(() => ({
-  ...(props.noCorrect ? noCorrect : {}),
-  ...(props.noPasswordManager ? noPasswordManager : {}),
+  ...(props.noCorrect ? correctionAttrs : {}),
+  ...(props.noPasswordManager ? passwordManagerAttrs : {}),
 }))
 
 watch(model, value => {

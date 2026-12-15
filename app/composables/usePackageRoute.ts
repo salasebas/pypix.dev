@@ -15,7 +15,10 @@ export function usePackageRoute() {
     return org ? `${org}/${name}` : name
   })
 
-  const requestedVersion = computed(() => ('version' in route.params ? route.params.version : null))
+  const requestedVersion = computed(() => {
+    const { params } = route
+    return 'version' in params && typeof params.version === 'string' ? params.version : null
+  })
   const orgName = computed(() => {
     const org = route.params.org
     return org ? org.replace(/^@/, '') : null

@@ -32,18 +32,12 @@ const depDecreaseAbs = computed(() => Math.abs(props.diff.depDiff))
     </h2>
     <p class="text-sm m-0 mt-1">
       <i18n-t v-if="diff.sizeThresholdExceeded" keypath="package.size_decrease.size" scope="global">
-        <template #percent
-          ><strong>{{ sizePercent }}%</strong></template
-        >
-        <template #size
-          ><strong>{{ bytesFormatter.format(sizeDecreaseAbs) }}</strong></template
-        >
+        <template #percent><strong>{{ sizePercent }}%</strong></template>
+        <template #size><strong>{{ bytesFormatter.format(sizeDecreaseAbs) }}</strong></template>
       </i18n-t>
       <template v-if="diff.sizeThresholdExceeded && diff.depThresholdExceeded"> · </template>
       <i18n-t v-if="diff.depThresholdExceeded" keypath="package.size_decrease.deps" scope="global">
-        <template #count
-          ><strong>−{{ numberFormatter.format(depDecreaseAbs) }}</strong></template
-        >
+        <template #count><strong>−{{ numberFormatter.format(depDecreaseAbs) }}</strong></template>
       </i18n-t>
     </p>
   </div>

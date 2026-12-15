@@ -13,7 +13,8 @@ export default defineNuxtModule({
     const nuxt = useNuxt()
 
     const { previewUrl, productionUrl } = await getEnv(nuxt.options.dev)
-    const clientUri = productionUrl || previewUrl || 'http://127.0.0.1:3000'
+    const clientUri =
+      productionUrl || previewUrl || `http://127.0.0.1:${nuxt.options.devServer.port}`
 
     // bake it into a virtual file
     addServerTemplate({
