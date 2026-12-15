@@ -486,9 +486,13 @@ function matchUrlToFixture(url: string): FixtureMatchWithVersion | null {
       return { type: 'pypiSimple', name: 'simple' }
     }
 
-    const projectMatch = pathname.match(/^\/pypi\/([^/]+)\/json$/)
+    const projectMatch = pathname.match(/^\/pypi\/([^/]+)(?:\/([^/]+))?\/json$/)
     if (projectMatch?.[1]) {
-      return { type: 'pypiProject', name: decodeURIComponent(projectMatch[1]) }
+      return {
+        type: 'pypiProject',
+        name: decodeURIComponent(projectMatch[1]),
+        version: projectMatch[2] && decodeURIComponent(projectMatch[2]),
+      }
     }
   }
 
@@ -760,7 +764,13 @@ async function fetchFromFixtures<T>(
 
   // Handle version-specific requests for packuments (e.g., /create-vite/latest)
   let data: T = rawData
-  if (match.type === 'packument' && match.version) {
+  if (match.type === 'pypiProject' && match.version) {
+    const urls = rawData.releases?.[match.version]
+    if (!Array.isArray(urls) || !urls.length) {
+      throw createError({ statusCode: 404, statusMessage: 'PyPI release not found' })
+    }
+    data = { info: { ...rawData.info, version: match.version }, urls } as T
+  } else if (match.type === 'packument' && match.version) {
     const packument = rawData as any
     let resolvedVersion = match.version
 
