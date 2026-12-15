@@ -23,6 +23,10 @@ export class RedisCacheAdapter implements CacheAdapter {
     return value
   }
 
+  async take<T>(key: string): Promise<T | undefined> {
+    return (await this.redis.getdel<T>(this.formatKey(key))) ?? undefined
+  }
+
   async set<T>(key: string, value: T, ttl?: number): Promise<void> {
     const formattedKey = this.formatKey(key)
     if (ttl) {

@@ -1,4 +1,4 @@
-const DEFAULT_LIMIT = 25
+import { getPypiTimelinePage } from '#server/utils/pypi-timeline'
 
 export default defineCachedEventHandler(
   async event => {
@@ -7,13 +7,9 @@ export default defineCachedEventHandler(
       throw createError({ statusCode: 404, message: 'Package name is required' })
     }
 
-    const query = getQuery(event)
-    const offset = Math.max(0, Number(query.offset) || 0)
-    const limit = Math.max(1, Math.min(100, Number(query.limit) || DEFAULT_LIMIT))
-
     try {
-      const project = await fetchPypiProject(packageName)
-      return buildPypiTimeline(project, { offset, limit })
+      const project = await fetchPypiProject(event, packageName)
+      return buildPypiTimeline(project, getPypiTimelinePage(packageName, getQuery(event)))
     } catch (error: unknown) {
       handleApiError(error, {
         statusCode: 502,
@@ -23,12 +19,7 @@ export default defineCachedEventHandler(
   },
   {
     maxAge: CACHE_MAX_AGE_ONE_DAY,
-    swr: true,
-    getKey: event => {
-      const query = getQuery(event)
-      const offset = Math.max(0, Number(query.offset) || 0)
-      const limit = Math.max(1, Math.min(100, Number(query.limit) || DEFAULT_LIMIT))
-      return `pypi-timeline:v2:${getRouterParam(event, 'name')}:${offset}:${limit}`
-    },
+    swr: false,
+    getKey: event => getPypiTimelinePage(getRouterParam(event, 'name') ?? '', getQuery(event)).key,
   },
 )

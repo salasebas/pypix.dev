@@ -103,6 +103,47 @@ describe('transformPypiProject', () => {
     expect(transformed.requestedVersion).not.toHaveProperty('readme')
   })
 
+  it('keeps the latest and selected releases outside the five newest uploads', () => {
+    const project = {
+      info: { name: 'demo', version: '2.0' },
+      releases: {
+        '0.1': [{ upload_time: '2020-01-01' }],
+        '1.0': [{ upload_time: '2021-01-01', yanked: true, yanked_reason: 'Broken wheel' }],
+        '2.0': [{ upload_time: '2022-01-01' }],
+        '3.0a1': [{ upload_time: '2023-01-01' }],
+        '3.0a2': [{ upload_time: '2023-01-02' }],
+        '3.0a3': [{ upload_time: '2023-01-03' }],
+        '3.0a4': [{ upload_time: '2023-01-04' }],
+        '3.0a5': [{ upload_time: '2023-01-05' }],
+        '3.0a6': [],
+      },
+    }
+    const summary = transformPypiProject(project, '1.0')
+    expect(Object.keys(summary.versions)).toEqual([
+      '3.0a5',
+      '3.0a4',
+      '3.0a3',
+      '3.0a2',
+      '3.0a1',
+      '2.0',
+      '1.0',
+    ])
+    expect(summary.requestedVersion?.deprecated).toBe('Broken wheel')
+    expect(summary.time).toMatchObject({
+      'created': '2020-01-01',
+      'modified': '2023-01-05',
+      '1.0': '2021-01-01',
+      '2.0': '2022-01-01',
+    })
+    expect(summary.time['0.1']).toBeUndefined()
+    const full = transformPypiProject(project, 'latest', 'all')
+    expect(full.requestedVersion?.version).toBe('2.0')
+    expect(full.time['0.1']).toBe('2020-01-01')
+    expect(full.versions['0.1']?.version).toBe('0.1')
+    expect(full.versions['3.0a6']).toBeUndefined()
+    expect(transformPypiProject(project, '3.0a6').requestedVersion).toBeNull()
+  })
+
   it('returns null requestedVersion when the requested PyPI release does not exist', () => {
     const transformed = transformPypiProject(
       {

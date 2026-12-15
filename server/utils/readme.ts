@@ -198,7 +198,7 @@ const ALLOWED_ATTR: Record<string, string[]> = {
   'blockquote': ['data-callout'],
   'details': ['open'],
   'code': ['class'],
-  'pre': ['class'],
+  'pre': ['class', 'tabindex'],
   'span': ['class', 'style'],
   'div': ['class'],
   'p': [],
@@ -721,6 +721,7 @@ ${html}
     },
     // Transform img src URLs (GitHub blob → raw, relative → GitHub raw)
     transformTags: {
+      pre: (tagName, attribs) => ({ tagName, attribs: { ...attribs, tabindex: '0' } }),
       // Headings are already processed to correct semantic levels by processHeading()
       // during the marked rendering pass. The sanitizer just needs to preserve them.
       // For any stray headings that didn't go through processHeading (shouldn't happen),

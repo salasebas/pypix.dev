@@ -17,12 +17,19 @@ export default defineNuxtModule({
       filename: '#oauth/config',
       getContents: () => {
         const clientUri =
-          productionUrl || previewUrl || `http://127.0.0.1:${nuxt.options.devServer.port}`
+          productionUrl ||
+          previewUrl ||
+          (process.env.NITRO_PRESET === 'cloudflare-module' && nuxt.options.site?.url) ||
+          `http://127.0.0.1:${nuxt.options.devServer.port}`
         return `export const clientUri = ${JSON.stringify(clientUri)};`
       },
     })
 
-    if (nuxt.options._prepare || process.env.NUXT_SESSION_PASSWORD) {
+    if (
+      process.env.NITRO_PRESET === 'cloudflare-module' ||
+      nuxt.options._prepare ||
+      process.env.NUXT_SESSION_PASSWORD
+    ) {
       return
     }
 

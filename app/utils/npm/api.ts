@@ -1,3 +1,5 @@
+import { normalizePypiName } from '#shared/utils/pypi'
+
 type NpmDownloadsRangeResponse = {
   start: string
   end: string
@@ -38,11 +40,14 @@ const allVersionsCache = new Map<string, Promise<PackageVersionInfo[]>>()
  *
  */
 export async function fetchAllPackageVersions(packageName: string): Promise<PackageVersionInfo[]> {
-  const cached = allVersionsCache.get(packageName)
+  const name = normalizePypiName(packageName)
+  const cached = allVersionsCache.get(name)
   if (cached) return cached
 
   const promise = (async () => {
-    const data = await $fetch<SlimPackument>(`/api/pypi/package/${encodeURIComponent(packageName)}`)
+    const data = await $fetch<SlimPackument>(`/api/pypi/package/${encodeURIComponent(name)}`, {
+      query: { history: 'all' },
+    })
 
     return Object.entries(data.versions)
       .map(([version, meta]) => ({
@@ -55,6 +60,10 @@ export async function fetchAllPackageVersions(packageName: string): Promise<Pack
       .sort((a, b) => (b.time ?? '').localeCompare(a.time ?? ''))
   })()
 
-  allVersionsCache.set(packageName, promise)
-  return promise
+  allVersionsCache.set(name, promise)
+  try {
+    return await promise
+  } finally {
+    allVersionsCache.delete(name)
+  }
 }

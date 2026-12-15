@@ -1,3 +1,8 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { createServer, get } from 'node:http'
+import { setImmediate } from 'node:timers/promises'
+import { createApp, defineEventHandler, toNodeListener } from 'h3'
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import { lookup } from 'node:dns/promises'
 
@@ -290,4 +295,52 @@ describe('Image Proxy Utils', () => {
       expect(result).toBe('https://img.shields.io/badge/test')
     })
   })
+})
+
+it('pauses upstream image reads when the Node response cannot drain', async () => {
+  const url = 'https://93.184.215.14/icon.png'
+  const chunks = 128
+  const chunk = new Uint8Array(64 * 1024)
+  let reads = 0
+  const upstream = new ReadableStream({
+    pull(controller) {
+      controller.enqueue(chunk)
+      if (++reads === chunks) controller.close()
+    },
+  })
+  vi.stubGlobal(
+    'fetch',
+    async () => new Response(upstream, { headers: { 'Content-Type': 'image/png' } }),
+  )
+  vi.stubGlobal('defineEventHandler', defineEventHandler)
+  vi.stubGlobal('useRuntimeConfig', () => ({ imageProxySecret: TEST_SECRET }))
+
+  let pausedReads = 0
+  const server = createServer()
+  try {
+    const { default: proxy } = await import('#server/api/registry/image-proxy/index.get')
+    const listener = toNodeListener(createApp().use(proxy))
+    server.on('request', async (req, res) => {
+      res.cork()
+      const pending = listener(req, res)
+      await setImmediate()
+      pausedReads = reads
+      res.uncork()
+      await pending
+    })
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    const address = server.address()
+    assert(address && typeof address === 'object')
+    const request = get(`http://127.0.0.1:${address.port}${toProxiedImageUrl(url, TEST_SECRET)}`)
+    const [response] = await once(request, 'response')
+    let bytes = 0
+    for await (const data of response) bytes += data.length
+    expect(bytes).toBe(chunks * chunk.byteLength)
+    expect(pausedReads).toBeGreaterThan(0)
+    expect(pausedReads).toBeLessThan(chunks)
+  } finally {
+    server.close()
+    vi.unstubAllGlobals()
+  }
 })

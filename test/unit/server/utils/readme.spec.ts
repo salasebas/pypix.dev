@@ -921,6 +921,7 @@ describe('Issue #1323 — single-pass rendering correctness', () => {
 
       expect(result.html).toContain('<code>&lt;Text&gt;</code>')
       expect(result.html).toContain('<p>Paragraph before code.</p>')
+      expect(result.html).toMatch(/<pre\b[^>]* tabindex="0"/)
       expect(result.html).toContain('const component = "Text"')
       expect(result.html).toContain('<p>Paragraph after code.</p>')
       expect(result.html).toContain('id="user-content-text"')

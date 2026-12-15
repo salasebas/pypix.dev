@@ -5,7 +5,7 @@ import { fetchPypiProject } from '#server/utils/pypi-package'
 export default async function getPypiMarkdownReadme(event: H3Event) {
   try {
     const name = getRouterParam(event, 'name') ?? ''
-    const project = await fetchPypiProject(name)
+    const project = await fetchPypiProject(event, name)
     return {
       packageName: project.info.name,
       version: project.info.version,

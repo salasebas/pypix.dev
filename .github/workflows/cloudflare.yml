@@ -1,0 +1,48 @@
+name: Cloudflare preview
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      URL: ${{ vars.CLOUDFLARE_PREVIEW_URL || 'https://preview.example.org' }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
+        with:
+          node-version-file: .node-version
+          cache: true
+      - name: Build the Worker and static assets
+        env:
+          NITRO_PRESET: cloudflare-module
+          PULL_REQUEST: 'true'
+          NUXT_IMAGE_PROXY_SECRET: ${{ github.event_name == 'schedule' && secrets.PREVIEW_IMAGE_PROXY_SECRET || '' }}
+        run: |
+          export NUXT_IMAGE_PROXY_SECRET="${NUXT_IMAGE_PROXY_SECRET:-$(openssl rand -hex 32)}"
+          vp run build
+      - name: Check the upload and prerendered pages
+        run: |
+          vp exec wrangler deploy --dry-run --outdir .output/upload
+          node scripts/check-cloudflare.ts
+      - name: Refresh the configured preview
+        if: github.event_name == 'schedule' && vars.CLOUDFLARE_PREVIEW_URL != ''
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_TOKEN }}
+          IMAGE_SECRET: ${{ secrets.PREVIEW_IMAGE_PROXY_SECRET }}
+        run: |
+          test -n "$IMAGE_SECRET"
+          vp exec wrangler deploy

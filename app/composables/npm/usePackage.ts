@@ -1,5 +1,4 @@
-/** Number of recent versions to include in initial payload */
-const RECENT_VERSIONS_COUNT = 5
+import { normalizePypiName, RECENT_VERSIONS_COUNT } from '#shared/utils/pypi'
 
 function hasAttestations(version: PackumentVersion): boolean {
   return Boolean(version.dist.attestations)
@@ -151,26 +150,14 @@ export function usePackage(
   name: MaybeRefOrGetter<string>,
   requestedVersion?: MaybeRefOrGetter<string | null>,
 ) {
-  const asyncData = useAsyncData(
-    () => `package:${toValue(name)}:${toValue(requestedVersion) ?? ''}`,
-    async (_, { signal }) => {
-      const reqVer = toValue(requestedVersion)
-      const query = reqVer ? `?version=${encodeURIComponent(reqVer)}` : ''
-      const pkg = await $fetch<SlimPackument>(
-        `/api/pypi/package/${encodeURIComponent(toValue(name))}${query}`,
-        {
-          signal,
-        },
-      )
-      return { ...pkg, isStale: false }
-    },
+  const project = computed(() => normalizePypiName(toValue(name)))
+  const version = computed(() => toValue(requestedVersion) || 'latest')
+  return useAsyncData(
+    () => `package:${project.value}:${version.value}`,
+    (_, { signal }) =>
+      $fetch<SlimPackument>(`/api/pypi/package/${encodeURIComponent(project.value)}`, {
+        signal,
+        query: version.value === 'latest' ? undefined : { version: version.value },
+      }),
   )
-
-  if (import.meta.client && asyncData.data.value?.isStale) {
-    onMounted(() => {
-      asyncData.refresh()
-    })
-  }
-
-  return asyncData
 }

@@ -1,5 +1,6 @@
 import type { H3Event } from 'h3'
 import type { CachedFetchEntry, CachedFetchResult } from '#shared/utils/fetch-cache-config'
+import { hash } from 'ohash'
 import { $fetch } from 'ofetch'
 import {
   FETCH_CACHE_DEFAULT_TTL,
@@ -8,39 +9,6 @@ import {
   isAllowedDomain,
   isCacheEntryStale,
 } from '#shared/utils/fetch-cache-config'
-
-/**
- * Simple hash function for cache keys.
- */
-function simpleHash(str: string): string {
-  let hash = 0
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i)
-    hash = (hash << 5) - hash + char
-    hash = hash & hash
-  }
-  return Math.abs(hash).toString(36)
-}
-
-/**
- * Generate a cache key for a fetch request.
- */
-function generateFetchCacheKey(url: string | URL, method: string = 'GET', body?: unknown): string {
-  const urlObj = typeof url === 'string' ? new URL(url) : url
-  const bodyHash = body ? simpleHash(JSON.stringify(body)) : ''
-  const searchHash = urlObj.search ? simpleHash(urlObj.search) : ''
-
-  const parts = [
-    FETCH_CACHE_VERSION,
-    urlObj.host,
-    method.toUpperCase(),
-    urlObj.pathname,
-    searchHash,
-    bodyHash,
-  ].filter(Boolean)
-
-  return parts.join(':')
-}
 
 /**
  * Server plugin that attaches a cachedFetch function to the event context.
@@ -65,13 +33,21 @@ export default defineNitroPlugin(nitroApp => {
       ttl: number = FETCH_CACHE_DEFAULT_TTL,
     ): Promise<CachedFetchResult<T>> => {
       // Check if this URL should be cached
-      if (!isAllowedDomain(url)) {
+      if (
+        !isAllowedDomain(url) ||
+        (options.headers &&
+          [...new Headers(options.headers).keys()].some(key => key !== 'user-agent')) ||
+        options.query ||
+        options.params ||
+        options.body ||
+        (options.method && options.method !== 'GET') ||
+        options.credentials === 'include'
+      ) {
         const data = (await $fetch(url, options)) as T
         return { data, isStale: false, cachedAt: null }
       }
 
-      const method = options.method || 'GET'
-      const cacheKey = generateFetchCacheKey(url, method, options.body)
+      const cacheKey = `${FETCH_CACHE_VERSION}:${hash(url)}`
 
       // Try to get cached response (with error handling for storage failures)
       let cached: CachedFetchEntry<T> | null = null

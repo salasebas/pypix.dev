@@ -3,11 +3,17 @@ import type {
   OAuthRedirectUri,
   OAuthSession,
   WebUri,
-} from '@atproto/oauth-client-node'
-import { JoseKey, Keyset, oauthRedirectUriSchema, webUriSchema } from '@atproto/oauth-client-node'
+} from '@atproto/oauth-client'
+import { JoseKey } from '@atproto/jwk-jose'
+import {
+  AtprotoDohHandleResolver,
+  isExpectedSessionError,
+  Keyset,
+  OAuthClient,
+  oauthRedirectUriSchema,
+  webUriSchema,
+} from '@atproto/oauth-client'
 import type { EventHandlerRequest, H3Event, SessionManager } from 'h3'
-import { NodeOAuthClient, AtprotoDohHandleResolver } from '@atproto/oauth-client-node'
-import { getOAuthLock } from '#server/utils/atproto/lock'
 import { useOAuthStorage } from '#server/utils/atproto/storage'
 import { LIKES_SCOPE, PROFILE_SCOPE } from '#shared/utils/constants'
 import type { UserServerSession } from '#shared/types/userSession'
@@ -42,7 +48,7 @@ export function getOauthClientMetadata(pkAlg: string | undefined = undefined): O
     : undefined
 
   return {
-    client_name: 'npmx.dev',
+    client_name: 'PyPix',
     client_id,
     client_uri: clientUri,
     logo_uri: webUriSchema.parse(`${clientUri}/logo-icon.svg`),
@@ -67,32 +73,34 @@ type EventHandlerWithOAuthSession<T extends EventHandlerRequest, D> = (
   serverSession: SessionManager,
 ) => Promise<D>
 
-export async function getNodeOAuthClient(): Promise<NodeOAuthClient> {
-  const { stateStore, sessionStore } = useOAuthStorage()
-
-  // These are optional and not expected or can be used easily in local development, only in production
-  const keyset = await loadJWKs()
+export async function getOAuthClient(event: H3Event): Promise<OAuthClient> {
+  const { stateStore, sessionStore, requestLock } = useOAuthStorage(event.context.cloudflare?.env)
+  const keyset = await loadJWKs(event)
   const pk = keyset?.findPrivateKey({ usage: 'sign' })
   const clientMetadata = getOauthClientMetadata(pk?.alg)
 
-  return new NodeOAuthClient({
+  return new OAuthClient({
     stateStore,
     sessionStore,
     clientMetadata,
-    requestLock: getOAuthLock(),
+    responseMode: 'query',
+    runtimeImplementation: {
+      requestLock,
+      createKey: algorithms => JoseKey.generate(algorithms),
+      getRandomValues: length => crypto.getRandomValues(new Uint8Array(length)),
+      async digest(bytes, algorithm) {
+        const name = algorithm.name.replace('sha', 'SHA-')
+        return new Uint8Array(await crypto.subtle.digest(name, bytes))
+      },
+    },
     handleResolver,
     keyset,
   })
 }
 
-export async function loadJWKs(): Promise<Keyset | undefined> {
-  // If we ever need to add multiple JWKs to rotate keys we will need to add a new one
-  // under a new variable and update here
-  const jwkOne = useRuntimeConfig().oauthJwkOne
+export async function loadJWKs(event: H3Event): Promise<Keyset | undefined> {
+  const jwkOne = useRuntimeConfig(event).oauthJwkOne
   if (!jwkOne) return undefined
-
-  // For multiple keys if we need to rotate
-  // const keys = await Promise.all([JoseKey.fromImportable(jwkOne)])
 
   const keys = await JoseKey.fromImportable(jwkOne)
   return new Keyset([keys])
@@ -111,16 +119,13 @@ async function getOAuthSession(event: H3Event): Promise<{
       return { oauthSession: undefined, serverSession }
     }
 
-    const oauthSession = await event.context.oauthClient.restore(currentSession.public.did)
+    const oauthClient = await getOAuthClient(event)
+    const oauthSession = await oauthClient.restore(currentSession.public.did)
     return { oauthSession, serverSession }
   } catch (error) {
-    // Log error safely without using util.inspect on potentially problematic objects
-    // The @atproto library creates error objects with getters that crash Node's util.inspect
-    // eslint-disable-next-line no-console
-    console.error(
-      '[oauth] Failed to get session:',
-      error instanceof Error ? error.message : 'Unknown error',
-    )
+    if (!isExpectedSessionError(error)) {
+      throw createError({ status: 503, message: 'OAuth session temporarily unavailable' })
+    }
     return { oauthSession: undefined, serverSession }
   }
 }

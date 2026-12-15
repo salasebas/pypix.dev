@@ -9,7 +9,7 @@ describe('routeRules', () => {
   })
   it('keeps version, timeline pagination and distribution preferences separate in ISR', () => {
     for (const [route, keys] of Object.entries({
-      package: ['version'],
+      package: ['version', 'history'],
       version: ['version'],
       timeline: ['offset', 'limit'],
       file: ['filePreference'],

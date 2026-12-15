@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 
-// Maximum file size we'll try to load (500KB) - must match server
-const MAX_FILE_SIZE = 500 * 1024
+import { MAX_FILE_SIZE } from '#shared/pypi/archive'
+import { usePypiArchive } from '~/composables/usePypiArchive'
 
 definePageMeta({
   name: 'code',
@@ -94,12 +94,20 @@ const versionUrlPattern = computed(() =>
 
 useCommandPaletteVersionCommands(commandPalettePackageContext, versionUrlPattern)
 
-// Fetch file tree
-const { data: fileTree, status: treeStatus } = useFetch<PackageFileTreeResponse>(
+const archive = usePypiArchive(
+  computed(() => ({
+    name: packageName.value,
+    version: version.value,
+    preference: settings.value.pypiFilePreference,
+  })),
+)
+const fileTreeUrl = computed(
   () => `/api/pypi/files/${packageName.value}/v/${version.value}${filePreferenceQuery.value}`,
-  {
-    immediate: !!version.value,
-  },
+)
+const { data: fileTree, status: treeStatus } = useAsyncData(
+  fileTreeUrl,
+  (_, { signal }) => archive.tree(fileTreeUrl.value, signal),
+  { server: false, immediate: !!version.value },
 )
 
 // Determine what to show based on the current path
@@ -155,17 +163,22 @@ const fileContentUrl = computed<string | null>(() => {
   if (!filePath.value || !fileTree.value || isFileTooLarge.value || !isViewingFile.value) {
     return null
   }
-  return `/api/pypi/file/${packageName.value}/v/${version.value}/${filePath.value}${filePreferenceQuery.value}`
+  return `/api/pypi/file/${packageName.value}/v/${version.value}/${filePath.value.split('/').map(encodeURIComponent).join('/')}${filePreferenceQuery.value}`
 })
 
-const {
-  data: fileContent,
-  status: fileStatus,
-  execute: fetchFileContent,
-} = useFetch<PackageFileContentResponse>(() => fileContentUrl.value!, { immediate: false })
+const { data: fileContent, status: fileStatus } = useAsyncData(
+  () => fileContentUrl.value ?? 'pypi-no-file',
+  async (_, { signal }) => {
+    const url = fileContentUrl.value
+    const path = filePath.value
+    return url && path ? archive.file(url, path, signal) : null
+  },
+  { server: false },
+)
 
 // Loading skeleton state
 const isLoading = computed<boolean>(() => {
+  if (isFileTooLarge.value) return false
   if (!isViewingFile.value) {
     return treeStatus.value !== 'success' && treeStatus.value !== 'error'
   }
@@ -176,14 +189,6 @@ const isLoading = computed<boolean>(() => {
 function toggleMobileTreeDrawer(): void {
   mobileFileTreeRef.value?.toggle()
 }
-
-watch(
-  fileContentUrl,
-  url => {
-    if (url) fetchFileContent()
-  },
-  { immediate: true },
-)
 
 // Track hash manually since we update it via history API to avoid scroll
 const currentHash = shallowRef('')

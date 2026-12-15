@@ -1,4 +1,4 @@
-import { JoseKey } from '@atproto/oauth-client-node'
+import { JoseKey } from '@atproto/jwk-jose'
 
 async function run() {
   const kid = Date.now().toString()

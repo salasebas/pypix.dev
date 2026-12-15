@@ -18,7 +18,11 @@ export default defineNuxtModule({
   setup() {
     const nuxt = useNuxt()
 
-    if (nuxt.options._prepare || process.env.NUXT_IMAGE_PROXY_SECRET) {
+    if (
+      process.env.NITRO_PRESET === 'cloudflare-module' ||
+      nuxt.options._prepare ||
+      process.env.NUXT_IMAGE_PROXY_SECRET
+    ) {
       return
     }
 

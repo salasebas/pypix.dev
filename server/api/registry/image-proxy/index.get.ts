@@ -1,5 +1,6 @@
 import { createError, getQuery, setResponseHeaders, sendStream } from 'h3'
 import { Readable } from 'node:stream'
+import type { ReadableStream as NodeReadableStream } from 'node:stream/web'
 import { CACHE_MAX_AGE_ONE_DAY } from '#shared/utils/constants'
 import {
   isAllowedImageUrl,
@@ -192,35 +193,20 @@ export default defineEventHandler(async event => {
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
     })
 
-    // Stream the response with a size limit to prevent memory exhaustion.
-    // Uses pipe-based backpressure so the upstream pauses when the consumer is slow.
     let bytesRead = 0
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const upstream = Readable.fromWeb(response.body as any)
-    const limited = new Readable({
-      read() {
-        // Resume the upstream when the consumer is ready for more data
-        upstream.resume()
-      },
-    })
-
-    upstream.on('data', (chunk: Buffer) => {
-      bytesRead += chunk.length
-      if (bytesRead > MAX_SIZE) {
-        upstream.destroy()
-        limited.destroy(new Error('Image too large'))
-      } else {
-        // Respect backpressure: if push() returns false, pause the upstream
-        // until the consumer calls read() again
-        if (!limited.push(chunk)) {
-          upstream.pause()
-        }
-      }
-    })
-    upstream.on('end', () => limited.push(null))
-    upstream.on('error', (err: Error) => limited.destroy(err))
-
-    return sendStream(event, limited)
+    const limited = response.body.pipeThrough(
+      new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          bytesRead += chunk.byteLength
+          if (bytesRead > MAX_SIZE) throw new Error('Image too large')
+          controller.enqueue(chunk)
+        },
+      }),
+    )
+    const stream = event.node.res.socket
+      ? Readable.fromWeb(limited as NodeReadableStream<Uint8Array>)
+      : limited
+    return sendStream(event, stream)
   } catch (error: unknown) {
     // Re-throw H3 errors
     if (error && typeof error === 'object' && 'statusCode' in error) {

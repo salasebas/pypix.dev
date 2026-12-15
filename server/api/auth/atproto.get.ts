@@ -1,5 +1,5 @@
-import type { OAuthSession } from '@atproto/oauth-client-node'
-import { OAuthCallbackError } from '@atproto/oauth-client-node'
+import type { OAuthSession } from '@atproto/oauth-client'
+import { OAuthCallbackError } from '@atproto/oauth-client'
 import { createError, getQuery, sendRedirect, setCookie, getCookie, deleteCookie } from 'h3'
 import type { H3Event } from 'h3'
 import { SLINGSHOT_HOST } from '#shared/utils/constants'
@@ -10,7 +10,7 @@ import { Client, isAtUriString } from '@atproto/lex'
 import * as app from '#shared/types/lexicons/app'
 import * as blue from '#shared/types/lexicons/blue'
 import { isAtIdentifierString } from '@atproto/lex'
-import { scope } from '#server/utils/atproto/oauth'
+import { getOAuthClient, scope } from '#server/utils/atproto/oauth'
 import { UNSET_NUXT_SESSION_PASSWORD } from '#shared/utils/constants'
 // @ts-expect-error virtual file from oauth module
 import { clientUri } from '#oauth/config'
@@ -27,6 +27,7 @@ export default defineEventHandler(async event => {
     })
   }
 
+  const oauthClient = await getOAuthClient(event)
   const query = getQuery(event)
   const session = await useServerSession(event)
 
@@ -56,7 +57,7 @@ export default defineEventHandler(async event => {
     }
 
     try {
-      const redirectUrl = await event.context.oauthClient.authorize(query.handle, {
+      const redirectUrl = await oauthClient.authorize(query.handle, {
         scope,
         prompt: query.create ? 'create' : undefined,
         // TODO: I do not believe this is working as expected on
@@ -80,7 +81,7 @@ export default defineEventHandler(async event => {
     // Handle callback
     try {
       const params = new URLSearchParams(query as Record<string, string>)
-      const result = await event.context.oauthClient.callback(params)
+      const result = await oauthClient.callback(params)
       try {
         const state = decodeOAuthState(event, result.state)
         const profile = await getMiniProfile(result.session)

@@ -1,155 +1,140 @@
-import { setTimeout } from 'node:timers/promises'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { execFileSync } from 'node:child_process'
+import { requestLocalLock } from '@atproto/oauth-client'
+import { createError } from 'h3'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getOAuthLock } from '#server/utils/atproto/lock'
+import { getOAuthRedis } from '#server/utils/atproto/storage'
 
 const mockRedisSet = vi.fn()
-const mockRedisGet = vi.fn()
-const mockRedisDel = vi.fn()
+const mockRedisEval = vi.fn()
 
 vi.mock('@upstash/redis', () => ({
   Redis: class {
     set = mockRedisSet
-    get = mockRedisGet
-    del = mockRedisDel
+    eval = mockRedisEval
   },
 }))
 
-const mockLocalLock = vi.fn()
-vi.mock('@atproto/oauth-client-node', () => ({
-  requestLocalLock: mockLocalLock,
-}))
-
-const mockConfig = {
-  upstash: {
-    redisRestUrl: '',
-    redisRestToken: '',
-  },
+const worker = {
+  OAUTH_REDIS_REST_URL: 'https://redis.example.com',
+  OAUTH_REDIS_REST_TOKEN: 'token-123',
 }
-vi.stubGlobal('useRuntimeConfig', () => mockConfig)
-
-const LOCK_UUID = '00000000-0000-0000-0000-000000000000'
-vi.spyOn(crypto, 'randomUUID').mockReturnValue(LOCK_UUID)
-
-const { getOAuthLock } = await import('#server/utils/atproto/lock')
 
 function getUpstashLock() {
-  mockConfig.upstash.redisRestUrl = 'https://redis.example.com'
-  mockConfig.upstash.redisRestToken = 'token-123'
-  return getOAuthLock()
+  return getOAuthLock(getOAuthRedis(worker))
 }
 
 describe('lock', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
-    mockConfig.upstash.redisRestUrl = ''
-    mockConfig.upstash.redisRestToken = ''
+    vi.resetAllMocks()
+    vi.stubGlobal('createError', createError)
   })
 
-  it('returns local lock when upstash is not configured', () => {
-    const lock = getOAuthLock()
-    expect(lock).toBe(mockLocalLock)
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
-  it('returns local lock when only redisRestUrl is set', () => {
-    mockConfig.upstash.redisRestUrl = 'https://totally-a-redis-server.com'
-    const lock = getOAuthLock()
-    expect(lock).toBe(mockLocalLock)
+  it.each([
+    { redisRestUrl: '', redisRestToken: '' },
+    { redisRestUrl: 'https://redis.example.com', redisRestToken: '' },
+    { redisRestUrl: '', redisRestToken: 'token-123' },
+  ])('returns local lock outside Workers with incomplete configuration %o', upstash => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ upstash }))
+    expect(getOAuthLock(getOAuthRedis())).toBe(requestLocalLock)
   })
 
-  it('returns local lock when only redisRestToken is set', () => {
-    mockConfig.upstash.redisRestToken = 'super-fancy-secret-token'
-    const lock = getOAuthLock()
-    expect(lock).toBe(mockLocalLock)
+  it('returns a distributed lock for a configured Vercel deployment', () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({
+      upstash: { redisRestUrl: 'https://redis.example.com', redisRestToken: 'token-123' },
+    }))
+    expect(getOAuthLock(getOAuthRedis())).not.toBe(requestLocalLock)
   })
 
-  it('returns upstash lock when both url and token are configured', () => {
-    mockConfig.upstash.redisRestUrl = 'https://redis.redis.redis'
-    mockConfig.upstash.redisRestToken = 'token-123'
-    const lock = getOAuthLock()
-    expect(lock).not.toBe(mockLocalLock)
-    expect(typeof lock).toBe('function')
+  it('refuses to store credentials locally on Workers', () => {
+    expect(() => getOAuthRedis({})).toThrow('OAuth storage is not configured')
   })
 
-  it('acquires lock, runs fn, and releases lock', async () => {
+  it('acquires the lock and releases only its own lease atomically', async () => {
     mockRedisSet.mockResolvedValueOnce('OK')
-    mockRedisGet.mockResolvedValueOnce(LOCK_UUID)
-    mockRedisDel.mockResolvedValueOnce(1)
-
-    const lock = getUpstashLock()
-    const result = await lock('test-key', () => 'hello')
-
+    const result = await getUpstashLock()('test-key', () => 'hello')
     expect(result).toBe('hello')
     expect(mockRedisSet).toHaveBeenCalledOnce()
-    expect(mockRedisSet).toHaveBeenCalledWith(`oauth:lock:test-key`, LOCK_UUID, {
+    expect(mockRedisSet).toHaveBeenCalledWith('oauth:lock:test-key', expect.any(String), {
       nx: true,
-      ex: 30,
+      ex: 60,
     })
-    expect(mockRedisDel).toHaveBeenCalledWith('oauth:lock:test-key')
+    expect(mockRedisEval).toHaveBeenCalledWith(
+      expect.any(String),
+      ['oauth:lock:test-key'],
+      [mockRedisSet.mock.calls[0]?.[1]],
+    )
   })
 
-  it('retries once if first acquire fails', async () => {
-    mockRedisSet
-      .mockResolvedValueOnce(null) // fail
-      .mockResolvedValueOnce('OK') // success
-    mockRedisGet.mockResolvedValueOnce(LOCK_UUID)
-    mockRedisDel.mockResolvedValueOnce(1)
-
-    const lock = getUpstashLock()
-    const result = await lock('retry-key', () => 42)
-
+  it('retries if the first attempt fails', async () => {
+    mockRedisSet.mockResolvedValueOnce(null).mockResolvedValueOnce('OK')
+    const result = await getUpstashLock()('retry-key', () => 42)
     expect(result).toBe(42)
     expect(mockRedisSet).toHaveBeenCalledTimes(2)
-    expect(mockRedisDel).toHaveBeenCalledWith('oauth:lock:retry-key')
+    expect(mockRedisEval).toHaveBeenCalledOnce()
   })
 
-  it('proceeds without lock if both acquire attempts fail', async () => {
-    mockRedisSet.mockResolvedValueOnce(null).mockResolvedValueOnce(null)
-
-    const lock = getUpstashLock()
-    const result = await lock('no-lock-key', () => 'fallback')
-
-    expect(result).toBe('fallback')
-    expect(mockRedisSet).toHaveBeenCalledTimes(2)
-    expect(mockRedisGet).not.toHaveBeenCalled()
-    expect(mockRedisDel).not.toHaveBeenCalled()
+  it('never refreshes a token without a lock under contention', async () => {
+    vi.useFakeTimers()
+    mockRedisSet.mockResolvedValue(null)
+    const refresh = vi.fn()
+    await Promise.all([
+      expect(getUpstashLock()('busy', refresh)).rejects.toThrow('OAuth session is busy'),
+      vi.runAllTimersAsync(),
+    ])
+    expect(refresh).not.toHaveBeenCalled()
+    expect(mockRedisEval).not.toHaveBeenCalled()
   })
 
-  it('does not delete lock if another instance took ownership', async () => {
+  it.runIf(process.env.TEST_REDIS_SOCKET)(
+    'releases its own lease but preserves a replacement lease in Redis',
+    async () => {
+      const socket = process.env.TEST_REDIS_SOCKET!
+      const redis = (...args: string[]) =>
+        execFileSync('redis-cli', ['-s', socket, '--raw', ...args], { encoding: 'utf8' }).trim()
+      mockRedisSet.mockImplementation((key, owner) => redis('SET', key, owner, 'NX', 'EX', '60'))
+      mockRedisEval.mockImplementation((script, keys, args) =>
+        redis('EVAL', script, '1', ...keys, ...args),
+      )
+      const lock = getUpstashLock()
+      const id = crypto.randomUUID()
+      const key = `oauth:lock:${id}`
+      await lock(id, () => expect(redis('GET', key)).toBeTruthy())
+      expect(redis('EXISTS', key)).toBe('0')
+      await lock(id, () => redis('SET', key, 'replacement', 'EX', '60'))
+      expect(redis('GET', key)).toBe('replacement')
+    },
+  )
+
+  it('does not issue a second delete if ownership changed', async () => {
     mockRedisSet.mockResolvedValueOnce('OK')
-    mockRedisGet.mockResolvedValueOnce('some-other-uuid')
-
-    const lock = getUpstashLock()
-    await lock('stolen-key', () => 'done')
-
-    expect(mockRedisGet).toHaveBeenCalledWith('oauth:lock:stolen-key')
-    expect(mockRedisDel).not.toHaveBeenCalled()
+    mockRedisEval.mockResolvedValueOnce(0)
+    await getUpstashLock()('stolen-key', () => 'done')
+    expect(mockRedisEval).toHaveBeenCalledOnce()
   })
 
-  it('releases lock even if fn throws', async () => {
+  it('releases the lock even if the operation throws', async () => {
     mockRedisSet.mockResolvedValueOnce('OK')
-    mockRedisGet.mockResolvedValueOnce(LOCK_UUID)
-    mockRedisDel.mockResolvedValueOnce(1)
-
-    const lock = getUpstashLock()
     await expect(
-      lock('error-key', () => {
+      getUpstashLock()('error-key', () => {
         throw new Error('boom')
       }),
     ).rejects.toThrow('boom')
-
-    expect(mockRedisDel).toHaveBeenCalledWith('oauth:lock:error-key')
+    expect(mockRedisEval).toHaveBeenCalledOnce()
   })
 
-  it('works with async fn', async () => {
+  it('holds the lock until async work finishes', async () => {
     mockRedisSet.mockResolvedValueOnce('OK')
-    mockRedisGet.mockResolvedValueOnce(LOCK_UUID)
-    mockRedisDel.mockResolvedValueOnce(1)
-
-    const lock = getUpstashLock()
-    const result = await lock('async-key', async () => {
-      await setTimeout(10)
+    const result = await getUpstashLock()('async-key', async () => {
+      await Promise.resolve()
+      expect(mockRedisEval).not.toHaveBeenCalled()
       return 'async-result'
     })
-
     expect(result).toBe('async-result')
   })
 })

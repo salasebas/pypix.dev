@@ -57,14 +57,10 @@ if (import.meta.server) {
   assertValidPackageName(packageName.value)
 }
 
-const {
-  data: pkg,
-  status: packageStatus,
-  error,
-} = usePackage(packageName, () => requestedVersion.value)
+const packageRequest = usePackage(packageName, requestedVersion)
+const { data: pkg, status: packageStatus, error } = packageRequest
 
 const resolvedVersion = computed(() => resolvePackagePageVersion(pkg.value, requestedVersion.value))
-const resolvedStatus = computed(() => packageStatus.value)
 
 // Fetch README for specific version if requested; otherwise, latest
 const { data: readmeData, status: readmeStatus } = useLazyFetch<ReadmeResponse>(
@@ -164,7 +160,7 @@ const {
 
 // Trigger fetch only when we have the real resolved version
 watch(
-  [resolvedVersion, resolvedStatus],
+  [resolvedVersion, packageStatus],
   ([version, status]) => {
     if (supportsNpmOnlyPackageAnalysis && version && status === 'success') {
       fetchInstallSize()
@@ -187,31 +183,27 @@ const { data: skillsData } = useLazyFetch<SkillsListResponse>(
 
 const moduleReplacement = shallowRef<any>(null)
 
-if (
-  import.meta.server &&
-  !resolvedVersion.value &&
-  ['success', 'error'].includes(resolvedStatus.value)
-) {
-  throw createError({
+function packageError() {
+  if (error.value && error.value.statusCode !== 404) return error.value
+  return createError({
     statusCode: 404,
     statusMessage: $t('package.not_found'),
     message: $t('package.not_found_message'),
   })
 }
 
-watch(
-  [resolvedStatus, resolvedVersion],
-  ([status, version]) => {
-    if ((!version && status === 'success') || status === 'error') {
-      showError({
-        statusCode: 404,
-        statusMessage: $t('package.not_found'),
-        message: $t('package.not_found_message'),
-      })
-    }
-  },
-  { immediate: true },
-)
+if (import.meta.server) {
+  await packageRequest
+  if (!resolvedVersion.value || error.value) throw packageError()
+} else {
+  watch(
+    [packageStatus, resolvedVersion],
+    ([status, version]) => {
+      if ((!version && status === 'success') || status === 'error') showError(packageError())
+    },
+    { immediate: true },
+  )
+}
 
 const { diff: sizeDiff } = useInstallSizeDiff(packageName, resolvedVersion, pkg, installSize)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
@@ -425,7 +417,7 @@ const totalDepsCount = computed(() => {
 
 const { repositoryUrl } = useRepositoryUrl(displayVersion)
 
-const { repoRef } = useRepoMeta(repositoryUrl)
+const repoRef = computed(() => (repositoryUrl.value ? parseRepoUrl(repositoryUrl.value) : null))
 
 const viewOnGitProvider = useViewOnGitProvider(() => repoRef.value?.provider)
 
@@ -968,7 +960,7 @@ const showSkeleton = shallowRef(false)
             </ClientOnly>
 
             <!-- Download stats -->
-            <PackageWeeklyDownloadStats
+            <LazyPackageWeeklyDownloadStats
               v-if="supportsNpmOnlyPackageAnalysis"
               :packageName
               :createdIso="pkg?.time?.created ?? null"
