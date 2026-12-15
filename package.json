@@ -136,7 +136,6 @@
     "fast-check": "4.6.0",
     "h3": "1.15.8",
     "h3-next": "npm:h3@2.0.1-rc.16",
-    "jiti": "2.6.1",
     "knip": "6.0.5",
     "markdown-it-anchor": "9.2.0",
     "msw": "catalog:msw",

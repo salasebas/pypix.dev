@@ -27,19 +27,12 @@
     "updating": "(ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ...)",
     "no_results": "\"{query}\"ಗಾಗಿ ಯಾವುದೇ ಪ್ಯಾಕೇಜ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ",
     "start_typing": "ಪ್ಯಾಕೇಜ್ ಹುಡುಕಲು ಟೈಪ್ ಮಾಡಲು ಪ್ರಾರಂಭಿಸಿ",
-    "exact_match": "ನಿಖರ ಹೊಂದಾಣಿಕೆ",
-    "suggestion": {
-      "user": "ಬಳಕೆದಾರ",
-      "org": "ಸಂಸ್ಥೆ",
-      "view_user_packages": "ಈ ಬಳಕೆದಾರದ ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ನೋಡಿ",
-      "view_org_packages": "ಈ ಸಂಸ್ಥೆಯ ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ನೋಡಿ"
-    }
+    "exact_match": "ನಿಖರ ಹೊಂದಾಣಿಕೆ"
   },
   "command_palette": {
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -77,7 +70,6 @@
       "display": "ಪ್ರದರ್ಶನ",
       "language": "ಭಾಷೆ"
     },
-    "data_source": {},
     "relative_dates": "ಸಾಪೇಕ್ಷ ದಿನಾಂಕಗಳು",
     "theme": "ಥೀಮ್",
     "theme_light": "ಲೈಟ್",
@@ -714,8 +706,6 @@
         "managers": "ನಿರ್ವಾಹಕರು"
       }
     },
-    "sponsors": {},
-    "oss_partners": {},
     "team": {},
     "contributors": {
       "description": "npmx ಸಂಪೂರ್ಣ ಓಪನ್ ಸೋರ್ಸ್ ಆಗಿದ್ದು, ಅದ್ಭುತ ಸಹಯೋಗಿಗಳ ಸಮುದಾಯದಿಂದ ನಿರ್ಮಿಸಲಾಗಿದೆ. ನಮ್ಮೊಂದಿಗೆ ಸೇರಿ ಮತ್ತು ನಾವು ಯಾವಾಗಲೂ ಬಯಸಿದ npm ಬ್ರೌಸಿಂಗ್ ಅನುಭವವನ್ನು ಒಟ್ಟಿಗೆ ನಿರ್ಮಿಸೋಣ.",
@@ -850,7 +840,6 @@
       "management": {}
     },
     "analytics": {},
-    "authenticated": {},
     "data_retention": {},
     "your_rights": {},
     "contact": {},

@@ -49,21 +49,13 @@
     "found_packages_sorted": "Geen resultaten gevonden | Sorteer top {count} resultaat | Sorteer top {count} resultaten",
     "updating": "(updaten...)",
     "no_results": "Geen pakketten gevonden voor \"{query}\"",
-    "rate_limited": "npm aanvraag limiet bereikt, probeer het zo nog eens.",
     "title": "Zoeken",
     "title_search": "Zoek: {search}",
     "title_packages": "zoek pakketten",
     "meta_description": "Zoek resultaten voor '{search}'",
     "meta_description_packages": "Zoek npm pakketten",
     "start_typing": "Start typen om te zoeken naar pakketten",
-    "algolia_disclaimer": "Mogelijk gemaakt door Algolia",
     "exact_match": "precies",
-    "suggestion": {
-      "user": "persoon",
-      "org": "org",
-      "view_user_packages": "Bekijk pakketten van deze persoon",
-      "view_org_packages": "Bekijk pakketten van deze organisatie"
-    },
     "instant_search": "Direct zoeken",
     "instant_search_on": "aan",
     "instant_search_off": "uit",
@@ -212,13 +204,6 @@
       "search": "Zoekfuncties",
       "language": "Taal",
       "keyboard_shortcuts": "toetsenbordnavigatie"
-    },
-    "data_source": {
-      "label": "Gegevensbron",
-      "description": "Kies waar npmx zoekgegevens vandaan haalt. Individuele pakketpagina's gebruiken altijd rechtstreeks het npm-register.",
-      "npm_description": "haalt zoek-, org- en gebruikerslijsten rechtstreeks op uit het officiële npm-register. Betrouwbaar, maar kan trager zijn.",
-      "algolia": "Algolia",
-      "algolia_description": "Gebruikt Algolia voor snellere zoekopdrachten, organisatie- en gebruikerspagina's."
     },
     "instant_search": "Direct zoeken",
     "instant_search_description": "Navigeert naar de zoekpagina en werkt de resultaten bij terwijl u typt.",
@@ -1351,7 +1336,6 @@
       "management": {}
     },
     "analytics": {},
-    "authenticated": {},
     "data_retention": {},
     "your_rights": {},
     "contact": {},

@@ -49,21 +49,13 @@
     "found_packages_sorted": "Srovnání nejlepšího {count} výsledku | Srovnání nejlepších {count} výsledků | Srovnání nejlepších {count} výsledků",
     "updating": "(aktualizace...)",
     "no_results": "Žádné výsledky pro \"{query}\"",
-    "rate_limited": "Dosaženo limitu npm, zkuste to znovu za chvíli",
     "title": "hledání",
     "title_search": "hledání: {search}",
     "title_packages": "hledání balíčků",
     "meta_description": "Výsledky hledání pro '{search}'",
     "meta_description_packages": "Hledat npm balíčky",
     "start_typing": "Začněte psát pro hledání balíčků",
-    "algolia_disclaimer": "Poháněno pomocí Algolia",
     "exact_match": "přesná shoda",
-    "suggestion": {
-      "user": "uživatel",
-      "org": "organizace",
-      "view_user_packages": "Zobrazit balíčky tohoto uživatele",
-      "view_org_packages": "Zobrazit balíčky této organizace"
-    },
     "instant_search": "Okamžité hledání",
     "instant_search_on": "zapnuto",
     "instant_search_off": "vypnuto",
@@ -212,13 +204,6 @@
       "search": "Zdroj dat",
       "language": "Jazyk",
       "keyboard_shortcuts": "Klávesové zkratky"
-    },
-    "data_source": {
-      "label": "Zdroj dat",
-      "description": "Vyberte, odkud npmx získává data pro vyhledávání. Stránky jednotlivých balíčků vždy používají přímo registr npm.",
-      "npm_description": "Získává výsledky hledání, seznamy organizací a uživatelů přímo z oficiálního registru npm. Autoritativní, ale může být pomalejší.",
-      "algolia": "Algolia",
-      "algolia_description": "Používá Algolia pro rychlejší vyhledávání, stránky organizací a uživatelů."
     },
     "instant_search": "Okamžité hledání",
     "instant_search_description": "Naviguje na stránku hledání a aktualizuje výsledky při psaní.",

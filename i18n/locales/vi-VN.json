@@ -46,21 +46,13 @@
     "found_packages_sorted": "Không có kết quả | Sắp xếp {count} kết quả đầu | Sắp xếp {count} kết quả đầu",
     "updating": "(đang cập nhật...)",
     "no_results": "Không tìm thấy gói nào cho \"{query}\"",
-    "rate_limited": "Đã chạm giới hạn tốc độ của npm, vui lòng thử lại sau ít phút",
     "title": "tìm kiếm",
     "title_search": "tìm kiếm: {search}",
     "title_packages": "tìm gói",
     "meta_description": "Kết quả tìm kiếm cho '{search}'",
     "meta_description_packages": "Tìm các gói npm",
     "start_typing": "Bắt đầu nhập để tìm gói",
-    "algolia_disclaimer": "Powered by Algolia",
     "exact_match": "khớp chính xác",
-    "suggestion": {
-      "user": "người dùng",
-      "org": "tổ chức",
-      "view_user_packages": "Xem các gói của người dùng này",
-      "view_org_packages": "Xem các gói của tổ chức này"
-    },
     "instant_search": "Chế độ tìm nhanh",
     "instant_search_on": "đang bật",
     "instant_search_off": "đang tắt",
@@ -72,7 +64,6 @@
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -133,13 +124,6 @@
       "search": "Tìm kiếm",
       "language": "Ngôn ngữ",
       "keyboard_shortcuts": "Phím tắt"
-    },
-    "data_source": {
-      "label": "Nguồn dữ liệu",
-      "description": "Chọn nguồn dữ liệu khi npmx tìm kiếm. Trang chi tiết package luôn sử dụng npm registry trực tiếp.",
-      "npm_description": "Tìm kiếm tổ chức và người dùng từ registry chính thức của npm. Đáng tin cậy, nhưng có thể chậm hơn.",
-      "algolia": "Algolia",
-      "algolia_description": "Dùng Algolia để tìm kiếm nhanh hơn."
     },
     "instant_search": "Tìm kiếm nhanh",
     "instant_search_description": "Hiển thị và cập nhật kết quả tìm kiếm ngay khi đang gõ",

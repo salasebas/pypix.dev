@@ -46,21 +46,13 @@
     "found_packages_sorted": "Nema rezultata | Sortiranje prvog {count} rezultata | Sortiranje prvih {count} rezultata",
     "updating": "(ažuriranje...)",
     "no_results": "Nema paketa za \"{query}\"",
-    "rate_limited": "Dostignuto npm ograničenje, pokušajte ponovo za trenutak",
     "title": "pretraga",
     "title_search": "pretraga: {search}",
     "title_packages": "pretražite pakete",
     "meta_description": "Rezultati pretrage za '{search}'",
     "meta_description_packages": "Pretražite npm pakete",
     "start_typing": "Počnite da kucate za pretragu paketa",
-    "algolia_disclaimer": "Omogućio Algolia",
     "exact_match": "tačno",
-    "suggestion": {
-      "user": "korisnik",
-      "org": "organizacija",
-      "view_user_packages": "Pogledajte pakete ovog korisnika",
-      "view_org_packages": "Pogledajte pakete ove organizacije"
-    },
     "instant_search": "Trenutna pretraga",
     "instant_search_on": "uključeno",
     "instant_search_off": "isključeno",
@@ -72,7 +64,6 @@
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -133,13 +124,6 @@
       "search": "Mogućnosti pretrage",
       "language": "Jezik",
       "keyboard_shortcuts": "Prečice na tastaturi"
-    },
-    "data_source": {
-      "label": "Izvor podataka",
-      "description": "Izaberite odakle npmx dobija podatke za pretragu. Stranice pojedinačnih paketa uvek koriste direktno npm registar.",
-      "npm_description": "Dohvata pretragu, liste organizacija i korisnika direktno iz zvaničnog npm registra. Verodostojno, ali može biti sporije.",
-      "algolia": "Algolia",
-      "algolia_description": "Koristi Algolia za bržu pretragu, stranice organizacija i korisnika."
     },
     "instant_search": "Trenutna pretraga",
     "instant_search_description": "Preusmerava na stranicu za pretragu i ažurira rezultate dok kucate.",

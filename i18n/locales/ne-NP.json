@@ -27,19 +27,12 @@
     "updating": "(अपडेट हुँदैछ...)",
     "no_results": "\"{query}\" का लागि कुनै प्याकेज फेला परेन",
     "start_typing": "प्याकेज खोज्न टाइप गर्न सुरू गर्नुहोस्",
-    "exact_match": "ठ्याक्कै",
-    "suggestion": {
-      "user": "प्रयोगकर्ता",
-      "org": "संगठन",
-      "view_user_packages": "यस प्रयोगकर्ताका प्याकेजहरू हेर्नुहोस्",
-      "view_org_packages": "यस संगठनका प्याकेजहरू हेर्नुहोस्"
-    }
+    "exact_match": "ठ्याक्कै"
   },
   "command_palette": {
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -77,7 +70,6 @@
       "display": "डिस्प्ले",
       "language": "भाषा"
     },
-    "data_source": {},
     "relative_dates": "सापेक्ष मितिहरू",
     "theme": "थिम",
     "theme_light": "हल्का",
@@ -699,8 +691,6 @@
         "managers": "म्यानेजरहरू बनाइरहेका छन्"
       }
     },
-    "sponsors": {},
-    "oss_partners": {},
     "team": {},
     "contributors": {
       "description": "npmx पूर्ण रूपमा ओपन सोर्स हो, अद्भुत कन्ट्रिब्युटर समुदायले बनाएको। हामीसँग जोडिनुहोस् र हामीले चाहेको npm ब्राउजिङ अनुभव सँगै बनाऔँ।",
@@ -835,7 +825,6 @@
       "management": {}
     },
     "analytics": {},
-    "authenticated": {},
     "data_retention": {},
     "your_rights": {},
     "contact": {},

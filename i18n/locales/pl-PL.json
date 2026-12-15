@@ -43,21 +43,13 @@
     "found_packages_sorted": "Nie znaleziono wyników | Sortowanie {count} wyniku | Sortowanie pierwszych {count} wyników",
     "updating": "(aktualizowanie...)",
     "no_results": "Nie znaleziono pakietów dla \"{query}\"",
-    "rate_limited": "Limit zapytań npm został przekroczony, spróbuj za chwilę",
     "title": "Wyszukiwanie",
     "title_search": "szukaj: {search}",
     "title_packages": "szukaj pakietów",
     "meta_description": "Wyniki wyszukiwania dla '{search}'",
     "meta_description_packages": "Wyszukuj pakiety z rejestru npm",
     "start_typing": "Zacznij pisać, aby wyszukać pakiety",
-    "algolia_disclaimer": "Zasilane przez Algolia",
     "exact_match": "dokładne",
-    "suggestion": {
-      "user": "użytkownik",
-      "org": "organizacja",
-      "view_user_packages": "Zobacz pakiety tego użytkownika",
-      "view_org_packages": "Zobacz pakiety tej organizacji"
-    },
     "instant_search": "Wyszukiwanie natychmiastowe",
     "instant_search_on": "włączone",
     "instant_search_off": "wyłączone",
@@ -69,7 +61,6 @@
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -129,13 +120,6 @@
       "search": "Źródło danych",
       "language": "Język",
       "keyboard_shortcuts": "Skróty klawiaturowe"
-    },
-    "data_source": {
-      "label": "Źródło danych",
-      "description": "Wybierz skąd npmx pobiera dane wyszukiwania. Strony pakietów zawsze używają danych bezpośrednio z npm.",
-      "npm_description": "Wyniki wyszukiwania oraz strony organizacji i użytkowników pochodzą z oficjalnego rejestru npm. Oficjalne dane, może działać wolniej.",
-      "algolia": "Algolia",
-      "algolia_description": "Do wyszukiwania oraz stron organizacji i użytkowników używana jest Algolia."
     },
     "instant_search": "Wyszukiwanie natychmiastowe",
     "instant_search_description": "Przekierowuje na stronę wyszukiwania i aktualizuje wyniki w trakcie pisania.",

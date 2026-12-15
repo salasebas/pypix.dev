@@ -41,27 +41,18 @@
     "found_packages_sorted": "Nessun risultato trovato | Ordinando i primi {count} risultati | Ordinando i primi {count} risultati",
     "updating": "(aggiornando...)",
     "no_results": "Nessun pacchetto trovato per \"{query}\"",
-    "rate_limited": "Limite di richiesta ad npm raggiunto, riprova tra poco",
     "title": "cerca",
     "title_search": "cerca: {search}",
     "title_packages": "cerca pacchetti",
     "meta_description": "Risultati di ricerca per '{search}'",
     "meta_description_packages": "Cerca pacchetti npm",
     "start_typing": "Inizia a scrivere per cercare i pacchetti",
-    "algolia_disclaimer": "Fornito da Algolia",
-    "exact_match": "ricerca esatta",
-    "suggestion": {
-      "user": "utente",
-      "org": "organizzazione",
-      "view_user_packages": "Vedi pacchetti di questo utente",
-      "view_org_packages": "Vedi pacchetti di questa organizzazione"
-    }
+    "exact_match": "ricerca esatta"
   },
   "command_palette": {
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -99,13 +90,6 @@
       "display": "Visualizzazione",
       "search": "Fonte dati",
       "language": "Lingua"
-    },
-    "data_source": {
-      "label": "Fonte dati",
-      "description": "Scegli da dove npmx ottiene i dati di ricerca. Le pagine dei singoli pacchetti usano sempre direttamente il registro npm.",
-      "npm_description": "Usa il registro npm per la ricerca. Più lento, ma sempre aggiornato.",
-      "algolia": "Algolia",
-      "algolia_description": "Usa Algolia per una ricerca più veloce, pagine organizzazione e utente."
     },
     "relative_dates": "Date relative",
     "theme": "Tema",
@@ -809,8 +793,6 @@
         "managers": "gestori di pacchetti"
       }
     },
-    "sponsors": {},
-    "oss_partners": {},
     "team": {},
     "contributors": {
       "description": "npmx è completamente open source, costruito da una straordinaria comunità di collaboratori. Unisciti a noi e costruiamo insieme l'esperienza di navigazione npm che abbiamo sempre voluto.",

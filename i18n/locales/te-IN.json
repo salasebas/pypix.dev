@@ -27,19 +27,12 @@
     "updating": "(నవీకరిస్తున్నారు...)",
     "no_results": "\"{query}\" కోసం ప్యాకేజ్‌లు కనుగొనబడలేదు",
     "start_typing": "ప్యాకేజ్‌ను శోధించడానికి టైప్ చేయడం ప్రారంభించండి",
-    "exact_match": "ఖచ్చితమైన",
-    "suggestion": {
-      "user": "వినియోగదారు",
-      "org": "సంస్థ",
-      "view_user_packages": "ఈ వినియోగదారు ప్యాకేజ్‌లను వీక్షించండి",
-      "view_org_packages": "ఈ సంస్థ ప్యాకేజ్‌లను వీక్షించండి"
-    }
+    "exact_match": "ఖచ్చితమైన"
   },
   "command_palette": {
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -77,7 +70,6 @@
       "display": "ప్రదర్శన",
       "language": "భాష"
     },
-    "data_source": {},
     "relative_dates": "సాపేక్ష తేదీలు",
     "theme": "థీమ్",
     "theme_light": "లైట్",
@@ -714,8 +706,6 @@
         "managers": "మేనేజర్‌లు"
       }
     },
-    "sponsors": {},
-    "oss_partners": {},
     "team": {},
     "contributors": {
       "description": "npmx పూర్తిగా ఓపెన్ సోర్స్, అద్భుతమైన కంట్రిబ్యూటర్‌ల కమ్యూనిటీ ద్వారా నిర్మించబడింది. మాతో చేరండి మరియు మేము ఎప్పుడూ కోరుకున్న npm బ్రౌజింగ్ అనుభవాన్ని కలిసి సృష్టిద్దాం.",
@@ -850,7 +840,6 @@
       "management": {}
     },
     "analytics": {},
-    "authenticated": {},
     "data_retention": {},
     "your_rights": {},
     "contact": {},

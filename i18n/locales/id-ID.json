@@ -46,21 +46,13 @@
     "found_packages_sorted": "Tidak ada hasil ditemukan | Menyortir {count} hasil teratas | Menyortir {count} hasil teratas",
     "updating": "(memperbarui...)",
     "no_results": "Tidak ada paket yang ditemukan untuk \"{query}\"",
-    "rate_limited": "Mencapai batas permintaan npm, coba lagi nanti",
     "title": "pencarian",
     "title_search": "pencarian: {search}",
     "title_packages": "cari paket",
     "meta_description": "Hasil pencarian untuk '{search}'",
     "meta_description_packages": "Cari paket npm",
     "start_typing": "Mulai mengetik untuk mencari paket",
-    "algolia_disclaimer": "Ditenagai oleh Algolia",
     "exact_match": "persis",
-    "suggestion": {
-      "user": "pengguna",
-      "org": "organisasi",
-      "view_user_packages": "Lihat paket berdasarkan pengguna ini",
-      "view_org_packages": "Lihat paket berdasarkan organisasi ini"
-    },
     "instant_search": "Pencarian instan",
     "instant_search_on": "aktif",
     "instant_search_off": "nonaktif",
@@ -72,7 +64,6 @@
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -133,13 +124,6 @@
       "search": "Sumber data",
       "language": "Bahasa",
       "keyboard_shortcuts": "Pintasan papan ketik"
-    },
-    "data_source": {
-      "label": "Sumber data",
-      "description": "Pilih dari mana npmx mendapatkan data pencarian. Halaman paket individu selalu menggunakan registri npm secara langsung.",
-      "npm_description": "Mengambil pencarian, daftar organisasi, dan profil pengguna langsung dari registri npm resmi. Autoritatif, tetapi bisa lebih lambat.",
-      "algolia": "Algolia",
-      "algolia_description": "Menggunakan Algolia untuk pencarian, halaman organisasi, dan pengguna yang lebih cepat."
     },
     "instant_search": "Pencarian instan",
     "instant_search_description": "Langsung membuka halaman pencarian dan memperbarui hasil saat Anda mengetik.",

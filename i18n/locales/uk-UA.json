@@ -46,21 +46,13 @@
     "found_packages_sorted": "Результатів не знайдено | Сортування топ {count} результату | Сортування топ {count} результатів",
     "updating": "(оновлення...)",
     "no_results": "Пакетів не знайдено для \"{query}\"",
-    "rate_limited": "Досягнуто ліміт запитів npm, спробуйте пізніше",
     "title": "пошук",
     "title_search": "пошук: {search}",
     "title_packages": "пошук пакетів",
     "meta_description": "Результати пошуку для '{search}'",
     "meta_description_packages": "Пошук npm пакетів",
     "start_typing": "Почніть вводити для пошуку пакетів",
-    "algolia_disclaimer": "На базі Algolia",
     "exact_match": "точно",
-    "suggestion": {
-      "user": "користувач",
-      "org": "організація",
-      "view_user_packages": "Переглянути пакети цього користувача",
-      "view_org_packages": "Переглянути пакети цієї організації"
-    },
     "instant_search": "Миттєвий пошук",
     "instant_search_on": "увімкнено",
     "instant_search_off": "вимкнено",
@@ -72,7 +64,6 @@
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -133,13 +124,6 @@
       "search": "Пошук",
       "language": "Мова",
       "keyboard_shortcuts": "Гарячі клавіші"
-    },
-    "data_source": {
-      "label": "Джерело даних",
-      "description": "Виберіть, звідки npmx отримує дані пошуку. Окремі сторінки пакетів завжди використовують реєстр npm напряму.",
-      "npm_description": "Отримує результати пошуку, списки організацій та користувачів безпосередньо з офіційного реєстру npm. Інформація є достовірною, але може бути повільнішим.",
-      "algolia": "Algolia",
-      "algolia_description": "Використовує Algolia для швидшого пошуку, сторінок організацій та користувачів."
     },
     "instant_search": "Миттєвий пошук",
     "instant_search_description": "Автоматичний перехід на сторінку пошуку та оновлення результатів під час введення запиту.",

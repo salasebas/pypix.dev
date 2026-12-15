@@ -29,21 +29,13 @@
     "found_packages_sorted": "कोणतेही परिणाम सापडले नाहीत | शीर्ष {count} परिणाम क्रमबद्ध करत आहे | शीर्ष {count} परिणाम क्रमबद्ध करत आहे",
     "updating": "(अद्यतनित करत आहे...)",
     "no_results": "\"{query}\" साठी कोणतेही पॅकेज सापडले नाही",
-    "rate_limited": "npm दर मर्यादा गाठली, थोड्या वेळाने पुन्हा प्रयत्न करा",
     "title": "शोध",
     "title_search": "शोध: {search}",
     "title_packages": "पॅकेजेस शोधा",
     "meta_description": "'{search}' साठी शोध परिणाम",
     "meta_description_packages": "npm पॅकेजेस शोधा",
     "start_typing": "पॅकेजेस शोधण्यासाठी टाइप करणे सुरू करा",
-    "algolia_disclaimer": "Algolia द्वारे समर्थित",
     "exact_match": "अचूक",
-    "suggestion": {
-      "user": "वापरकर्ता",
-      "org": "संस्था",
-      "view_user_packages": "या वापरकर्त्याची पॅकेजेस पहा",
-      "view_org_packages": "या संस्थेची पॅकेजेस पहा"
-    },
     "instant_search": "तात्काळ शोध",
     "instant_search_on": "चालू",
     "instant_search_off": "बंद",
@@ -55,7 +47,6 @@
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -116,13 +107,6 @@
       "search": "शोध वैशिष्ट्ये",
       "language": "भाषा",
       "keyboard_shortcuts": "कीबोर्ड शॉर्टकट"
-    },
-    "data_source": {
-      "label": "डेटा स्रोत",
-      "description": "npmx ला शोध डेटा कुठून मिळवायचा ते निवडा. स्वतंत्र पॅकेज पृष्ठे नेहमी थेट npm नोंदणी वापरतात.",
-      "npm_description": "शोध, संस्था आणि वापरकर्ता सूची थेट अधिकृत npm नोंदणीतून आणते. अधिकृत, पण थोडे मंद असू शकते.",
-      "algolia": "Algolia",
-      "algolia_description": "जलद शोध, संस्था आणि वापरकर्ता पृष्ठांसाठी Algolia वापरते."
     },
     "instant_search": "तात्काळ शोध",
     "instant_search_description": "शोध पृष्ठावर नेते आणि तुम्ही टाइप करताच परिणाम अद्यतनित करते.",

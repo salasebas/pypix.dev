@@ -244,7 +244,6 @@ import {
   Readme,
   ReadmeTocDropdown,
   SearchResultsSkeleton,
-  SearchSuggestionCard,
   SelectBase,
   SelectField,
   SettingsAccentColorPicker,
@@ -3309,32 +3308,6 @@ describe('component accessibility audits', () => {
           items: [{ label: 'Option 1', value: 'option1' }],
           size: 'sm',
         },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('SearchSuggestionCard', () => {
-    it('should have no accessibility violations for user suggestion', async () => {
-      const component = await mountSuspended(SearchSuggestionCard, {
-        props: { type: 'user', name: 'testuser' },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations for org suggestion', async () => {
-      const component = await mountSuspended(SearchSuggestionCard, {
-        props: { type: 'org', name: 'testorg' },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations for exact match', async () => {
-      const component = await mountSuspended(SearchSuggestionCard, {
-        props: { type: 'user', name: 'exactuser', isExactMatch: true },
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
