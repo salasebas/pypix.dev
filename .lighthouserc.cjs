@@ -29,7 +29,7 @@ module.exports = {
       url: [
         'http://localhost:3000/',
         'http://localhost:3000/search?q=nuxt',
-        'http://localhost:3000/package/nuxt',
+        'http://localhost:3000/package/requests',
       ],
       numberOfRuns: 1,
       chromePath: findChrome(),

@@ -1,30 +1,25 @@
-import type { NodeSavedState, NodeSavedStateStore } from '@atproto/oauth-client-node'
-import { OAUTH_CACHE_STORAGE_BASE } from './storage'
+import type { InternalStateData, StateStore } from '@atproto/oauth-client'
+import { restoreOAuthData, serializeOAuthData } from './dpop'
 
-// It is recommended that oauth state is only saved for 30 minutes
-const STATE_EXPIRATION = CACHE_MAX_AGE_ONE_MINUTE * 30
+type SavedState = ReturnType<typeof serializeOAuthData<InternalStateData>>
 
-export class OAuthStateStore implements NodeSavedStateStore {
-  private readonly cache: CacheAdapter
+export class OAuthStateStore implements StateStore {
+  constructor(
+    private readonly storage: CacheAdapter & {
+      take<T>(key: string): Promise<T | undefined>
+    },
+  ) {}
 
-  constructor() {
-    this.cache = getCacheAdapter(OAUTH_CACHE_STORAGE_BASE)
+  async get(key: string) {
+    const state = await this.storage.take<SavedState>(`state:${key}`)
+    return state && restoreOAuthData(state)
   }
 
-  private createStorageKey(key: string) {
-    return `state:${key}`
-  }
-
-  async get(key: string): Promise<NodeSavedState | undefined> {
-    const state = await this.cache.get<NodeSavedState>(this.createStorageKey(key))
-    return state ?? undefined
-  }
-
-  async set(key: string, val: NodeSavedState) {
-    await this.cache.set<NodeSavedState>(this.createStorageKey(key), val, STATE_EXPIRATION)
+  async set(key: string, value: InternalStateData) {
+    await this.storage.set(`state:${key}`, serializeOAuthData(value), CACHE_MAX_AGE_ONE_MINUTE * 30)
   }
 
   async del(key: string) {
-    await this.cache.delete(this.createStorageKey(key))
+    await this.storage.delete(`state:${key}`)
   }
 }

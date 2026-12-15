@@ -1,8 +1,16 @@
+import { hash } from 'ohash'
+import { normalizePypiName } from '#shared/utils/pypi'
 import type { PypiProjectJson } from '#server/utils/pypi-package'
 
 export interface PypiTimelineOptions {
   offset: number
   limit: number
+}
+
+export function getPypiTimelinePage(name: string, query: Record<string, unknown>) {
+  const offset = Math.max(0, Math.trunc(Number(query.offset)) || 0)
+  const limit = Math.max(1, Math.min(100, Math.trunc(Number(query.limit)) || 25))
+  return { offset, limit, key: hash(['pypi-timeline', normalizePypiName(name), offset, limit]) }
 }
 
 export interface PypiTimelineVersion {

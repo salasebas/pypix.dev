@@ -6,13 +6,14 @@ export default defineEventHandler(async event => {
     const name = getRouterParam(event, 'name') ?? ''
     const query = getQuery(event)
     const requestedVersion = typeof query.version === 'string' ? query.version : null
-    const project = await fetchPypiProject(name)
+    const project = await fetchPypiProject(event, name)
 
     if (!requestedVersion || requestedVersion === 'latest') {
       return { version: project.info.version || null }
     }
 
-    return { version: project.releases?.[requestedVersion]?.length ? requestedVersion : null }
+    const files = project.releases?.[requestedVersion]
+    return { version: Array.isArray(files) && files.length ? requestedVersion : null }
   } catch (error: unknown) {
     handleApiError(error, {
       statusCode: 502,

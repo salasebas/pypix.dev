@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPypiTimeline } from '#server/utils/pypi-timeline'
+import { buildPypiTimeline, getPypiTimelinePage } from '#server/utils/pypi-timeline'
 import type { PypiProjectJson } from '#server/utils/pypi-package'
 
 describe('buildPypiTimeline', () => {
@@ -74,5 +74,17 @@ describe('buildPypiTimeline', () => {
       yanked: true,
       yankedReason: 'Broken release',
     })
+  })
+})
+
+describe('getPypiTimelinePage', () => {
+  it('separates page boundaries even after Nitro strips punctuation from cache keys', () => {
+    const page = getPypiTimelinePage('My_Project', { offset: '1', limit: '23' })
+    expect(page.key).toBe(
+      getPypiTimelinePage('my.project', { offset: 1, limit: 23, utm_source: 'feed' }).key,
+    )
+    const other = getPypiTimelinePage('my-project', { offset: 12, limit: 3 })
+    expect(page.key.replace(/\W/g, '')).not.toBe(other.key.replace(/\W/g, ''))
+    expect(page.key).not.toBe(getPypiTimelinePage('myproject', { offset: 1, limit: 23 }).key)
   })
 })

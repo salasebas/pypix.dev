@@ -28,12 +28,13 @@ test.describe('PyPI URL Compatibility', () => {
       ).toBeVisible()
     })
 
-    test('/package/nonexistent-pkg-12345 → 404 handling', async ({ page, goto }) => {
-      await goto('/package/nonexistent-pkg-12345', { waitUntil: 'domcontentloaded' })
-
-      // Should show error state - look for the heading specifically
-      await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible()
-    })
+    for (const path of ['/package/nonexistent-pkg-12345', '/package/requests/v/99999.0.0']) {
+      test(`${path} → 404 handling`, async ({ page, goto }) => {
+        const response = await goto(path, { waitUntil: 'domcontentloaded' })
+        expect(response?.status()).toBe(404)
+        await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible()
+      })
+    }
   })
 
   test.describe('Search Pages', () => {

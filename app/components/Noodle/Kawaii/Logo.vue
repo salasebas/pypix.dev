@@ -1,5 +1,6 @@
 <template>
   <img
+    loading="lazy"
     width="400"
     class="mb-8 motion-safe:animate-fade-in motion-safe:animate-scale-in motion-safe:hover:scale-105 motion-safe:transition w-80 sm:w-100"
     src="/extra/npmx-cute.svg"

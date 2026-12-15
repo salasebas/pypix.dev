@@ -27,7 +27,7 @@ module.exports = async function setup(browser, { url }) {
 
   // Set localStorage before navigating so @nuxtjs/color-mode picks it up
   await page.evaluateOnNewDocument(mode => {
-    localStorage.setItem('npmx-color-mode', mode)
+    localStorage.setItem('pypix-color-mode', mode)
   }, colorMode)
 
   // Navigate and wait for DOM only - Lighthouse will do its own full load

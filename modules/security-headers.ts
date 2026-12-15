@@ -41,6 +41,7 @@ export default defineNuxtModule({
     const connectSrc = [
       "'self'",
       'https://pypi.org',
+      'https://files.pythonhosted.org',
       'https://registry.npmjs.org',
       'https://api.npmjs.org',
       'https://npm.antfu.dev',

@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineNuxtModule } from 'nuxt/kit'
@@ -8,7 +9,7 @@ export default defineNuxtModule({
     name: 'isr-fallback',
   },
   setup(_, nuxt) {
-    if (provider !== 'vercel') {
+    if (provider !== 'vercel' || process.env.NITRO_PRESET === 'cloudflare-module') {
       return
     }
 

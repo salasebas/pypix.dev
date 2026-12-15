@@ -1,7 +1,6 @@
 import * as v from 'valibot'
-import { createCanvas, type SKRSContext2D } from '@napi-rs/canvas'
 import { hash } from 'ohash'
-import { createError, getRouterParam, getQuery, setHeader } from 'h3'
+import { createError, getRouterParam, getQuery, setHeader, type H3Event } from 'h3'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { CACHE_MAX_AGE_ONE_HOUR, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
 import { fetchNpmPackage } from '#server/utils/npm'
@@ -43,13 +42,7 @@ const COLORS = {
 
 const BADGE_PADDING_X = 8
 const MIN_BADGE_TEXT_WIDTH = 40
-const FALLBACK_VALUE_EXTRA_PADDING_X = 8
 const SHIELDS_LABEL_PADDING_X = 5
-
-const BADGE_FONT_SHORTHAND = 'normal normal 400 11px Geist, system-ui, -apple-system, sans-serif'
-const SHIELDS_FONT_SHORTHAND = 'normal normal 400 11px Verdana, Geneva, DejaVu Sans, sans-serif'
-
-let cachedCanvasContext: SKRSContext2D | null | undefined
 
 const NARROW_CHARS = new Set([' ', '!', '"', "'", '(', ')', '*', ',', '-', '.', ':', ';', '|'])
 const MEDIUM_CHARS = new Set([
@@ -73,96 +66,34 @@ const MEDIUM_CHARS = new Set([
   '~',
 ])
 
-const FALLBACK_WIDTHS = {
-  default: {
-    narrow: 3,
-    medium: 5,
-    digit: 6,
-    uppercase: 7,
-    other: 6,
-  },
-  shieldsio: {
-    narrow: 3,
-    medium: 5,
-    digit: 6,
-    uppercase: 7,
-    other: 5.5,
-  },
-} as const
-
-function estimateTextWidth(text: string, fallbackFont: 'default' | 'shieldsio'): number {
-  // Heuristic coefficients tuned to keep fallback rendering close to canvas metrics.
-  const widths = FALLBACK_WIDTHS[fallbackFont]
+function estimateTextWidth(text: string, style: 'default' | 'shieldsio'): number {
   let totalWidth = 0
 
   for (const character of text) {
     if (NARROW_CHARS.has(character)) {
-      totalWidth += widths.narrow
+      totalWidth += 3
       continue
     }
 
     if (MEDIUM_CHARS.has(character)) {
-      totalWidth += widths.medium
+      totalWidth += 5
       continue
     }
 
     if (/\d/.test(character)) {
-      totalWidth += widths.digit
+      totalWidth += 6
       continue
     }
 
     if (/[A-Z]/.test(character)) {
-      totalWidth += widths.uppercase
+      totalWidth += 7
       continue
     }
 
-    totalWidth += widths.other
+    totalWidth += style === 'shieldsio' ? 5.5 : 6
   }
 
   return Math.max(1, Math.round(totalWidth))
-}
-
-function getCanvasContext(): SKRSContext2D | null {
-  if (cachedCanvasContext !== undefined) {
-    return cachedCanvasContext
-  }
-
-  try {
-    cachedCanvasContext = createCanvas(1, 1).getContext('2d')
-  } catch {
-    cachedCanvasContext = null
-  }
-
-  return cachedCanvasContext
-}
-
-function measureTextWidth(text: string, font: string): number | null {
-  const context = getCanvasContext()
-
-  if (context) {
-    context.font = font
-
-    const measuredWidth = context.measureText(text).width
-
-    if (Number.isFinite(measuredWidth) && measuredWidth > 0) {
-      return Math.ceil(measuredWidth)
-    }
-  }
-
-  return null
-}
-
-function measureDefaultTextWidth(text: string, fallbackExtraPadding = 0): number {
-  const measuredWidth = measureTextWidth(text, BADGE_FONT_SHORTHAND)
-
-  if (measuredWidth !== null) {
-    return Math.max(MIN_BADGE_TEXT_WIDTH, measuredWidth + BADGE_PADDING_X * 2)
-  }
-
-  return Math.max(
-    MIN_BADGE_TEXT_WIDTH,
-    estimateTextWidth(text, 'default') + BADGE_PADDING_X * 2 + fallbackExtraPadding,
-  )
 }
 
 function escapeXML(str: string): string {
@@ -190,16 +121,6 @@ function getContrastTextColor(bgHex: string): string {
   return luminance > 0.179 ? '#000000' : '#ffffff'
 }
 
-function measureShieldsTextLength(text: string): number {
-  const measuredWidth = measureTextWidth(text, SHIELDS_FONT_SHORTHAND)
-
-  if (measuredWidth !== null) {
-    return Math.max(1, measuredWidth)
-  }
-
-  return estimateTextWidth(text, 'shieldsio')
-}
-
 function renderDefaultBadgeSvg(params: {
   finalColor: string
   finalLabel: string
@@ -210,8 +131,12 @@ function renderDefaultBadgeSvg(params: {
 }): string {
   const { finalColor, finalLabel, finalLabelColor, finalValue, labelTextColor, valueTextColor } =
     params
-  const leftWidth = finalLabel.trim().length === 0 ? 0 : measureDefaultTextWidth(finalLabel)
-  const rightWidth = measureDefaultTextWidth(finalValue, FALLBACK_VALUE_EXTRA_PADDING_X)
+  const leftTextLength = finalLabel.trim() ? estimateTextWidth(finalLabel, 'default') : 0
+  const rightTextLength = estimateTextWidth(finalValue, 'default')
+  const leftWidth = leftTextLength
+    ? Math.max(MIN_BADGE_TEXT_WIDTH, leftTextLength + BADGE_PADDING_X * 2)
+    : 0
+  const rightWidth = Math.max(MIN_BADGE_TEXT_WIDTH, rightTextLength + BADGE_PADDING_X * 2)
   const totalWidth = leftWidth + rightWidth
   const height = 20
   const escapedLabel = escapeXML(finalLabel)
@@ -227,8 +152,8 @@ function renderDefaultBadgeSvg(params: {
     <rect x="${leftWidth}" width="${rightWidth}" height="${height}" fill="${finalColor}"/>
   </g>
   <g text-anchor="middle" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="11">
-    <text x="${leftWidth / 2}" y="14" fill="${labelTextColor}">${escapedLabel}</text>
-    <text x="${leftWidth + rightWidth / 2}" y="14" fill="${valueTextColor}">${escapedValue}</text>
+    <text x="${leftWidth / 2}" y="14" textLength="${leftTextLength}" lengthAdjust="spacingAndGlyphs" fill="${labelTextColor}">${escapedLabel}</text>
+    <text x="${leftWidth + rightWidth / 2}" y="14" textLength="${rightTextLength}" lengthAdjust="spacingAndGlyphs" fill="${valueTextColor}">${escapedValue}</text>
   </g>
 </svg>
   `.trim()
@@ -246,8 +171,8 @@ function renderShieldsBadgeSvg(params: {
     params
   const hasLabel = finalLabel.trim().length > 0
 
-  const leftTextLength = hasLabel ? measureShieldsTextLength(finalLabel) : 0
-  const rightTextLength = measureShieldsTextLength(finalValue)
+  const leftTextLength = hasLabel ? estimateTextWidth(finalLabel, 'shieldsio') : 0
+  const rightTextLength = estimateTextWidth(finalValue, 'shieldsio')
   const leftWidth = hasLabel ? leftTextLength + SHIELDS_LABEL_PADDING_X * 2 : 0
   const rightWidth = rightTextLength + SHIELDS_LABEL_PADDING_X * 2
   const totalWidth = leftWidth + rightWidth
@@ -506,11 +431,25 @@ const badgeStrategies = {
 }
 
 const BadgeTypeSchema = v.picklist(Object.keys(badgeStrategies) as [string, ...string[]])
-const BadgeStyleSchema = v.picklist(['default', 'shieldsio'])
+const BadgeStyleSchema = v.fallback(v.picklist(['default', 'shieldsio']), 'default')
+
+function getBadgeQuery(event: H3Event) {
+  const query = getQuery(event)
+  const result = v.safeParse(QUERY_SCHEMA, query)
+  const options = result.success ? result.output : {}
+  return {
+    style: v.parse(BadgeStyleSchema, query.style),
+    showName: !options.label && options.name === 'true',
+    label: options.label || undefined,
+    value: options.value || undefined,
+    color: options.color,
+    labelColor: options.labelColor,
+  }
+}
 
 export default defineCachedEventHandler(
   async event => {
-    const query = getQuery(event)
+    const query = getBadgeQuery(event)
     const typeParam = getRouterParam(event, 'type')
     const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
 
@@ -527,15 +466,6 @@ export default defineCachedEventHandler(
         version: rawVersion,
       })
 
-      const queryParams = v.safeParse(QUERY_SCHEMA, query)
-      const userColor = queryParams.success ? queryParams.output.color : undefined
-      const labelColor = queryParams.success ? queryParams.output.labelColor : undefined
-      const showName = queryParams.success && queryParams.output.name === 'true'
-      const userLabel = queryParams.success ? queryParams.output.label : undefined
-      const userValue = queryParams.success ? queryParams.output.value : undefined
-      const badgeStyleResult = v.safeParse(BadgeStyleSchema, query.style)
-      const badgeStyle = badgeStyleResult.success ? badgeStyleResult.output : 'default'
-
       const badgeTypeResult = v.safeParse(BadgeTypeSchema, typeParam)
       const strategyKey = badgeTypeResult.success ? badgeTypeResult.output : 'version'
       const strategy = badgeStrategies[strategyKey as keyof typeof badgeStrategies]
@@ -545,20 +475,20 @@ export default defineCachedEventHandler(
       const pkgData = await fetchNpmPackage(packageName)
       const strategyResult = await strategy(pkgData, requestedVersion)
 
-      const finalLabel = userLabel ? userLabel : showName ? packageName : strategyResult.label
-      const finalValue = userValue ? userValue : strategyResult.value
+      const finalLabel = query.label ?? (query.showName ? packageName : strategyResult.label)
+      const finalValue = query.value ?? strategyResult.value
 
-      const rawColor = userColor ?? strategyResult.color
+      const rawColor = query.color ?? strategyResult.color
       const finalColor = rawColor?.startsWith('#') ? rawColor : `#${rawColor}`
 
-      const defaultLabelColor = badgeStyle === 'shieldsio' ? '#555' : '#0a0a0a'
-      const rawLabelColor = labelColor ?? defaultLabelColor
+      const defaultLabelColor = query.style === 'shieldsio' ? '#555' : '#0a0a0a'
+      const rawLabelColor = query.labelColor ?? defaultLabelColor
       const finalLabelColor = rawLabelColor.startsWith('#') ? rawLabelColor : `#${rawLabelColor}`
 
       const labelTextColor = getContrastTextColor(finalLabelColor)
       const valueTextColor = getContrastTextColor(finalColor)
 
-      const renderFn = badgeStyle === 'shieldsio' ? renderShieldsBadgeSvg : renderDefaultBadgeSvg
+      const renderFn = query.style === 'shieldsio' ? renderShieldsBadgeSvg : renderDefaultBadgeSvg
       const svg = renderFn({
         finalColor,
         finalLabel,
@@ -589,8 +519,8 @@ export default defineCachedEventHandler(
     getKey: event => {
       const type = getRouterParam(event, 'type') ?? 'version'
       const pkg = getRouterParam(event, 'pkg') ?? ''
-      const query = getQuery(event)
-      return `badge:${type}:${pkg}:${hash(query)}`
+      const query = getBadgeQuery(event)
+      return hash(['badge', type, pkg, query])
     },
   },
 )

@@ -1,6 +1,13 @@
 import { join } from 'node:path'
 import Markdown from 'unplugin-vue-markdown/vite'
-import { addTemplate, addVitePlugin, defineNuxtModule, useNuxt, createResolver } from 'nuxt/kit'
+import {
+  addTemplate,
+  addVitePlugin,
+  defineNuxtModule,
+  useNuxt,
+  createResolver,
+  extendRouteRules,
+} from 'nuxt/kit'
 import shiki from '@shikijs/markdown-exit'
 import MarkdownItAnchor from 'markdown-it-anchor'
 import { defu } from 'defu'
@@ -15,9 +22,11 @@ import {
 } from '../shared/schemas/blog'
 import { isProduction } from '../config/env'
 import { BLUESKY_API } from '../shared/utils/constants'
-import { glob, mkdir, writeFile } from 'node:fs/promises'
+import { glob, mkdir, readdir, unlink, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import crypto from 'node:crypto'
+import sharp from 'sharp'
+import { isTest } from 'std-env'
 
 /**
  * Fetches Bluesky avatars for a set of authors at build time.
@@ -26,7 +35,7 @@ import crypto from 'node:crypto'
 async function fetchBlueskyAvatars(
   imagesDir: string,
   handles: string[],
-): Promise<Map<string, string>> {
+): Promise<Map<string, string> | undefined> {
   const avatarMap = new Map<string, string>()
   if (handles.length === 0) return avatarMap
 
@@ -42,7 +51,7 @@ async function fetchBlueskyAvatars(
 
     if (!response.ok) {
       console.warn(`[blog] Failed to fetch Bluesky profiles: ${response.status}`)
-      return avatarMap
+      return
     }
 
     const data = (await response.json()) as { profiles: Array<{ handle: string; avatar?: string }> }
@@ -52,20 +61,24 @@ async function fetchBlueskyAvatars(
         const hash = crypto.createHash('sha256').update(profile.avatar).digest('hex')
         const dest = join(imagesDir, `${hash}.png`)
 
+        let source: string | ArrayBuffer = dest
         if (!existsSync(dest)) {
           const res = await fetch(`${profile.avatar}@png`)
           if (!res.ok || !res.body) {
             console.warn(`[blog] Failed to fetch Bluesky avatar: ${profile.avatar}@png`)
             continue
           }
-          await writeFile(join(imagesDir, `${hash}.png`), res.body)
+          source = await res.arrayBuffer()
         }
 
+        const avatar = await sharp(source).resize(96, 96).png({ compressionLevel: 9 }).toBuffer()
+        await writeFile(dest, avatar)
         avatarMap.set(profile.handle, `/blog/avatar/${hash}.png`)
       }
     }
   } catch (error) {
     console.warn(`[blog] Failed to fetch Bluesky avatars:`, error)
+    return
   }
 
   return avatarMap
@@ -74,10 +87,10 @@ async function fetchBlueskyAvatars(
 /**
  * Resolves authors with their Bluesky avatars and profile URLs.
  */
-function resolveAuthors(authors: Author[], avatarMap: Map<string, string>): ResolvedAuthor[] {
+function resolveAuthors(authors: Author[], avatarMap?: Map<string, string>): ResolvedAuthor[] {
   return authors.map(author => ({
     ...author,
-    avatar: author.blueskyHandle ? (avatarMap.get(author.blueskyHandle) ?? null) : null,
+    avatar: author.blueskyHandle ? (avatarMap?.get(author.blueskyHandle) ?? null) : null,
     profileUrl: author.blueskyHandle ? `https://bsky.app/profile/${author.blueskyHandle}` : null,
   }))
 }
@@ -130,7 +143,16 @@ async function loadBlogPosts(
   // Batch-fetch all Bluesky avatars in a single request when avatar resolution is enabled.
   const avatarMap = resolveAvatars
     ? await fetchBlueskyAvatars(imagesDir, [...allHandles])
-    : new Map<string, string>()
+    : undefined
+
+  if (avatarMap) {
+    const current = new Set(avatarMap.values())
+    for (const file of await readdir(imagesDir)) {
+      if (/^[a-f0-9]{64}\.png$/.test(file) && !current.has(`/blog/avatar/${file}`)) {
+        await unlink(join(imagesDir, file))
+      }
+    }
+  }
 
   // Second pass: validate with raw schema, then enrich authors with avatars
   const posts: BlogPostFrontmatter[] = []
@@ -159,7 +181,17 @@ export default defineNuxtModule({
     const resolver = createResolver(import.meta.url)
     const blogDir = resolver.resolve('../app/pages/blog')
     const blogImagesDir = resolver.resolve('../public/blog/avatar')
-    const resolveAvatars = !nuxt.options._prepare
+    const resolveAvatars = !nuxt.options._prepare && !nuxt.options.test && !isTest
+
+    extendRouteRules('/blog/command-palette-fallback.png', {
+      redirect: '/blog/release/0.8/cmd-palette-search-fallback.png',
+    })
+    extendRouteRules('/blog/command-palette-versions.png', {
+      redirect: '/blog/release/0.8/cmd-palette-semver.png',
+    })
+    extendRouteRules('/blog/release/0.8/cmd-palette-demo-cover.png', {
+      redirect: '/blog/release/0.8/cmd-palette-demo-cover.webp',
+    })
 
     nuxt.options.extensions.push('.md')
     nuxt.options.vite.vue = defu(nuxt.options.vite.vue, {

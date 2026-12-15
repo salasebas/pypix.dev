@@ -5,8 +5,11 @@ import {
   buildPypiFileTree,
   extractPypiArchiveEntries,
   pickPypiInspectableFile,
-} from '#server/utils/pypi-files'
+  readPypiFile,
+} from '#shared/pypi/archive'
 import type { PypiProjectFile } from '#server/utils/pypi-package'
+
+const limits = { archive: 1024 * 1024, tar: 1024 * 1024, entries: 100 }
 
 function tarHeader(name: string, size: number, type = '0'): Buffer {
   const header = Buffer.alloc(512)
@@ -101,9 +104,15 @@ describe('pypi-files utils', () => {
     const archive = readFileSync(
       new URL('../../../fixtures/pypi/unsupported-sibling.zip', import.meta.url),
     )
-    const entries = await extractPypiArchiveEntries(archive, 'demo.whl')
+    const entries = await extractPypiArchiveEntries(
+      new Response(Uint8Array.from(archive)),
+      'demo.whl',
+      limits,
+    )
     expect(buildPypiFileTree(entries).map(file => file.name)).toEqual(['demo.py', 'other.py'])
-    expect(entries[0]?.read().toString()).toBe('print(1)\n'.repeat(100))
+    expect(new TextDecoder().decode(await readPypiFile(entries, 'demo.py'))).toBe(
+      'print(1)\n'.repeat(100),
+    )
   })
 
   it('extracts text files from a PyPI sdist tarball', async () => {
@@ -112,12 +121,62 @@ describe('pypi-files utils', () => {
       'demo-1.0.0/src/demo/__init__.py': 'name = "demo"\n',
     })
 
-    const entries = await extractPypiArchiveEntries(archive, 'demo-1.0.0.tar.gz')
+    const entries = await extractPypiArchiveEntries(
+      new Response(Uint8Array.from(archive)),
+      'demo-1.0.0.tar.gz',
+      limits,
+    )
 
     expect(entries.map(entry => entry.path)).toEqual([
       'demo-1.0.0/README.md',
       'demo-1.0.0/src/demo/__init__.py',
     ])
-    expect(entries[1]?.read().toString('utf8')).toBe('name = "demo"\n')
+    expect(new TextDecoder().decode(await readPypiFile(entries, 'src/demo/__init__.py'))).toBe(
+      'name = "demo"\n',
+    )
+  })
+
+  it('cancels an oversized download even without a Content-Length header', async () => {
+    let cancelled = false
+    const response = new Response(
+      new ReadableStream({
+        pull(controller) {
+          controller.enqueue(new Uint8Array(5))
+        },
+        cancel() {
+          cancelled = true
+        },
+      }),
+    )
+    await expect(
+      extractPypiArchiveEntries(response, 'demo.whl', { ...limits, archive: 9 }),
+    ).rejects.toMatchObject({ statusCode: 413 })
+    expect(cancelled).toBe(true)
+  })
+
+  it('rejects a small gzip stream expanding beyond the TAR limit', async () => {
+    const archive = makeTarGz({ 'demo/README': 'x'.repeat(10000) })
+    await expect(
+      extractPypiArchiveEntries(new Response(Uint8Array.from(archive)), 'demo.tar.gz', {
+        ...limits,
+        tar: 4096,
+      }),
+    ).rejects.toMatchObject({ statusCode: 413 })
+  })
+
+  it('keeps a single root-level file accessible and enforces the 500 KiB file limit', async () => {
+    const archive = makeTarGz({ 'demo.py': 'x'.repeat(500 * 1024 + 1) })
+    const entries = await extractPypiArchiveEntries(
+      new Response(Uint8Array.from(archive)),
+      'demo.tar.gz',
+      limits,
+    )
+    expect(buildPypiFileTree(entries)[0]?.path).toBe('demo.py')
+    await expect(readPypiFile(entries, 'demo.py')).rejects.toMatchObject({ statusCode: 413 })
+  })
+
+  it('does not select a yanked distribution for browsing', () => {
+    const file = { filename: 'demo.zip', url: 'https://example.test/demo.zip', yanked: true }
+    expect(pickPypiInspectableFile([file])).toBeUndefined()
   })
 })

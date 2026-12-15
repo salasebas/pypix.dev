@@ -16,7 +16,8 @@ export default defineNuxtPlugin({
   setup(nuxtApp) {
     // Only run on the server during SSR
     if (import.meta.client) return
-    if (import.meta.dev) return
+    if (import.meta.dev || import.meta.prerender || nuxtApp.ssrContext?.event.context.cloudflare)
+      return
 
     nuxtApp.hooks.hook('app:rendered', () => {
       const ssrContext = nuxtApp.ssrContext

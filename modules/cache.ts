@@ -13,7 +13,7 @@ export default defineNuxtModule({
     name: 'vercel-cache',
   },
   setup(_, nuxt) {
-    if (provider !== 'vercel') {
+    if (provider !== 'vercel' || process.env.NITRO_PRESET === 'cloudflare-module') {
       return
     }
 

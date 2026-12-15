@@ -70,6 +70,14 @@ test.describe('badge API', () => {
     })
   }
 
+  test('keeps badges distinct when names differ only by punctuation', async ({ request }) => {
+    for (const name of ['is-number', 'isnumber']) {
+      const response = await request.get(`/api/registry/badge/version/${name}?name=true`)
+      expect(response.status()).toBe(200)
+      expect(await response.text()).toContain(name)
+    }
+  })
+
   test.describe('specific scenarios', () => {
     test('downloads-year handles large numbers', async ({ page, baseURL }) => {
       const url = toLocalUrl(baseURL, '/api/registry/badge/downloads-year/vue')

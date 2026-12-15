@@ -37,6 +37,13 @@ const pages = [
 const cacheControl = 's-maxage=3600, stale-while-revalidate=36000'
 
 export default defineEventHandler(async event => {
+  if (event.context.cloudflare) {
+    const { pathname, search } = getRequestURL(event)
+    if (/^\/[^/\\].*\/$/.test(pathname)) {
+      return sendRedirect(event, pathname.replace(/\/+$/, '') + search, 308)
+    }
+  }
+
   const routeRules = getRouteRules(event)
   if (Object.keys(routeRules).length > 1) {
     return

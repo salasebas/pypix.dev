@@ -1,32 +1,25 @@
-import type { NodeSavedSession, NodeSavedSessionStore } from '@atproto/oauth-client-node'
-import { OAUTH_CACHE_STORAGE_BASE } from '#server/utils/atproto/storage'
+import type { Session, SessionStore } from '@atproto/oauth-client'
+import { restoreOAuthData, serializeOAuthData } from './dpop'
 
-// Refresh tokens from a confidential client should last for 180 days, each new refresh of access token resets
-// the expiration with the new refresh token. Shorting to 179 days to keep it a bit simpler since we rely on redis to clear sessions
-// Note: This expiration only lasts this long in production. Local dev is 2 weeks
-const SESSION_EXPIRATION = CACHE_MAX_AGE_ONE_DAY * 179
+type SavedSession = ReturnType<typeof serializeOAuthData<Session>>
 
-export class OAuthSessionStore implements NodeSavedSessionStore {
-  private readonly cache: CacheAdapter
+export class OAuthSessionStore implements SessionStore {
+  constructor(private readonly storage: CacheAdapter) {}
 
-  constructor() {
-    this.cache = getCacheAdapter(OAUTH_CACHE_STORAGE_BASE)
+  async get(did: string) {
+    const session = await this.storage.get<SavedSession>(`sessions:${did}`)
+    return session && restoreOAuthData(session)
   }
 
-  private createStorageKey(did: string) {
-    return `sessions:${did}`
+  async set(did: string, value: Session) {
+    await this.storage.set(
+      `sessions:${did}`,
+      serializeOAuthData(value),
+      CACHE_MAX_AGE_ONE_DAY * 179,
+    )
   }
 
-  async get(key: string): Promise<NodeSavedSession | undefined> {
-    let session = await this.cache.get<NodeSavedSession>(this.createStorageKey(key))
-    return session ?? undefined
-  }
-
-  async set(key: string, val: NodeSavedSession) {
-    await this.cache.set<NodeSavedSession>(this.createStorageKey(key), val, SESSION_EXPIRATION)
-  }
-
-  async del(key: string) {
-    await this.cache.delete(this.createStorageKey(key))
+  async del(did: string) {
+    await this.storage.delete(`sessions:${did}`)
   }
 }

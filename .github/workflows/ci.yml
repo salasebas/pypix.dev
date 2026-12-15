@@ -72,7 +72,14 @@ jobs:
           node-version-file: .node-version
           cache: true
 
+      - name: Start isolated Redis for the OAuth lease test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server
+          redis-server --port 0 --unixsocket "$RUNNER_TEMP/redis.sock" --save "" --daemonize yes
       - name: 🧪 Unit tests
+        env:
+          TEST_REDIS_SOCKET: ${{ runner.temp }}/redis.sock
         run: vp test --project unit --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml
 
       - name: ⬆︎ Upload test results to Codecov
@@ -80,6 +87,11 @@ jobs:
         uses: codecov/test-results-action@0fa95f0e1eeaafde2c782583b36b28ad0d8c77d3 # v1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Upload unit test coverage to Codecov
+        uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   test:
     name: 🧪 Component tests

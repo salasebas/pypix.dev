@@ -1,5 +1,8 @@
+import type { H3Event } from 'h3'
 import type { SlimPackument, SlimPackumentVersion } from '#shared/types/npm-registry'
 import { CACHE_MAX_AGE_ONE_DAY, PYPI_JSON_API } from '#shared/utils/constants'
+
+import { normalizePypiName, RECENT_VERSIONS_COUNT } from '#shared/utils/pypi'
 
 export interface PypiProjectFile {
   filename?: string
@@ -46,19 +49,15 @@ export interface FetchPypiProjectOptions {
   signal?: AbortSignal
 }
 
-export function getPypiProjectCacheKey(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/[-_.]+/g, '-')
-}
+export { normalizePypiName as getPypiProjectCacheKey }
 
-function getUploadTime(file: PypiProjectFile | undefined): string | undefined {
-  return file?.upload_time_iso_8601 ?? file?.upload_time
-}
-
-function getReleasePublishedAt(files: PypiProjectFile[] | undefined): string | undefined {
-  return files?.map(getUploadTime).filter(Boolean).sort().at(-1)
+function getReleasePublishedAt(files: PypiProjectFile[]): string {
+  let latest = ''
+  for (const file of files) {
+    const uploaded = file.upload_time_iso_8601 ?? file.upload_time
+    if (uploaded && uploaded > latest) latest = uploaded
+  }
+  return latest
 }
 
 export function getReleaseYankedReason(files: PypiProjectFile[] | undefined): string | undefined {
@@ -118,31 +117,33 @@ function createPerson(
 export function transformPypiProject(
   project: PypiProjectJson,
   requestedVersion?: string | null,
+  history: 'recent' | 'all' = 'recent',
 ): SlimPackument {
   const info = project.info
   const releases = project.releases ?? {}
   const latestVersion = info.version
-  const selectedVersion = requestedVersion || latestVersion
-  const releaseEntries = Object.entries(releases)
-  const releaseTimes = new Map(
-    releaseEntries.map(([version, files]) => [version, getReleasePublishedAt(files)] as const),
-  )
-  const sortedVersions = releaseEntries
+  const selectedVersion =
+    requestedVersion && requestedVersion !== 'latest' ? requestedVersion : latestVersion
+  const sortedReleases = Object.entries(releases)
     .filter(([, files]) => files.length > 0)
-    .sort((a, b) => (releaseTimes.get(b[0]) ?? '').localeCompare(releaseTimes.get(a[0]) ?? ''))
-    .map(([version]) => version)
+    .map(([version, files]) => ({ version, publishedAt: getReleasePublishedAt(files) }))
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 
   const time: SlimPackument['time'] = {}
-  for (const version of sortedVersions) {
-    const publishedAt = releaseTimes.get(version)
-    if (publishedAt) time[version] = publishedAt
-  }
-  const publishedTimes = Object.values(time).sort()
-  if (publishedTimes[0]) time.created = publishedTimes[0]
-  if (publishedTimes.at(-1)) time.modified = publishedTimes.at(-1)
-
   const versions: SlimPackument['versions'] = {}
-  for (const version of sortedVersions) {
+  for (const [index, { version, publishedAt }] of sortedReleases.entries()) {
+    if (publishedAt) {
+      time.modified ??= publishedAt
+      time.created = publishedAt
+    }
+    if (
+      history === 'recent' &&
+      index >= RECENT_VERSIONS_COUNT &&
+      version !== latestVersion &&
+      version !== selectedVersion
+    )
+      continue
+    if (publishedAt) time[version] = publishedAt
     const deprecated = getReleaseYankedReason(releases[version])
     versions[version] = {
       version,
@@ -153,7 +154,9 @@ export function transformPypiProject(
     }
   }
 
-  const selectedFiles = releases[selectedVersion]
+  const selectedFiles = Object.hasOwn(releases, selectedVersion)
+    ? releases[selectedVersion]
+    : undefined
   const selectedFile = pickDistributionFile(selectedFiles)
   const repositoryUrl = normalizeRepositoryUrl(
     getProjectUrl(info.project_urls, ['Repository', 'Source', 'Source Code', 'Code']),
@@ -211,9 +214,13 @@ export function transformPypiProject(
   }
 }
 
-const fetchCachedPypiProject = defineCachedFunction(
-  async (name: string, options: FetchPypiProjectOptions = {}): Promise<PypiProjectJson> => {
-    const normalizedName = getPypiProjectCacheKey(name)
+export const fetchPypiProject = defineCachedFunction(
+  async (
+    _event: H3Event,
+    name: string,
+    options: FetchPypiProjectOptions = {},
+  ): Promise<PypiProjectJson> => {
+    const normalizedName = normalizePypiName(name)
     return await $fetch<PypiProjectJson>(
       `${PYPI_JSON_API}/${encodeURIComponent(normalizedName)}/json`,
       {
@@ -227,19 +234,9 @@ const fetchCachedPypiProject = defineCachedFunction(
   },
   {
     maxAge: CACHE_MAX_AGE_ONE_DAY,
-    swr: true,
+    swr: false,
     name: 'pypi-package',
-    getKey: getPypiProjectCacheKey,
+    getKey: (_event: H3Event, name: string, _options?: FetchPypiProjectOptions) =>
+      normalizePypiName(name),
   },
 )
-
-export async function fetchPypiProject(
-  name: string,
-  options: FetchPypiProjectOptions = {},
-): Promise<PypiProjectJson> {
-  const fetchProject = fetchCachedPypiProject as (
-    name: string,
-    options?: FetchPypiProjectOptions,
-  ) => Promise<PypiProjectJson>
-  return await fetchProject(name, options)
-}

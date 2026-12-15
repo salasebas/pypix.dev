@@ -11,7 +11,7 @@ import {
   getVersionGroupKey,
   getVersionGroupLabel,
 } from '~/utils/versions'
-import { fetchAllPackageVersions } from '~/utils/npm/api'
+import { normalizePypiName } from '#shared/utils/pypi'
 
 definePageMeta({
   name: 'package-versions',
@@ -33,19 +33,17 @@ const packageName = computed(() => {
 })
 const orgName = computed(() => route.params.org?.replace('@', '') ?? null)
 
-// ─── Phase 1: lightweight fetch (page load) ───────────────────────────────────
-// Fetches only version strings, dist-tags, and publish times — no deprecated/provenance metadata.
-// Enough to render the "Current Tags" section and all group headers immediately.
-
+const projectName = computed(() => normalizePypiName(packageName.value))
 const { data: versionSummary } = useLazyAsyncData(
-  () => `package-version-summary:${packageName.value}`,
-  async () => {
+  () => `package-version-summary:${projectName.value}`,
+  async (_, { signal }) => {
     const data = await $fetch<SlimPackument>(
-      `/api/pypi/package/${encodeURIComponent(packageName.value)}`,
+      `/api/pypi/package/${encodeURIComponent(projectName.value)}`,
+      { query: { history: 'all' }, signal },
     )
     return {
       distTags: data['dist-tags'],
-      versions: Object.keys(data.versions),
+      versions: data.versions,
       time: data.time,
     }
   },
@@ -53,7 +51,7 @@ const { data: versionSummary } = useLazyAsyncData(
 )
 
 const distTags = computed(() => versionSummary.value?.distTags ?? {})
-const versionStrings = computed(() => versionSummary.value?.versions ?? [])
+const versionStrings = computed(() => Object.keys(versionSummary.value?.versions ?? {}))
 const versionTimes = computed(() => versionSummary.value?.time ?? {})
 
 const packageVersions = computed<NpmWebsiteVersionDownload[]>(() => [])
@@ -97,19 +95,7 @@ function getDownloadsAriaLabel(downloads: number): string {
   return `${numberFormatter.value.format(downloads)} ${t('package.downloads.title')}`
 }
 
-// ─── Phase 2: full metadata (fired automatically after phase 1 completes) ────
-// Fetches deprecated status, provenance, and exact times needed for version rows.
-
-const fullVersionMap = shallowRef<Map<
-  string,
-  { time?: string; deprecated?: string; hasProvenance: boolean }
-> | null>(null)
-
-async function ensureFullDataLoaded() {
-  if (fullVersionMap.value) return
-  const versions = await fetchAllPackageVersions(packageName.value)
-  fullVersionMap.value = new Map(versions.map(v => [v.version, v]))
-}
+const fullVersionMap = computed(() => new Map(Object.entries(versionSummary.value?.versions ?? {})))
 
 // ─── Derived data ─────────────────────────────────────────────────────────────
 
@@ -151,10 +137,9 @@ const versionGroups = computed(() => {
 })
 
 const deprecatedGroupKeys = computed(() => {
-  if (!fullVersionMap.value) return new Set<string>()
   const result = new Set<string>()
   for (const group of versionGroups.value) {
-    if (group.versions.every(v => !!fullVersionMap.value!.get(v)?.deprecated))
+    if (group.versions.every(v => !!fullVersionMap.value.get(v)?.deprecated))
       result.add(group.groupKey)
   }
   return result
@@ -167,16 +152,6 @@ function toggleGroup(groupKey: string) {
     expandedGroups.value.add(groupKey)
   }
 }
-
-watch(
-  versionSummary,
-  async summary => {
-    if (summary) {
-      await ensureFullDataLoaded()
-    }
-  },
-  { immediate: true },
-)
 
 // ─── Version filter ───────────────────────────────────────────────────────────
 

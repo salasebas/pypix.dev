@@ -1,20 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { SlimPackument } from '#shared/types/npm-registry'
-import type * as NpmApi from '~/utils/npm/api'
+import { getQuery } from 'h3'
 import VersionsPage from '~/pages/package/[[org]]/[name]/versions.vue'
-
-// ── Mocks ─────────────────────────────────────────────────────────────────────
-
-// Phase 2: full metadata (fired automatically after phase 1 completes)
-const mockFetchAllPackageVersions = vi.fn()
-vi.mock('~/utils/npm/api', async importOriginal => {
-  const actual = await importOriginal<typeof NpmApi>()
-  return {
-    ...actual,
-    fetchAllPackageVersions: (...args: unknown[]) => mockFetchAllPackageVersions(...args),
-  }
-})
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -53,6 +41,7 @@ function makeVersionData(
  * Next response to return from the PyPI package endpoint mock.
  * Set this before mounting the page.
  */
+const requestedHistory = vi.fn()
 let nextFetchResponse: ReturnType<typeof makeVersionData> | null = null
 
 async function mountPage(route = '/package/test-package/versions') {
@@ -64,12 +53,11 @@ async function mountPage(route = '/package/test-package/versions') {
 describe('package versions page', () => {
   beforeEach(() => {
     nextFetchResponse = null
-    mockFetchAllPackageVersions.mockReset()
-    mockFetchAllPackageVersions.mockResolvedValue([])
-    registerEndpoint(
-      '/api/pypi/package/test-package',
-      () => nextFetchResponse ?? makeVersionData([], {}),
-    )
+    requestedHistory.mockClear()
+    registerEndpoint('/api/pypi/package/test-package', event => {
+      requestedHistory(getQuery(event).history)
+      return nextFetchResponse ?? makeVersionData([], {})
+    })
     clearNuxtData()
   })
 
@@ -137,10 +125,6 @@ describe('package versions page', () => {
   describe('group expand / collapse', () => {
     it('expands a group and shows version rows on click', async () => {
       nextFetchResponse = makeVersionData(['1.1.0', '1.0.0'], { latest: '1.1.0' })
-      mockFetchAllPackageVersions.mockResolvedValue([
-        { version: '1.1.0', time: '2024-01-15T00:00:00.000Z', hasProvenance: false },
-        { version: '1.0.0', time: '2024-01-10T00:00:00.000Z', hasProvenance: false },
-      ])
       const component = await mountPage()
       await vi.waitFor(() => expect(component.text()).toContain('1.x'))
 
@@ -152,16 +136,14 @@ describe('package versions page', () => {
       })
     })
 
-    it('fetches full metadata automatically after phase 1 completes, exactly once', async () => {
+    it('fetches the full history exactly once, including yanked release metadata', async () => {
       nextFetchResponse = makeVersionData(['2.0.0', '1.0.0'], { latest: '2.0.0' })
-      mockFetchAllPackageVersions.mockResolvedValue([
-        { version: '2.0.0', time: '2024-01-15T00:00:00.000Z', hasProvenance: false },
-        { version: '1.0.0', time: '2024-01-10T00:00:00.000Z', hasProvenance: false },
-      ])
 
-      await mountPage()
+      nextFetchResponse.versions['2.0.0']!.deprecated = 'Broken wheel'
+      const component = await mountPage()
 
-      await vi.waitFor(() => expect(mockFetchAllPackageVersions).toHaveBeenCalledTimes(1))
+      await vi.waitFor(() => expect(component.find('[title="Broken wheel"]').exists()).toBe(true))
+      expect(requestedHistory.mock.calls).toEqual([['all']])
     })
   })
 

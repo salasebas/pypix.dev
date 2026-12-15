@@ -23,7 +23,17 @@ function isCacheEntryStale(entry: LocalCachedEntry): boolean {
  * Local implementation of a cache to be used during development
  */
 export class LocalCacheAdapter implements CacheAdapter {
-  private readonly storage = useStorage('atproto:generic')
+  private readonly storage
+
+  constructor(prefix = 'atproto:generic') {
+    this.storage = useStorage(prefix)
+  }
+
+  async take<T>(key: string): Promise<T | undefined> {
+    const value = await this.get<T>(key)
+    if (value !== undefined) await this.delete(key)
+    return value
+  }
 
   async get<T>(key: string): Promise<T | undefined> {
     const result = await this.storage.getItem<LocalCachedEntry<T>>(key)

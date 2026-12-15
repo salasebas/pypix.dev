@@ -56,3 +56,5 @@ storybook-static
 .vscode/mcp.json
 AGENTS.md
 upstream/
+.wrangler
+.dev.vars*

@@ -9,6 +9,7 @@
       </p>
     </template>
     <ColorSchemeImg
+      loading="lazy"
       width="320"
       class="mb-16 w-80 sm:w-140 max-w-full"
       dark-src="/extra/npmx-dark-press.png"
