@@ -84,7 +84,6 @@ describe('transformPypiProject', () => {
       name: 'better-auth',
       version: '0.0.1b11',
       description: 'API Reference for your Better Auth Instance',
-      readme: '# better-auth\n\nGenerated Python client.',
       dist: {
         tarball: 'https://files.pythonhosted.org/packages/better_auth-0.0.1b11.tar.gz',
         shasum: 'sdist-sha',
@@ -98,8 +97,10 @@ describe('transformPypiProject', () => {
       version: '0.0.1b11',
       hasProvenance: false,
       trustLevel: 'none',
-      license: 'MIT',
     })
+    expect(transformed.versions['0.0.1b11']).not.toHaveProperty('license')
+    expect(transformed.requestedVersion).not.toHaveProperty('license')
+    expect(transformed.requestedVersion).not.toHaveProperty('readme')
   })
 
   it('returns null requestedVersion when the requested PyPI release does not exist', () => {
@@ -136,7 +137,7 @@ describe('transformPypiProject', () => {
 
     expect(transformed.versions['1.0.0']?.deprecated).toBe('Bad wheel metadata')
     expect(transformed.requestedVersion?.deprecated).toBe('Bad wheel metadata')
-    expect(transformed.securityVersions?.[0]?.deprecated).toBe('Bad wheel metadata')
+    expect(transformed.securityVersions).toBeUndefined()
   })
 })
 

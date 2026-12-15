@@ -46,12 +46,11 @@ export default defineNuxtModule({
           ...nitroConfig.storage[FETCH_CACHE_STORAGE_BASE],
           driver: 'vercel-runtime-cache',
         }
+      }
 
-        // Payload cache storage (for runtime payload caching)
-        nitroConfig.storage[PAYLOAD_CACHE_STORAGE_KEY] = {
-          ...nitroConfig.storage[PAYLOAD_CACHE_STORAGE_KEY],
-          driver: 'vercel-runtime-cache',
-        }
+      nitroConfig.storage[PAYLOAD_CACHE_STORAGE_KEY] = {
+        driver: 'vercel-runtime-cache',
+        ttl: 86400,
       }
 
       nitroConfig.storage.atproto =

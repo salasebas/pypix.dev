@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import {
@@ -96,6 +97,15 @@ describe('pypi-files utils', () => {
     ])
   })
 
+  it('lists a wheel and reads one file even if a sibling uses unsupported compression', async () => {
+    const archive = readFileSync(
+      new URL('../../../fixtures/pypi/unsupported-sibling.zip', import.meta.url),
+    )
+    const entries = await extractPypiArchiveEntries(archive, 'demo.whl')
+    expect(buildPypiFileTree(entries).map(file => file.name)).toEqual(['demo.py', 'other.py'])
+    expect(entries[0]?.read().toString()).toBe('print(1)\n'.repeat(100))
+  })
+
   it('extracts text files from a PyPI sdist tarball', async () => {
     const archive = makeTarGz({
       'demo-1.0.0/README.md': '# demo\n',
@@ -108,6 +118,6 @@ describe('pypi-files utils', () => {
       'demo-1.0.0/README.md',
       'demo-1.0.0/src/demo/__init__.py',
     ])
-    expect(entries[1]?.content?.toString('utf8')).toBe('name = "demo"\n')
+    expect(entries[1]?.read().toString('utf8')).toBe('name = "demo"\n')
   })
 })

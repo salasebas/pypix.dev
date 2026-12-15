@@ -6,8 +6,6 @@ import { BACKGROUND_THEMES } from '#shared/utils/constants'
 
 type BackgroundThemeId = keyof typeof BACKGROUND_THEMES
 
-/** Available search providers */
-export type SearchProvider = 'npm' | 'algolia'
 export type PythonInstaller = 'pip' | 'uv' | 'poetry' | 'pipenv' | 'conda'
 export type PythonVersionStyle = 'unpinned' | 'exact'
 export type PypiFilePreference = 'all' | 'wheels' | 'sdist'
@@ -30,8 +28,6 @@ export interface AppSettings {
   enableGraphPulseLooping: boolean
   /** User-selected locale */
   selectedLocale: LocaleObject['code'] | null
-  /** Search provider for package search */
-  searchProvider: SearchProvider
   /** Preferred Python installer for package install commands */
   pythonInstaller: PythonInstaller
   /** Whether install commands should pin the viewed version */
@@ -69,7 +65,6 @@ const DEFAULT_SETTINGS: AppSettings = {
   enableGraphPulseLooping: false,
   selectedLocale: null,
   preferredBackgroundTheme: null,
-  searchProvider: 'npm',
   pythonInstaller: 'uv',
   pythonVersionStyle: 'unpinned',
   pypiFilePreference: 'all',
@@ -188,32 +183,6 @@ export function useAccentColor() {
     accentColors,
     selectedAccentColor: computed(() => settings.value.accentColorId),
     setAccentColor,
-  }
-}
-
-/**
- * Composable for managing the search provider setting.
- */
-export function useSearchProvider() {
-  const { settings } = useSettings()
-
-  const searchProvider = computed({
-    get: () => settings.value.searchProvider,
-    set: (value: SearchProvider) => {
-      settings.value.searchProvider = value
-    },
-  })
-
-  const isAlgolia = computed(() => searchProvider.value === 'algolia')
-
-  function toggle() {
-    searchProvider.value = searchProvider.value === 'npm' ? 'algolia' : 'npm'
-  }
-
-  return {
-    searchProvider,
-    isAlgolia,
-    toggle,
   }
 }
 

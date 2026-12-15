@@ -53,21 +53,13 @@
     "found_packages_sorted": "Nenhum resultado encontrado | {count} melhor resultado ordenado | {count} melhores resultados ordenados",
     "updating": "(a atualizar...)",
     "no_results": "Nenhum pacote encontrado para \"{query}\"",
-    "rate_limited": "Limite de pedidos ao npm atingido, tenta novamente dentro de momentos",
     "title": "pesquisar",
     "title_search": "pesquisa: {search}",
     "title_packages": "pesquisa de pacotes",
     "meta_description": "Resultados da pesquisa para '{search}'",
     "meta_description_packages": "Pesquisa de pacotes npm",
     "start_typing": "Começa a escrever para pesquisar pacotes",
-    "algolia_disclaimer": "Pesquisa por Algolia",
     "exact_match": "exato",
-    "suggestion": {
-      "user": "utilizador",
-      "org": "organização",
-      "view_user_packages": "Ver pacotes deste utilizador",
-      "view_org_packages": "Ver pacotes desta organização"
-    },
     "instant_search": "Pesquisa instantânea",
     "instant_search_on": "ativada",
     "instant_search_off": "desativada",
@@ -216,13 +208,6 @@
       "search": "Pesquisa",
       "language": "Idioma",
       "keyboard_shortcuts": "Atalhos de teclado"
-    },
-    "data_source": {
-      "label": "Fonte de dados",
-      "description": "Escolhe onde o npmx obtém os dados de pesquisa. As páginas de pacotes individuais usam sempre o registo npm diretamente.",
-      "npm_description": "Pesquisa, organizações e utilizadores obtidos diretamente do registo npm oficial. Fidedigno, mas pode ser mais lento.",
-      "algolia": "Algolia",
-      "algolia_description": "Usa Algolia para pesquisas e páginas de organizações e utilizadores mais rápidas."
     },
     "instant_search": "Pesquisa instantânea",
     "instant_search_description": "Navega até à página de pesquisa e atualiza os resultados conforme escreves.",

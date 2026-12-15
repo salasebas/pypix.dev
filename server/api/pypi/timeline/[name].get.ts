@@ -22,13 +22,13 @@ export default defineCachedEventHandler(
     }
   },
   {
-    maxAge: CACHE_MAX_AGE_FIVE_MINUTES,
+    maxAge: CACHE_MAX_AGE_ONE_DAY,
     swr: true,
     getKey: event => {
       const query = getQuery(event)
       const offset = Math.max(0, Number(query.offset) || 0)
       const limit = Math.max(1, Math.min(100, Number(query.limit) || DEFAULT_LIMIT))
-      return `pypi-timeline:v1:${getRouterParam(event, 'name')}:${offset}:${limit}`
+      return `pypi-timeline:v2:${getRouterParam(event, 'name')}:${offset}:${limit}`
     },
   },
 )

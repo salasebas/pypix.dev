@@ -4,13 +4,16 @@ import type { PypiProjectFile } from '#server/utils/pypi-package'
 const ZIP_EOCD_SIGNATURE = 0x06054b50
 const ZIP_CENTRAL_DIRECTORY_SIGNATURE = 0x02014b50
 const ZIP_LOCAL_FILE_SIGNATURE = 0x04034b50
+const MAX_ARCHIVE_SIZE = 64 * 1024 * 1024
+const MAX_TAR_SIZE = 256 * 1024 * 1024
+const MAX_FILE_SIZE = 500 * 1024
 const TAR_BLOCK_SIZE = 512
 const NULL_BYTE = '\u0000'
 
 export interface PypiArchiveEntry {
   path: string
   size: number
-  content?: Buffer
+  read: () => Buffer
 }
 
 export type PypiFilePreference = 'all' | 'wheels' | 'sdist'
@@ -66,7 +69,7 @@ function isEmptyTarBlock(buffer: Buffer, offset: number): boolean {
 }
 
 function extractTarEntries(archive: Buffer): PypiArchiveEntry[] {
-  const buffer = gunzipSync(archive)
+  const buffer = gunzipSync(archive, { maxOutputLength: MAX_TAR_SIZE })
   const entries: PypiArchiveEntry[] = []
   let offset = 0
   let longName: string | null = null
@@ -86,7 +89,7 @@ function extractTarEntries(archive: Buffer): PypiArchiveEntry[] {
     } else {
       longName = null
       if ((typeflag === '0' || typeflag === '\0' || typeflag === '') && fullName) {
-        entries.push({ path: fullName.replace(/^\.\//, ''), size, content })
+        entries.push({ path: fullName.replace(/^\.\//, ''), size, read: () => content })
       }
     }
 
@@ -119,8 +122,12 @@ function extractZipEntry(
   const dataStart = localHeaderOffset + 30 + nameLength + extraLength
   const compressed = buffer.subarray(dataStart, dataStart + compressedSize)
 
-  if (method === 0) return compressed
-  if (method === 8) return inflateRawSync(compressed)
+  if (method === 0) {
+    if (compressed.length > MAX_FILE_SIZE)
+      throw createError({ statusCode: 413, message: 'File exceeds the 500 KiB browsing limit' })
+    return compressed
+  }
+  if (method === 8) return inflateRawSync(compressed, { maxOutputLength: MAX_FILE_SIZE })
   throw createError({ statusCode: 415, message: `Unsupported zip compression method: ${method}` })
 }
 
@@ -149,7 +156,7 @@ function extractZipEntries(buffer: Buffer): PypiArchiveEntry[] {
       entries.push({
         path: name.replace(/^\.\//, ''),
         size: uncompressedSize,
-        content: extractZipEntry(buffer, localHeaderOffset, compressedSize, method),
+        read: () => extractZipEntry(buffer, localHeaderOffset, compressedSize, method),
       })
     }
 
@@ -175,7 +182,7 @@ function getArchiveRoot(paths: string[]): string | null {
   return root && firstSegments.every(segment => segment === root) ? root : null
 }
 
-function stripArchiveRoot(entries: PypiArchiveEntry[]): PypiArchiveEntry[] {
+function stripArchiveRoot<T extends { path: string }>(entries: T[]): T[] {
   const root = getArchiveRoot(entries.map(entry => entry.path))
   if (!root) return entries
 
@@ -247,7 +254,14 @@ export async function fetchPypiArchiveEntries(
     throw createError({ statusCode: 404, message: 'No inspectable PyPI distribution found' })
   }
 
+  if (selectedFile.size && selectedFile.size > MAX_ARCHIVE_SIZE) {
+    throw createError({ statusCode: 413, message: 'Archive exceeds the 64 MiB browsing limit' })
+  }
+
   const archive = await $fetch<ArrayBuffer>(selectedFile.url, { responseType: 'arrayBuffer' })
+  if (archive.byteLength > MAX_ARCHIVE_SIZE) {
+    throw createError({ statusCode: 413, message: 'Archive exceeds the 64 MiB browsing limit' })
+  }
   return extractPypiArchiveEntries(Buffer.from(archive), selectedFile.filename)
 }
 
@@ -269,13 +283,16 @@ export async function getPypiPackageFileContent(
   version: string,
   filePath: string,
   filePreference: PypiFilePreference = 'all',
-): Promise<PypiArchiveEntry> {
+): Promise<Buffer> {
   const entries = stripArchiveRoot(
     await fetchPypiArchiveEntries(packageName, version, filePreference),
   )
   const entry = entries.find(item => item.path === filePath)
-  if (!entry?.content) {
+  if (!entry) {
     throw createError({ statusCode: 404, message: 'File not found' })
   }
-  return entry
+  if (entry.size > MAX_FILE_SIZE) {
+    throw createError({ statusCode: 413, message: 'File exceeds the 500 KiB browsing limit' })
+  }
+  return entry.read()
 }

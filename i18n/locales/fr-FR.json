@@ -50,21 +50,13 @@
     "found_packages_sorted": "Tri du top {count} résultat | Tri des top {count} résultats",
     "updating": "(mise à jour...)",
     "no_results": "Aucun paquet trouvé pour « {query} »",
-    "rate_limited": "Limite de requêtes npm atteinte, réessayez dans un instant",
     "title": "Recherche",
     "title_search": "recherche : {search}",
     "title_packages": "rechercher des paquets",
     "meta_description": "Résultats de recherche pour « {search} »",
     "meta_description_packages": "Rechercher des paquets npm",
     "start_typing": "Commencez à taper pour rechercher des paquets",
-    "algolia_disclaimer": "Propulsé par Algolia",
     "exact_match": "exact",
-    "suggestion": {
-      "user": "utilisateur",
-      "org": "organisation",
-      "view_user_packages": "Voir les paquets de cet utilisateur",
-      "view_org_packages": "Voir les paquets de cette organisation"
-    },
     "instant_search": "Recherche instantanée",
     "instant_search_on": "activée",
     "instant_search_off": "désactivée",
@@ -213,13 +205,6 @@
       "search": "Source de données",
       "language": "Langue",
       "keyboard_shortcuts": "Raccourcis clavier"
-    },
-    "data_source": {
-      "label": "Source de données",
-      "description": "Choisissez d'où npmx récupère ses données de recherche. Les pages des paquets utilisent toujours directement le registre npm.",
-      "npm_description": "Effectuer la recherche sur les paquets, organisations et utilisateurs directement sur le registre npm officiel. Fiable, mais peut être plus lent.",
-      "algolia": "Algolia",
-      "algolia_description": "Utiliser Algolia pour accélérer la recherche et les pages d'organisations et d'utilisateurs."
     },
     "instant_search": "Recherche instantanée",
     "instant_search_description": "Navigue vers la page de recherche et met à jour les résultats au fur et à mesure de la saisie.",

@@ -43,21 +43,13 @@
     "found_packages_sorted": "Nəticə tapılmadı | İlk {count} nəticə sıralanır | İlk {count} nəticə sıralanır",
     "updating": "(yenilənir...)",
     "no_results": "\"{query}\" üçün paket tapılmadı",
-    "rate_limited": "npm limit aşıldı, bir az sonra yenidən cəhd edin",
     "title": "axtarış",
     "title_search": "axtarış: {search}",
     "title_packages": "paket axtar",
     "meta_description": "'{search}' üçün axtarış nəticələri",
     "meta_description_packages": "npm paketlərini axtar",
     "start_typing": "Paketləri axtarmaq üçün yazmağa başlayın",
-    "algolia_disclaimer": "Algolia tərəfindən dəstəklənir",
     "exact_match": "dəqiq",
-    "suggestion": {
-      "user": "istifadəçi",
-      "org": "təşkilat",
-      "view_user_packages": "Bu istifadəçinin paketlərinə bax",
-      "view_org_packages": "Bu təşkilatın paketlərinə bax"
-    },
     "instant_search": "Ani axtarış",
     "instant_search_on": "açıq",
     "instant_search_off": "bağlı",
@@ -69,7 +61,6 @@
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -129,13 +120,6 @@
       "search": "Məlumat mənbəyi",
       "language": "Dil",
       "keyboard_shortcuts": "Klaviatura qısayolları"
-    },
-    "data_source": {
-      "label": "Məlumat mənbəyi",
-      "description": "npmx-in axtarış məlumatlarını haradan aldığını seçin. Fərdi paket səhifələri həmişə birbaşa npm reyestrindən istifadə edir.",
-      "npm_description": "Axtarış, təşkilat və istifadəçi siyahılarını birbaşa rəsmi npm reyestrindən alır. Etibarlıdır, lakin daha yavaş ola bilər.",
-      "algolia": "Algolia",
-      "algolia_description": "Daha sürətli axtarış, təşkilat və istifadəçi səhifələri üçün Algolia istifadə edir."
     },
     "instant_search": "Ani axtarış",
     "instant_search_description": "Axtarış səhifəsinə keçir və siz yazdıqca nəticələri yeniləyir.",

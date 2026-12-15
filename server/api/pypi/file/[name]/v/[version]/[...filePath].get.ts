@@ -1,7 +1,5 @@
 import type { ReadmeResponse } from '#shared/types/readme'
 
-const MAX_FILE_SIZE = 500 * 1024
-
 function isProbablyBinary(content: Buffer): boolean {
   const sample = content.subarray(0, Math.min(content.length, 1024))
   return sample.includes(0)
@@ -19,25 +17,18 @@ export default defineCachedEventHandler(
 
     try {
       const filePreference = getQuery(event).filePreference
-      const entry = await getPypiPackageFileContent(
+      const buffer = await getPypiPackageFileContent(
         packageName,
         version,
         filePath,
         filePreference === 'wheels' || filePreference === 'sdist' ? filePreference : 'all',
       )
 
-      if ((entry.content?.length ?? 0) > MAX_FILE_SIZE) {
-        throw createError({
-          statusCode: 413,
-          message: `File too large. Maximum size is ${MAX_FILE_SIZE / 1024}KB.`,
-        })
-      }
-
       const language = getLanguageFromPath(filePath)
-      const contentType = isProbablyBinary(entry.content!)
+      const contentType = isProbablyBinary(buffer)
         ? 'application/octet-stream'
         : 'text/plain; charset=utf-8'
-      const content = entry.content!.toString('utf8')
+      const content = contentType === 'application/octet-stream' ? '' : buffer.toString('utf8')
       const html =
         contentType === 'application/octet-stream' ? '' : await highlightCode(content, language)
 

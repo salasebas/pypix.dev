@@ -163,7 +163,7 @@
         "no_results": {
           "type": "string"
         },
-        "rate_limited": {
+        "catalog_error": {
           "type": "string"
         },
         "title": {
@@ -184,29 +184,8 @@
         "start_typing": {
           "type": "string"
         },
-        "algolia_disclaimer": {
-          "type": "string"
-        },
         "exact_match": {
           "type": "string"
-        },
-        "suggestion": {
-          "type": "object",
-          "properties": {
-            "user": {
-              "type": "string"
-            },
-            "org": {
-              "type": "string"
-            },
-            "view_user_packages": {
-              "type": "string"
-            },
-            "view_org_packages": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
         },
         "instant_search": {
           "type": "string"
@@ -659,33 +638,6 @@
               "type": "string"
             },
             "keyboard_shortcuts": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        },
-        "data_source": {
-          "type": "object",
-          "properties": {
-            "label": {
-              "type": "string"
-            },
-            "description": {
-              "type": "string"
-            },
-            "npm_description": {
-              "type": "string"
-            },
-            "pypi_search": {
-              "type": "string"
-            },
-            "algolia": {
-              "type": "string"
-            },
-            "algolia_search": {
-              "type": "string"
-            },
-            "algolia_description": {
               "type": "string"
             }
           },

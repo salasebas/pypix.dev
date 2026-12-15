@@ -42,27 +42,18 @@
     "found_packages_sorted": "Nincs találat | Felső {count} eredmény rendezése | Felső {count} eredmény rendezése",
     "updating": "(frissítés...)",
     "no_results": "Nincs találat a következőre: \"{query}\"",
-    "rate_limited": "npm sebességkorlát elérve, próbálkozz később",
     "title": "keresés",
     "title_search": "keresés: {search}",
     "title_packages": "csomagok keresése",
     "meta_description": "Keresési eredmények: '{search}'",
     "meta_description_packages": "npm csomagok keresése",
     "start_typing": "Kezdj el gépelni a kereséshez",
-    "algolia_disclaimer": "Az Algolia által működtetve",
-    "exact_match": "pontos",
-    "suggestion": {
-      "user": "felhasználó",
-      "org": "szervezet",
-      "view_user_packages": "E felhasználó csomagjainak megtekintése",
-      "view_org_packages": "E szervezet csomagjainak megtekintése"
-    }
+    "exact_match": "pontos"
   },
   "command_palette": {
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -101,13 +92,6 @@
       "search": "Adatforrás",
       "language": "Nyelv",
       "keyboard_shortcuts": "Billentyűzet parancsikonok"
-    },
-    "data_source": {
-      "label": "Adatforrás",
-      "description": "Válaszd ki, hogy az npmx honnan szerez keresési adatokat. Az egyes csomag oldalai mindig közvetlenül az npm regiszterből használnak adatokat.",
-      "npm_description": "Közvetlenül a hivatalos npm regiszterből szerez keresési, szervezeti és felhasználólista adatokat. Mérvadó, de lehet, hogy lassabb.",
-      "algolia": "Algolia",
-      "algolia_description": "Az Algolia-t használ a gyorsabb kereséshez, szervezeti és felhasználó oldalakhoz."
     },
     "relative_dates": "Relatív dátumok",
     "theme": "Téma",

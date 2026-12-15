@@ -1,159 +1,85 @@
-import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick, ref, watchEffect } from 'vue'
-import type { NpmSearchResponse } from '#shared/types/npm-registry'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
+import type { SearchRequest } from '~/workers/pypi-index'
 
-const searchNpm = vi.fn()
+const pending = new Map<string, (names: string[] | null) => void>()
 
-mockNuxtImport('useNpmSearch', () => {
-  return () => ({
-    search: searchNpm,
-    checkOrgExists: vi.fn(),
-    checkUserExists: vi.fn(),
-  })
-})
-
-mockNuxtImport('useAlgoliaSearch', () => {
-  return () => ({
-    search: vi.fn(),
-    searchWithSuggestions: vi.fn(),
-  })
-})
-
-function searchResponse(name: string): NpmSearchResponse {
-  return {
-    objects: [
-      {
-        package: {
-          name,
-          version: '1.0.0',
-          description: `${name} package`,
-          keywords: [],
-          date: '2026-05-06T00:00:00.000Z',
-          links: {},
-        },
-        searchScore: 1,
-      },
-    ],
-    total: 1,
-    time: '2026-05-06T00:00:00.000Z',
-    isStale: false,
+class SearchWorker extends EventTarget {
+  postMessage({ query, id }: SearchRequest) {
+    pending.set(query, names => {
+      this.dispatchEvent(
+        new MessageEvent('message', {
+          data: { id, result: names && { names, total: names.length } },
+        }),
+      )
+    })
   }
 }
 
 describe('useSearch', () => {
   beforeEach(() => {
-    searchNpm.mockReset()
+    vi.stubGlobal('Worker', SearchWorker)
+    pending.clear()
+  })
+
+  afterEach(() => {
     vi.unstubAllGlobals()
-    clearNuxtData()
   })
 
-  it('clears stale results as soon as the query changes', async () => {
-    const query = ref('requests')
-    const displayedNames = ref<string[]>([])
-
-    searchNpm.mockResolvedValueOnce(searchResponse('requests'))
-    searchNpm.mockResolvedValueOnce({
-      objects: [],
-      total: 0,
-      time: '2026-05-06T00:00:00.000Z',
-      isStale: false,
-    } satisfies NpmSearchResponse)
-
-    const WrapperComponent = defineComponent({
-      setup() {
-        const { data } = useSearch(query, ref('npm'))
-
-        watchEffect(() => {
-          displayedNames.value = data.value?.objects.map(result => result.package.name) ?? []
-        })
-
-        return () => h('div', displayedNames.value.join(','))
-      },
-    })
-
-    await mountSuspended(WrapperComponent)
+  it('can retry the same query after a failed catalog request', async () => {
+    const wrapper = await mountSuspended(
+      defineComponent({
+        setup() {
+          const { data, status, retry } = useSearch('requests')
+          return () =>
+            h('button', { onClick: retry }, data.value.objects[0]?.package.name ?? status.value)
+        },
+      }),
+    )
+    pending.get('requests')!(null)
     await flushPromises()
-
-    expect(displayedNames.value).toEqual(['requests'])
-
-    query.value = 'betriarst'
-    await nextTick()
-
-    expect(displayedNames.value).toEqual([])
+    expect(wrapper.text()).toBe('error')
+    await wrapper.trigger('click')
+    pending.get('requests')!(['requests'])
+    await flushPromises()
+    expect(wrapper.text()).toBe('requests')
   })
 
-  it('aborts the previous package search when a newer query starts', async () => {
-    const query = ref('')
-    const signals: AbortSignal[] = []
+  it('clears stale results and ignores late replies without fetching package metadata', async () => {
+    const query = ref('requests')
+    const offset = ref(0)
+    const wrapper = await mountSuspended(
+      defineComponent({
+        setup() {
+          const { data } = useSearch(query, 1, 'relevance-desc', offset)
+          return () => h('div', data.value.objects.map(result => result.package.name).join(','))
+        },
+      }),
+    )
+    const fetch = vi.fn()
+    vi.stubGlobal('$fetch', fetch)
+    pending.get('requests')!(['requests'])
+    await flushPromises()
+    expect(wrapper.text()).toBe('requests')
 
-    searchNpm.mockImplementation(async (q: string, _options: unknown, signal?: AbortSignal) => {
-      if (signal) {
-        signals.push(signal)
-      }
-
-      if (q === 'dj') {
-        return await new Promise<NpmSearchResponse>((_resolve, reject) => {
-          signal?.addEventListener(
-            'abort',
-            () => reject(new DOMException('Search aborted', 'AbortError')),
-            { once: true },
-          )
-        })
-      }
-
-      return searchResponse(q)
-    })
-
-    const displayedNames = ref<string[]>([])
-
-    const WrapperComponent = defineComponent({
-      setup() {
-        const { data } = useSearch(query, ref('npm'))
-
-        watchEffect(() => {
-          displayedNames.value = data.value?.objects.map(result => result.package.name) ?? []
-        })
-
-        return () => h('div', displayedNames.value.join(','))
-      },
-    })
-
-    await mountSuspended(WrapperComponent)
-
-    query.value = 'dj'
+    query.value = 'dja'
     await nextTick()
-    await vi.waitFor(() => expect(signals).toHaveLength(1))
-
+    expect(wrapper.text()).toBe('')
     query.value = 'django'
     await nextTick()
+    pending.get('django')!(['django'])
     await flushPromises()
-
-    expect(signals[0]?.aborted).toBe(true)
-    expect(displayedNames.value).toEqual(['django'])
-  })
-
-  it('does not check package availability while loading search suggestions', async () => {
-    const query = ref('django')
-    const fetchMock = vi.fn()
-    vi.stubGlobal('$fetch', fetchMock)
-
-    searchNpm.mockResolvedValue(searchResponse('django'))
-
-    const WrapperComponent = defineComponent({
-      setup() {
-        useSearch(query, ref('npm'), {}, { suggestions: true })
-        return () => h('div')
-      },
-    })
-
-    await mountSuspended(WrapperComponent)
+    pending.get('dja')!(['djangorestframework'])
     await flushPromises()
-
-    expect(fetchMock).not.toHaveBeenCalledWith(
-      '/api/pypi/package/django',
-      expect.objectContaining({ method: 'GET' }),
-    )
+    expect(wrapper.text()).toBe('django')
+    offset.value = 1
+    await nextTick()
+    expect(wrapper.text()).toBe('')
+    pending.get('django')!(['django-rest'])
+    await flushPromises()
+    expect(wrapper.text()).toBe('django-rest')
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

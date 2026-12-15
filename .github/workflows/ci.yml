@@ -32,7 +32,7 @@ jobs:
 
       - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
         with:
-          node-version: lts/*
+          node-version-file: .node-version
           run-install: false
 
       - name: 📦 Install dependencies (root only, no scripts)
@@ -52,7 +52,7 @@ jobs:
 
       - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
         with:
-          node-version: lts/*
+          node-version-file: .node-version
           cache: true
 
       - name: 💪 Type check
@@ -69,7 +69,7 @@ jobs:
 
       - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
         with:
-          node-version: lts/*
+          node-version-file: .node-version
           cache: true
 
       - name: 🧪 Unit tests
@@ -92,7 +92,7 @@ jobs:
 
       - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
         with:
-          node-version: lts/*
+          node-version-file: .node-version
           cache: true
 
       - name: 🌐 Install browser
@@ -102,14 +102,14 @@ jobs:
         run: vp test --project nuxt --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml
 
       - name: ⬆︎ Upload coverage reports to Codecov
-        uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6
+        uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
         with:
           report_type: test_results
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
       - name: ⬆︎ Upload coverage reports to Codecov
-        uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6
+        uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
@@ -125,11 +125,11 @@ jobs:
           persist-credentials: false
 
       - name: 👑 Fix Git ownership
-        run: git config --global --add safe.directory /__w/npmx.dev/npmx.dev
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
         with:
-          node-version: lts/*
+          node-version-file: .node-version
           cache: true
 
       - name: 🏗️ Build project
@@ -154,7 +154,7 @@ jobs:
 
       - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
         with:
-          node-version: lts/*
+          node-version-file: .node-version
           cache: true
 
       - name: 🏗️ Build project
@@ -177,7 +177,7 @@ jobs:
 
       - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
         with:
-          node-version: lts/*
+          node-version-file: .node-version
           cache: true
 
       - name: 🧹 Check for unused code
@@ -194,7 +194,7 @@ jobs:
 
       - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
         with:
-          node-version: lts/*
+          node-version-file: .node-version
           run-install: false
 
       - name: 📦 Install dependencies (root only, no scripts)

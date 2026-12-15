@@ -41,27 +41,18 @@
     "found_packages_sorted": "لم يتم العثور على نتائج | ترتيب أفضل {count} نتيجة | ترتيب أفضل {count} نتائج",
     "updating": "(جارٍ التحديث…)",
     "no_results": "لم يتم العثور على حزم لـ \"{query}\"",
-    "rate_limited": "تم تجاوز حد طلبات npm، حاول مرة أخرى بعد قليل",
     "title": "بحث",
     "title_search": "بحث: {search}",
     "title_packages": "البحث عن الحزم",
     "meta_description": "نتائج البحث عن '{search}'",
     "meta_description_packages": "البحث في حزم npm",
     "start_typing": "ابدأ الكتابة للبحث عن الحزم",
-    "algolia_disclaimer": "مدعوم من Algolia",
-    "exact_match": "مطابقة تامة",
-    "suggestion": {
-      "user": "مستخدم",
-      "org": "مؤسسة",
-      "view_user_packages": "عرض حزم هذا المستخدم",
-      "view_org_packages": "عرض حزم هذه المؤسسة"
-    }
+    "exact_match": "مطابقة تامة"
   },
   "command_palette": {
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -99,13 +90,6 @@
       "display": "العرض",
       "search": "مصدر البيانات",
       "language": "اللغة"
-    },
-    "data_source": {
-      "label": "مصدر البيانات",
-      "description": "اختر من أين يحصل npmx على بيانات البحث. صفحات الحزم الفردية تستخدم دائمًا سجل npm مباشرة.",
-      "npm_description": "يجلب نتائج البحث وقوائم المؤسسات والمستخدمين مباشرة من سجل npm الرسمي. موثوق لكن قد يكون أبطأ.",
-      "algolia": "Algolia",
-      "algolia_description": "يستخدم Algolia للبحث الأسرع وصفحات المؤسسات والمستخدمين."
     },
     "relative_dates": "تواريخ نسبية",
     "theme": "السمة",
@@ -826,8 +810,6 @@
         "managers": "مديري"
       }
     },
-    "sponsors": {},
-    "oss_partners": {},
     "team": {
       "title": "الفريق",
       "governance": "الحوكمة",

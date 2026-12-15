@@ -99,25 +99,6 @@ export const SORT_KEYS: SortKeyConfig[] = [
   { key: 'name', defaultDirection: 'asc' },
 ]
 
-/**
- * Sort keys each search provider can meaningfully sort by.
- *
- * Both providers support: relevance (server-side order), name.
- *
- * Algolia: has `downloadsLast30Days` for download sorting.
- *
- * npm: PyPI local search is a fast name index and only hydrates exact matches,
- * so metadata-dependent sorting is intentionally hidden.
- *
- * Neither provider returns useful quality/popularity/maintenance/score values:
- * - npm returns 1 for all detail scores, and score.final === searchScore (= relevance)
- * - Algolia returns synthetic values (quality: 0|1, maintenance: 0, score: 0)
- */
-export const PROVIDER_SORT_KEYS: Record<'algolia' | 'npm', Set<SortKey>> = {
-  algolia: new Set<SortKey>(['relevance', 'downloads-week', 'updated', 'name']),
-  npm: new Set<SortKey>(['relevance', 'name']),
-}
-
 /** All valid sort keys for validation */
 const VALID_SORT_KEYS = new Set<SortKey>([
   'relevance',

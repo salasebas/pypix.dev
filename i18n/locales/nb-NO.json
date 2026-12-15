@@ -53,21 +53,13 @@
     "found_packages_sorted": "Sorterer topp {count} resultat | Sorterer topp {count} resultater",
     "updating": "(oppdaterer...)",
     "no_results": "Ingen pakker funnet for \"{query}\"",
-    "rate_limited": "Traff npm-hastighetsgrense, prøv igjen om et øyeblikk",
     "title": "søk",
     "title_search": "søk: {search}",
     "title_packages": "søk pakker",
     "meta_description": "Søkeresultater for '{search}'",
     "meta_description_packages": "Søk etter npm-pakker",
     "start_typing": "Begynn å skrive for å søke etter pakker",
-    "algolia_disclaimer": "Drevet av Algolia",
     "exact_match": "eksakt",
-    "suggestion": {
-      "user": "bruker",
-      "org": "org",
-      "view_user_packages": "Vis pakker fra denne brukeren",
-      "view_org_packages": "Vis pakker fra denne organisasjonen"
-    },
     "instant_search": "Hurtigsøk",
     "instant_search_on": "på",
     "instant_search_off": "av",
@@ -216,13 +208,6 @@
       "search": "Søkefunksjoner",
       "language": "Språk",
       "keyboard_shortcuts": "Tastatursnarveier"
-    },
-    "data_source": {
-      "label": "Datakilde",
-      "description": "Velg hvor npmx henter søkedata. Individuelle pakkesider bruker alltid npm-registeret direkte.",
-      "npm_description": "Henter søk, org- og brukerlister direkte fra det offisielle npm-registeret. Autoritativt, men kan være tregere.",
-      "algolia": "Algolia",
-      "algolia_description": "Bruker Algolia for raskere søk, org- og brukersider."
     },
     "instant_search": "Hurtigsøk",
     "instant_search_description": "Navigerer til søkesiden og oppdaterer resultatene mens du skriver.",

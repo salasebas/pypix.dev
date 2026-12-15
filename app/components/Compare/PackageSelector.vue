@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { normalizePypiSearchTerm } from '~/workers/pypi-index'
+import { refDebounced } from '@vueuse/core'
 import { NO_DEPENDENCY_ID } from '~/composables/usePackageComparison'
 
 const packages = defineModel<string[]>({ required: true })
@@ -19,9 +21,12 @@ const highlightedIndex = shallowRef(-1)
 const listRef = useTemplateRef('listRef')
 const PAGE_JUMP = 5
 
-// Use the shared search composable (supports both npm and Algolia providers)
-const { searchProvider } = useSearchProvider()
-const { data: searchData, status } = useSearch(inputValue, searchProvider, { size: 15 })
+const debouncedInput = refDebounced(inputValue, 350)
+const {
+  data: searchData,
+  status,
+  retry,
+} = useSearch(() => (debouncedInput.value === inputValue.value ? inputValue.value : ''), 15)
 
 const isSearching = computed(() => status.value === 'pending')
 
@@ -99,6 +104,15 @@ function removePackage(name: string) {
   packages.value = packages.value.filter(p => p !== name)
 }
 
+const pendingEnter = shallowRef(false)
+watchEffect(() => {
+  if (!pendingEnter.value || status.value !== 'success') return
+  pendingEnter.value = false
+  const term = normalizePypiSearchTerm(inputValue.value)
+  const match = filteredResults.value.find(result => normalizePypiSearchTerm(result.name) === term)
+  if (match) addPackage(match.name)
+})
+
 function handleKeydown(e: KeyboardEvent) {
   if (!keyboardShortcuts.value) {
     return
@@ -160,10 +174,8 @@ function handleKeydown(e: KeyboardEvent) {
       if (showNoDependencyOption.value) {
         addPackage(NO_DEPENDENCY_ID)
       } else {
-        const hasMatch = filteredResults.value.find(r => r.name === inputValueTrim)
-        if (hasMatch) {
-          addPackage(inputValueTrim)
-        }
+        pendingEnter.value = true
+        if (status.value === 'error') retry()
       }
       break
     }
@@ -176,9 +188,14 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 // Reset highlight when user types
-watch(inputValue, () => {
-  highlightedIndex.value = -1
-})
+watch(
+  inputValue,
+  () => {
+    pendingEnter.value = false
+    highlightedIndex.value = -1
+  },
+  { flush: 'sync' },
+)
 
 // Scroll highlighted item into view
 watch(highlightedIndex, index => {

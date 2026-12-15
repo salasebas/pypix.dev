@@ -49,21 +49,13 @@
     "found_packages_sorted": "正在對前 {count} 個結果進行排序",
     "updating": "（更新中…）",
     "no_results": "找不到符合「{query}」的套件",
-    "rate_limited": "已達到 npm 速率限制，請稍後再試",
     "title": "搜尋",
     "title_search": "搜尋：{search}",
     "title_packages": "搜尋套件",
     "meta_description": "「{search}」的搜尋結果",
     "meta_description_packages": "搜尋 npm 套件",
     "start_typing": "開始輸入以搜尋套件",
-    "algolia_disclaimer": "由 Algolia 提供技術支持",
     "exact_match": "精確比對",
-    "suggestion": {
-      "user": "使用者",
-      "org": "組織",
-      "view_user_packages": "檢視此使用者的套件",
-      "view_org_packages": "檢視此組織的套件"
-    },
     "instant_search": "立即搜尋",
     "instant_search_on": "開啟",
     "instant_search_off": "關閉",
@@ -212,13 +204,6 @@
       "search": "搜尋套件庫",
       "language": "語言",
       "keyboard_shortcuts": "鍵盤快速鍵"
-    },
-    "data_source": {
-      "label": "搜尋套件庫",
-      "description": "選擇 npmx 獲取搜尋結果的資料庫。個別套件頁面直接使用 npm Registry。",
-      "npm_description": "直接從 npm Registry 搜尋套件、組織及使用者。官方來源，但速度可能較慢。",
-      "algolia": "Algolia",
-      "algolia_description": "使用 Algolia 以更快速的搜尋套件、組織及使用者。"
     },
     "instant_search": "即時搜尋",
     "instant_search_description": "導航至搜尋頁面，並在您輸入時即時更新搜尋結果。",

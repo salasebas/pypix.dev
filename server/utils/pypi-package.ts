@@ -1,5 +1,5 @@
 import type { SlimPackument, SlimPackumentVersion } from '#shared/types/npm-registry'
-import { CACHE_MAX_AGE_ONE_HOUR, PYPI_JSON_API } from '#shared/utils/constants'
+import { CACHE_MAX_AGE_ONE_DAY, PYPI_JSON_API } from '#shared/utils/constants'
 
 export interface PypiProjectFile {
   filename?: string
@@ -32,6 +32,7 @@ export interface PypiProjectJson {
     maintainer?: string
     maintainer_email?: string
     license?: string
+    license_expression?: string
     keywords?: string | string[]
     requires_python?: string
     classifiers?: string[]
@@ -148,7 +149,6 @@ export function transformPypiProject(
       tags: [],
       hasProvenance: false,
       trustLevel: 'none',
-      license: info.license || undefined,
       deprecated,
     }
   }
@@ -173,9 +173,7 @@ export function transformPypiProject(
       version: selectedVersion,
       deprecated,
       description: info.summary || undefined,
-      readme: info.description || undefined,
       keywords,
-      license: info.license || undefined,
       homepage,
       repository: repositoryUrl ? { type: 'git', url: repositoryUrl } : undefined,
       bugs: bugsUrl ? { url: bugsUrl } : undefined,
@@ -203,20 +201,13 @@ export function transformPypiProject(
     'maintainers': createPerson(info.maintainer, info.maintainer_email)
       ? [createPerson(info.maintainer, info.maintainer_email)!]
       : undefined,
-    'license': info.license || undefined,
+    'license': info.license_expression || info.license || undefined,
     homepage,
     keywords,
     'repository': repositoryUrl ? { type: 'git', url: repositoryUrl } : undefined,
     'bugs': bugsUrl ? { url: bugsUrl } : undefined,
     'requestedVersion': requestedVersionData,
     versions,
-    'securityVersions': sortedVersions.map(version => ({
-      version,
-      time: time[version],
-      hasProvenance: false,
-      trustLevel: 'none',
-      deprecated: getReleaseYankedReason(releases[version]),
-    })),
   }
 }
 
@@ -235,7 +226,7 @@ const fetchCachedPypiProject = defineCachedFunction(
     )
   },
   {
-    maxAge: CACHE_MAX_AGE_ONE_HOUR,
+    maxAge: CACHE_MAX_AGE_ONE_DAY,
     swr: true,
     name: 'pypi-package',
     getKey: getPypiProjectCacheKey,

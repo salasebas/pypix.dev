@@ -119,7 +119,6 @@ const mockSettings = ref({
   hidePlatformPackages: true,
   selectedLocale: null,
   preferredBackgroundTheme: null,
-  searchProvider: 'npm',
   pythonInstaller: 'uv',
   pythonVersionStyle: 'unpinned',
   pypiFilePreference: 'all',

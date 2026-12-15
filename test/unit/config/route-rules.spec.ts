@@ -1,28 +1,23 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { loadNuxtConfig } from 'nuxt/kit'
 import { describe, expect, it } from 'vitest'
 
-const rootDir = fileURLToPath(new URL('../../../', import.meta.url))
+const { routeRules } = await loadNuxtConfig({})
 
 describe('routeRules', () => {
-  it('caches PyPI search responses by search query inputs', () => {
-    const config = readFileSync(`${rootDir}nuxt.config.ts`, 'utf8')
-
-    expect(config).toContain("'/api/pypi/search': {")
-    expect(config).toContain('passQuery: true')
-    expect(config).toContain("allowQuery: ['q', 'size', 'from', 'provider']")
-    expect(config).toContain("'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600'")
+  it('prerenders the search shell', () => {
+    expect(routeRules?.['/search']).toMatchObject({ prerender: true })
   })
-
-  it('defines explicit cache rules for PyPI package-page APIs', () => {
-    const config = readFileSync(`${rootDir}nuxt.config.ts`, 'utf8')
-
-    expect(config).toContain("'/api/pypi/package/**': { isr: 300 }")
-    expect(config).toContain("'/api/pypi/version/**': { isr: 300 }")
-    expect(config).toContain("'/api/pypi/timeline/**':")
-    expect(config).toContain("'/api/pypi/readme/**':")
-    expect(config).toContain("'/api/pypi/readme/markdown/**':")
-    expect(config).toContain("'/api/pypi/files/**':")
-    expect(config).toContain("'/api/pypi/file/**':")
+  it('keeps version, timeline pagination and distribution preferences separate in ISR', () => {
+    for (const [route, keys] of Object.entries({
+      package: ['version'],
+      version: ['version'],
+      timeline: ['offset', 'limit'],
+      file: ['filePreference'],
+      files: ['filePreference'],
+    })) {
+      expect(routeRules?.['/api/pypi/' + route + '/**']).toMatchObject({
+        isr: { passQuery: true, allowQuery: keys },
+      })
+    }
   })
 })

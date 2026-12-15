@@ -42,27 +42,18 @@
     "found_packages_sorted": "Няма намерени резултати | Сортиране на топ {count} резултат | Сортиране на топ {count} резултата",
     "updating": "(обновяване...)",
     "no_results": "Няма намерени пакети за \"{query}\"",
-    "rate_limited": "Достигнат npm лимит, опитайте отново след малко",
     "title": "търсене",
     "title_search": "търсене: {search}",
     "title_packages": "търсене на пакети",
     "meta_description": "Резултати от търсенето за '{search}'",
     "meta_description_packages": "Търсене на npm пакети",
     "start_typing": "Започнете да пишете за търсене на пакети",
-    "algolia_disclaimer": "Захранено от Algolia",
-    "exact_match": "точно",
-    "suggestion": {
-      "user": "потребител",
-      "org": "организация",
-      "view_user_packages": "Показване на пакети от този потребител",
-      "view_org_packages": "Показване на пакети от тази организация"
-    }
+    "exact_match": "точно"
   },
   "command_palette": {
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -101,13 +92,6 @@
       "search": "Източник на данни",
       "language": "Език",
       "keyboard_shortcuts": "Клавишни комбинации"
-    },
-    "data_source": {
-      "label": "Източник на данни",
-      "description": "Изберете откъде npmx получава данни за търсене. Отделните страници на пакети винаги използват npm регистъра директно.",
-      "npm_description": "Извлича търсене, списъци на организации и потребители директно от официалния npm регистър. Авторитетно, но може да е по-бавно.",
-      "algolia": "Algolia",
-      "algolia_description": "Използва Algolia за по-бързо търсене, страници на организации и потребители."
     },
     "relative_dates": "Относителни дати",
     "theme": "Тема",

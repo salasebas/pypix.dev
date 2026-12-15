@@ -40,7 +40,7 @@ export default defineNuxtModule({
 
     const connectSrc = [
       "'self'",
-      'https://*.algolia.net',
+      'https://pypi.org',
       'https://registry.npmjs.org',
       'https://api.npmjs.org',
       'https://npm.antfu.dev',

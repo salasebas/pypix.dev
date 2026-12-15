@@ -43,21 +43,13 @@
     "found_packages_sorted": "上位 {count} 件の結果をソート中",
     "updating": "（更新中...）",
     "no_results": "\"{query}\" に一致するパッケージは見つかりませんでした",
-    "rate_limited": "npmのレート制限に達しました。しばらくしてから再試行してください",
     "title": "検索",
     "title_search": "検索: {search}",
     "title_packages": "パッケージを検索",
     "meta_description": "'{search}' の検索結果",
     "meta_description_packages": "npmパッケージを検索",
     "start_typing": "入力を開始してパッケージを検索",
-    "algolia_disclaimer": "Algoliaにより提供",
     "exact_match": "完全一致",
-    "suggestion": {
-      "user": "ユーザー",
-      "org": "organization",
-      "view_user_packages": "このユーザーのパッケージを表示",
-      "view_org_packages": "このorganizationのパッケージを表示"
-    },
     "instant_search": "インスタント検索",
     "instant_search_on": "オン",
     "instant_search_off": "オフ",
@@ -69,7 +61,6 @@
     "state": {},
     "groups": {},
     "actions": {},
-    "connections": {},
     "navigation": {},
     "links": {},
     "package_links": {},
@@ -129,13 +120,6 @@
       "search": "データソース",
       "language": "言語",
       "keyboard_shortcuts": "キーボードショートカット"
-    },
-    "data_source": {
-      "label": "データソース",
-      "description": "npmxが検索データを取得する先を選択します。個別のパッケージページは常にnpmレジストリから直接取得します。",
-      "npm_description": "公式npmレジストリから検索、organization、ユーザー一覧を直接取得します。正確ですが、やや遅い場合があります。",
-      "algolia": "Algolia",
-      "algolia_description": "Algoliaを使用して検索、organization、ユーザーページをより高速に取得します。"
     },
     "instant_search": "インスタント検索",
     "instant_search_description": "タイピング中に検索ページに移動し、検索結果を更新します。",

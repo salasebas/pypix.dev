@@ -65,7 +65,7 @@ function handleReset() {
 </script>
 
 <template>
-  <div class="relative">
+  <div v-if="toggleableColumns.length" class="relative">
     <ButtonBase
       ref="buttonRef"
       :aria-expanded="isOpen"

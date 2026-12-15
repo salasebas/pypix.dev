@@ -49,21 +49,13 @@
     "found_packages_sorted": "Keine Ergebnisse gefunden | Sortiere bestes Resultat | Sortiere beste {count} Resultate",
     "updating": "(wird aktualisiert...)",
     "no_results": "Keine Pakete gefunden für „{query}“",
-    "rate_limited": "npm-Ratenbegrenzung erreicht, bitte versuche es gleich noch einmal",
     "title": "Suche",
     "title_search": "Suche: {search}",
     "title_packages": "Pakete suchen",
     "meta_description": "Suchergebnisse für „{search}“",
     "meta_description_packages": "npm-Pakete suchen",
     "start_typing": "Beginne zu tippen, um Pakete zu suchen",
-    "algolia_disclaimer": "Unterstützt durch Algolia",
     "exact_match": "Exakt",
-    "suggestion": {
-      "user": "Benutzer",
-      "org": "Organisation",
-      "view_user_packages": "Pakete dieses Benutzers anzeigen",
-      "view_org_packages": "Pakete dieser Organisation anzeigen"
-    },
     "instant_search": "Schnellsuche",
     "instant_search_on": "an",
     "instant_search_off": "aus",
@@ -212,13 +204,6 @@
       "search": "Suchfunktionen",
       "language": "Sprache",
       "keyboard_shortcuts": "Tastenkombinationen"
-    },
-    "data_source": {
-      "label": "Datenquelle",
-      "description": "Wähle, woher npmx Suchdaten abruft. Einzelne Paketseiten verwenden immer direkt die npm Registry.",
-      "npm_description": "Ruft Suche, Org- und Benutzerlisten direkt von der offiziellen npm Registry ab. Maßgeblich, aber kann langsamer sein.",
-      "algolia": "Algolia",
-      "algolia_description": "Nutzt Algolia für schnellere Suche, Org- und Benutzerseiten."
     },
     "instant_search": "Sofortsuche",
     "instant_search_description": "Suchergebnisse werden automatisch bei der Eingabe aktualisiert, ohne die Eingabetaste zu drücken.",

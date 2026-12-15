@@ -17,16 +17,6 @@ import type { H3Event } from 'h3'
 const PAYLOAD_URL_RE = /^[^?]*\/_payload\.json(?:\?.*)?$/
 const PAYLOAD_CACHE_STORAGE_KEY = 'payload-cache'
 
-/** Default TTL for cached payloads (seconds). Matches ISR expiration for package routes. */
-const PAYLOAD_CACHE_TTL = 300
-
-/**
- * Grace period beyond TTL where stale payloads are still served (seconds).
- * Prevents a race where the HTML is served from Vercel's ISR cache right before
- * expiry, but the payload request arrives a moment later after our cache expires.
- */
-const PAYLOAD_CACHE_STALE_TTL = PAYLOAD_CACHE_TTL * 2
-
 interface CachedPayload {
   body: string
   statusCode: number
@@ -71,7 +61,7 @@ export default defineNitroPlugin(nitroApp => {
   // -------------------------------------------------------------------------
   nitroApp.hooks.hook('render:before', async ctx => {
     // Only intercept _payload.json requests
-    if (!PAYLOAD_URL_RE.test(ctx.event.path)) return
+    if (!PAYLOAD_URL_RE.test(ctx.event.path) || !isISRRoute(ctx.event)) return
 
     const routePath = getRouteFromPayloadUrl(ctx.event.path)
     const cacheKey = getCacheKey(routePath)
@@ -83,10 +73,8 @@ export default defineNitroPlugin(nitroApp => {
       // Verify build ID matches (extra safety beyond cache key)
       if (cached.buildId !== buildId) return
 
-      // Check TTL — serve stale payloads within the grace period to avoid
-      // a race where HTML is cached by Vercel but our payload has expired
       const age = (Date.now() - cached.cachedAt) / 1000
-      if (age > PAYLOAD_CACHE_STALE_TTL) return
+      if (age > (routePath.startsWith('/package/') ? CACHE_MAX_AGE_ONE_DAY : 600)) return
 
       if (import.meta.dev) {
         // eslint-disable-next-line no-console
@@ -114,7 +102,7 @@ export default defineNitroPlugin(nitroApp => {
   // -------------------------------------------------------------------------
   nitroApp.hooks.hook('render:response', (response, ctx) => {
     // Don't cache error or unknown responses
-    if (!response.statusCode || response.statusCode >= 400) return
+    if (response.statusCode !== 200 || !isISRRoute(ctx.event)) return
 
     const isPayloadRequest = PAYLOAD_URL_RE.test(ctx.event.path)
     const isHtmlResponse = response.headers?.['content-type']?.includes('text/html')
@@ -131,7 +119,7 @@ export default defineNitroPlugin(nitroApp => {
           'x-powered-by': 'Nuxt',
         },
       })
-    } else if (isHtmlResponse && isISRRoute(ctx.event)) {
+    } else if (isHtmlResponse) {
       // This was an HTML render for an ISR route — check if the Nuxt plugin
       // stashed a serialized payload on the event context
       const cachedPayload = ctx.event.context._cachedPayloadResponse
