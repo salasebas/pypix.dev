@@ -14,8 +14,8 @@ export function useSearch(
   onMounted(() => {
     watch(
       [term, () => toValue(size), () => toValue(sort), () => toValue(offset), attempt],
-      async ([q, count, order, start], [previous], onCleanup) => {
-        if (q !== previous) data.value = emptySearchResponse()
+      async ([q, count, order, start], [previous, , , previousStart], onCleanup) => {
+        if (q !== previous || start !== previousStart) data.value = emptySearchResponse()
         if (!q) {
           status.value = 'idle'
           return

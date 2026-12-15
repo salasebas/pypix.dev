@@ -49,10 +49,11 @@ describe('useSearch', () => {
 
   it('clears stale results and ignores late replies without fetching package metadata', async () => {
     const query = ref('requests')
+    const offset = ref(0)
     const wrapper = await mountSuspended(
       defineComponent({
         setup() {
-          const { data } = useSearch(query)
+          const { data } = useSearch(query, 1, 'relevance-desc', offset)
           return () => h('div', data.value.objects.map(result => result.package.name).join(','))
         },
       }),
@@ -73,6 +74,12 @@ describe('useSearch', () => {
     pending.get('dja')!(['djangorestframework'])
     await flushPromises()
     expect(wrapper.text()).toBe('django')
+    offset.value = 1
+    await nextTick()
+    expect(wrapper.text()).toBe('')
+    pending.get('django')!(['django-rest'])
+    await flushPromises()
+    expect(wrapper.text()).toBe('django-rest')
     expect(fetch).not.toHaveBeenCalled()
   })
 })
