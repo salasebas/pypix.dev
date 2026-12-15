@@ -2,20 +2,22 @@
 import type { H3Event } from 'h3'
 import type { UserServerSession } from '#shared/types/userSession'
 
+const prerenderPassword = import.meta.prerender ? crypto.randomUUID() : undefined
+
 /**
  * Get's the user's session that is stored on the server
  * @param event
  * @returns
  */
 export const useServerSession = async (event: H3Event) => {
-  const config = useRuntimeConfig(event)
+  const password = prerenderPassword ?? useRuntimeConfig(event).sessionPassword
 
-  if (!config.sessionPassword) {
+  if (!password) {
     throw new Error('Session password is not configured')
   }
 
   const serverSession = await useSession<UserServerSession>(event, {
-    password: config.sessionPassword,
+    password,
     maxAge: CACHE_MAX_AGE_ONE_DAY * 179,
   })
 

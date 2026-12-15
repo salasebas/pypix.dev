@@ -31,6 +31,7 @@ const config: KnipConfig = {
       msw: {
         entry: ['.storybook/.public/mockServiceWorker.js'],
       },
+      ignoreBinaries: ['redis-cli'],
       ignoreDependencies: [
         '@iconify-json/*',
         'puppeteer',
