@@ -91,6 +91,7 @@
     "ipaddr.js": "2.5.0",
     "marked": "18.4.2",
     "module-replacements": "3.5.0",
+    "nitropack": "2.14.0",
     "nuxt": "4.7.1",
     "nuxt-og-image": "^7.4.0",
     "ofetch": "1.5.1",

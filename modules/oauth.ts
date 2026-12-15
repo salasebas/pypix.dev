@@ -13,13 +13,13 @@ export default defineNuxtModule({
     const nuxt = useNuxt()
 
     const { previewUrl, productionUrl } = await getEnv(nuxt.options.dev)
-    const clientUri =
-      productionUrl || previewUrl || `http://127.0.0.1:${nuxt.options.devServer.port}`
-
-    // bake it into a virtual file
     addServerTemplate({
       filename: '#oauth/config',
-      getContents: () => `export const clientUri = ${JSON.stringify(clientUri)};`,
+      getContents: () => {
+        const clientUri =
+          productionUrl || previewUrl || `http://127.0.0.1:${nuxt.options.devServer.port}`
+        return `export const clientUri = ${JSON.stringify(clientUri)};`
+      },
     })
 
     if (nuxt.options._prepare || process.env.NUXT_SESSION_PASSWORD) {

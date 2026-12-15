@@ -138,7 +138,7 @@ const codeLink = computed((): RouteLocationRaw | null => {
   return {
     name: 'code',
     params: {
-      org: split.length === 2 ? split[0] : undefined,
+      org: split.length === 2 ? split[0] : null,
       packageName: split.length === 2 ? split[1]! : split[0]!,
       version: props.resolvedVersion,
       filePath: '',
@@ -171,7 +171,7 @@ const timelineLink = computed((): RouteLocationRaw | null => {
   return {
     name: 'timeline',
     params: {
-      org: split.length === 2 ? split[0] : undefined,
+      org: split.length === 2 ? split[0] : null,
       packageName: split.length === 2 ? split[1]! : split[0]!,
       version: props.resolvedVersion,
     },

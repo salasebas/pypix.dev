@@ -12,7 +12,7 @@ export function packageRoute(
     return {
       name: 'package-version',
       params: {
-        org,
+        org: org || null,
         name,
         // remove spaces to be correctly resolved by router
         version: version.replace(/\s+/g, ''),
@@ -24,7 +24,7 @@ export function packageRoute(
   return {
     name: 'package',
     params: {
-      org,
+      org: org || null,
       name,
     },
   }
@@ -33,7 +33,7 @@ export function packageRoute(
 /** Full version history page (`/package/.../versions`) */
 export function packageVersionsRoute(packageName: string): RouteLocationRaw {
   const [org, name = ''] = packageName.startsWith('@') ? packageName.split('/') : ['', packageName]
-  return { name: 'package-versions', params: { org, name } }
+  return { name: 'package-versions', params: { org: org || null, name } }
 }
 
 export function diffRoute(
@@ -46,7 +46,7 @@ export function diffRoute(
   return {
     name: 'diff',
     params: {
-      org: org || undefined,
+      org: org || null,
       packageName: name,
       versionRange: `${fromVersion}...${toVersion}`,
     },
