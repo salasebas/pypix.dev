@@ -6,7 +6,7 @@ export default defineNuxtPlugin({
       return
     }
 
-    window.va = function (...params: unknown[]) {
+    window.va = function (...params) {
       ;(window.vaq = window.vaq || []).push(params)
     }
 
@@ -19,7 +19,7 @@ export default defineNuxtPlugin({
 
 declare global {
   interface Window {
-    va?: (...args: unknown[]) => void
-    vaq?: unknown[][]
+    va?: (event: string, properties?: unknown) => void
+    vaq?: [string, unknown?][]
   }
 }

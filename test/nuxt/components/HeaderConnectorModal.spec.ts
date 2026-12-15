@@ -378,12 +378,8 @@ describe('HeaderConnectorModal', () => {
 
     it('has a copy button for the command', async () => {
       const dialog = await mountAndOpen()
-      // The copy button is inside the command block (dir="ltr" div)
-      const commandBlock = dialog?.querySelector('div[dir="ltr"]')
-      const copyBtn = commandBlock?.querySelector('button') as HTMLButtonElement
-      expect(copyBtn).toBeTruthy()
-      // The button should have a copy-related aria-label
-      expect(copyBtn?.getAttribute('aria-label')).toBeTruthy()
+      const copyButton = dialog?.querySelector('div[dir="ltr"] button[aria-label="Copy command"]')
+      expect(copyButton).toBeInstanceOf(HTMLButtonElement)
     })
 
     it('disables connect button when token is empty', async () => {

@@ -100,11 +100,11 @@ function handleKeydown(event: KeyboardEvent) {
     class="cursor-pointer flex items-center gap-1.5 px-2 py-2 font-mono text-xs text-fg-muted bg-bg-subtle border border-border-subtle border-solid rounded-md transition-colors duration-150 hover:(text-fg border-border-hover) active:scale-95 focus:border-border-hover focus-visible:outline-accent/70"
     :aria-expanded="isOpen"
     aria-haspopup="listbox"
-    :aria-label="$t('package.get_started.pm_label')"
     :aria-controls="listboxId"
     @click="toggle"
     @keydown="handleKeydown"
   >
+    <span class="sr-only">{{ $t('package.get_started.pm_label') }}</span>
     <template v-for="pmOption in packageManagers" :key="pmOption.id">
       <span
         class="inline-block h-3 w-3 pm-select-content"

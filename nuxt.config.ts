@@ -1,7 +1,20 @@
+import { createRequire } from 'node:module'
 import process from 'node:process'
 import { currentLocales } from './config/i18n'
 import { isCI, isTest, provider } from 'std-env'
 
+// Nitro traces npm aliases under the real package name. AT Protocol imports all three aliases.
+const oauth = createRequire(import.meta.resolve('@atproto/oauth-client-node'))
+const resolver = createRequire(oauth.resolve('@atproto-labs/handle-resolver-node'))
+const fetchNode = createRequire(resolver.resolve('@atproto-labs/fetch-node'))
+const undiciAliases = Object.fromEntries(
+  ['undici_v6', 'undici_v7', 'undici_v8'].map(alias => {
+    const { version } = fetchNode(`${alias}/package.json`)
+    return [`.nitro/undici@${version}`, alias]
+  }),
+)
+
+const hasSigningSecret = Boolean(process.env.NUXT_APP_SECRET || process.env.NUXT_IMAGE_PROXY_SECRET)
 const isStorybook = process.env.STORYBOOK === 'true' || process.env.VITEST_STORYBOOK === 'true'
 
 export default defineNuxtConfig({
@@ -39,6 +52,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     sessionPassword: '',
     imageProxySecret: '',
+    appSecret: process.env.NUXT_IMAGE_PROXY_SECRET || '',
     github: {
       orgToken: '',
     },
@@ -231,6 +245,7 @@ export default defineNuxtConfig({
   nitro: {
     devStorage: { 'cache:nuxt:payload': { driver: 'memory' } },
     externals: {
+      traceAlias: undiciAliases,
       inline: [
         'shiki',
         '@shikijs/langs',
@@ -317,10 +332,8 @@ export default defineNuxtConfig({
     enabled: !isStorybook,
     cacheMaxAgeSeconds: 60 * 60 * 24, // 1 day, download counts change daily
     security: {
-      // Reuse image-proxy HMAC secret to avoid managing a second secret.
-      // Strict mode only activates when a secret is present (CI builds without one).
-      strict: !!process.env.NUXT_IMAGE_PROXY_SECRET,
-      secret: process.env.NUXT_IMAGE_PROXY_SECRET,
+      strict: hasSigningSecret,
+      secret: hasSigningSecret ? undefined : false,
       // HMAC signing is sufficient; origin pinning blocks localhost e2e runs
       // and adds no meaningful security on top of signed URLs.
       restrictRuntimeImagesToOrigin: false,

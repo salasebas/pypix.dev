@@ -147,6 +147,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+interface TrendDatasetItem extends VueUiXyDatasetItem {
+  series: number[]
+}
+
 function isWeeklyDataset(data: unknown): data is WeeklyDataPoint[] {
   return (
     Array.isArray(data) &&
@@ -212,13 +216,13 @@ function formatXyDataset(
   selectedGranularity: ChartTimeGranularity,
   dataset: EvolutionData,
   seriesName: string,
-): { dataset: VueUiXyDatasetItem[] | null; dates: number[] } {
+): { dataset: TrendDatasetItem[] | null; dates: number[] } {
   const lightColor = isDarkMode.value ? lightenOklch(accent.value, 0.618) : undefined
 
   // Subtle path gradient applied in dark mode only
   const temperatureColors = lightColor ? [lightColor, accent.value] : undefined
 
-  const datasetItem: VueUiXyDatasetItem = {
+  const datasetItem: TrendDatasetItem = {
     name: applyEllipsis(seriesName, 32),
     type: 'line',
     series: dataset.map(d => d.value),
@@ -990,7 +994,7 @@ const effectiveDataSingle = computed<EvolutionData>(() => {
  * the template to handle empty states without ambiguity.
  */
 const chartData = computed<{
-  dataset: VueUiXyDatasetItem[] | null
+  dataset: TrendDatasetItem[] | null
   dates: number[]
 }>(() => {
   if (!isMultiPackageMode.value) {
@@ -1024,7 +1028,7 @@ const chartData = computed<{
   const dates = Array.from(timestampSet).sort((a, b) => a - b)
   if (!dates.length) return { dataset: null, dates: [] }
 
-  const dataset: VueUiXyDatasetItem[] = names.map(pkg => {
+  const dataset: TrendDatasetItem[] = names.map(pkg => {
     const points = pointsByPackage.get(pkg) ?? []
     const valueByTimestamp = new Map<number, number>()
     const anomalyTimestamps = new Set<number>()
@@ -1038,12 +1042,12 @@ const chartData = computed<{
       .map((t, index) => (anomalyTimestamps.has(t) ? index : -1))
       .filter(index => index !== -1)
 
-    const item: VueUiXyDatasetItem = {
+    const item: TrendDatasetItem = {
       name: applyEllipsis(pkg, 32),
       type: 'line',
       series,
       dashIndices,
-    } as VueUiXyDatasetItem
+    }
 
     if (isListedFramework(pkg)) {
       item.color = getFrameworkColor(pkg)

@@ -13,6 +13,7 @@ const config = {
     '@storybook/addon-docs',
     '@storybook/addon-themes',
     'storybook-i18n',
+    'msw-storybook-addon',
   ],
   framework: '@storybook-vue/nuxt',
   staticDirs: ['./.public', { from: '../public', to: '/' }],
@@ -81,37 +82,6 @@ const config = {
           )
         }
         return lines.join('\n')
-      },
-    })
-
-    // Bridge compatibility between Storybook v10 core and v9 @storybook-vue/nuxt
-    // v10 expects module federation globals that v9 doesn't provide
-    newConfig.plugins.push({
-      name: 'storybook-v10-compat',
-      transformIndexHtml: {
-        order: 'pre',
-        handler() {
-          return [
-            {
-              tag: 'script',
-              injectTo: 'head-prepend' as const,
-              children: [
-                '// Minimal shims for Storybook v10 module federation system',
-                '// These will be replaced when Storybook runtime loads',
-                'window.__STORYBOOK_MODULE_GLOBAL__ = { global: window };',
-                'window.__STORYBOOK_MODULE_CLIENT_LOGGER__ = {',
-                "  deprecate: console.warn.bind(console, '[deprecated]'),",
-                '  once: console.log.bind(console),',
-                '  logger: console',
-                '};',
-                'window.__STORYBOOK_MODULE_CHANNELS__ = {',
-                '  Channel: class { on() {} off() {} emit() {} once() {} },',
-                '  createBrowserChannel: () => new window.__STORYBOOK_MODULE_CHANNELS__.Channel()',
-                '};',
-              ].join('\n'),
-            },
-          ]
-        },
       },
     })
 

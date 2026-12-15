@@ -1,5 +1,9 @@
 import * as v from 'valibot'
 import { hash } from 'ohash'
+import { createError } from 'h3'
+import { defineCachedEventHandler } from 'nitropack/runtime'
+import { groupVersionDownloads } from '#server/utils/version-downloads'
+import { parsePackageParams } from '#server/utils/parse-package-params'
 import { fetchNpmVersionDownloadsFromApi } from '#server/utils/npm-website-versions'
 
 /**

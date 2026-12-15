@@ -271,7 +271,8 @@ async function getAvatar(did: DidString, pds: string) {
       })
 
       const validatedResponse = app.bsky.actor.profile.main.validate(profileResponse.value)
-      const cid = validatedResponse.avatar?.ref
+      const blob = validatedResponse.avatar
+      const cid = blob && ('ref' in blob ? blob.ref : blob.cid)
 
       if (cid) {
         // Use Bluesky CDN for faster image loading

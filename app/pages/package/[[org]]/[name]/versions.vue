@@ -123,8 +123,8 @@ const otherTagRows = computed(() =>
     .sort((rowA, rowB) => compareTagRows(rowA, rowB, versionTimes.value)),
 )
 
-function getVersionTime(version: string): string | undefined {
-  return versionTimes.value[version]
+function getVersionTime(version: string | undefined): string | undefined {
+  return version ? versionTimes.value[version] : undefined
 }
 
 // ─── Version groups ───────────────────────────────────────────────────────────
@@ -662,8 +662,8 @@ const flatItems = computed<FlatItem[]>(() => {
                   <span v-else class="ms-auto w-28 shrink-0" />
                   <span class="flex items-center gap-3 shrink-0">
                     <DateTime
-                      v-if="getVersionTime(item.versions[0] ?? '')"
-                      :datetime="getVersionTime(item.versions[0] ?? '')!"
+                      v-if="getVersionTime(item.versions[0])"
+                      :datetime="getVersionTime(item.versions[0])!"
                       class="text-xs text-fg-subtle hidden sm:block whitespace-nowrap w-24 text-end"
                       year="numeric"
                       month="short"

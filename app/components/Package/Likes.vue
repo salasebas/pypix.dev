@@ -143,12 +143,8 @@ const likeAction = async () => {
         <span v-if="showLikeFloat" :key="likeFloatKey" aria-hidden="true" class="like-float"
           >+1</span
         >
-        <ButtonBase
-          @click="likeAction"
-          size="md"
-          :aria-label="likeButtonLabel"
-          :aria-pressed="isPackageLiked"
-        >
+        <ButtonBase @click="likeAction" size="md" :aria-pressed="isPackageLiked">
+          <span class="sr-only">{{ likeButtonLabel }}</span>
           <span
             :key="likeAnimKey"
             :class="

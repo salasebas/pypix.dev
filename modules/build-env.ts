@@ -61,8 +61,8 @@ export default defineNuxtModule({
   },
 })
 
-declare module '@nuxt/schema' {
-  interface AppConfig {
+declare module 'nuxt/schema' {
+  interface CustomAppConfig {
     env: BuildInfo['env']
     buildInfo: BuildInfo
   }

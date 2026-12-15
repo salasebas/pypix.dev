@@ -81,7 +81,7 @@ const datasets = computed<VueUiSparklineDatasetItem[][]>(() => {
   })
 })
 
-const selectedIndex = ref<number | undefined | null>(null)
+const selectedIndex = ref<number>()
 
 function hoverIndex({ index }: { index: number | undefined | null }) {
   if (typeof index === 'number') {
@@ -90,7 +90,7 @@ function hoverIndex({ index }: { index: number | undefined | null }) {
 }
 
 function resetHover() {
-  selectedIndex.value = null
+  selectedIndex.value = undefined
   step.value += 1 // required to reset all chart instances
 }
 

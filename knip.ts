@@ -2,11 +2,14 @@ import type { KnipConfig } from 'knip'
 
 const config: KnipConfig = {
   ignoreIssues: {
+    '.nuxt/{imports,types/nitro-imports}.d.ts': ['unlisted'],
     'app/utils/atproto/helpers.ts': ['exports'],
   },
   workspaces: {
     '.': {
       entry: [
+        '.nuxt/imports.d.ts!',
+        '.nuxt/types/nitro-imports.d.ts!',
         'i18n/**/*.ts',
         'lunaria.config.ts',
         'lunaria/lunaria.ts',

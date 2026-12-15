@@ -187,6 +187,8 @@ export default defineConfig({
       },
       () =>
         defineVitestProject({
+          // Prebundling mixes the browser DOM compiler with the Node compiler core.
+          optimizeDeps: { exclude: ['@vue/compiler-dom'] },
           test: {
             name: 'nuxt',
             include: ['test/nuxt/**/*.{test,spec}.ts'],
@@ -195,6 +197,15 @@ export default defineConfig({
               nuxt: {
                 rootDir,
                 overrides: {
+                  hooks: {
+                    // Nuxt 4.7 imports $fetch directly, bypassing vi.stubGlobal in composable tests.
+                    'imports:sources'(sources) {
+                      const index = sources.findIndex(
+                        source => 'from' in source && source.from === '#build/fetch',
+                      )
+                      if (index !== -1) sources.splice(index, 1)
+                    },
+                  },
                   vue: {
                     runtimeCompiler: true,
                   },
@@ -211,7 +222,10 @@ export default defineConfig({
             },
             browser: {
               enabled: true,
-              provider: playwright(),
+              // Nuxt loads modules before Vitest can apply per-file import maps.
+              importMapMocks: false,
+              // Vue Test Utils compiles template strings at runtime inside the test iframe.
+              provider: playwright({ contextOptions: { bypassCSP: true } }),
               instances: [{ browser: 'chromium', headless: true }],
             },
           },
