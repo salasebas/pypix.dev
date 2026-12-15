@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { ref } from 'vue'
 import type { ComparisonFacet } from '#shared/types/comparison'
@@ -10,12 +10,7 @@ import {
 } from '#shared/types/comparison'
 import type { FacetInfoWithLabels } from '~/composables/useFacetSelection'
 
-// Mock useRouteQuery - needs to be outside of the helper to persist across calls
 const mockRouteQuery = ref('')
-vi.mock('@vueuse/router', () => ({
-  useRouteQuery: () => mockRouteQuery,
-}))
-
 mockNuxtImport('useRouteQuery', () => {
   return () => mockRouteQuery
 })
