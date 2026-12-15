@@ -31,11 +31,11 @@ function createInstallSize(
 }
 
 describe('useInstallSizeDiff', () => {
-  let fetchSpy: ReturnType<typeof vi.fn>
+  const fetchSpy = vi.fn<(url: string) => Promise<InstallSizeResult>>()
 
   beforeEach(() => {
-    fetchSpy = vi.fn().mockResolvedValue(createInstallSize('test'))
-    vi.stubGlobal('$fetch', fetchSpy)
+    fetchSpy.mockReset().mockResolvedValue(createInstallSize('test'))
+    vi.stubGlobal('fetch', async (url: string) => Response.json(await fetchSpy(url)))
   })
 
   afterEach(() => {
