@@ -11,7 +11,6 @@ describe('useGlobalSearch', () => {
     useState<string>('committed-search-query').value = ''
     const { settings } = useSettings()
     settings.value.instantSearch = true
-    settings.value.searchProvider = 'npm'
     vi.useRealTimers()
   })
 
@@ -66,13 +65,13 @@ describe('useGlobalSearch', () => {
 
     search!.model.value = ''
     await nextTick()
-    await vi.advanceTimersByTimeAsync(150)
+    await vi.advanceTimersByTimeAsync(400)
 
     expect(useRoute().name).toBe('index')
     expect(useRoute().query.q).toBeUndefined()
   })
 
-  it('navigates immediately when instant search changes outside the search page', async () => {
+  it('navigates when instant search settles outside the search page', async () => {
     await navigateTo('/package/django')
 
     let search: ReturnType<typeof useGlobalSearch> | null = null
@@ -125,19 +124,32 @@ describe('useGlobalSearch', () => {
 
     expect(search!.committedModel.value).toBe('')
 
-    await vi.advanceTimersByTimeAsync(100)
+    await vi.advanceTimersByTimeAsync(349)
+    expect(search!.committedModel.value).toBe('')
+    await vi.advanceTimersByTimeAsync(1)
 
     expect(search!.committedModel.value).toBe('requests')
   })
 
-  it('uses Algolia search when explicitly selected in settings', async () => {
-    const { settings } = useSettings()
-    settings.value.searchProvider = 'algolia'
+  it('preserves replacement text when clearing the previous query and typing immediately', async () => {
+    let search: ReturnType<typeof useGlobalSearch> | undefined
+    await mountSuspended(
+      defineComponent({
+        setup() {
+          search = useGlobalSearch('header')
+          return () => h('div')
+        },
+      }),
+      { route: '/search?q=requests' },
+    )
+    search!.model.value = ''
+    search!.model.value = 'django'
+    await vi.waitFor(() => expect(useRoute().query.q).toBe('django'))
+    expect(search!.model.value).toBe('django')
+  })
 
-    await navigateTo('/search?p=npm&q=requests')
-
-    let search: ReturnType<typeof useGlobalSearch> | null = null
-
+  it('waits for explicit submission of a two-character project name', async () => {
+    let search: ReturnType<typeof useGlobalSearch> | undefined
     await mountSuspended(
       defineComponent({
         setup() {
@@ -145,9 +157,13 @@ describe('useGlobalSearch', () => {
           return () => h('div')
         },
       }),
-      { route: '/search?p=npm&q=requests' },
+      { route: '/' },
     )
-
-    expect(search!.provider.value).toBe('algolia')
+    vi.useFakeTimers()
+    search!.model.value = 'uv'
+    await vi.advanceTimersByTimeAsync(400)
+    expect(search!.committedModel.value).toBe('')
+    search!.startSearch()
+    expect(search!.committedModel.value).toBe('uv')
   })
 })

@@ -21,7 +21,6 @@ describe('useSettings - PyPI settings', () => {
 
     expect(settings.value.includeTypesInInstall).toBe(true)
     expect(settings.value.hidePlatformPackages).toBe(true)
-    expect(settings.value.searchProvider).toBe('npm')
   })
 })
 

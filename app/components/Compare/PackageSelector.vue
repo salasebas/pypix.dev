@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refDebounced } from '@vueuse/core'
 import { NO_DEPENDENCY_ID } from '~/composables/usePackageComparison'
 
 const packages = defineModel<string[]>({ required: true })
@@ -19,9 +20,11 @@ const highlightedIndex = shallowRef(-1)
 const listRef = useTemplateRef('listRef')
 const PAGE_JUMP = 5
 
-// Use the shared search composable (supports both npm and Algolia providers)
-const { searchProvider } = useSearchProvider()
-const { data: searchData, status } = useSearch(inputValue, searchProvider, { size: 15 })
+const debouncedInput = refDebounced(inputValue, 350)
+const { data: searchData, status } = useSearch(
+  () => (debouncedInput.value === inputValue.value ? inputValue.value : ''),
+  15,
+)
 
 const isSearching = computed(() => status.value === 'pending')
 

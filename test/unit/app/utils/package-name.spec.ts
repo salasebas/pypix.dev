@@ -71,20 +71,15 @@ describe('checkPackageExists', () => {
   })
 })
 
+const searchNames = vi.hoisted(() => vi.fn())
+vi.mock('~/utils/pypi-search', () => ({ searchPypiNames: searchNames }))
 describe('findSimilarPackages', () => {
-  let fetchMock: ReturnType<typeof vi.fn>
-
   beforeEach(() => {
-    fetchMock = vi.fn()
-    vi.stubGlobal('$fetch', fetchMock)
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
+    searchNames.mockReset()
   })
 
   it('returns empty array on error', async () => {
-    fetchMock.mockRejectedValue(new Error('Network error'))
+    searchNames.mockRejectedValue(new Error('Network error'))
 
     const result = await findSimilarPackages('test-package')
 
@@ -92,13 +87,12 @@ describe('findSimilarPackages', () => {
   })
 
   it('marks exact name matches as exact-match', async () => {
-    fetchMock.mockResolvedValue({
-      objects: [{ package: { name: 'svelte', description: 'speed.' } }],
+    searchNames.mockResolvedValue({
+      names: ['svelte'],
     })
 
     const result = await findSimilarPackages('svelte')
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/pypi/search?q=svelte&size=20', {})
     expect(result).toHaveLength(1)
     expect(result[0]).toMatchObject({
       name: 'svelte',
@@ -107,11 +101,8 @@ describe('findSimilarPackages', () => {
   })
 
   it('returns partial matches up to the exact match', async () => {
-    fetchMock.mockResolvedValue({
-      objects: [
-        { package: { name: 'svel-te', description: 'spe-ed' } },
-        { package: { name: 'svelte', description: 'speed.' } },
-      ],
+    searchNames.mockResolvedValue({
+      names: ['svel-te', 'svelte'],
     })
 
     const result = await findSimilarPackages('svelte')
@@ -119,19 +110,17 @@ describe('findSimilarPackages', () => {
     expect(result).toHaveLength(2)
     expect(result[0]).toEqual({
       name: 'svelte',
-      description: 'speed.',
       similarity: 'exact-match',
     })
     expect(result[1]).toEqual({
       name: 'svel-te',
-      description: 'spe-ed',
       similarity: 'very-similar',
     })
   })
 
   it('marks normalized matches as very-similar', async () => {
-    fetchMock.mockResolvedValue({
-      objects: [{ package: { name: 'my-pkg', description: 'A package' } }],
+    searchNames.mockResolvedValue({
+      names: ['my-pkg'],
     })
 
     const result = await findSimilarPackages('my_pkg')
@@ -144,8 +133,8 @@ describe('findSimilarPackages', () => {
   })
 
   it('excludes non-matching packages', async () => {
-    fetchMock.mockResolvedValue({
-      objects: [{ package: { name: 'absolute-nonsense' } }],
+    searchNames.mockResolvedValue({
+      names: ['absolute-nonsense'],
     })
 
     const result = await findSimilarPackages('esbuild')
@@ -154,8 +143,8 @@ describe('findSimilarPackages', () => {
   })
 
   it('includes packages within levenshtein distance threshold', async () => {
-    fetchMock.mockResolvedValue({
-      objects: [{ package: { name: 'sebuild', description: 'a confused esbuild' } }],
+    searchNames.mockResolvedValue({
+      names: ['sebuild'],
     })
 
     const result = await findSimilarPackages('esbuild')
@@ -168,12 +157,8 @@ describe('findSimilarPackages', () => {
   })
 
   it('sorts results by similarity: exact > very-similar > similar', async () => {
-    fetchMock.mockResolvedValue({
-      objects: [
-        { package: { name: 'sebuild' } }, // similar
-        { package: { name: 'esbuild' } }, // exact-match
-        { package: { name: 'es-build' } }, // very-similar
-      ],
+    searchNames.mockResolvedValue({
+      names: ['sebuild', 'esbuild', 'es-build'],
     })
 
     const result = await findSimilarPackages('esbuild')

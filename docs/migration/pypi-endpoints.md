@@ -26,20 +26,9 @@ Important PyPI API notes:
 - PyPI XML-RPC search is permanently disabled. Search needs another source, such as a maintained external index, a local index built from `/simple/`, or a hosted search pipeline.
 - Prefer the Simple/Index JSON API for complete project/version/file listings where possible.
 
-Current search MVP:
+### Package search
 
-- `/api/pypi/search` intentionally does not call PyPI Stats. Download counts are useful package metadata, but they add one extra external request per result and should not block search latency.
-- Search uses a local name-first index built from the cached Simple/Index project list. The index normalizes PyPI project names, deduplicates canonical names, ranks exact/prefix/token/contains matches, and is kept in memory per worker.
-- Search results are cached per normalized query, page size, and offset for a short TTL. Keep `/api/pypi/search` uncached at the route level unless query-aware ISR is restored with `passQuery` and `allowQuery`; the internal cached functions are the controlled cache layer for now.
-- The first visible results are hydrated from cached PyPI project JSON. Remaining results can be name-only so broad searches do not fan out to one JSON request per match.
-- A small local popular-package seed boosts obvious packages such as `requests`, `fastapi`, `django`, `numpy`, and `pydantic` without introducing an external ranking provider.
-- Current ranking is still name-first and cannot rank by description, classifiers, popularity, recency, or download counts. Full-text search requires a maintained external or scheduled index.
-
-Future search direction:
-
-- Algolia is the beta hosted search provider. `/api/pypi/search` keeps the local Simple/Index search as a fallback and only uses Algolia server-side when the request asks for `provider=algolia` and search credentials are configured. The manual indexer reads PyPI Simple JSON, deduplicates by PEP 503-normalized project name, hydrates PyPI JSON metadata, and writes records to `pypix_packages` without using deprecated PyPI JSON download counters. The default run targets 90,000 saved records with `PYPI_INDEX_MODE=balanced`, seeding known important packages first and then filling from balanced prefix buckets so the free 100,000-record production tier has margin. Some Simple API project names have no files/versions and return 404 from the JSON API, so the indexer treats the target as saved records rather than checked candidates. Use `PYPI_INDEX_MODE=refresh-listed` with `PYPI_INDEX_PROJECTS_FILE` when the job should only refresh the packages already listed in the seed file and avoid adding new packages.
-- Index at least normalized name, canonical name, summary, keywords, classifiers, latest version, upload time, project URLs, yanked status, vulnerability signals, and optional popularity/download fields from a documented provider.
-- Keep download stats out of the synchronous search request. Load them from the index if precomputed, or hydrate them lazily in package cards/details.
+Nuxt prerenders the search page. A web worker downloads the [PyPI project list](https://docs.pypi.org/api/index-api/#list-all-projects) on the first search. The browser caches project names for seven days and can reuse a stale list if PyPI is offline. The worker ranks normalized names and returns the requested results. Open a package to load metadata.
 
 References:
 
@@ -58,13 +47,11 @@ Core constants and fetch clients:
 Primary package data and search callers:
 
 - `app/composables/npm/usePackage.ts`
-- `app/composables/npm/useNpmSearch.ts`
-- `app/composables/npm/useAlgoliaSearch.ts`
+- `app/workers/pypi.worker.ts`
 - `app/composables/npm/useSearch.ts`
 - `app/composables/npm/useUserPackages.ts`
 - `app/composables/npm/useOrgPackages.ts`
 - `server/utils/npm.ts`
-- `server/api/opensearch/suggestions.get.ts`
 - `server/api/registry/package-meta/[...pkg].get.ts`
 - `server/api/registry/org/[org]/packages.get.ts`
 

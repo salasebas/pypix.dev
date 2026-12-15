@@ -243,7 +243,6 @@ import {
   ProvenanceBadge,
   Readme,
   ReadmeTocDropdown,
-  SearchProviderToggle,
   SearchResultsSkeleton,
   SearchSuggestionCard,
   SelectBase,
@@ -286,7 +285,6 @@ import LogoNuxt from '~/assets/logos/oss-partners/nuxt.svg'
 import CommandPaletteComponent from '~/components/CommandPalette.client.vue'
 import HeaderAccountMenuServer from '~/components/Header/AccountMenu.server.vue'
 import ToggleServer from '~/components/Settings/Toggle.server.vue'
-import SearchProviderToggleServer from '~/components/SearchProviderToggle.server.vue'
 import PackageTrendsChart from '~/components/Package/TrendsChart.vue'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
@@ -3346,22 +3344,6 @@ describe('component accessibility audits', () => {
   describe('InstantSearch', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(InstantSearch)
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('SearchProviderToggle', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(SearchProviderToggle)
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('SearchProviderToggle.server', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(SearchProviderToggleServer)
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })

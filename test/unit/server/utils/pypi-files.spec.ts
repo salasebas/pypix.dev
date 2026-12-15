@@ -108,6 +108,6 @@ describe('pypi-files utils', () => {
       'demo-1.0.0/README.md',
       'demo-1.0.0/src/demo/__init__.py',
     ])
-    expect(entries[1]?.content?.toString('utf8')).toBe('name = "demo"\n')
+    expect(entries[1]?.read().toString('utf8')).toBe('name = "demo"\n')
   })
 })

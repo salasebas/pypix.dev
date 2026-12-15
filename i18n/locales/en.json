@@ -53,13 +53,14 @@
     "found_packages_sorted": "No results found | Sorting top {count} result | Sorting top {count} results",
     "updating": "(updating...)",
     "no_results": "No packages found for \"{query}\"",
+    "catalog_error": "Could not load the PyPI package list. Check your connection and try again.",
     "rate_limited": "Hit npm rate limit, try again in a moment",
     "title": "search",
     "title_search": "search: {search}",
     "title_packages": "search packages",
     "meta_description": "Search results for '{search}'",
     "meta_description_packages": "Search PyPI packages",
-    "start_typing": "Start typing to search packages",
+    "start_typing": "Type at least three characters or press Enter to search.",
     "algolia_disclaimer": "Powered by Algolia",
     "exact_match": "exact",
     "suggestion": {
@@ -219,15 +220,6 @@
       "pypi_files": "PyPI files",
       "language": "Language",
       "keyboard_shortcuts": "Keyboard shortcuts"
-    },
-    "data_source": {
-      "label": "Data source",
-      "description": "Choose where pypix gets search data. Individual package pages should use PyPI directly as the migration progresses.",
-      "npm_description": "Fast PyPI name index. Open a package for full metadata, or use Algolia for rich results.",
-      "pypi_search": "PyPI search",
-      "algolia": "Algolia",
-      "algolia_search": "Algolia search",
-      "algolia_description": "Uses Algolia for faster search, org and user pages."
     },
     "python_installer": "Python installer",
     "python_installer_description": "Choose the installer used in package install commands.",

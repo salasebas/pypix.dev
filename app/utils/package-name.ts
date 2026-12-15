@@ -1,3 +1,4 @@
+import { searchPypiNames } from './pypi-search'
 import validatePackageName from 'validate-npm-package-name'
 
 export function splitPackageName(packageName: string): { org: string; name: string } {
@@ -100,24 +101,15 @@ export async function findSimilarPackages(
   const similar: SimilarPackage[] = []
 
   try {
-    const searchResponse = await $fetch<{
-      objects: Array<{
-        package: {
-          name: string
-          description?: string
-        }
-      }>
-    }>(`/api/pypi/search?q=${encodeURIComponent(name)}&size=20`, options)
+    const { names } = await searchPypiNames(name, 20, options.signal)
 
-    for (const obj of searchResponse.objects) {
-      const pkgName = obj.package.name
+    for (const pkgName of names) {
       const pkgNormalized = normalizePackageName(pkgName)
 
       // Skip if it's the exact same name
       if (pkgName === name) {
         similar.push({
           name: pkgName,
-          description: obj.package.description,
           similarity: 'exact-match',
         })
         continue
@@ -127,7 +119,6 @@ export async function findSimilarPackages(
       if (normalized === pkgNormalized) {
         similar.push({
           name: pkgName,
-          description: obj.package.description,
           similarity: 'very-similar',
         })
         continue
@@ -145,7 +136,6 @@ export async function findSimilarPackages(
       if (similarityScore >= 0.8 || distance <= 2) {
         similar.push({
           name: pkgName,
-          description: obj.package.description,
           similarity: 'similar',
         })
       }

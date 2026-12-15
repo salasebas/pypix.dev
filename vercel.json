@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
   "redirects": [
+    { "source": "/api/pypi/search", "destination": "/search", "permanent": true },
+    { "source": "/api/opensearch/suggestions", "destination": "/search", "permanent": true },
     {
       "source": "/(.*)",
       "has": [

@@ -1,4 +1,4 @@
-import { CACHE_MAX_AGE_ONE_HOUR, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
+import { CACHE_MAX_AGE_ONE_DAY, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
 import { fetchPypiProject } from '#server/utils/pypi-package'
 
 export default defineCachedEventHandler(
@@ -21,7 +21,7 @@ export default defineCachedEventHandler(
     }
   },
   {
-    maxAge: CACHE_MAX_AGE_ONE_HOUR,
+    maxAge: CACHE_MAX_AGE_ONE_DAY,
     swr: true,
     getKey: event => `pypi-readme:v2:${getRouterParam(event, 'name') ?? ''}`,
   },

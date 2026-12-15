@@ -8,7 +8,6 @@ export interface PypiTimelineOptions {
 export interface PypiTimelineVersion {
   version: string
   time: string
-  license?: string
   tags: string[]
   yanked?: boolean
   yankedReason?: string
@@ -56,7 +55,6 @@ export function buildPypiTimeline(
         entry.yanked = true
         entry.yankedReason = yankedReason
       }
-      if (project.info.license) entry.license = project.info.license
       return [entry]
     })
     .sort((a, b) => Date.parse(b.time) - Date.parse(a.time))

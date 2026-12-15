@@ -48,11 +48,6 @@ export default defineNuxtConfig({
       redisRestUrl: process.env.UPSTASH_KV_REST_API_URL || process.env.KV_REST_API_URL || '',
       redisRestToken: process.env.UPSTASH_KV_REST_API_TOKEN || process.env.KV_REST_API_TOKEN || '',
     },
-    algolia: {
-      appId: process.env.ALGOLIA_APP_ID || '',
-      searchApiKey: process.env.ALGOLIA_SEARCH_API_KEY || '',
-      indexName: process.env.ALGOLIA_INDEX_NAME || 'pypix_packages',
-    },
     public: {},
   },
 
@@ -100,30 +95,27 @@ export default defineNuxtConfig({
   routeRules: {
     // API routes
     '/api/**': { isr: 300 },
-    '/api/pypi/search': {
-      isr: {
-        expiration: 86400,
-        passQuery: true,
-        allowQuery: ['q', 'size', 'from', 'provider'],
-      },
-      cache: { maxAge: 86400 },
-      headers: {
-        'Cache-Control': 'public, max-age=0, s-maxage=86400, stale-while-revalidate=86400',
-      },
+    '/api/pypi/package/**': {
+      isr: { expiration: 86400, passQuery: true, allowQuery: ['version'] },
     },
-    '/api/pypi/package/**': { isr: 300 },
-    '/api/pypi/version/**': { isr: 300 },
+    '/api/pypi/version/**': {
+      isr: { expiration: 86400, passQuery: true, allowQuery: ['version'] },
+    },
     '/api/pypi/timeline/**': {
       isr: {
-        expiration: 300,
+        expiration: 86400,
         passQuery: true,
         allowQuery: ['offset', 'limit'],
       },
     },
-    '/api/pypi/readme/markdown/**': { isr: 300 },
-    '/api/pypi/readme/**': { isr: 300 },
-    '/api/pypi/files/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
-    '/api/pypi/file/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
+    '/api/pypi/readme/markdown/**': { isr: 86400 },
+    '/api/pypi/readme/**': { isr: 86400 },
+    '/api/pypi/files/**': {
+      isr: { expiration: 31536000, passQuery: true, allowQuery: ['filePreference'] },
+    },
+    '/api/pypi/file/**': {
+      isr: { expiration: 31536000, passQuery: true, allowQuery: ['filePreference'] },
+    },
     '/api/registry/badge/**': {
       isr: {
         expiration: 60 * 60 /* one hour */,
@@ -184,20 +176,13 @@ export default defineNuxtConfig({
       },
       cache: { maxAge: 3600 },
     },
-    '/api/opensearch/suggestions': {
-      isr: {
-        expiration: 60 * 60 * 24 /* one day */,
-        passQuery: true,
-        allowQuery: ['q'],
-      },
-    },
     // pages
     '/leaderboard/likes': getISRConfig(900),
-    '/package/**': getISRConfig(300, { fallback: 'html' }),
-    '/package/:name/_payload.json': getISRConfig(300, { fallback: 'json' }),
-    '/package/:name/v/:version/_payload.json': getISRConfig(300, { fallback: 'json' }),
-    '/package/:org/:name/_payload.json': getISRConfig(300, { fallback: 'json' }),
-    '/package/:org/:name/v/:version/_payload.json': getISRConfig(300, { fallback: 'json' }),
+    '/package/**': getISRConfig(86400, { fallback: 'html' }),
+    '/package/:name/_payload.json': getISRConfig(86400, { fallback: 'json' }),
+    '/package/:name/v/:version/_payload.json': getISRConfig(86400, { fallback: 'json' }),
+    '/package/:org/:name/_payload.json': getISRConfig(86400, { fallback: 'json' }),
+    '/package/:org/:name/v/:version/_payload.json': getISRConfig(86400, { fallback: 'json' }),
     // infinite cache (versioned - doesn't change)
     '/package-code/**': {
       headers: { 'Cache-Control': 'public, s-maxage=31536000, stale-while-revalidate=31536000' },
@@ -212,7 +197,7 @@ export default defineNuxtConfig({
     '/accessibility': { prerender: true },
     '/brand': { prerender: true },
     '/privacy': { prerender: true },
-    '/search': { isr: false, cache: false }, // never cache
+    '/search': { prerender: true },
     '/settings': { prerender: true },
     '/translation-status': { prerender: true },
     '/recharging': { prerender: true },
@@ -234,6 +219,7 @@ export default defineNuxtConfig({
   },
 
   experimental: {
+    defaults: { nuxtLink: { prefetchOn: { visibility: false, interaction: true } } },
     entryImportMap: false,
     typescriptPlugin: true,
     viteEnvironmentApi: !isStorybook,
@@ -243,6 +229,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-01-31',
 
   nitro: {
+    devStorage: { 'cache:nuxt:payload': { driver: 'memory' } },
     externals: {
       inline: [
         'shiki',
@@ -423,7 +410,6 @@ export default defineNuxtConfig({
         '@atproto/lex',
         'fast-npm-meta',
         '@floating-ui/vue',
-        'algoliasearch/lite',
         '@vue/devtools-core',
         '@vue/devtools-kit',
         '@vueuse/integrations/useFuse',
