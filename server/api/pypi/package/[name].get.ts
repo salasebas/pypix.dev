@@ -1,17 +1,23 @@
 import { ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
-import { fetchPypiProject, transformPypiProject } from '#server/utils/pypi-package'
-import { getRequestAbortSignal } from '#server/utils/request-abort'
+import { transformPypiProject } from '#server/utils/pypi-package'
+import { fetchPypiProject } from '#server/utils/pypi-metadata'
 
 export default defineEventHandler(async event => {
   try {
     const name = getRouterParam(event, 'name') ?? ''
     const query = getQuery(event)
     const requestedVersion = typeof query.version === 'string' ? query.version : null
-    const project = await fetchPypiProject(event, name, { signal: getRequestAbortSignal(event) })
+    const [project, release] = await Promise.all([
+      fetchPypiProject(name),
+      requestedVersion && requestedVersion !== 'latest'
+        ? fetchPypiProject(name, requestedVersion)
+        : undefined,
+    ])
     return transformPypiProject(
       project,
       requestedVersion,
       query.history === 'all' ? 'all' : 'recent',
+      release,
     )
   } catch (error: unknown) {
     handleApiError(error, {

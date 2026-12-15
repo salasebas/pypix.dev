@@ -1,3 +1,5 @@
+import { normalizePypiName } from '#shared/utils/pypi'
+
 /**
  * Redirect legacy/shorthand URLs to canonical paths.
  *
@@ -39,6 +41,14 @@ const cacheControl = 's-maxage=3600, stale-while-revalidate=36000'
 export default defineEventHandler(async event => {
   if (event.context.cloudflare) {
     const { pathname, search } = getRequestURL(event)
+    const project = pathname.match(/^\/package\/([a-z0-9](?:[\w.-]*[a-z0-9])?)(?=\/|$)/i)?.[1]
+    if (project && project !== normalizePypiName(project)) {
+      const target = pathname.replace(
+        '/package/' + project,
+        '/package/' + normalizePypiName(project),
+      )
+      return sendRedirect(event, target + search, 308)
+    }
     if (/^\/[^/\\].*\/$/.test(pathname)) {
       return sendRedirect(event, pathname.replace(/\/+$/, '') + search, 308)
     }

@@ -1,74 +1,77 @@
 import { adjustLightTheme, escapeRawGt } from '#shared/code/shiki'
-import { createHighlighterCore, type HighlighterCore } from 'shiki/core'
+import { createHighlighterCore, type HighlighterCore, type LanguageInput } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
-let highlighter: HighlighterCore | null = null
-let highlighterPromise: Promise<HighlighterCore> | null = null
+function grammar(load: LanguageInput, ...names: string[]) {
+  return names.map(name => [name, load] as const)
+}
 
-export async function getShikiHighlighter(): Promise<HighlighterCore> {
-  if (highlighter) {
-    return highlighter
-  }
+const grammars = new Map([
+  ...grammar(() => import('@shikijs/langs/javascript'), 'javascript', 'js', 'cjs', 'mjs'),
+  ...grammar(() => import('@shikijs/langs/typescript'), 'typescript', 'ts', 'cts', 'mts'),
+  ...grammar(() => import('@shikijs/langs/json'), 'json'),
+  ...grammar(() => import('@shikijs/langs/jsonc'), 'jsonc'),
+  ...grammar(() => import('@shikijs/langs/css'), 'css'),
+  ...grammar(() => import('@shikijs/langs/html'), 'html'),
+  ...grammar(() => import('@shikijs/langs/scss'), 'scss'),
+  ...grammar(() => import('@shikijs/langs/less'), 'less'),
+  ...grammar(
+    () => import('@shikijs/langs/vue'),
+    'html-derivative',
+    'markdown-vue',
+    'vue-directives',
+    'vue-interpolations',
+    'vue-sfc-style-variable-injection',
+    'vue',
+  ),
+  ...grammar(() => import('@shikijs/langs/jsx'), 'jsx'),
+  ...grammar(() => import('@shikijs/langs/tsx'), 'tsx'),
+  ...grammar(() => import('@shikijs/langs/svelte'), 'postcss', 'svelte'),
+  ...grammar(() => import('@shikijs/langs/astro'), 'astro'),
+  ...grammar(() => import('@shikijs/langs/glimmer-js'), 'glimmer-js', 'gjs'),
+  ...grammar(() => import('@shikijs/langs/glimmer-ts'), 'glimmer-ts', 'gts'),
+  ...grammar(() => import('@shikijs/langs/bash'), 'shellscript', 'bash', 'sh', 'shell', 'zsh'),
+  ...grammar(() => import('@shikijs/langs/yaml'), 'yaml', 'yml'),
+  ...grammar(() => import('@shikijs/langs/toml'), 'toml'),
+  ...grammar(() => import('@shikijs/langs/xml'), 'java', 'xml'),
+  ...grammar(() => import('@shikijs/langs/markdown'), 'markdown', 'md'),
+  ...grammar(() => import('@shikijs/langs/diff'), 'diff'),
+  ...grammar(() => import('@shikijs/langs/sql'), 'sql'),
+  ...grammar(() => import('@shikijs/langs/graphql'), 'graphql', 'gql'),
+  ...grammar(() => import('@shikijs/langs/python'), 'python', 'py'),
+  ...grammar(() => import('@shikijs/langs/rust'), 'rust', 'rs'),
+  ...grammar(() => import('@shikijs/langs/go'), 'go'),
+])
+
+let highlighterPromise: Promise<HighlighterCore> | undefined
+
+export function getShikiHighlighter(): Promise<HighlighterCore>
+export function getShikiHighlighter(languages: Iterable<string>): Promise<HighlighterCore | null>
+export async function getShikiHighlighter(languages: Iterable<string> = grammars.keys()) {
+  const requested = Array.from(languages).filter(lang => grammars.has(lang))
+  if (!requested.length) return null
 
   highlighterPromise ??= createHighlighterCore({
     themes: [
       import('@shikijs/themes/github-dark'),
       import('@shikijs/themes/github-light').then(t => adjustLightTheme(t.default)),
     ],
-    langs: [
-      // Core web languages
-      import('@shikijs/langs/javascript'),
-      import('@shikijs/langs/typescript'),
-      import('@shikijs/langs/json'),
-      import('@shikijs/langs/jsonc'),
-      import('@shikijs/langs/html'),
-      import('@shikijs/langs/css'),
-      import('@shikijs/langs/scss'),
-      import('@shikijs/langs/less'),
-
-      // Frameworks
-      import('@shikijs/langs/vue'),
-      import('@shikijs/langs/jsx'),
-      import('@shikijs/langs/tsx'),
-      import('@shikijs/langs/svelte'),
-      import('@shikijs/langs/astro'),
-      import('@shikijs/langs/glimmer-js'),
-      import('@shikijs/langs/glimmer-ts'),
-
-      // Shell/CLI
-      import('@shikijs/langs/bash'),
-      import('@shikijs/langs/shell'),
-
-      // Config/Data formats
-      import('@shikijs/langs/yaml'),
-      import('@shikijs/langs/toml'),
-      import('@shikijs/langs/xml'),
-      import('@shikijs/langs/markdown'),
-
-      // Other languages
-      import('@shikijs/langs/diff'),
-      import('@shikijs/langs/sql'),
-      import('@shikijs/langs/graphql'),
-      import('@shikijs/langs/python'),
-      import('@shikijs/langs/rust'),
-      import('@shikijs/langs/go'),
-    ],
-    langAlias: {
-      gjs: 'glimmer-js',
-      gts: 'glimmer-ts',
-    },
+    langs: [],
     engine: createJavaScriptRegexEngine(),
+  }).catch(error => {
+    highlighterPromise = undefined
+    throw error
   })
-    .then(createdHighlighter => {
-      highlighter = createdHighlighter
-      return createdHighlighter
-    })
-    .catch(error => {
-      highlighterPromise = null
-      throw error
-    })
 
-  return highlighterPromise
+  const shiki = await highlighterPromise
+  const loaded = shiki.getLoadedLanguages()
+  const loaders = new Set<LanguageInput>()
+  for (const language of requested) {
+    const load = grammars.get(language)
+    if (load && !loaded.includes(language)) loaders.add(load)
+  }
+  if (loaders.size) await shiki.loadLanguage(...loaders)
+  return shiki
 }
 
 /**
@@ -81,10 +84,12 @@ export async function getShikiHighlighter(): Promise<HighlighterCore> {
  * @param language - The language identifier (e.g., 'typescript', 'bash')
  * @returns HTML string with syntax highlighting
  */
-export function highlightCodeSync(shiki: HighlighterCore, code: string, language: string): string {
-  const loadedLangs = shiki.getLoadedLanguages()
-
-  if (loadedLangs.includes(language as never)) {
+export function highlightCodeSync(
+  shiki: HighlighterCore | null,
+  code: string,
+  language: string,
+): string {
+  if (shiki?.getLoadedLanguages().includes(language)) {
     try {
       let html = shiki.codeToHtml(code, {
         lang: language,
@@ -115,7 +120,7 @@ export function highlightCodeSync(shiki: HighlighterCore, code: string, language
  * @returns HTML string with syntax highlighting
  */
 export async function highlightCodeBlock(code: string, language: string): Promise<string> {
-  const shiki = await getShikiHighlighter()
+  const shiki = await getShikiHighlighter([language])
   return highlightCodeSync(shiki, code, language)
 }
 

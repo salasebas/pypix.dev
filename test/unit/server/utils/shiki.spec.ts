@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { escapeRawGt, highlightCodeBlock } from '#server/utils/shiki'
+import { escapeRawGt, getShikiHighlighter, highlightCodeBlock } from '#server/utils/shiki'
 
 describe('escapeRawGt', () => {
   it('should encode > in arrow functions', () => {
@@ -65,6 +65,14 @@ describe('escapeRawGt', () => {
     const output = escapeRawGt(input)
     // The < is already encoded, the > should be encoded
     expect(output).toBe('<span>Array&lt;T&gt;</span>')
+  })
+})
+
+describe('getShikiHighlighter', () => {
+  it('skips plain text and loads only the requested grammar on a cold start', async () => {
+    expect(await getShikiHighlighter(['text', 'unknown'])).toBeNull()
+    const shiki = await getShikiHighlighter(['py'])
+    expect(shiki?.getLoadedLanguages().sort()).toEqual(['py', 'python'])
   })
 })
 

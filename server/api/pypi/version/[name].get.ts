@@ -1,12 +1,12 @@
 import { ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
-import { fetchPypiProject } from '#server/utils/pypi-package'
+import { fetchPypiProject } from '#server/utils/pypi-metadata'
 
 export default defineEventHandler(async event => {
   try {
     const name = getRouterParam(event, 'name') ?? ''
     const query = getQuery(event)
     const requestedVersion = typeof query.version === 'string' ? query.version : null
-    const project = await fetchPypiProject(event, name)
+    const project = await fetchPypiProject(name)
 
     if (!requestedVersion || requestedVersion === 'latest') {
       return { version: project.info.version || null }

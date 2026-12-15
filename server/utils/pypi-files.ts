@@ -18,9 +18,9 @@ export async function resolvePypiArchive(event: H3Event) {
   if (!name || !version)
     throw createError({ statusCode: 404, message: 'Package name and version are required' })
   const signal = getRequestAbortSignal(event)
-  const project = await fetchPypiProject(event, name, { signal })
+  const project = await fetchPypiProject(name, version)
   const preference = getQuery(event).filePreference
-  const files = project.releases?.[version]
+  const files = project.urls
   const file = pickPypiInspectableFile(
     Array.isArray(files) ? files : undefined,
     preference === 'wheels' || preference === 'sdist' ? preference : 'all',
@@ -89,7 +89,7 @@ export const getPypiPackageFileContent = defineCachedFunction(
     name: 'pypi-file',
     swr: false,
     getKey: (_event: H3Event, { name, version, digest }: ArchiveRequest, path: string) =>
-      hash([name, version, digest, path]),
+      hash([name, version, digest, path, useRuntimeConfig(_event).imageProxySecret]),
   },
 )
 

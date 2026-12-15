@@ -1,19 +1,12 @@
 import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-const {
-  mockUseResolvedVersion,
-  mockUsePackage,
-  mockUseRepoMeta,
-  mockFetchPackageDownloadEvolution,
-} = vi.hoisted(() => ({
-  mockUseResolvedVersion: vi.fn(),
+const { mockUsePackage, mockUseRepoMeta, mockFetchPackageDownloadEvolution } = vi.hoisted(() => ({
   mockUsePackage: vi.fn(),
   mockUseRepoMeta: vi.fn(),
   mockFetchPackageDownloadEvolution: vi.fn().mockResolvedValue([]),
 }))
 
-mockNuxtImport('useResolvedVersion', () => mockUseResolvedVersion)
 mockNuxtImport('usePackage', () => mockUsePackage)
 mockNuxtImport('useRepoMeta', () => mockUseRepoMeta)
 mockNuxtImport('normalizeGitUrl', () => () => 'https://github.com/test/repo')
@@ -64,12 +57,6 @@ describe('OgImagePackage', () => {
       return Promise.resolve(null)
     }) as any)
 
-    mockUseResolvedVersion.mockReturnValue({
-      data: ref('1.0.0'),
-      status: ref('success'),
-      error: ref(null),
-    })
-
     mockUsePackage.mockReturnValue({
       data: ref({
         name: packageName,
@@ -78,7 +65,7 @@ describe('OgImagePackage', () => {
           repository: { url: 'git+https://github.com/test/repo.git' },
         },
       }),
-      refresh: vi.fn().mockResolvedValue(undefined),
+      error: ref(null),
     })
 
     mockUseRepoMeta.mockReturnValue({
@@ -98,7 +85,6 @@ describe('OgImagePackage', () => {
   }
 
   beforeEach(() => {
-    mockUseResolvedVersion.mockReset()
     mockUsePackage.mockReset()
     mockUseRepoMeta.mockReset()
     vi.restoreAllMocks()

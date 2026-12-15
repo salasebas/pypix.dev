@@ -9,7 +9,7 @@ import { decodeHtmlEntities, stripHtmlTags } from '#shared/utils/html'
 import { convertToEmoji } from '#shared/utils/emoji'
 import { toProxiedImageUrl } from '#server/utils/image-proxy'
 
-import { highlightCodeSync } from './shiki'
+import { getShikiHighlighter, highlightCodeSync } from './shiki'
 import { escapeHtml } from './docs/text'
 
 /**
@@ -526,7 +526,6 @@ export async function renderReadmeHtml(
     // If frontmatter parsing fails, render the full content as-is
   }
 
-  const shiki = await getShikiHighlighter()
   const renderer = new marked.Renderer()
 
   // Collect playground links during parsing
@@ -700,13 +699,17 @@ ${html}
     return `<${tag}${scopeAttr}>${text}</${tag}>\n`
   }
 
-  marked.setOptions({ renderer })
-
   // Strip trailing whitespace (tabs/spaces) from code block closing fences.
   // While marky-markdown handles these gracefully, marked fails to recognize
   // the end of a code block if the closing fences are followed by unexpected whitespaces.
   const normalizedContent = markdownBody.replace(/^( {0,3}(?:`{3,}|~{3,}))\s*$/gm, '$1')
-  const rawHtml = frontmatterHtml + (marked.parse(normalizedContent) as string)
+  const tokens = marked.lexer(normalizedContent)
+  const languages = new Set<string>()
+  marked.walkTokens(tokens, token => {
+    if (token.type === 'code' && token.lang) languages.add(token.lang)
+  })
+  const shiki = await getShikiHighlighter(languages)
+  const rawHtml = frontmatterHtml + marked.parser(tokens, { renderer })
 
   const sanitized = sanitizeHtml(rawHtml, {
     allowedTags: ALLOWED_TAGS,

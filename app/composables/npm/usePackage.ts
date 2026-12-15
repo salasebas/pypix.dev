@@ -157,6 +157,7 @@ export function usePackage(
     (_, { signal }) =>
       $fetch<SlimPackument>(`/api/pypi/package/${encodeURIComponent(project.value)}`, {
         signal,
+        retry: 0,
         query: version.value === 'latest' ? undefined : { version: version.value },
       }),
   )

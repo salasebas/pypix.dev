@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { linkifyModuleSpecifiers } from '#server/utils/code-highlight'
+import { highlightCode, linkifyModuleSpecifiers } from '#server/utils/code-highlight'
 
 describe('linkifyModuleSpecifiers', () => {
   const dependencies = {
@@ -37,5 +37,15 @@ describe('linkifyModuleSpecifiers', () => {
     expect(result).toContain(
       '<a href="/package-code/@unocss/webpack/v/0.65.3" class="import-link">',
     )
+  })
+})
+
+describe('highlightCode', () => {
+  it.each(['python', 'text'])('preserves empty lines and escapes %s source', async language => {
+    const html = await highlightCode('a > b\n\n<c>\n', language)
+    expect(html.match(/<span class="line">/g)).toHaveLength(4)
+    expect(html).not.toContain('\n')
+    expect(html).toContain('&gt;')
+    expect(html).toMatch(/&(lt|#x3C);/)
   })
 })
