@@ -1,22 +1,22 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import PackageSelector from '~/components/Compare/PackageSelector.vue'
 
-const mockFetch = vi.fn()
-vi.stubGlobal('$fetch', mockFetch)
+class CatalogWorker extends EventTarget {
+  postMessage({ id }: { id: number }) {
+    const result = { names: ['lodash', 'underscore'], total: 2 }
+    this.dispatchEvent(new MessageEvent('message', { data: { id, result } }))
+  }
+}
 
 describe('PackageSelector', () => {
   beforeEach(() => {
-    mockFetch.mockReset()
-    mockFetch.mockResolvedValue({
-      objects: [
-        { package: { name: 'lodash', description: 'Lodash modular utilities' } },
-        { package: { name: 'underscore', description: 'JavaScript utility library' } },
-      ],
-      total: 2,
-      time: new Date().toISOString(),
-    })
+    vi.stubGlobal('Worker', CatalogWorker)
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   describe('selected packages display', () => {
@@ -119,7 +119,7 @@ describe('PackageSelector', () => {
   })
 
   describe('adding packages', () => {
-    it('adds package on Enter key', async () => {
+    it('adds the matching package and clears the input when Enter precedes results', async () => {
       const component = await mountSuspended(PackageSelector, {
         props: {
           modelValue: [],
@@ -130,9 +130,10 @@ describe('PackageSelector', () => {
       await input.setValue('lodash')
       await input.trigger('keydown', { key: 'Enter' })
 
-      const emitted = component.emitted('update:modelValue')
-      expect(emitted).toBeTruthy()
-      expect(emitted![0]![0]).toEqual(['lodash'])
+      await vi.waitFor(() =>
+        expect(component.emitted('update:modelValue')?.[0]?.[0]).toEqual(['lodash']),
+      )
+      expect((input.element as HTMLInputElement).value).toBe('')
     })
 
     it('adds "no dep" entry on Enter key', async () => {
@@ -151,21 +152,6 @@ describe('PackageSelector', () => {
       expect(emitted![0]![0]).toEqual(['__no_dependency__'])
     })
 
-    it('clears input after adding package', async () => {
-      const component = await mountSuspended(PackageSelector, {
-        props: {
-          modelValue: [],
-        },
-      })
-
-      const input = component.find('input')
-      await input.setValue('lodash')
-      await input.trigger('keydown', { key: 'Enter' })
-
-      // Input should be cleared
-      expect((input.element as HTMLInputElement).value).toBe('')
-    })
-
     it('does not add duplicate packages', async () => {
       const component = await mountSuspended(PackageSelector, {
         props: {
@@ -173,12 +159,13 @@ describe('PackageSelector', () => {
         },
       })
 
+      vi.useFakeTimers()
       const input = component.find('input')
       await input.setValue('lodash')
       await input.trigger('keydown', { key: 'Enter' })
 
+      await vi.advanceTimersByTimeAsync(350)
       const emitted = component.emitted('update:modelValue')
-      // Should not emit since lodash is already selected
       expect(emitted).toBeFalsy()
     })
 

@@ -4,16 +4,17 @@ export function useSearch(
   query: MaybeRefOrGetter<string>,
   size: MaybeRefOrGetter<number> = 25,
   sort: MaybeRefOrGetter<SortOption> = 'relevance-desc',
+  offset: MaybeRefOrGetter<number> = 0,
 ) {
   const data = shallowRef<NpmSearchResponse>(emptySearchResponse())
   const status = shallowRef<'idle' | 'pending' | 'success' | 'error'>('idle')
   const term = computed(() => toValue(query).trim())
-  const limit = computed(() => toValue(size))
+  const attempt = shallowRef(0)
 
   onMounted(() => {
     watch(
-      [term, limit, () => toValue(sort)],
-      async ([q, count, order], [previous], onCleanup) => {
+      [term, () => toValue(size), () => toValue(sort), () => toValue(offset), attempt],
+      async ([q, count, order, start], [previous], onCleanup) => {
         if (q !== previous) data.value = emptySearchResponse()
         if (!q) {
           status.value = 'idle'
@@ -23,7 +24,7 @@ export function useSearch(
         onCleanup(() => controller.abort())
         status.value = 'pending'
         try {
-          const { names, total } = await searchPypiNames(q, count, controller.signal, order)
+          const { names, total } = await searchPypiNames(q, count, controller.signal, order, start)
           if (controller.signal.aborted) return
           data.value = {
             source: 'pypi',
@@ -52,7 +53,10 @@ export function useSearch(
   return {
     data,
     status,
+    retry: () => {
+      attempt.value++
+    },
     isLoadingMore: computed(() => status.value === 'pending' && data.value.objects.length > 0),
-    hasMore: computed(() => data.value.objects.length < data.value.total),
+    hasMore: computed(() => toValue(offset) + data.value.objects.length < data.value.total),
   }
 }

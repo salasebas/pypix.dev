@@ -8,6 +8,7 @@ export async function searchPypiNames(
   size: number,
   signal?: AbortSignal | null,
   sort: SearchRequest['sort'] = 'relevance-desc',
+  offset = 0,
 ) {
   signal?.throwIfAborted()
   worker ??= new Worker(new URL('../workers/pypi.worker.ts', import.meta.url), { type: 'module' })
@@ -35,6 +36,6 @@ export async function searchPypiNames(
       options,
     )
     signal?.addEventListener('abort', () => reject(signal.reason), options)
-    current.postMessage({ id, query, size, sort } satisfies SearchRequest, [])
+    current.postMessage({ id, query, size, sort, offset } satisfies SearchRequest, [])
   }).finally(() => listeners.abort())
 }

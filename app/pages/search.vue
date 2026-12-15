@@ -56,25 +56,21 @@ onMounted(() => {
   }, 300)
 })
 
-// Infinite scroll / pagination state
-const pageSize = 25
-const currentPage = shallowRef(1)
-
-// Get initial page from URL (for scroll restoration on reload)
+const paginated = computed(() => viewMode.value === 'table' || paginationMode.value === 'paginated')
 const initialPage = computed(() => {
-  const p = Number.parseInt(normalizeSearchParam(route.query.page), 10)
-  return Number.isNaN(p) ? 1 : Math.max(1, Math.min(100, p))
+  const page = Number(normalizeSearchParam(route.query.page))
+  if (!Number.isSafeInteger(page) || page < 1) return 1
+  return paginated.value ? page : Math.min(100, page)
 })
-
-// Initialize current page from URL on mount
+const currentPage = shallowRef(1)
 onMounted(() => {
-  if (initialPage.value > 1) {
-    currentPage.value = initialPage.value
-  }
+  currentPage.value = initialPage.value
 })
-
-const requestedSize = computed(() =>
-  Math.max(pageSize, currentPage.value * preferredPageSize.value),
+const offset = computed(() =>
+  paginated.value ? (currentPage.value - 1) * preferredPageSize.value : 0,
+)
+const requestedSize = computed(
+  () => preferredPageSize.value * (paginated.value ? 1 : currentPage.value),
 )
 const disabledSortKeys: SortKey[] = [
   'downloads-week',
@@ -107,9 +103,10 @@ const {
 const {
   data: visibleResults,
   status,
+  retry,
   isLoadingMore,
   hasMore,
-} = useSearch(committedQuery, requestedSize, sortOption)
+} = useSearch(committedQuery, requestedSize, sortOption, offset)
 const isRelevanceSort = computed(
   () => sortOption.value === 'relevance-desc' || sortOption.value === 'relevance-asc',
 )
@@ -142,7 +139,7 @@ const showSearching = computed(() => {
 
 // Load more when triggered by infinite scroll
 function loadMore() {
-  if (isLoadingMore.value || !hasMore.value) return
+  if (paginated.value || isLoadingMore.value || !hasMore.value) return
   // Increase requested size to trigger fetch
   currentPage.value++
 }
@@ -152,12 +149,27 @@ onBeforeUnmount(() => {
 
 // Update URL when page changes from scrolling
 function handlePageChange(page: number) {
-  updateUrlPage(page)
+  if (!paginated.value) updateUrlPage(page)
 }
+
+watch(currentPage, page => {
+  if (paginated.value) updateUrlPage(page)
+})
+watch(paginated, enabled => {
+  if (enabled) return
+  currentPage.value = 1
+  updateUrlPage(1)
+})
+watch(status, value => {
+  if (value === 'success' && paginated.value && offset.value >= effectiveTotal.value) {
+    currentPage.value = Math.max(1, Math.ceil(effectiveTotal.value / preferredPageSize.value))
+  }
+})
 
 // Reset page when query changes
 watch(query, (newQuery, oldQuery) => {
-  if (newQuery.trim() === (oldQuery || '').trim()) return
+  if (newQuery.trim() === (oldQuery || '').trim() || (!oldQuery && newQuery === route.query.q))
+    return
   currentPage.value = 1
   hasInteracted.value = true
 })
@@ -233,6 +245,7 @@ function handleResultsKeydown(e: KeyboardEvent) {
     if (!inputValue) return
 
     // When instantSearch is off, commit the query so search starts
+    if (status.value === 'error' && committedQuery.value === inputValue) retry()
     committedQuery.value = inputValue
 
     // Check if first result matches the input value exactly
@@ -345,7 +358,7 @@ const rawLiveRegionMessage = computed(() => {
 
   if (visibleResults.value && displayResults.value.length > 0) {
     if (viewMode.value === 'table' || paginationMode.value === 'paginated') {
-      const pSize = Math.min(preferredPageSize.value, effectiveTotal.value)
+      const pSize = displayResults.value.length
 
       return $t(
         'filters.count.showing_paginated',
@@ -452,10 +465,11 @@ onBeforeUnmount(() => {
         />
 
         <div v-else>
-          <div v-if="status === 'error'" class="py-12">
+          <div v-if="status === 'error'" class="py-12 text-center">
             <p class="text-fg-muted font-mono mb-6 text-center">
               {{ $t('search.catalog_error') }}
             </p>
+            <ButtonBase @click="retry">{{ $t('common.retry') }}</ButtonBase>
           </div>
 
           <div v-else-if="visibleResults && displayResults.length > 0" class="mb-6">
@@ -514,7 +528,7 @@ onBeforeUnmount(() => {
                 $t(
                   'filters.count.showing_paginated',
                   {
-                    pageSize: $n(Math.min(preferredPageSize, effectiveTotal)),
+                    pageSize: $n(displayResults.length),
                     count: $n(effectiveTotal),
                   },
                   effectiveTotal,
@@ -540,12 +554,12 @@ onBeforeUnmount(() => {
             :has-more="hasMore"
             :is-loading="isLoadingMore"
             :page-size="preferredPageSize"
-            :initial-page="initialPage"
+            :initial-page="paginated ? 1 : initialPage"
             :view-mode="viewMode"
             :columns="displayColumns"
             v-model:sort-option="sortOption"
             :pagination-mode="paginationMode"
-            :current-page="currentPage"
+            :current-page="paginated ? 1 : currentPage"
             @load-more="loadMore"
             @page-change="handlePageChange"
             @click-keyword="toggleKeyword"

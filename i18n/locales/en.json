@@ -60,7 +60,7 @@
     "title_packages": "search packages",
     "meta_description": "Search results for '{search}'",
     "meta_description_packages": "Search PyPI packages",
-    "start_typing": "Type at least three characters or press Enter to search.",
+    "start_typing": "Start typing to search automatically after three characters, or press Enter.",
     "algolia_disclaimer": "Powered by Algolia",
     "exact_match": "exact",
     "suggestion": {

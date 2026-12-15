@@ -4,13 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import type { SearchRequest } from '~/workers/pypi-index'
 
-const pending = new Map<string, (names: string[]) => void>()
+const pending = new Map<string, (names: string[] | null) => void>()
 
 class SearchWorker extends EventTarget {
   postMessage({ query, id }: SearchRequest) {
     pending.set(query, names => {
       this.dispatchEvent(
-        new MessageEvent('message', { data: { id, result: { names, total: names.length } } }),
+        new MessageEvent('message', {
+          data: { id, result: names && { names, total: names.length } },
+        }),
       )
     })
   }
@@ -24,6 +26,25 @@ describe('useSearch', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+  })
+
+  it('can retry the same query after a failed catalog request', async () => {
+    const wrapper = await mountSuspended(
+      defineComponent({
+        setup() {
+          const { data, status, retry } = useSearch('requests')
+          return () =>
+            h('button', { onClick: retry }, data.value.objects[0]?.package.name ?? status.value)
+        },
+      }),
+    )
+    pending.get('requests')!(null)
+    await flushPromises()
+    expect(wrapper.text()).toBe('error')
+    await wrapper.trigger('click')
+    pending.get('requests')!(['requests'])
+    await flushPromises()
+    expect(wrapper.text()).toBe('requests')
   })
 
   it('clears stale results and ignores late replies without fetching package metadata', async () => {

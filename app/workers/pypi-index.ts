@@ -41,6 +41,7 @@ export function searchPypiIndex(
   query: string,
   size: number,
   sort: SortOption = 'relevance-desc',
+  offset = 0,
 ) {
   const term = normalizePypiSearchTerm(query)
   if (!term) return { names: [], total: 0 }
@@ -65,8 +66,17 @@ export function searchPypiIndex(
     keys.sort((a, b) => rank(a) - rank(b) || a.length - b.length || a.localeCompare(b))
     if (sort === 'relevance-asc') keys.reverse()
   }
-  return { names: keys.slice(0, size).map(key => matches.get(key)!), total: keys.length }
+  return {
+    names: keys.slice(offset, offset + size).map(key => matches.get(key)!),
+    total: keys.length,
+  }
 }
 
-export type SearchRequest = { id: number; query: string; size: number; sort: SortOption }
+export type SearchRequest = {
+  id: number
+  query: string
+  size: number
+  sort: SortOption
+  offset: number
+}
 export type SearchReply = { id: number; result: ReturnType<typeof searchPypiIndex> | null }

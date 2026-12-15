@@ -33,6 +33,10 @@ describe('PyPI name search', () => {
     const index = buildPypiSearchIndex(['auth-c', 'auth-b', 'auth-a'])
     expect(searchPypiIndex(index, 'auth', 2)).toEqual({ names: ['auth-a', 'auth-b'], total: 3 })
     expect(searchPypiIndex(index, 'auth', 2, 'name-desc').names).toEqual(['auth-c', 'auth-b'])
+    expect(searchPypiIndex(index, 'auth', 2, 'name-desc', 2)).toEqual({
+      names: ['auth-a'],
+      total: 3,
+    })
     expect(searchPypiIndex(index, 'auth', 3).names).toEqual(['auth-a', 'auth-b', 'auth-c'])
   })
 })
