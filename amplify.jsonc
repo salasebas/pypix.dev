@@ -1,5 +1,5 @@
 {
-  "name": "pypix-nuxt-trial",
+  "name": "pypix",
   "env": {
     "production": {},
     "preview": {},
