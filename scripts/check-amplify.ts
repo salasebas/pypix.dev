@@ -47,7 +47,33 @@ assert.match(readme.html, /Installing Requests and Supported Versions/i)
 for (const version of ['2.32.5', '2.32.3']) {
   const metadata = await (await get('/api/pypi/package/requests?version=' + version)).json()
   assert.equal(metadata.requestedVersion.version, version)
+  const release = await (await get('/api/pypi/version/requests?version=' + version)).json()
+  assert.equal(release.version, version)
 }
+
+const recent = await (await get('/api/pypi/package/requests')).json()
+const full = await (await get('/api/pypi/package/requests?history=all')).json()
+assert(Object.keys(full.versions).length > Object.keys(recent.versions).length)
+
+const timeline = '/api/pypi/timeline/requests?offset='
+const firstTwo = await (await get(timeline + '0&limit=2')).json()
+assert.equal(firstTwo.versions.length, 2)
+for (const offset of [0, 1]) {
+  const single = await (await get(timeline + offset + '&limit=1')).json()
+  assert.deepEqual(single.versions, [firstTwo.versions[offset]])
+}
+
+for (const preference of ['sdist', 'wheels']) {
+  const query = '?filePreference=' + preference
+  const files = await (await get('/api/pypi/files/requests/v/2.32.5' + query)).json()
+  const source = preference === 'sdist'
+  assert.equal(
+    files.tree.some((entry: { name: string }) => entry.name === 'HISTORY.md'),
+    source,
+  )
+  await get('/api/pypi/file/requests/v/2.32.5/HISTORY.md' + query, source ? 200 : 404)
+}
+
 const versionPage = await (await get(path + '/v/2.32.5')).text()
 assert.match(versionPage, /version-selector-button"><span[^>]*>2\.32\.5</)
 await get(path + '/v/99999.0.0', 404)

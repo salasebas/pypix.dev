@@ -33,6 +33,7 @@ const config: KnipConfig = {
       },
       ignoreBinaries: ['redis-cli'],
       ignoreDependencies: [
+        '@aws-amplifygen3/adapter-nuxt',
         '@iconify-json/*',
         'puppeteer',
         'vite-plugin-pwa',
