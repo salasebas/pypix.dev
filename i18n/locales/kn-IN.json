@@ -129,11 +129,6 @@
     "verified_provenance": "ಪರಿಶೀಲಿತ ಮೂಲ (Provenance)",
     "navigation": "ಪ್ಯಾಕೇಜ್",
     "copy_name": "ಪ್ಯಾಕೇಜ್ ಹೆಸರನ್ನು ನಕಲಿಸಿ",
-    "deprecation": {
-      "package": "ಈ ಪ್ಯಾಕೇಜ್ ಅಮಾನ್ಯಗೊಳಿಸಲಾಗಿದೆ.",
-      "version": "ಈ ಆವೃತ್ತಿ ಅಮಾನ್ಯಗೊಳಿಸಲಾಗಿದೆ.",
-      "no_reason": "ಕಾರಣ ನೀಡಲಾಗಿಲ್ಲ"
-    },
     "size_increase": {},
     "size_decrease": {},
     "replacement": {
@@ -149,13 +144,7 @@
       "license": "ಪರವಾನಗಿ",
       "deps": "ಅವಲಂಬನೆಗಳು",
       "install_size": "ಸ್ಥಾಪನೆ ಗಾತ್ರ",
-      "vulns": "ಭದ್ರತಾ ದುರ್ಬಲತೆಗಳು",
-      "view_dependency_graph": "ಅವಲಂಬನೆ ಗ್ರಾಫ್ ನೋಡಿ",
-      "inspect_dependency_tree": "ಅವಲಂಬನೆ ಮರ ಪರಿಶೀಲಿಸಿ",
-      "size_tooltip": {
-        "unpacked": "{size} ಅನ್ಪ್ಯಾಕ್ ಗಾತ್ರ (ಈ ಪ್ಯಾಕೇಜ್)",
-        "total": "{size} ಒಟ್ಟು ಅನ್ಪ್ಯಾಕ್ ಗಾತ್ರ (linux-x64 ಗಾಗಿ ಎಲ್ಲಾ {count} ಅವಲಂಬನೆಗಳನ್ನು ಒಳಗೊಂಡಂತೆ)"
-      }
+      "vulns": "ಭದ್ರತಾ ದುರ್ಬಲತೆಗಳು"
     },
     "skills": {
       "title": "ಏಜೆಂಟ್ ಕೌಶಲ್ಯಗಳು",
@@ -200,7 +189,6 @@
       "copy_command": "create ಕಮಾಂಡ್ ನಕಲಿಸಿ"
     },
     "run": {
-      "title": "ಚಲಾಯಿಸಿ",
       "locally": "ಸ್ಥಳೀಯವಾಗಿ ಚಲಾಯಿಸಿ"
     },
     "readme": {
@@ -308,8 +296,7 @@
       "no_types": "TypeScript ಟೈಪ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ"
     },
     "license": {
-      "view_spdx": "SPDX ನಲ್ಲಿ ಪರವಾನಗಿ ಪಠ್ಯ ನೋಡಿ",
-      "none": "ಯಾವುದೂ ಇಲ್ಲ"
+      "view_spdx": "SPDX ನಲ್ಲಿ ಪರವಾನಗಿ ಪಠ್ಯ ನೋಡಿ"
     },
     "vulnerabilities": {
       "tree_found": "{packages}/{total} ಪ್ಯಾಕೇಜ್‌ನಲ್ಲಿ {vulns} ಭದ್ರತಾ ದುರ್ಬಲತೆ | {packages}/{total} ಪ್ಯಾಕೇಜ್‌ನಲ್ಲಿ {vulns} ಭದ್ರತಾ ದುರ್ಬಲತೆಗಳು",
@@ -770,8 +757,7 @@
       "search_add": "ಇನ್ನೊಂದು ಪ್ಯಾಕೇಜ್ ಸೇರಿಸಿ...",
       "searching": "ಹುಡುಕಲಾಗುತ್ತಿದೆ...",
       "remove_package": "{package} ತೆಗೆದುಹಾಕಿ",
-      "packages_selected": "{count}/{max} ಪ್ಯಾಕೇಜ್‌ಗಳು ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ.",
-      "add_hint": "ಹೋಲಿಸಲು ಕನಿಷ್ಠ 2 ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಸೇರಿಸಿ."
+      "packages_selected": "{count}/{max} ಪ್ಯಾಕೇಜ್‌ಗಳು ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ."
     },
     "scatter_chart": {
       "copy_alt": {}

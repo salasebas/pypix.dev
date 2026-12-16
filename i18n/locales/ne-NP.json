@@ -129,11 +129,6 @@
     "verified_provenance": "प्रमाणित प्रुभेनेन्स",
     "navigation": "प्याकेज",
     "copy_name": "प्याकेज नाम कपी गर्नुहोस्",
-    "deprecation": {
-      "package": "यो प्याकेज अप्रचलित (deprecated) गरिएको छ।",
-      "version": "यो संस्करण अप्रचलित (deprecated) गरिएको छ।",
-      "no_reason": "कारण दिइएको छैन"
-    },
     "size_increase": {},
     "size_decrease": {},
     "replacement": {
@@ -149,13 +144,7 @@
       "license": "लाइसेन्स",
       "deps": "डिपेन्डेन्सी",
       "install_size": "इन्स्टल साइज",
-      "vulns": "कमजोरीहरू",
-      "view_dependency_graph": "डिपेन्डेन्सी ग्राफ हेर्नुहोस्",
-      "inspect_dependency_tree": "डिपेन्डेन्सी ट्री जाँच्नुहोस्",
-      "size_tooltip": {
-        "unpacked": "{size} अनप्याक्ड साइज (यो प्याकेज)",
-        "total": "{size} कुल अनप्याक्ड साइज (linux-x64 का लागि {count} सबै डिपेन्डेन्सीहरू सहित)"
-      }
+      "vulns": "कमजोरीहरू"
     },
     "skills": {
       "file_counts": {}
@@ -186,7 +175,6 @@
       "copy_command": "create कमाण्ड कपी गर्नुहोस्"
     },
     "run": {
-      "title": "चलाउनुहोस्",
       "locally": "लोकल रूपमा चलाउनुहोस्"
     },
     "readme": {
@@ -755,8 +743,7 @@
       "search_add": "अर्को प्याकेज थप्नुहोस्...",
       "searching": "खोजिँदैछ...",
       "remove_package": "{package} हटाउनुहोस्",
-      "packages_selected": "{count}/{max} प्याकेज चयन गरियो।",
-      "add_hint": "तुलना गर्न कम्तिमा २ प्याकेज थप्नुहोस्।"
+      "packages_selected": "{count}/{max} प्याकेज चयन गरियो।"
     },
     "scatter_chart": {
       "copy_alt": {}

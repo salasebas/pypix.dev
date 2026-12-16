@@ -152,11 +152,6 @@
     "verified_provenance": "சரிபார்க்கப்பட்ட மூலநிலை",
     "navigation": "தொகுப்பு",
     "copy_name": "தொகுப்புப் பெயரை நகலெடு",
-    "deprecation": {
-      "package": "இந்த தொகுப்பு நிறுத்தப்பட்டது.",
-      "version": "இந்தப் பதிப்பு நிறுத்தப்பட்டது.",
-      "no_reason": "காரணம் வழங்கப்படவில்லை"
-    },
     "size_increase": {},
     "size_decrease": {},
     "replacement": {
@@ -175,14 +170,7 @@
       "deps": "சார்புகள்",
       "install_size": "நிறுவல் அளவு",
       "vulns": "பாதிப்புகள்",
-      "published": "வெளியிடப்பட்டது",
-      "published_tooltip": "{package}{'@'}{version} வெளியிடப்பட்ட தேதி",
-      "view_dependency_graph": "சார்பு வரைபடத்தைக் காண்க",
-      "inspect_dependency_tree": "சார்பு மரத்தை ஆராய்க",
-      "size_tooltip": {
-        "unpacked": "{size} விரிக்கப்பட்ட அளவு (இந்த தொகுப்பு)",
-        "total": "{size} மொத்த விரிக்கப்பட்ட அளவு (linux-x64-க்கான {count} சார்பு உட்பட) | {size} மொத்த விரிக்கப்பட்ட அளவு (linux-x64-க்கான அனைத்து {count} சார்புகள் உட்பட)"
-      }
+      "published": "வெளியிடப்பட்டது"
     },
     "skills": {
       "title": "Agent திறன்கள்",
@@ -228,7 +216,6 @@
       "view": "{packageName} ஒரே பராமரிப்பாளரைக் கொண்டுள்ளது. மேலும் விவரங்களுக்கு கிளிக் செய்யவும்."
     },
     "run": {
-      "title": "இயக்கு",
       "locally": "உள்ளூரில் இயக்கு"
     },
     "readme": {
@@ -252,18 +239,7 @@
       "build_file": "உருவாக்க கோப்பு",
       "public_ledger": "பொது பேரேடு",
       "transparency_log_entry": "வெளிப்படைத்தன்மை பதிவு",
-      "view_more_details": "மேலும் விவரங்களைக் காண்க",
-      "error_loading": "மூலநிலை விவரங்களை ஏற்ற இயலவில்லை"
-    },
-    "security_downgrade": {
-      "title": "நம்பகத்தன்மை தரமிறக்கம்",
-      "description_to_none_provenance": "இந்தப் பதிப்பு {provenance} இல்லாமல் வெளியிடப்பட்டது.",
-      "description_to_none_trustedPublisher": "இந்தப் பதிப்பு {trustedPublishing} இல்லாமல் வெளியிடப்பட்டது.",
-      "description_to_provenance_trustedPublisher": "இந்தப் பதிப்பு {provenance} ஐப் பயன்படுத்துகிறது ஆனால் {trustedPublishing} இல்லை.",
-      "fallback_install_provenance": "நிறுவல் கட்டளைகள் {version}-க்கு நிலைநிறுத்தப்பட்டுள்ளன, மூலநிலை கொண்ட கடைசி பதிப்பு.",
-      "fallback_install_trustedPublisher": "நிறுவல் கட்டளைகள் {version}-க்கு நிலைநிறுத்தப்பட்டுள்ளன, நம்பகமான வெளியீட்டுடன் கூடிய கடைசி பதிப்பு.",
-      "provenance_link_text": "மூலநிலை",
-      "trusted_publishing_link_text": "நம்பகமான வெளியீடு"
+      "view_more_details": "மேலும் விவரங்களைக் காண்க"
     },
     "keywords_title": "முக்கிய வார்த்தைகள்",
     "compatibility": "இணக்கத்தன்மை",
@@ -370,8 +346,7 @@
       "no_types": "TypeScript வகைகள் இல்லை"
     },
     "license": {
-      "view_spdx": "SPDX-ல் உரிம உரையைக் காண்க",
-      "none": "இல்லை"
+      "view_spdx": "SPDX-ல் உரிம உரையைக் காண்க"
     },
     "vulnerabilities": {
       "tree_found": "{packages}/{total} தொகுப்புகளில் {vulns} பாதிப்பு | {packages}/{total} தொகுப்புகளில் {vulns} பாதிப்புகள்",
@@ -846,8 +821,7 @@
       "search_add": "மற்றொரு தொகுப்பைச் சேர்...",
       "searching": "தேடுகிறது...",
       "remove_package": "{package} ஐ நீக்கு",
-      "packages_selected": "{count}/{max} தொகுப்புகள் தேர்ந்தெடுக்கப்பட்டன.",
-      "add_hint": "ஒப்பிட குறைந்தது 2 தொகுப்புகளைச் சேர்க்கவும்."
+      "packages_selected": "{count}/{max} தொகுப்புகள் தேர்ந்தெடுக்கப்பட்டன."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -932,7 +906,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "எதுவும்",
         "none": "இல்லை",
         "unknown": "அறியப்படாதது",
         "deprecated": "நிறுத்தப்பட்டது",

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { assertValidPackageName } from '#shared/utils/npm'
-import { getDependencyCount } from '~/utils/npm/dependency-count'
 import {
   buildPackagePageInstallCommand,
   resolvePackagePageVersion,
@@ -10,7 +9,6 @@ const readmeHeader = useTemplateRef('readmeHeader')
 const isReadmeHeaderPinned = shallowRef(false)
 const packageHeaderHeight = usePackageHeaderHeight()
 const readmeStickyTop = computed(() => `${56 + (packageHeaderHeight.value || 44)}px`)
-const supportsNpmOnlyPackageAnalysis = false
 
 function isStickyPinned(el: HTMLElement | null): boolean {
   if (!el) return false
@@ -74,6 +72,7 @@ const { data: readmeData, status: readmeStatus } = useLazyFetch<ReadmeResponse>(
     return `/api/pypi/readme/${packageName.value}`
   },
   {
+    key: () => `readme:${packageName.value}:${requestedVersion.value || 'latest'}`,
     enabled: () => !isVersionsRoute.value,
     watch: [isVersionsRoute],
     query: readmeQuery,
@@ -88,21 +87,6 @@ const { data: readmeData, status: readmeStatus } = useLazyFetch<ReadmeResponse>(
   },
 )
 
-const playgroundLinks = computed(() => [
-  ...readmeData.value.playgroundLinks,
-  // Libraries with a storybook field in package.json contain a link to their deployed playground
-  ...(pkg.value?.storybook?.url
-    ? [
-        {
-          url: pkg.value.storybook.url,
-          provider: 'storybook',
-          providerName: 'Storybook',
-          label: 'Storybook',
-        },
-      ]
-    : []),
-])
-
 const {
   data: readmeMarkdownData,
   status: readmeMarkdownStatus,
@@ -112,6 +96,7 @@ const {
     return `/api/pypi/readme/markdown/${packageName.value}`
   },
   {
+    key: () => `raw-readme:${packageName.value}:${requestedVersion.value || 'latest'}`,
     query: readmeQuery,
     retry: 0,
     server: false,
@@ -122,7 +107,6 @@ const {
   },
 )
 
-//copy README file as Markdown
 const {
   copied: copiedReadme,
   copy,
@@ -148,55 +132,6 @@ function prefetchReadmeMarkdown() {
 const tocItems = computed(() => readmeData.value?.toc ?? [])
 const { activeId: activeTocId } = useActiveTocItem(tocItems)
 
-// Check if package exists on JSR (only for scoped packages)
-const { data: jsrInfo } = useLazyFetch<JsrPackageInfo>(() => `/api/jsr/${packageName.value}`, {
-  default: () => ({ exists: false }),
-  // Only fetch for scoped packages (JSR requirement)
-  immediate: computed(() => packageName.value.startsWith('@')).value,
-})
-
-// Fetch total install size (lazy, can be slow for large dependency trees)
-const {
-  data: installSize,
-  status: installSizeStatus,
-  execute: fetchInstallSize,
-} = useLazyFetch<InstallSizeResult | null>(
-  () => {
-    const base = `/api/registry/install-size/${packageName.value}`
-    const version = resolvedVersion.value
-    return version ? `${base}/v/${version}` : base
-  },
-  {
-    server: false,
-    immediate: false,
-  },
-)
-
-// Trigger fetch only when we have the real resolved version
-watch(
-  [resolvedVersion, packageStatus],
-  ([version, status]) => {
-    if (supportsNpmOnlyPackageAnalysis && version && status === 'success') {
-      fetchInstallSize()
-    }
-  },
-  { immediate: true },
-)
-
-const { data: skillsData } = useLazyFetch<SkillsListResponse>(
-  () => {
-    const base = `/skills/${packageName.value}`
-    const version = resolvedVersion.value
-    return version ? `${base}/v/${version}` : base
-  },
-  {
-    default: () => ({ package: '', version: '', skills: [] }),
-    immediate: supportsNpmOnlyPackageAnalysis,
-  },
-)
-
-const moduleReplacement = shallowRef<any>(null)
-
 function packageError() {
   if (error.value && error.value.statusCode !== 404) return error.value
   return createError({
@@ -219,7 +154,6 @@ if (import.meta.server) {
   )
 }
 
-const { diff: sizeDiff } = useInstallSizeDiff(packageName, resolvedVersion, pkg, installSize)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 
@@ -279,58 +213,10 @@ if (isSpaFallback.value || isHydratingWithServerContent.value) {
 }
 
 const displayVersion = computed(() => pkg.value?.requestedVersion ?? null)
-const versionSecurityMetadata = computed<PackageVersionInfo[]>(() => {
-  if (!pkg.value) return []
-  if (pkg.value.securityVersions?.length) return pkg.value.securityVersions
-
-  return Object.entries(pkg.value.versions).map(([version, metadata]) => ({
-    version,
-    time: pkg.value?.time?.[version],
-    hasProvenance: !!metadata.hasProvenance,
-    trustLevel: metadata.trustLevel,
-    deprecated: metadata.deprecated,
-  }))
-})
-
 // Process package description
 const pkgDescription = useMarkdown(() => ({
   text: pkg.value?.description ?? '',
 }))
-
-// Fetch dependency analysis (lazy, client-side)
-// This is the same composable used by PackageVulnerabilityTree and PackageDeprecatedTree
-const vulnTree = shallowRef<any>(null)
-const vulnTreeStatus = computed(() => 'success')
-
-const {
-  data: provenanceData,
-  status: provenanceStatus,
-  execute: fetchProvenance,
-} = useLazyFetch<ProvenanceDetails | null>(
-  () => {
-    const v = displayVersion.value
-    if (!v || !hasProvenance(v)) return ''
-    return `/api/registry/provenance/${packageName.value}/v/${v.version}`
-  },
-  {
-    default: () => null,
-    server: false,
-    immediate: false,
-  },
-)
-if (import.meta.client) {
-  watch(
-    displayVersion,
-    v => {
-      if (v && hasProvenance(v) && provenanceStatus.value === 'idle') {
-        fetchProvenance()
-      }
-    },
-    { immediate: true },
-  )
-}
-
-const isMounted = useMounted()
 
 // Keep latestVersion for comparison (to show "(latest)" badge)
 const latestVersion = computed(() => {
@@ -340,124 +226,16 @@ const latestVersion = computed(() => {
   return pkg.value.versions[latestTag] ?? null
 })
 
-const deprecationNotice = computed(() => {
-  if (!displayVersion.value?.deprecated) return null
-
-  const isLatestDeprecated = !!latestVersion.value?.deprecated
-
-  // If latest is deprecated, show "package deprecated"
-  if (isLatestDeprecated) {
-    return {
-      type: 'package' as const,
-      message: displayVersion.value.deprecated,
-    }
-  }
-
-  // Otherwise show "version deprecated"
-  return { type: 'version' as const, message: displayVersion.value.deprecated }
-})
-
-const deprecationNoticeMessage = useMarkdown(() => ({
-  text: deprecationNotice.value?.message ?? '',
-}))
-
-const publishSecurityDowngrade = computed(() => {
-  const currentVersion = displayVersion.value?.version
-  if (!currentVersion) return null
-  return detectPublishSecurityDowngradeForVersion(versionSecurityMetadata.value, currentVersion)
-})
-
-const downgradeFallbackInstallText = computed(() => {
-  const d = publishSecurityDowngrade.value
-  if (!d?.trustedVersion) return null
-  if (d.trustedTrustLevel === 'provenance')
-    return $t('package.security_downgrade.fallback_install_provenance', {
-      version: d.trustedVersion,
-    })
-  if (d.trustedTrustLevel === 'trustedPublisher')
-    return $t('package.security_downgrade.fallback_install_trustedPublisher', {
-      version: d.trustedVersion,
-    })
-  return null
-})
-
-const sizeTooltip = computed(() => {
-  const chunks = [
-    displayVersion.value &&
-      displayVersion.value.dist.unpackedSize &&
-      $t('package.stats.size_tooltip.unpacked', {
-        size: bytesFormatter.format(displayVersion.value.dist.unpackedSize),
-      }),
-    installSize.value &&
-      supportsNpmOnlyPackageAnalysis &&
-      installSize.value.dependencyCount &&
-      $t('package.stats.size_tooltip.total', {
-        size: bytesFormatter.format(installSize.value.totalSize),
-        count: installSize.value.dependencyCount,
-      }),
-  ]
-  return chunks.filter(Boolean).join('\n')
-})
-
-const hasDependencies = computed(() => {
-  if (!displayVersion.value) return false
-  const deps = displayVersion.value.dependencies
-  const peerDeps = displayVersion.value.peerDependencies
-  const optionalDeps = displayVersion.value.optionalDependencies
-  return (
-    (deps && Object.keys(deps).length > 0) ||
-    (peerDeps && Object.keys(peerDeps).length > 0) ||
-    (optionalDeps && Object.keys(optionalDeps).length > 0)
-  )
-})
-
-// Vulnerability count for the stats banner
-const vulnCount = computed(() => vulnTree.value?.totalCounts.total ?? 0)
-const hasVulnerabilities = computed(() => vulnCount.value > 0)
-
-// Total transitive dependencies count (from either vuln tree or install size)
-// Subtract 1 to exclude the root package itself
-const totalDepsCount = computed(() => {
-  if (vulnTree.value) {
-    return vulnTree.value.totalPackages ? vulnTree.value.totalPackages - 1 : 0
-  }
-  if (installSize.value) {
-    return installSize.value.dependencyCount
-  }
-  return null
-})
+const { data: project, status: projectStatus } = useLazyFetch(
+  () => `/api/pypi/status/${packageName.value}`,
+  { server: false, retry: 0 },
+)
 
 const { repositoryUrl } = useRepositoryUrl(displayVersion)
 
 const repoRef = computed(() => (repositoryUrl.value ? parseRepoUrl(repositoryUrl.value) : null))
 
 const viewOnGitProvider = useViewOnGitProvider(() => repoRef.value?.provider)
-
-// Check if a version has provenance/attestations
-// The dist object may have attestations that aren't in the base type
-function hasProvenance(version: PackumentVersion | null): boolean {
-  if (!version?.dist) return false
-  const dist = version.dist as NpmVersionDist
-  return !!dist.attestations
-}
-
-// Detect if package is binary-only (show only execute commands, no install)
-const isBinaryOnly = computed(() => {
-  if (!displayVersion.value || !pkg.value) return false
-  return isBinaryOnlyPackage({
-    name: pkg.value.name,
-    bin: displayVersion.value.bin,
-    main: displayVersion.value.main,
-    module: displayVersion.value.module,
-    exports: displayVersion.value.exports,
-  })
-})
-
-// Detect if package uses create-* naming convention
-const isCreatePkg = computed(() => {
-  if (!pkg.value) return false
-  return isCreatePackage(pkg.value.name)
-})
 
 // Canonical URL for this package page
 const site = useSiteConfig()
@@ -473,7 +251,6 @@ const versionUrlPattern = computed(
 
 useCommandPaletteVersionCommands(commandPalettePackageContext, versionUrlPattern)
 
-const dependencyCount = computed(() => getDependencyCount(displayVersion.value))
 const selectedPythonInstaller = useSelectedPackageManager()
 const pythonInstallCommand = computed(() => {
   const version =
@@ -488,17 +265,21 @@ const { copied: copiedInstallCommand, copy: copyInstallCommand } = useClipboard(
   copiedDuring: 2000,
 })
 
-const numberFormatter = useNumberFormatter()
-const bytesFormatter = useBytesFormatter()
+const pageTitle = computed(() => {
+  if (!pkg.value) return 'Package - pypix'
+  return requestedVersion.value
+    ? `${pkg.value.name} ${resolvedVersion.value} - pypix`
+    : `${pkg.value.name} - pypix`
+})
 
 useHead({
   link: [{ rel: 'canonical', href: canonicalUrl }],
 })
 
 useSeoMeta({
-  title: () => (pkg.value?.name ? `${pkg.value.name} - pypix` : 'Package - pypix'),
-  ogTitle: () => (pkg.value?.name ? `${pkg.value.name} - pypix` : 'Package - pypix'),
-  twitterTitle: () => (pkg.value?.name ? `${pkg.value.name} - pypix` : 'Package - pypix'),
+  title: pageTitle,
+  ogTitle: pageTitle,
+  twitterTitle: pageTitle,
   description: () => pkg.value?.description ?? '',
   ogDescription: () => pkg.value?.description ?? '',
   twitterDescription: () => pkg.value?.description ?? '',
@@ -553,8 +334,6 @@ const showSkeleton = shallowRef(false)
         :resolved-version="resolvedVersion"
         :display-version="displayVersion"
         :latest-version="latestVersion"
-        :provenance-data="provenanceData"
-        :provenance-status="provenanceStatus"
         page="main"
         :version-url-pattern="versionUrlPattern"
       />
@@ -572,231 +351,64 @@ const showSkeleton = shallowRef(false)
               </p>
             </div>
 
-            <PackageExternalLinks :pkg :jsrInfo />
-            <PackageMetricsBadges
-              v-if="supportsNpmOnlyPackageAnalysis && resolvedVersion"
-              :package-name="packageName"
-              :version="resolvedVersion"
-              :is-binary="isBinaryOnly"
-              class="self-baseline mt-4"
-            />
+            <PackageExternalLinks :pkg />
           </div>
-
-          <div
-            v-if="deprecationNotice"
-            class="border border-red-700 dark:border-red-400 bg-red-400/10 rounded-lg px-3 py-2 text-base text-red-700 dark:text-red-400"
-          >
-            <h2 class="font-medium mb-2">
-              {{
-                deprecationNotice.type === 'package'
-                  ? $t('package.deprecation.package')
-                  : $t('package.deprecation.version')
-              }}
-            </h2>
-            <p v-if="deprecationNoticeMessage" class="text-base m-0">
-              <span v-html="deprecationNoticeMessage" />
-            </p>
-            <p v-else class="text-base m-0 italic">
-              {{ $t('package.deprecation.no_reason') }}
-            </p>
-          </div>
-
-          <!-- Stats grid -->
+          <p v-if="displayVersion?.deprecated" role="alert" class="py-2 text-badge-orange">
+            {{ $t('pypi_overview.yanked') }} · {{ displayVersion.deprecated }}
+          </p>
           <dl
-            class="grid grid-cols-2 sm:grid-cols-7 md:grid-cols-11 gap-3 sm:gap-4 py-4 sm:py-6 mt-4 sm:mt-6 border-t border-b border-border"
+            class="grid grid-cols-2 sm:grid-cols-5 gap-4 py-4 border-y border-border text-sm font-mono [overflow-wrap:anywhere]"
           >
-            <div class="space-y-1 sm:col-span-2">
-              <dt class="text-xs text-fg-subtle uppercase tracking-wider">
-                {{ $t('package.stats.license') }}
-              </dt>
-              <dd class="font-mono text-sm text-fg">
-                <LicenseDisplay v-if="pkg.license" :license="pkg.license" />
-                <span v-else>{{ $t('package.license.none') }}</span>
-              </dd>
-            </div>
-
-            <div class="space-y-1 sm:col-span-2">
-              <dt class="text-xs text-fg-subtle uppercase tracking-wider">
-                {{ $t('package.stats.deps') }}
-              </dt>
-              <dd class="font-mono text-sm text-fg flex items-center justify-start gap-2">
-                <span class="flex items-center gap-1">
-                  <!-- Direct deps (muted) -->
-                  <span class="text-fg-muted">{{ numberFormatter.format(dependencyCount) }}</span>
-
-                  <!-- Total transitive deps in parens -->
-                  <template v-if="dependencyCount > 0 && dependencyCount !== totalDepsCount">
-                    <ClientOnly>
-                      <span
-                        v-if="
-                          vulnTreeStatus === 'pending' ||
-                          (installSizeStatus === 'pending' && !vulnTree)
-                        "
-                        class="inline-flex items-center gap-1 text-fg-subtle"
-                      >
-                        (<span class="i-svg-spinners:ring-resize w-3 h-3" aria-hidden="true" />)
-                      </span>
-                      <span v-else-if="totalDepsCount !== null"
-                        ><span class="text-fg-subtle">(</span
-                        >{{ numberFormatter.format(totalDepsCount)
-                        }}<span class="text-fg-subtle">)</span></span
-                      >
-                      <span v-else class="text-fg-subtle">(-)</span>
-                      <template #fallback>
-                        <span class="text-fg-subtle">(-)</span>
-                      </template>
-                    </ClientOnly>
-                  </template>
-                </span>
-                <ButtonGroup
-                  v-if="supportsNpmOnlyPackageAnalysis && dependencyCount > 0"
-                  class="ms-auto"
-                >
-                  <LinkBase
-                    variant="button-secondary"
-                    size="sm"
-                    :to="`https://npmgraph.js.org/?q=${pkg.name}${resolvedVersion ? `@${resolvedVersion}` : ''}`"
-                    :title="$t('package.stats.view_dependency_graph')"
-                    classicon="i-lucide:network -rotate-90"
-                  >
-                    <span class="sr-only">{{ $t('package.stats.view_dependency_graph') }}</span>
-                  </LinkBase>
-
-                  <LinkBase
-                    variant="button-secondary"
-                    size="sm"
-                    :to="`https://node-modules.dev/grid/depth#install=${pkg.name}${resolvedVersion ? `@${resolvedVersion}` : ''}`"
-                    :title="$t('package.stats.inspect_dependency_tree')"
-                    classicon="i-lucide:table"
-                  >
-                    <span class="sr-only">{{ $t('package.stats.inspect_dependency_tree') }}</span>
-                  </LinkBase>
-                </ButtonGroup>
-              </dd>
-            </div>
-
-            <div class="space-y-1 sm:col-span-3">
-              <dt class="text-xs text-fg-subtle uppercase tracking-wider flex items-center gap-1">
-                {{ $t('package.stats.install_size') }}
-                <TooltipApp v-if="sizeTooltip" :text="sizeTooltip" interactive>
-                  <span
-                    tabindex="0"
-                    class="inline-flex items-center justify-center min-w-6 min-h-6 -m-1 p-1 text-fg-subtle hover:text-fg transition-colors cursor-help focus-visible:outline-2 focus-visible:outline-accent/70 rounded"
-                  >
-                    <span class="i-lucide:info w-3 h-3" aria-hidden="true" />
-                  </span>
-                </TooltipApp>
-              </dt>
-              <dd class="font-mono text-sm text-fg">
-                <!-- Package size (greyed out) -->
-                <span class="text-fg-muted" dir="ltr">
-                  <span v-if="displayVersion?.dist?.unpackedSize">
-                    {{ bytesFormatter.format(displayVersion.dist.unpackedSize) }}
-                  </span>
-                  <span v-else>-</span>
-                </span>
-
-                <!-- Total npm install size in parens; PyPI only exposes distribution file size here. -->
-                <template
-                  v-if="
-                    supportsNpmOnlyPackageAnalysis &&
-                    displayVersion?.dist?.unpackedSize !== installSize?.totalSize
-                  "
-                >
-                  <span class="ms-1">
-                    <span
-                      v-if="installSizeStatus === 'pending'"
-                      class="inline-flex items-center gap-1 text-fg-subtle"
-                    >
-                      (<span class="i-svg-spinners:ring-resize w-3 h-3" aria-hidden="true" />)
-                    </span>
-                    <span v-else-if="installSize?.totalSize" dir="ltr">
-                      <span class="text-fg-subtle">(</span
-                      >{{ bytesFormatter.format(installSize.totalSize)
-                      }}<span class="text-fg-subtle">)</span>
-                    </span>
-                    <span v-else class="text-fg-subtle">(-)</span>
-                  </span>
-                </template>
-              </dd>
-            </div>
-
-            <!-- Vulnerabilities count -->
-            <div v-if="supportsNpmOnlyPackageAnalysis" class="space-y-1 sm:col-span-2">
-              <dt class="text-xs text-fg-subtle uppercase tracking-wider">
-                {{ $t('package.stats.vulns') }}
-              </dt>
-              <dd class="font-mono text-sm text-fg">
-                <span
-                  v-if="vulnTreeStatus === 'pending' || vulnTreeStatus === 'idle'"
-                  class="inline-flex items-center gap-1 text-fg-subtle"
-                >
-                  <span class="i-svg-spinners:ring-resize w-3 h-3" aria-hidden="true" />
-                </span>
-                <span v-else-if="vulnTreeStatus === 'success'">
-                  <span v-if="hasVulnerabilities" class="text-amber-700 dark:text-amber-500">
-                    {{ numberFormatter.format(vulnCount) }}
-                  </span>
-                  <span v-else class="inline-flex items-center gap-1 text-fg-muted">
-                    <span class="i-lucide:check w-3 h-3" aria-hidden="true" />
-                    {{ numberFormatter.format(0) }}
-                  </span>
-                </span>
-                <span v-else class="text-fg-subtle">-</span>
-              </dd>
-            </div>
-
-            <div
-              v-if="resolvedVersion && pkg.time?.[resolvedVersion]"
-              class="space-y-1 sm:col-span-2"
-            >
-              <dt
-                class="text-xs text-fg-subtle uppercase tracking-wider"
-                :title="
-                  $t('package.stats.published_tooltip', {
-                    package: pkg.name,
-                    version: resolvedVersion,
-                  })
-                "
-              >
+            <div>
+              <dt class="text-xs font-sans text-fg-subtle uppercase tracking-wider">
                 {{ $t('package.stats.published') }}
               </dt>
-              <dd class="font-mono text-sm text-fg">
-                <DateTime :datetime="pkg.time[resolvedVersion]!" date-style="medium" />
+              <dd>
+                <DateTime
+                  v-if="resolvedVersion && pkg.time[resolvedVersion]"
+                  :datetime="pkg.time[resolvedVersion]!"
+                  date-style="medium"
+                /><span v-else>—</span>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs font-sans text-fg-subtle uppercase tracking-wider">Python</dt>
+              <dd dir="ltr">{{ displayVersion?.engines?.python || '—' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-sans text-fg-subtle uppercase tracking-wider">
+                {{ $t('package.stats.license') }}
+              </dt>
+              <dd>
+                <LicenseDisplay v-if="pkg.license" :license="pkg.license" /><span v-else>—</span>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs font-sans text-fg-subtle uppercase tracking-wider">
+                {{ $t('pypi_overview.direct') }}
+              </dt>
+              <dd>
+                <LinkBase to="#requirements">{{
+                  pkg.releaseCounts?.direct ?? $t('pypi_overview.unknown')
+                }}</LinkBase>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs font-sans text-fg-subtle uppercase tracking-wider">
+                {{ $t('pypi_overview.status') }}
+              </dt>
+              <dd>
+                {{
+                  project?.status?.status ??
+                  (projectStatus === 'pending' ? '…' : $t('pypi_overview.unknown'))
+                }}
               </dd>
             </div>
           </dl>
-
-          <!-- Skills Modal -->
-          <ClientOnly>
-            <PackageSkillsModal
-              :skills="skillsData?.skills ?? []"
-              :package-name="pkg.name"
-              :version="resolvedVersion || undefined"
-            />
-          </ClientOnly>
+          <p v-if="project?.status?.reason" class="py-2 text-sm">{{ project.status.reason }}</p>
         </section>
 
-        <!-- Binary-only packages: Show only execute command (no install) -->
-        <section v-if="isBinaryOnly" class="scroll-mt-20" :class="$style.areaInstall">
-          <div class="flex flex-wrap items-center justify-between mb-3">
-            <h2 id="run-heading" class="text-xs text-fg-subtle uppercase tracking-wider">
-              {{ $t('package.run.title') }}
-            </h2>
-            <!-- Package manager dropdown -->
-            <PackageManagerSelect />
-          </div>
-          <div>
-            <TerminalExecute
-              :package-name="pkg.name"
-              :jsr-info="jsrInfo"
-              :is-create-package="isCreatePkg"
-            />
-          </div>
-        </section>
-
-        <!-- Regular packages: Install command with optional run command -->
-        <section v-else id="get-started" class="scroll-mt-20" :class="$style.areaInstall">
+        <section id="get-started" class="scroll-mt-20" :class="$style.areaInstall">
           <div class="flex flex-wrap items-center justify-between mb-3">
             <h2
               id="get-started-heading"
@@ -806,102 +418,11 @@ const showSkeleton = shallowRef(false)
                 {{ $t('package.get_started.title') }}
               </LinkBase>
             </h2>
-            <!-- Package manager dropdown + Download button -->
-            <div class="flex items-center gap-2">
-              <PackageDownloadButton
-                v-if="displayVersion"
-                :package-name="pkg.name"
-                :version="displayVersion"
-              />
-            </div>
+            <LinkBase to="#distributions" classicon="i-lucide:download">{{
+              $t('pypi_overview.files')
+            }}</LinkBase>
           </div>
           <div>
-            <div
-              v-if="publishSecurityDowngrade"
-              role="alert"
-              class="mb-4 rounded-lg border border-amber-600/40 bg-amber-500/10 px-4 py-3 text-amber-700 dark:text-amber-400"
-            >
-              <h3 class="m-0 flex items-center gap-2 font-mono text-sm font-medium">
-                <span class="i-lucide:circle-alert w-4 h-4 shrink-0" aria-hidden="true" />
-                {{ $t('package.security_downgrade.title') }}
-              </h3>
-              <p class="mt-2 mb-0 text-sm">
-                <i18n-t
-                  v-if="
-                    publishSecurityDowngrade.downgradedTrustLevel === 'none' &&
-                    publishSecurityDowngrade.trustedTrustLevel === 'provenance'
-                  "
-                  keypath="package.security_downgrade.description_to_none_provenance"
-                  tag="span"
-                  scope="global"
-                >
-                  <template #provenance>
-                    <a
-                      href="https://docs.npmjs.com/generating-provenance-statements"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 rounded-sm underline underline-offset-4 decoration-amber-600/60 dark:decoration-amber-400/50 hover:decoration-fg focus-visible:decoration-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 transition-colors"
-                      >{{ $t('package.security_downgrade.provenance_link_text')
-                      }}<span class="i-lucide:external-link w-3 h-3" aria-hidden="true"
-                    /></a>
-                  </template>
-                </i18n-t>
-                <i18n-t
-                  v-else-if="
-                    publishSecurityDowngrade.downgradedTrustLevel === 'none' &&
-                    publishSecurityDowngrade.trustedTrustLevel === 'trustedPublisher'
-                  "
-                  keypath="package.security_downgrade.description_to_none_trustedPublisher"
-                  tag="span"
-                  scope="global"
-                >
-                  <template #trustedPublishing>
-                    <a
-                      href="https://docs.npmjs.com/trusted-publishers"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 rounded-sm underline underline-offset-4 decoration-amber-600/60 dark:decoration-amber-400/50 hover:decoration-fg focus-visible:decoration-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 transition-colors"
-                      >{{ $t('package.security_downgrade.trusted_publishing_link_text')
-                      }}<span class="i-lucide:external-link w-3 h-3" aria-hidden="true"
-                    /></a>
-                  </template>
-                </i18n-t>
-                <i18n-t
-                  v-else-if="
-                    publishSecurityDowngrade.downgradedTrustLevel === 'provenance' &&
-                    publishSecurityDowngrade.trustedTrustLevel === 'trustedPublisher'
-                  "
-                  keypath="package.security_downgrade.description_to_provenance_trustedPublisher"
-                  tag="span"
-                  scope="global"
-                >
-                  <template #provenance>
-                    <a
-                      href="https://docs.npmjs.com/generating-provenance-statements"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 rounded-sm underline underline-offset-4 decoration-amber-600/60 dark:decoration-amber-400/50 hover:decoration-fg focus-visible:decoration-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 transition-colors"
-                      >{{ $t('package.security_downgrade.provenance_link_text')
-                      }}<span class="i-lucide:external-link w-3 h-3" aria-hidden="true"
-                    /></a>
-                  </template>
-                  <template #trustedPublishing>
-                    <a
-                      href="https://docs.npmjs.com/trusted-publishers"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 rounded-sm underline underline-offset-4 decoration-amber-600/60 dark:decoration-amber-400/50 hover:decoration-fg focus-visible:decoration-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 transition-colors"
-                      >{{ $t('package.security_downgrade.trusted_publishing_link_text')
-                      }}<span class="i-lucide:external-link w-3 h-3" aria-hidden="true"
-                    /></a>
-                  </template>
-                </i18n-t>
-                {{ ' ' }}
-                <template v-if="downgradeFallbackInstallText">
-                  {{ downgradeFallbackInstallText }}
-                </template>
-              </p>
-            </div>
             <div class="bg-bg-subtle border border-border rounded-lg overflow-hidden">
               <div class="flex gap-1.5 px-3 pt-2 sm:px-4 sm:pt-3">
                 <span class="w-2.5 h-2.5 rounded-full bg-fg-subtle" />
@@ -930,95 +451,57 @@ const showSkeleton = shallowRef(false)
           </div>
         </section>
 
-        <div class="space-y-6" :class="$style.areaVulns">
-          <!-- Bad package warning -->
-          <PackageReplacement
-            v-if="moduleReplacement"
-            :mapping="moduleReplacement.mapping"
-            :replacement="moduleReplacement.replacement"
-          />
-          <!-- Size / dependency increase notice -->
-          <PackageSizeIncrease v-if="sizeDiff?.direction === 'increase'" :diff="sizeDiff" />
-          <!-- Size / dependency decrease celebration -->
-          <PackageSizeDecrease v-else-if="sizeDiff?.direction === 'decrease'" :diff="sizeDiff" />
-          <!-- Vulnerability scan -->
-          <ClientOnly>
-            <PackageVulnerabilityTree
-              v-if="supportsNpmOnlyPackageAnalysis && resolvedVersion"
-              :package-name="pkg.name"
-              :version="resolvedVersion"
-            />
-            <PackageDeprecatedTree
-              v-if="supportsNpmOnlyPackageAnalysis && resolvedVersion"
-              :package-name="pkg.name"
-              :version="resolvedVersion"
-              class="mt-3"
-            />
-          </ClientOnly>
+        <div
+          v-if="pkg.releaseCounts && resolvedVersion"
+          :key="pkg.name + '@' + resolvedVersion"
+          :class="$style.areaRelease"
+        >
+          <PypiReleaseDetails :pkg :version="resolvedVersion" />
+          <PypiDistributions :name="pkg.name" :version="resolvedVersion" />
         </div>
 
         <PackageSidebar :class="$style.areaSidebar">
           <div class="flex flex-col gap-4 sm:gap-6 lg:pt-4">
-            <!-- Agent Skills -->
-            <ClientOnly>
-              <PackageSkillsCard
-                v-if="skillsData?.skills?.length"
-                :skills="skillsData.skills"
-                :package-name="pkg.name"
-                :version="resolvedVersion || undefined"
-              />
-              <template #fallback>
-                <!-- Show skeleton loaders when SSR or access controls are loading -->
-              </template>
-            </ClientOnly>
-
-            <!-- Download stats -->
-            <LazyPackageWeeklyDownloadStats
-              v-if="supportsNpmOnlyPackageAnalysis"
-              :packageName
-              :createdIso="pkg?.time?.created ?? null"
-              :repoRef="repoRef"
-            />
-
-            <!-- Playground links -->
-            <PackagePlaygrounds v-if="playgroundLinks.length" :links="playgroundLinks" />
-
-            <PackageCompatibility :engines="displayVersion?.engines" />
-
-            <!-- Versions (grouped by release channel) -->
-            <PackageVersions
-              v-if="pkg.versions && Object.keys(pkg.versions).length > 0"
-              :package-name="pkg.name"
-              :versions="pkg.versions"
-              :dist-tags="pkg['dist-tags'] ?? {}"
-              :time="pkg.time"
-              :selected-version="resolvedVersion ?? pkg['dist-tags']?.['latest']"
-            />
-
-            <!-- Install Scripts Warning -->
-            <PackageInstallScripts
-              v-if="displayVersion?.installScripts"
-              :package-name="pkg.name"
-              :version="displayVersion.version"
-              :install-scripts="displayVersion.installScripts"
-            />
-
-            <!-- Dependencies -->
-            <PackageDependencies
-              v-if="hasDependencies && resolvedVersion && displayVersion"
-              :package-name="pkg.name"
-              :version="resolvedVersion"
-              :dependencies="displayVersion.dependencies"
-              :peer-dependencies="displayVersion.peerDependencies"
-              :peer-dependencies-meta="displayVersion.peerDependenciesMeta"
-              :optional-dependencies="displayVersion.optionalDependencies"
-            />
-
-            <!-- Keywords -->
-            <PackageKeywords :keywords="displayVersion?.keywords" />
-
-            <!-- Maintainers (with admin actions when connected) -->
-            <PackageMaintainers :package-name="pkg.name" :maintainers="pkg.maintainers" />
+            <section id="versions">
+              <h2 class="text-xs uppercase text-fg-subtle tracking-wider py-2">
+                {{ $t('package.versions.title') }}
+              </h2>
+              <ul class="text-sm divide-y divide-border-subtle">
+                <li v-for="item in pkg.versions" :key="item.version">
+                  <NuxtLink
+                    :to="packageRoute(pkg.name, item.version)"
+                    class="flex flex-wrap items-center gap-2 py-3 hover:underline"
+                    active-class="text-accent"
+                  >
+                    <span class="font-mono">{{ item.version }}</span>
+                    <span v-if="item.deprecated" class="text-xs text-badge-orange">{{
+                      $t('pypi_distributions.yanked')
+                    }}</span>
+                    <span
+                      v-else-if="item.version === latestVersion?.version"
+                      class="text-xs text-accent"
+                      >{{ $t('package.timeline.latest') }}</span
+                    >
+                    <DateTime
+                      v-if="pkg.time[item.version]"
+                      :datetime="pkg.time[item.version]!"
+                      class="ms-auto text-xs text-fg-muted"
+                      date-style="medium"
+                    />
+                  </NuxtLink>
+                </li>
+              </ul>
+              <LinkBase
+                class="py-2 text-sm"
+                :to="{
+                  name: 'package-versions',
+                  params: { name: pkg.name },
+                  query: { version: resolvedVersion },
+                }"
+                data-testid="view-all-versions-link"
+                >{{ $t('package.versions.view_all_versions') }}</LinkBase
+              >
+            </section>
           </div>
         </PackageSidebar>
 
@@ -1036,10 +519,9 @@ const showSkeleton = shallowRef(false)
               </LinkBase>
             </h2>
             <div class="flex gap-2">
-              <!-- Copy readme as Markdown button -->
               <TooltipApp
                 v-if="readmeData?.mdExists"
-                :text="$t('package.readme.copy_as_markdown')"
+                :text="$t('pypi_overview.copy')"
                 position="bottom"
               >
                 <ButtonBase
@@ -1047,10 +529,8 @@ const showSkeleton = shallowRef(false)
                   @focus="prefetchReadmeMarkdown"
                   @click="copyReadme"
                   :aria-pressed="copiedReadme"
-                  :aria-label="
-                    copiedReadme ? $t('common.copied') : $t('package.readme.copy_as_markdown')
-                  "
-                  :classicon="copiedReadme ? 'i-lucide:check' : 'i-simple-icons:markdown'"
+                  :aria-label="copiedReadme ? $t('common.copied') : $t('pypi_overview.copy')"
+                  :classicon="copiedReadme ? 'i-lucide:check' : 'i-lucide:copy'"
                 >
                   <span>{{ copiedReadme ? $t('common.copied') : $t('common.copy') }}</span>
                   <span
@@ -1094,33 +574,6 @@ const showSkeleton = shallowRef(false)
               {{ viewOnGitProvider }}</a
             >
           </p>
-
-          <section
-            v-if="hasProvenance(displayVersion) && isMounted"
-            id="provenance"
-            class="scroll-mt-20"
-          >
-            <div
-              v-if="provenanceStatus === 'pending'"
-              class="mt-8 flex items-center gap-2 text-fg-subtle text-sm"
-            >
-              <span class="i-svg-spinners:ring-resize w-4 h-4" aria-hidden="true" />
-              <span>{{ $t('package.provenance_section.title') }}…</span>
-            </div>
-            <PackageProvenanceSection
-              v-else-if="provenanceData"
-              :details="provenanceData"
-              class="mt-8"
-            />
-            <!-- Error state: provenance exists but details failed to load -->
-            <div
-              v-else-if="provenanceStatus === 'error'"
-              class="mt-8 flex items-center gap-2 text-fg-subtle text-sm"
-            >
-              <span class="i-lucide:circle-alert w-4 h-4" aria-hidden="true" />
-              <span>{{ $t('package.provenance_section.error_loading') }}</span>
-            </div>
-          </section>
         </section>
       </article>
     </template>
@@ -1156,19 +609,19 @@ const showSkeleton = shallowRef(false)
   grid-template-areas:
     'details'
     'install'
-    'vulns'
+    'release'
     'sidebar'
     'readme';
 }
 
-/* Tablet/medium: install/vulns full width, readme+sidebar side by side */
+/* Tablet/medium: install/release full width, readme+sidebar side by side */
 @media (min-width: 1024px) {
   .packagePage {
     grid-template-columns: 2fr 1fr;
     grid-template-areas:
       'details details'
       'install sidebar'
-      'vulns   sidebar'
+      'release   sidebar'
       'readme  sidebar';
     grid-template-rows: auto auto auto 1fr;
   }
@@ -1181,7 +634,7 @@ const showSkeleton = shallowRef(false)
     grid-template-areas:
       'details sidebar'
       'install sidebar'
-      'vulns   sidebar'
+      'release   sidebar'
       'readme  sidebar';
     grid-template-rows: auto auto auto 1fr;
   }
@@ -1208,8 +661,8 @@ const showSkeleton = shallowRef(false)
   white-space: pre-wrap;
 }
 
-.areaVulns {
-  grid-area: vulns;
+.areaRelease {
+  grid-area: release;
   overflow-x: hidden;
 }
 

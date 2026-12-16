@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { normalizePypiSearchTerm } from '~/workers/pypi-index'
 import { refDebounced } from '@vueuse/core'
-import { NO_DEPENDENCY_ID } from '~/composables/usePackageComparison'
+import { NO_DEPENDENCY_ID, comparisonRelease } from '~/composables/usePackageComparison'
 
 const packages = defineModel<string[]>({ required: true })
 
@@ -21,12 +21,25 @@ const highlightedIndex = shallowRef(-1)
 const listRef = useTemplateRef('listRef')
 const PAGE_JUMP = 5
 
+const pinned = computed(() => {
+  const spec = inputValue.value.trim()
+  return /^[a-z0-9][\w.-]*@[a-z0-9][\w.!+-]*$/i.test(spec) ? spec : ''
+})
+
+function selectedRoute(spec: string) {
+  const { name, version } = comparisonRelease(spec)
+  return packageRoute(name, version)
+}
+
 const debouncedInput = refDebounced(inputValue, 350)
 const {
   data: searchData,
   status,
   retry,
-} = useSearch(() => (debouncedInput.value === inputValue.value ? inputValue.value : ''), 15)
+} = useSearch(
+  () => (!pinned.value && debouncedInput.value === inputValue.value ? inputValue.value : ''),
+  15,
+)
 
 const isSearching = computed(() => status.value === 'pending')
 
@@ -55,6 +68,11 @@ const showNoDependencyOption = computed(() => {
 
 // Filter out already selected packages
 const filteredResults = computed(() => {
+  if (pinned.value) {
+    return packages.value.includes(pinned.value)
+      ? []
+      : [{ name: pinned.value, description: undefined }]
+  }
   if (!searchData.value?.objects) return []
   return searchData.value.objects
     .map(o => ({
@@ -171,7 +189,9 @@ function handleKeydown(e: KeyboardEvent) {
       }
 
       // Fallback: exact match or easter egg (preserves existing behavior)
-      if (showNoDependencyOption.value) {
+      if (pinned.value) {
+        addPackage(pinned.value)
+      } else if (showNoDependencyOption.value) {
         addPackage(NO_DEPENDENCY_ID)
       } else {
         pendingEnter.value = true
@@ -226,7 +246,7 @@ onClickOutside(containerRef, () => {
             {{ $t('compare.no_dependency.label') }}
           </span>
         </template>
-        <LinkBase v-else :to="packageRoute(pkg)" class="text-sm">
+        <LinkBase v-else :to="selectedRoute(pkg)" class="text-sm">
           {{ pkg }}
         </LinkBase>
         <ButtonBase
@@ -338,7 +358,9 @@ onClickOutside(containerRef, () => {
           max: numberFormatter.format(maxPackages),
         })
       }}
-      <span v-if="packages.length < 2">{{ $t('compare.selector.add_hint') }}</span>
+      <span v-if="packages.length < maxPackages">{{
+        $t('compare.release_hint', { example: 'requests@2.32.5' })
+      }}</span>
     </p>
   </div>
 </template>

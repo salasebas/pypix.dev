@@ -1,0 +1,67 @@
+{
+  "info": {
+    "name": "fastapi",
+    "version": "0.115.12",
+    "requires_dist": [
+      "starlette<0.47.0,>=0.40.0",
+      "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+      "typing-extensions>=4.8.0",
+      "fastapi-cli[standard]>=0.0.5; extra == \"standard\"",
+      "httpx>=0.23.0; extra == \"standard\"",
+      "jinja2>=3.1.5; extra == \"standard\"",
+      "python-multipart>=0.0.18; extra == \"standard\"",
+      "email-validator>=2.0.0; extra == \"standard\"",
+      "uvicorn[standard]>=0.12.0; extra == \"standard\"",
+      "fastapi-cli[standard]>=0.0.5; extra == \"all\"",
+      "httpx>=0.23.0; extra == \"all\"",
+      "jinja2>=3.1.5; extra == \"all\"",
+      "python-multipart>=0.0.18; extra == \"all\"",
+      "itsdangerous>=1.1.0; extra == \"all\"",
+      "pyyaml>=5.3.1; extra == \"all\"",
+      "ujson!=4.0.2,!=4.1.0,!=4.2.0,!=4.3.0,!=5.0.0,!=5.1.0,>=4.0.1; extra == \"all\"",
+      "orjson>=3.2.1; extra == \"all\"",
+      "email-validator>=2.0.0; extra == \"all\"",
+      "uvicorn[standard]>=0.12.0; extra == \"all\"",
+      "pydantic-settings>=2.0.0; extra == \"all\"",
+      "pydantic-extra-types>=2.0.0; extra == \"all\""
+    ],
+    "requires_python": ">=3.8",
+    "provides_extra": ["standard", "all"],
+    "author_email": "=?utf-8?q?Sebasti=C3=A1n_Ram=C3=ADrez?= <tiangolo@gmail.com>",
+    "project_urls": {
+      "Changelog": "https://fastapi.tiangolo.com/release-notes/",
+      "Documentation": "https://fastapi.tiangolo.com/",
+      "Homepage": "https://github.com/fastapi/fastapi",
+      "Issues": "https://github.com/fastapi/fastapi/issues",
+      "Repository": "https://github.com/fastapi/fastapi"
+    },
+    "summary": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
+    "description_content_type": "text/markdown"
+  },
+  "urls": [
+    {
+      "filename": "fastapi-0.115.12-py3-none-any.whl",
+      "size": 95164,
+      "packagetype": "bdist_wheel",
+      "upload_time_iso_8601": "2025-03-23T22:55:42.101023Z",
+      "url": "https://files.pythonhosted.org/packages/50/b3/b51f09c2ba432a576fe63758bddc81f78f0c6309d9e5c10d194313bf021e/fastapi-0.115.12-py3-none-any.whl"
+    },
+    {
+      "filename": "fastapi-0.115.12.tar.gz",
+      "size": 295236,
+      "packagetype": "sdist",
+      "upload_time_iso_8601": "2025-03-23T22:55:43.822307Z",
+      "url": "https://files.pythonhosted.org/packages/f4/55/ae499352d82338331ca1e28c7f4a63bfd09479b16395dce38cf50a39e2c2/fastapi-0.115.12.tar.gz"
+    }
+  ],
+  "ownership": {
+    "organization": null,
+    "roles": [
+      {
+        "role": "Owner",
+        "user": "tiangolo"
+      }
+    ]
+  },
+  "vulnerabilities": []
+}

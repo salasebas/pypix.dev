@@ -12,9 +12,18 @@ const route = useRoute('timeline')
 const packageName = computed(() =>
   route.params.org ? `${route.params.org}/${route.params.packageName}` : route.params.packageName,
 )
-const version = computed(() => route.params.version)
+const requestedVersion = computed(() => route.params.version)
+const packageRequest = usePackage(packageName, requestedVersion)
+const { data: pkg, error: packageError } = packageRequest
+const version = computed(() => pkg.value?.requestedVersion?.version ?? requestedVersion.value)
+const { t } = useI18n()
 
-const { data: pkg } = usePackage(packageName, version)
+function compareRoute(other: string) {
+  return {
+    name: 'compare' as const,
+    query: { packages: [version.value, other].map(v => `${packageName.value}@${v}`).join(',') },
+  }
+}
 
 const latestVersion = computed(() => {
   if (!pkg.value) return null
@@ -51,27 +60,26 @@ async function fetchTimeline(offset: number): Promise<PypiTimelineResponse> {
   })
 }
 
-// Initial load - useAsyncData serializes the full response across SSR to client
-const initialLoadError = ref(false)
-
+const timelineRequest = useAsyncData(
+  () => `timeline:${packageName.value}`,
+  () => fetchTimeline(0),
+)
+await Promise.all([packageRequest, timelineRequest])
 const {
   data: initialTimeline,
   status: initialTimelineStatus,
   error: initialTimelineError,
-} = await useAsyncData(`timeline:${packageName.value}`, () => fetchTimeline(0), {
-  watch: [packageName],
-})
+} = await useAsyncData(
+  () => `timeline:${packageName.value}`,
+  () => fetchTimeline(0),
+)
 
 watch(
   initialTimeline,
   data => {
-    initialLoadError.value = false
-    if (data) {
-      timelineEntries.value = data.versions
-      totalVersions.value = data.total
-    } else {
-      initialLoadError.value = true
-    }
+    timelineEntries.value = data?.versions ?? []
+    totalVersions.value = data?.total ?? 0
+    loadError.value = false
   },
   { immediate: true },
 )
@@ -80,30 +88,24 @@ async function loadMore() {
   if (loadingMore.value) return
   loadingMore.value = true
   loadError.value = false
+  const name = packageName.value
   try {
     const offset = timelineEntries.value.length
     const data = await fetchTimeline(offset)
+    if (name !== packageName.value) return
     timelineEntries.value = [...timelineEntries.value, ...data.versions]
     totalVersions.value = data.total
   } catch {
-    loadError.value = true
+    if (name === packageName.value) loadError.value = true
   } finally {
     loadingMore.value = false
   }
 }
 
-interface SubEvent {
-  key: string
-  positive: boolean
-  icon: string
-  text: string
-}
-
-const versionSubEvents = computed<Map<string, SubEvent[]>>(() => new Map())
-
 useSeoMeta({
-  title: () => `Timeline - ${packageName.value} - npmx`,
-  description: () => `Version timeline for ${packageName.value}`,
+  title: () => t('package.timeline.title', { name: packageName.value, version: version.value }),
+  description: () =>
+    t('package.timeline.description', { name: packageName.value, version: version.value }),
 })
 </script>
 
@@ -111,6 +113,7 @@ useSeoMeta({
   <main class="flex-1 flex flex-col min-h-0">
     <PackageHeader
       :pkg="pkg"
+      :package-name="packageName"
       :resolved-version="version"
       :display-version="pkg?.requestedVersion"
       :latest-version="latestVersion"
@@ -126,7 +129,7 @@ useSeoMeta({
 
       <!-- Error state -->
       <div
-        v-else-if="initialLoadError || initialTimelineError"
+        v-else-if="packageError || !pkg?.requestedVersion || initialTimelineError"
         class="py-20 text-center"
         role="alert"
       >
@@ -159,6 +162,7 @@ useSeoMeta({
               :to="packageRoute(entry.version)"
               class="text-sm font-medium"
               :class="entry.version === version ? 'text-accent' : ''"
+              :aria-current="entry.version === version ? 'true' : undefined"
               dir="ltr"
             >
               {{ entry.version }}
@@ -169,14 +173,14 @@ useSeoMeta({
               class="text-3xs font-semibold uppercase tracking-wide"
               :class="tag === 'latest' ? 'text-accent' : 'text-fg-subtle'"
             >
-              {{ tag }}
+              {{ $t('package.timeline.latest') }}
             </span>
             <span
               v-if="entry.yanked"
               class="text-3xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400"
               :title="entry.yankedReason"
             >
-              yanked
+              {{ $t('package.timeline.yanked') }}
             </span>
             <DateTime
               :datetime="entry.time"
@@ -185,41 +189,20 @@ useSeoMeta({
               month="short"
               day="numeric"
             />
-          </div>
-          <!-- Sub-events -->
-          <ol
-            v-if="versionSubEvents.has(entry.version)"
-            class="relative border-s border-border/50 ms-3 mt-2"
-          >
-            <li
-              v-for="ev in versionSubEvents.get(entry.version)"
-              :key="ev.key"
-              class="mb-2 ms-4 relative last:mb-0"
+            <LinkBase
+              v-if="entry.version !== version"
+              :to="compareRoute(entry.version)"
+              :aria-label="
+                $t('package.timeline.compare_pair', { from: version, to: entry.version })
+              "
+              class="text-xs text-fg-muted"
+              >{{ $t('package.timeline.compare', { version }) }}</LinkBase
             >
-              <span
-                class="absolute -start-[1.375rem] top-0.5 flex items-center justify-center w-3 h-3 rounded-full border"
-                :class="
-                  ev.positive ? 'bg-green-500 border-green-600' : 'bg-amber-500 border-amber-600'
-                "
-              >
-                <span class="w-2 h-2 text-white" :class="ev.icon" aria-hidden="true" />
-              </span>
-              <p
-                class="text-xs"
-                :class="
-                  ev.positive
-                    ? 'text-green-700 dark:text-green-400'
-                    : 'text-amber-700 dark:text-amber-400'
-                "
-              >
-                {{ ev.text }}
-              </p>
-            </li>
-          </ol>
+          </div>
         </li>
       </ol>
 
-      <PackageTimelineSkeleton v-else />
+      <p v-else class="text-fg-muted">{{ $t('package.timeline.empty') }}</p>
 
       <!-- Load more -->
       <div v-if="timelineEntries.length && hasMore" class="mt-4 ms-10">

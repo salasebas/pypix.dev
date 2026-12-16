@@ -37,7 +37,7 @@ if (import.meta.server && packageName.value) {
   assertValidPackageName(packageName.value)
 }
 
-const { data: pkg } = usePackage(packageName)
+const { data: pkg } = usePackage(packageName, requestedVersion)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 

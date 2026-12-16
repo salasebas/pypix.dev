@@ -202,11 +202,6 @@
     "verified_provenance": "Doğrulanmış köken",
     "navigation": "Paket",
     "copy_name": "Paket adını kopyala",
-    "deprecation": {
-      "package": "Bu paket kullanımdan kaldırılmıştır.",
-      "version": "Bu sürüm kullanımdan kaldırılmıştır.",
-      "no_reason": "Sebep belirtilmemiş"
-    },
     "size_increase": {
       "title_size": "v{version}'dan beri önemli boyut artışı",
       "title_deps": "v{version}'dan beri önemli bağımlılık sayısı artışı",
@@ -231,14 +226,7 @@
       "deps": "Bağımlılıklar",
       "install_size": "Kurulum Boyutu",
       "vulns": "Güvenlik Açıkları",
-      "published": "Yayınlandı",
-      "published_tooltip": "{package}{'@'}{version} yayınlanma tarihi",
-      "view_dependency_graph": "Bağımlılık grafiğini göster",
-      "inspect_dependency_tree": "Bağımlılık ağacını incele",
-      "size_tooltip": {
-        "unpacked": "{size} açılmış boyut (bu paket)",
-        "total": "{size} toplam açılmış boyut (linux-x64 için tüm {count} bağımlılık dahil)"
-      }
+      "published": "Yayınlandı"
     },
     "skills": {
       "title": "Agent Becerileri",
@@ -286,7 +274,6 @@
       "view": "{packageName} aynı destekleyiciye sahip. Detaylar için tıklayın."
     },
     "run": {
-      "title": "Çalıştır",
       "locally": "Yerel olarak çalıştır"
     },
     "readme": {
@@ -310,18 +297,7 @@
       "build_file": "Derleme Dosyası",
       "public_ledger": "Açık Defter",
       "transparency_log_entry": "Şeffaflık günlüğü kaydı",
-      "view_more_details": "Daha fazla detay görüntüle",
-      "error_loading": "Köken detayları yüklenemedi"
-    },
-    "security_downgrade": {
-      "title": "Güvenlik düşüşü",
-      "description_to_none_provenance": "Bu sürüm {provenance} olmadan yayınlandı.",
-      "description_to_none_trustedPublisher": "Bu sürüm {trustedPublishing} olmadan yayınlandı.",
-      "description_to_provenance_trustedPublisher": "Bu sürüm {provenance} kullanıyor, ancak {trustedPublishing} yok.",
-      "fallback_install_provenance": "Kurulum komutları {version} sürümüne sabitlendi — kökeni olan son sürüm.",
-      "fallback_install_trustedPublisher": "Kurulum komutları {version} sürümüne sabitlendi — güvenilir yayıncı olan son sürüm.",
-      "provenance_link_text": "köken",
-      "trusted_publishing_link_text": "güvenilir yayın"
+      "view_more_details": "Daha fazla detay görüntüle"
     },
     "keywords_title": "Anahtar kelimeler",
     "compatibility": "Uyumluluk",
@@ -485,8 +461,7 @@
       "no_types": "TypeScript tipleri yok"
     },
     "license": {
-      "view_spdx": "SPDX'te lisans metnini göster",
-      "none": "Yok"
+      "view_spdx": "SPDX'te lisans metnini göster"
     },
     "vulnerabilities": {
       "tree_found": "{packages}/{total} pakette {vulns} güvenlik açığı | {packages}/{total} pakette {vulns} güvenlik açığı",
@@ -971,8 +946,7 @@
       "search_add": "Paket ekle...",
       "searching": "Aranıyor...",
       "remove_package": "{name} paketini kaldır",
-      "packages_selected": "{count} paket seçildi",
-      "add_hint": "Karşılaştırmak için paket ekleyin"
+      "packages_selected": "{count} paket seçildi"
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1057,7 +1031,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Herhangi",
         "none": "Yok",
         "unknown": "Bilinmiyor",
         "deprecated": "Kullanımdan kaldırıldı",

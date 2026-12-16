@@ -10,6 +10,7 @@ export default async function getPypiMarkdownReadme(event: H3Event) {
     return {
       packageName: project.info.name,
       version: project.info.version,
+      contentType: project.info.description_content_type ?? null,
       markdown: project.info.description,
       repoInfo: undefined,
     }

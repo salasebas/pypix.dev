@@ -12,6 +12,7 @@ import type {
   Contact,
 } from '@npm/types'
 import type { ReadmeResponse } from './readme'
+import type { PypiRelease } from './pypi-release'
 
 // Re-export official npm types for packument/manifest
 export type { Manifest, ManifestVersion, PackageJSON } from '@npm/types'
@@ -62,6 +63,8 @@ export type SlimVersion = Pick<SlimPackumentVersion, 'version' | 'deprecated' | 
  * - time limited to dist-tag versions
  */
 export interface SlimPackument {
+  'releaseCounts'?: { direct?: number; requirements?: number; advisories?: number }
+  'pypi'?: PypiRelease
   '_id': string
   '_rev'?: string
   'name': string

@@ -166,11 +166,6 @@
     "verified_provenance": "Потвърден произход",
     "navigation": "Пакет",
     "copy_name": "Копиране на името на пакета",
-    "deprecation": {
-      "package": "Този пакет е остарял.",
-      "version": "Тази версия е остаряла.",
-      "no_reason": "Няма предоставена причина"
-    },
     "size_increase": {
       "title_size": "Значително увеличение на размера от v{version}",
       "title_deps": "Значително увеличение на броя зависимости от v{version}",
@@ -195,14 +190,7 @@
       "deps": "Зависимости",
       "install_size": "Размер на инсталацията",
       "vulns": "Уязвимости",
-      "published": "Публикуван",
-      "published_tooltip": "Дата на публикуване на {package}{'@'}{version}",
-      "view_dependency_graph": "Преглед на графа на зависимостите",
-      "inspect_dependency_tree": "Инспектиране на дървото на зависимостите",
-      "size_tooltip": {
-        "unpacked": "{size} разархивиран размер (този пакет)",
-        "total": "{size} общ разархивиран размер (включително {count} зависимост за linux-x64) | {size} общ разархивиран размер (включително всички {count} зависимости за linux-x64)"
-      }
+      "published": "Публикуван"
     },
     "skills": {
       "title": "Agent умения",
@@ -250,7 +238,6 @@
       "view": "{packageName} има същия поддържащ разработчик. Кликнете за повече детайли."
     },
     "run": {
-      "title": "Изпълнение",
       "locally": "Изпълнение локално"
     },
     "readme": {
@@ -274,18 +261,7 @@
       "build_file": "Файл за компилация",
       "public_ledger": "Публичен регистър",
       "transparency_log_entry": "Запис в лог за прозрачност",
-      "view_more_details": "Преглед на повече детайли",
-      "error_loading": "Неуспешно зареждане на детайлите за произхода"
-    },
-    "security_downgrade": {
-      "title": "Понижение на доверието",
-      "description_to_none_provenance": "Тази версия е публикувана без {provenance}.",
-      "description_to_none_trustedPublisher": "Тази версия е публикувана без {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Тази версия използва {provenance}, но не и {trustedPublishing}.",
-      "fallback_install_provenance": "Командите за инсталация са фиксирани към {version}, последната версия с произход.",
-      "fallback_install_trustedPublisher": "Командите за инсталация са фиксирани към {version}, последната версия с доверено публикуване.",
-      "provenance_link_text": "произход",
-      "trusted_publishing_link_text": "доверено публикуване"
+      "view_more_details": "Преглед на повече детайли"
     },
     "keywords_title": "Ключови думи",
     "compatibility": "Съвместимост",
@@ -447,8 +423,7 @@
       "no_types": "Няма TypeScript типове"
     },
     "license": {
-      "view_spdx": "Преглед на текста на лиценза в SPDX",
-      "none": "Няма"
+      "view_spdx": "Преглед на текста на лиценза в SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} уязвимост в {packages}/{total} пакета | {vulns} уязвимости в {packages}/{total} пакета",
@@ -933,8 +908,7 @@
       "search_add": "Добавяне на още пакет...",
       "searching": "Търсене...",
       "remove_package": "Премахване на {package}",
-      "packages_selected": "{count}/{max} избрани пакета.",
-      "add_hint": "Добавете поне 2 пакета за сравнение."
+      "packages_selected": "{count}/{max} избрани пакета."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1019,7 +993,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Всякакъв",
         "none": "Няма",
         "unknown": "Неизвестен",
         "deprecated": "Остарял",

@@ -14,12 +14,18 @@ export const NoDependencyDisplay = {
   UP_TO_YOU: '__display_up_to_you__',
 } as const
 
+export function comparisonRelease(spec: string) {
+  const [name = '', version] = spec.split('@')
+  return { name, version }
+}
+
 export interface PackageComparisonData {
+  release?: SlimPackument['pypi']
   package: ComparisonPackage
   downloads?: number
   /** Total likes from atproto */
   totalLikes?: number
-  /** Package's own unpacked size (from dist.unpackedSize) */
+  /** Compressed size of the selected distribution file */
   packageSize?: number
   /** Number of direct dependencies */
   directDeps: number | null
@@ -116,14 +122,15 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
     try {
       // First pass: fetch PyPI package metadata and optional pypix/repository signals.
       const results = await Promise.all(
-        namesToFetch.map(async (name): Promise<PackageComparisonData | null> => {
+        namesToFetch.map(async (spec): Promise<PackageComparisonData | null> => {
           try {
-            // Fetch basic package info first (required). This endpoint adapts PyPI JSON metadata.
+            const { name, version } = comparisonRelease(spec)
             const pkgData = await $fetch<SlimPackument>(
               `/api/pypi/package/${encodeURIComponent(name)}`,
+              { query: { version }, retry: 0 },
             )
-            const latestVersion = pkgData['dist-tags']?.latest
-            if (!latestVersion) return null
+            const selected = pkgData.requestedVersion?.version ?? pkgData['dist-tags']?.latest
+            if (!selected || (version && version !== pkgData.requestedVersion?.version)) return null
 
             // Fetch optional local/social and repository data in parallel. Failures are not fatal.
             const repoInfo = parseRepositoryInfo(pkgData.repository)
@@ -147,24 +154,20 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
                     .catch(() => null)
                 : Promise.resolve(null),
             ])
-            const versionData =
-              pkgData.requestedVersion?.version === latestVersion
-                ? pkgData.requestedVersion
-                : pkgData.versions[latestVersion]
-            const packageSize =
-              versionData && 'dist' in versionData ? versionData.dist?.unpackedSize : undefined
+            const versionData = pkgData.requestedVersion ?? pkgData.versions[selected]
             const engines =
               versionData && 'engines' in versionData ? versionData.engines : undefined
 
             return {
               package: {
                 name: pkgData.name,
-                version: latestVersion,
+                version: selected,
                 description: pkgData.description,
               },
               downloads: undefined,
-              packageSize,
-              directDeps: null,
+              release: pkgData.pypi,
+              packageSize: pkgData.pypi?.distributionSize,
+              directDeps: pkgData.pypi?.requirements?.filter(item => !item.optional).length ?? null,
               installSize: undefined,
               analysis: undefined,
               vulnerabilities: undefined,
@@ -172,7 +175,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
                 license: pkgData.license,
                 // Use version-specific publish time, NOT time.modified (which can be
                 // updated by metadata changes like maintainer additions)
-                lastUpdated: pkgData.time?.[latestVersion],
+                lastUpdated: pkgData.time?.[selected],
                 createdAt: pkgData.time?.created,
                 engines,
                 deprecated: undefined,
@@ -251,7 +254,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
   }
 
   return {
-    packagesData: readonly(packagesData),
+    packagesData,
     status: readonly(status),
     error: readonly(error),
     getFacetValues,
@@ -348,6 +351,7 @@ function computeFacetValue(
       return {
         raw: data.packageSize,
         display: formatBytes(data.packageSize),
+        tooltip: data.release?.distributionFilename,
         status: data.packageSize > 5 * 1024 * 1024 ? 'warning' : 'neutral',
       }
     }
@@ -425,7 +429,7 @@ function computeFacetValue(
           }
         return {
           raw: null,
-          display: t('compare.facets.values.any'),
+          display: t('compare.facets.values.unknown'),
           status: 'neutral',
         }
       }
@@ -493,7 +497,8 @@ function computeFacetValue(
     }
     case 'dependencies': {
       const depCount = data.directDeps
-      if (depCount == null) return null
+      if (depCount == null)
+        return { raw: null, display: t('compare.facets.values.unknown'), status: 'muted' }
       return {
         raw: depCount,
         display: formatNumber(depCount),

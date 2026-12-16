@@ -223,11 +223,6 @@
     "verified_provenance": "सत्यापित प्रोवेनेंस",
     "navigation": "पैकेज",
     "copy_name": "पैकेज नाम कॉपी करें",
-    "deprecation": {
-      "package": "यह पैकेज डेप्रीकेट कर दिया गया है।",
-      "version": "यह संस्करण डेप्रीकेट कर दिया गया है।",
-      "no_reason": "कोई कारण प्रदान नहीं किया गया"
-    },
     "size_increase": {
       "title_size": "v{version} के बाद से आकार में महत्वपूर्ण वृद्धि",
       "title_deps": "v{version} के बाद से निर्भरता संख्या में महत्वपूर्ण वृद्धि",
@@ -252,14 +247,7 @@
       "deps": "निर्भरता",
       "install_size": "इंस्टॉल साइज़",
       "vulns": "कमजोरियाँ",
-      "published": "प्रकाशित",
-      "published_tooltip": "{package}{'@'}{version} के प्रकाशित होने की तिथि",
-      "view_dependency_graph": "निर्भरता ग्राफ़ देखें",
-      "inspect_dependency_tree": "निर्भरता ट्री का निरीक्षण करें",
-      "size_tooltip": {
-        "unpacked": "{size} अनपैक्ड साइज़ (यह पैकेज)",
-        "total": "{size} कुल अनपैक्ड साइज़ (linux-x64 के लिए सभी {count} निर्भरता सहित)"
-      }
+      "published": "प्रकाशित"
     },
     "skills": {
       "title": "एजेंट स्किल्स",
@@ -317,7 +305,6 @@
       "view": "{packageName} का maintainer वही है। अधिक जानकारी के लिए क्लिक करें।"
     },
     "run": {
-      "title": "चलाएं",
       "locally": "स्थानीय रूप से चलाएं"
     },
     "readme": {
@@ -341,18 +328,7 @@
       "build_file": "बिल्ड फ़ाइल",
       "public_ledger": "सार्वजनिक लेजर",
       "transparency_log_entry": "पारदर्शिता लॉग प्रविष्टि",
-      "view_more_details": "और विवरण देखें",
-      "error_loading": "प्रोवेनेंस विवरण लोड नहीं हो सके"
-    },
-    "security_downgrade": {
-      "title": "विश्वास में कमी",
-      "description_to_none_provenance": "यह संस्करण {provenance} के बिना प्रकाशित किया गया था।",
-      "description_to_none_trustedPublisher": "यह संस्करण {trustedPublishing} के बिना प्रकाशित किया गया था।",
-      "description_to_provenance_trustedPublisher": "यह संस्करण {provenance} का उपयोग करता है लेकिन {trustedPublishing} का नहीं।",
-      "fallback_install_provenance": "इंस्टॉल कमांड्स {version} पर pin किए गए हैं, जो provenance वाला अंतिम संस्करण है।",
-      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} पर pin किए गए हैं, जो trusted publishing वाला अंतिम संस्करण है।",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "trusted publishing"
+      "view_more_details": "और विवरण देखें"
     },
     "keywords_title": "कीवर्ड्स",
     "compatibility": "संगतता",
@@ -537,8 +513,7 @@
       "no_types": "कोई TypeScript टाइप्स नहीं"
     },
     "license": {
-      "view_spdx": "SPDX पर अनुज्ञप्ति टेक्स्ट देखें",
-      "none": "कोई नहीं"
+      "view_spdx": "SPDX पर अनुज्ञप्ति टेक्स्ट देखें"
     },
     "vulnerabilities": {
       "tree_found": "{packages}/{total} पैकेज में {vulns} कमजोरी | {packages}/{total} पैकेज में {vulns} कमजोरियाँ",
@@ -1036,8 +1011,7 @@
       "search_add": "एक और पैकेज जोड़ें...",
       "searching": "खोज रहे हैं...",
       "remove_package": "{package} हटाएं",
-      "packages_selected": "{count}/{max} पैकेज चुने गए।",
-      "add_hint": "तुलना करने के लिए कम से कम 2 पैकेज जोड़ें।"
+      "packages_selected": "{count}/{max} पैकेज चुने गए।"
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1122,7 +1096,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "कोई भी",
         "none": "कोई नहीं",
         "unknown": "अज्ञात",
         "deprecated": "डेप्रीकेटेड",

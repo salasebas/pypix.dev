@@ -153,11 +153,6 @@
     "verified_provenance": "مصدر موثّق",
     "navigation": "تصفح الحزمة",
     "copy_name": "نسخ اسم الحزمة",
-    "deprecation": {
-      "package": "تم إهمال هذه الحزمة.",
-      "version": "تم إهمال هذا الإصدار.",
-      "no_reason": "لم يتم تقديم سبب"
-    },
     "size_increase": {},
     "size_decrease": {},
     "replacement": {
@@ -176,14 +171,7 @@
       "deps": "التبعيات",
       "install_size": "حجم التثبيت",
       "vulns": "الثغرات",
-      "published": "تاريخ النشر",
-      "published_tooltip": "تاريخ نشر {package}{'@'}{version}",
-      "view_dependency_graph": "عرض مخطط التبعيات",
-      "inspect_dependency_tree": "فحص شجرة التبعيات",
-      "size_tooltip": {
-        "unpacked": "{size} الحجم غير المضغوط (لهذه الحزمة)",
-        "total": "{size} الحجم غير المضغوط الإجمالي (بما في ذلك كل {count} تبعية لـ linux-x64)"
-      }
+      "published": "تاريخ النشر"
     },
     "skills": {
       "title": "مهارات العميل (Agent Skills)",
@@ -231,7 +219,6 @@
       "view": "لدى {packageName} نفس المشرف. انقر لمزيد من التفاصيل."
     },
     "run": {
-      "title": "تشغيل",
       "locally": "تشغيل محليًا"
     },
     "readme": {
@@ -255,18 +242,7 @@
       "build_file": "ملف البناء",
       "public_ledger": "السجل العام",
       "transparency_log_entry": "إدخال سجل الشفافية",
-      "view_more_details": "عرض المزيد من التفاصيل",
-      "error_loading": "فشل تحميل تفاصيل إثبات المصدر"
-    },
-    "security_downgrade": {
-      "title": "تخفيض مستوى الثقة",
-      "description_to_none_provenance": "نُشر هذا الإصدار بدون {provenance}.",
-      "description_to_none_trustedPublisher": "نُشر هذا الإصدار بدون {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "يستخدم هذا الإصدار {provenance} لكن ليس {trustedPublishing}.",
-      "fallback_install_provenance": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع إثبات المصدر.",
-      "fallback_install_trustedPublisher": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع النشر الموثوق.",
-      "provenance_link_text": "إثبات المصدر",
-      "trusted_publishing_link_text": "النشر الموثوق"
+      "view_more_details": "عرض المزيد من التفاصيل"
     },
     "keywords_title": "الكلمات المفتاحية",
     "compatibility": "التوافق",
@@ -392,8 +368,7 @@
       "no_types": "لا توجد أنواع TypeScript"
     },
     "license": {
-      "view_spdx": "عرض نص الترخيص على SPDX",
-      "none": "لا شيء"
+      "view_spdx": "عرض نص الترخيص على SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} ثغرة في {packages}/{total} حزمة | ثغرة واحدة في {packages}/{total} حزمة | ثغرتان في {packages}/{total} حزمة | {vulns} ثغرات في {packages}/{total} حزمة | {vulns} ثغرة في {packages}/{total} حزمة | {vulns} ثغرة في {packages}/{total} حزمة",
@@ -876,8 +851,7 @@
       "search_add": "أضف حزمة أخرى…",
       "searching": "جارٍ البحث…",
       "remove_package": "إزالة {package}",
-      "packages_selected": "{count}/{max} حزمة محددة.",
-      "add_hint": "أضف حزمتين على الأقل للمقارنة."
+      "packages_selected": "{count}/{max} حزمة محددة."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -962,7 +936,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "أي من",
         "none": "لا شيء",
         "unknown": "غير معروف",
         "deprecated": "مهملة",

@@ -209,7 +209,12 @@ const flatItems = computed<FlatItem[]>(() => {
       <div class="container py-3 flex items-center justify-between gap-4">
         <div class="flex items-center gap-2 min-w-0">
           <NuxtLink
-            :to="packageRoute(packageName)"
+            :to="
+              packageRoute(
+                packageName,
+                typeof route.query.version === 'string' ? route.query.version : null,
+              )
+            "
             class="text-lg font-medium hover:text-fg-muted transition-colors min-w-0 truncate"
             :title="packageName"
             dir="ltr"

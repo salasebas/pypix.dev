@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NO_DEPENDENCY_ID } from '~/composables/usePackageComparison'
+import { NO_DEPENDENCY_ID, comparisonRelease } from '~/composables/usePackageComparison'
 import { useRouteQuery } from '@vueuse/router'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
@@ -51,10 +51,11 @@ const gridColumns = computed(() =>
     .map((pkg, i) => ({ pkg, originalIndex: i }))
     .filter(({ pkg }) => pkg !== NO_DEPENDENCY_ID)
     .map(({ pkg, originalIndex }) => {
-      const data = packagesData.value?.[originalIndex]
+      const { name, version } = packagesData.value[originalIndex]?.package ?? comparisonRelease(pkg)
       return {
-        name: data?.package.name || pkg,
-        version: data?.package.version,
+        spec: pkg,
+        name,
+        version,
         replacement: replacements.value.get(pkg) ?? null,
       }
     }),
@@ -363,6 +364,13 @@ useSeoMeta({
           {{ $t('compare.packages.section_comparison') }}
         </h2>
 
+        <template v-if="status === 'success'">
+          <template v-for="(pkg, index) in packages" :key="pkg">
+            <p v-if="!packagesData[index]" role="alert" class="text-fg-muted">
+              {{ $t('compare.release_error', { release: pkg }) }}
+            </p>
+          </template>
+        </template>
         <div
           v-if="
             (status === 'pending' || status === 'idle') &&
@@ -430,6 +438,19 @@ useSeoMeta({
                   :headers="gridHeaders"
                 />
               </div>
+              <details v-if="packagesData.some(data => data?.release)" class="py-4">
+                <summary class="cursor-pointer text-sm font-medium">
+                  {{ $t('compare.requirements') }}
+                </summary>
+                <div class="grid gap-6 py-4 sm:grid-cols-2 text-sm">
+                  <template v-for="(data, index) in packagesData" :key="packages[index]">
+                    <section v-if="data?.release" class="min-w-0 space-y-2">
+                      <h2 class="font-mono [overflow-wrap:anywhere]">{{ gridHeaders[index] }}</h2>
+                      <PypiRequirements :release="data.release" />
+                    </section>
+                  </template>
+                </div>
+              </details>
             </TabPanel>
 
             <!-- Charts: per-facet bars & scatter -->
@@ -479,9 +500,6 @@ useSeoMeta({
 
         <div v-else-if="status === 'error'" class="text-center py-12" role="alert">
           <p class="text-fg-muted">{{ $t('compare.packages.error') }}</p>
-        </div>
-        <div v-else class="flex items-center justify-center py-12">
-          <LoadingSpinner :text="$t('compare.packages.loading')" />
         </div>
       </section>
 

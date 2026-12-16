@@ -322,11 +322,6 @@
     "verified_provenance": "Verifisert opprinnelse",
     "navigation": "Pakke",
     "copy_name": "Kopier pakkenavn",
-    "deprecation": {
-      "package": "Denne pakken er utfaset.",
-      "version": "Denne versjonen er utfaset.",
-      "no_reason": "Ingen årsak oppgitt"
-    },
     "size_increase": {
       "title_size": "Betydelig størrelsesøkning siden v{version}",
       "title_deps": "Betydelig økning i antall avhengigheter siden v{version}",
@@ -359,14 +354,7 @@
       "deps": "Avh.",
       "install_size": "Installasjonsstr.",
       "vulns": "Sårbarheter",
-      "published": "Publisert",
-      "published_tooltip": "Dato {package}{'@'}{version} ble publisert",
-      "view_dependency_graph": "Vis avhengighetsgraf",
-      "inspect_dependency_tree": "Inspiser avhengighetstre",
-      "size_tooltip": {
-        "unpacked": "{size} utpakket størrelse (denne pakken)",
-        "total": "{size} total utpakket størrelse (inkludert {count} avhengighet for linux-x64) | {size} total utpakket størrelse (inkludert alle {count} avhengigheter for linux-x64)"
-      }
+      "published": "Publisert"
     },
     "skills": {
       "title": "Agentferdigheter",
@@ -429,7 +417,6 @@
       "view": "{packageName} har samme vedlikeholder. Klikk for flere detaljer."
     },
     "run": {
-      "title": "Kjør",
       "locally": "Kjør lokalt"
     },
     "readme": {
@@ -454,18 +441,7 @@
       "build_file": "Byggefil",
       "public_ledger": "Offentlig hovedbok",
       "transparency_log_entry": "Transparensloggoppføring",
-      "view_more_details": "Vis flere detaljer",
-      "error_loading": "Kunne ikke laste opprinnelsesdetaljer"
-    },
-    "security_downgrade": {
-      "title": "Tillitsnedgradering",
-      "description_to_none_provenance": "Denne versjonen ble publisert uten {provenance}.",
-      "description_to_none_trustedPublisher": "Denne versjonen ble publisert uten {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Denne versjonen bruker {provenance} men ikke {trustedPublishing}.",
-      "fallback_install_provenance": "Installeringskommandoer er låst til {version}, siste versjon med opprinnelse.",
-      "fallback_install_trustedPublisher": "Installeringskommandoer er låst til {version}, siste versjon med pålitelig publisering.",
-      "provenance_link_text": "opprinnelse",
-      "trusted_publishing_link_text": "pålitelig publisering"
+      "view_more_details": "Vis flere detaljer"
     },
     "keywords_title": "Nøkkelord",
     "compatibility": "Kompatibilitet",
@@ -656,8 +632,7 @@
       "no_types": "Ingen TypeScript-typer"
     },
     "license": {
-      "view_spdx": "Vis lisenstekst på SPDX",
-      "none": "Ingen"
+      "view_spdx": "Vis lisenstekst på SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} sårbarhet i {packages}/{total} pakker | {vulns} sårbarheter i {packages}/{total} pakker",
@@ -1167,8 +1142,7 @@
       "search_add": "Legg til en annen pakke...",
       "searching": "Søker...",
       "remove_package": "Fjern {package}",
-      "packages_selected": "{count}/{max} pakker valgt.",
-      "add_hint": "Legg til minst 2 pakker for å sammenligne."
+      "packages_selected": "{count}/{max} pakker valgt."
     },
     "scatter_chart": {
       "title": "Sammenlign {x} vs {y}",
@@ -1274,7 +1248,6 @@
         }
       },
       "values": {
-        "any": "Enhver",
         "none": "Ingen",
         "unknown": "Ukjent",
         "deprecated": "Utfaset",

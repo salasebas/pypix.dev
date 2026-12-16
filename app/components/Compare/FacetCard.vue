@@ -57,15 +57,6 @@ function getStatusClass(status?: FacetValue['status']): string {
 function isCellLoading(index: number): boolean {
   return props.facetLoading || (props.columnLoading?.[index] ?? false)
 }
-
-// Get short package name (without version) for mobile display
-function getShortName(header: string): string {
-  const atIndex = header.lastIndexOf('@')
-  if (atIndex > 0) {
-    return header.substring(0, atIndex)
-  }
-  return header
-}
 </script>
 
 <template>
@@ -99,14 +90,14 @@ function getShortName(header: string): string {
 
         <!-- Package name -->
         <span
-          class="relative font-mono text-xs text-fg-muted truncate flex-shrink-0"
+          class="relative font-mono text-xs text-fg-muted [overflow-wrap:anywhere]"
           :title="headers[index]"
         >
-          {{ getShortName(headers[index] ?? '') }}
+          {{ headers[index] }}
         </span>
 
         <!-- Value -->
-        <span class="relative min-w-0 text-end">
+        <span class="relative min-w-0 text-end [overflow-wrap:anywhere]">
           <!-- Loading state -->
           <template v-if="isCellLoading(index)">
             <span class="i-svg-spinners:ring-resize w-4 h-4 text-fg-subtle" aria-hidden="true" />

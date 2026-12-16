@@ -24,7 +24,7 @@ export async function fetchPypiProject(name: string, version?: string | null) {
   )
     throw createError({ statusCode: 404, message: 'Invalid PyPI project or version' })
 
-  const key = hash([project, release])
+  const key = hash(['v2', project, release])
   const active = pending.get(key)
   if (active) return active
   const request = loadMetadata(key, project, release)

@@ -317,11 +317,6 @@
     "verified_provenance": "已验证来源",
     "navigation": "包导航",
     "copy_name": "复制包名",
-    "deprecation": {
-      "package": "此包已废弃。",
-      "version": "此版本已废弃。",
-      "no_reason": "未提供原因"
-    },
     "size_increase": {
       "title_size": "自 v{version} 以来体积显著增加",
       "title_deps": "自 v{version} 以来依赖项数量显著增加",
@@ -346,14 +341,7 @@
       "deps": "依赖项",
       "install_size": "安装大小",
       "vulns": "漏洞",
-      "published": "发布于",
-      "published_tooltip": "日期 {package}{'@'}{version} 发布",
-      "view_dependency_graph": "查看依赖图",
-      "inspect_dependency_tree": "查看依赖树",
-      "size_tooltip": {
-        "unpacked": "未打包大小（当前包)：{size}",
-        "total": "总未打包大小（包括 {count} 个依赖项）：{size}"
-      }
+      "published": "发布于"
     },
     "skills": {
       "title": "代理技能",
@@ -411,7 +399,6 @@
       "view": "{packageName} 由同一位维护者维护，点击查看详情"
     },
     "run": {
-      "title": "运行",
       "locally": "本地运行"
     },
     "readme": {
@@ -435,18 +422,7 @@
       "build_file": "构建文件",
       "public_ledger": "公共账本",
       "transparency_log_entry": "透明日志条目",
-      "view_more_details": "查看更多详情",
-      "error_loading": "加载来源详情失败"
-    },
-    "security_downgrade": {
-      "title": "信任度降低",
-      "description_to_none_provenance": "此版本发布时未包含 {provenance}。",
-      "description_to_none_trustedPublisher": "此版本发布时未包含 {trustedPublishing}。",
-      "description_to_provenance_trustedPublisher": "此版本使用了 {provenance} 但未包含 {trustedPublishing}。",
-      "fallback_install_provenance": "安装命令已锁定为 {version}，这是最后一个具有来源的版本。",
-      "fallback_install_trustedPublisher": "安装命令已锁定为 {version}，这是最后一个具有可信发布的版本。",
-      "provenance_link_text": "来源",
-      "trusted_publishing_link_text": "可信发布"
+      "view_more_details": "查看更多详情"
     },
     "keywords_title": "关键词",
     "compatibility": "兼容性",
@@ -634,8 +610,7 @@
       "no_types": "没有 TypeScript 类型"
     },
     "license": {
-      "view_spdx": "在 SPDX 上查看许可证文本",
-      "none": "无"
+      "view_spdx": "在 SPDX 上查看许可证文本"
     },
     "vulnerabilities": {
       "tree_found": "在 {packages}/{total} 个包中发现 {vulns} 个漏洞",
@@ -1138,8 +1113,7 @@
       "search_add": "添加另一个包…",
       "searching": "搜索中…",
       "remove_package": "移除 {package}",
-      "packages_selected": "已选择 {count}/{max} 个包。",
-      "add_hint": "至少添加 2 个包以进行比较。"
+      "packages_selected": "已选择 {count}/{max} 个包。"
     },
     "scatter_chart": {
       "title": "对比 {x} 与 {y}",
@@ -1245,7 +1219,6 @@
         }
       },
       "values": {
-        "any": "任意",
         "none": "无",
         "unknown": "未知",
         "deprecated": "已弃用",

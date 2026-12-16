@@ -153,11 +153,6 @@
     "verified_provenance": "Provenienza verificata",
     "navigation": "Pacchetto",
     "copy_name": "Copia nome pacchetto",
-    "deprecation": {
-      "package": "Questo pacchetto è stato deprecato.",
-      "version": "Questa versione è stata deprecata.",
-      "no_reason": "Nessuna ragione fornita"
-    },
     "size_increase": {
       "title_size": "Aumento significativo delle dimensioni dalla v{version}",
       "title_deps": "Aumento significativo del numero di dipendenze dalla v{version}",
@@ -182,14 +177,7 @@
       "deps": "Deps",
       "install_size": "Dimensioni di installazione",
       "vulns": "Vulns",
-      "published": "Pubblicato",
-      "published_tooltip": "Data {package}{'@'}{version} è stato pubblicato",
-      "view_dependency_graph": "Vedi il grafico delle dipendenze",
-      "inspect_dependency_tree": "Ispeziona l'albero delle dipendenze",
-      "size_tooltip": {
-        "unpacked": "{size} dimensione non compattata (questo pacchetto)",
-        "total": "{size} dimensione totale non compattata (inclusa {count} dipendenza per linux-x64) | {size} dimensione totale non compattata (incluse tutte le {count} dipendenze per linux-x64)"
-      }
+      "published": "Pubblicato"
     },
     "skills": {
       "title": "Competenze dell'agente",
@@ -237,7 +225,6 @@
       "view": "{packageName} ha lo stesso mantenitore. Fare clic per più dettagli."
     },
     "run": {
-      "title": "Esegui",
       "locally": "Esegui localmente"
     },
     "readme": {
@@ -261,18 +248,7 @@
       "build_file": "File di compilazione",
       "public_ledger": "Registro pubblico",
       "transparency_log_entry": "Voce del registro di trasparenza",
-      "view_more_details": "Visualizza più dettagli",
-      "error_loading": "Impossibile caricare i dettagli della provenienza"
-    },
-    "security_downgrade": {
-      "title": "Trust downgrade",
-      "description_to_none_provenance": "Question versione è stata publicata senza {provenance}.",
-      "description_to_none_trustedPublisher": "Question versione è stata publicata senza {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Questa versione usa {provenance} ma senza {trustedPublishing}.",
-      "fallback_install_provenance": "Comandi di installazione fissi a {version}, l'ultima versione con provenienza.",
-      "fallback_install_trustedPublisher": "Comandi di installazione fissi a {version}, l'ultima versione con pubblicazione attendibile.",
-      "provenance_link_text": "provenienza",
-      "trusted_publishing_link_text": "pubblicazione attendibile"
+      "view_more_details": "Visualizza più dettagli"
     },
     "keywords_title": "Keywords",
     "compatibility": "Compatibilità",
@@ -379,8 +355,7 @@
       "no_types": "Nessun tipo TypeScript"
     },
     "license": {
-      "view_spdx": "Visualizza il testo della licenza su SPDX",
-      "none": "Nessuno"
+      "view_spdx": "Visualizza il testo della licenza su SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} vulnerabilità in {packages}/{total} pacchetti | {vulns} vulnerabilità in {packages}/{total} pacchetti",
@@ -854,8 +829,7 @@
       "search_add": "Aggiungi un altro pacchetto...",
       "searching": "Cercando...",
       "remove_package": "Rimuovi {package}",
-      "packages_selected": "{count}/{max} pacchetti selezionati.",
-      "add_hint": "Aggiungi almeno 2 pacchetti da confrontare."
+      "packages_selected": "{count}/{max} pacchetti selezionati."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -940,7 +914,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Qualsiasi",
         "none": "Nessuno",
         "unknown": "Sconosciuto",
         "deprecated": "Deprecato",

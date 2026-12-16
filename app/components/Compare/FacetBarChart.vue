@@ -89,11 +89,12 @@ const isDarkMode = computed(() => resolvedMode.value === 'dark')
 
 const dataset = computed<VueUiHorizontalBarDatasetItem[]>(() => {
   if (props.facetLoading) return []
-  return props.packages.map((name, index) => {
+  return props.packages.flatMap((name, index) => {
     const rawValue = props.values[index]?.raw
+    if (typeof rawValue !== 'number') return []
     return {
       name: insertLineBreaks(applyEllipsis(name)),
-      value: typeof rawValue === 'number' ? rawValue : 0,
+      value: rawValue,
       color: isListedFramework(name) ? getFrameworkColor(name) : undefined,
       formattedValue: props.values[index]?.display,
     }
@@ -284,7 +285,10 @@ const config = computed<VueUiHorizontalBarConfig>(() => {
 
 <template>
   <div class="font-mono facet-bar">
-    <ClientOnly v-if="packages.length">
+    <p v-if="!facetLoading && !dataset.length" class="text-sm text-fg-muted">
+      {{ label }} · {{ $t('compare.facets.values.unknown') }}
+    </p>
+    <ClientOnly v-else>
       <VueUiHorizontalBar :key="chartKey" :dataset :config class="[direction:ltr]">
         <template #hint="{ isVisible }">
           <p v-if="isVisible" class="text-accent text-xs pt-2" aria-hidden="true">

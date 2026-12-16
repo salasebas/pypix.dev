@@ -44,7 +44,6 @@ export const FACET_INFO: Record<ComparisonFacet, Omit<FacetInfo, 'id'>> = {
   },
   dependencies: {
     category: 'performance',
-    unsupported: true,
   },
   totalDependencies: {
     category: 'performance',

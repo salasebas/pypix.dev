@@ -202,11 +202,6 @@
     "verified_provenance": "Təsdiqlənmiş mənşə",
     "navigation": "Paket",
     "copy_name": "Paket adını kopyala",
-    "deprecation": {
-      "package": "Bu paket köhnəlmişdir.",
-      "version": "Bu versiya köhnəlmişdir.",
-      "no_reason": "Səbəb göstərilməyib"
-    },
     "size_increase": {
       "title_size": "v{version}-dən bəri əhəmiyyətli həcm artımı",
       "title_deps": "v{version}-dən bəri əhəmiyyətli asılılıq sayı artımı",
@@ -231,14 +226,7 @@
       "deps": "Asılılıqlar",
       "install_size": "Quraşdırma Həcmi",
       "vulns": "Zəifliklər",
-      "published": "Dərc edilib",
-      "published_tooltip": "{package}{'@'}{version} dərc edilmə tarixi",
-      "view_dependency_graph": "Asılılıq qrafikini göstər",
-      "inspect_dependency_tree": "Asılılıq ağacını yoxla",
-      "size_tooltip": {
-        "unpacked": "{size} açılmış həcm (bu paket)",
-        "total": "{size} ümumi açılmış həcm (linux-x64 üçün bütün {count} asılılıq daxil olmaqla)"
-      }
+      "published": "Dərc edilib"
     },
     "skills": {
       "title": "Agent Bacarıqları",
@@ -286,7 +274,6 @@
       "view": "{packageName} eyni dəstəkçiyə malikdir. Ətraflı məlumat üçün klikləyin."
     },
     "run": {
-      "title": "İşə sal",
       "locally": "Lokal işə sal"
     },
     "readme": {
@@ -310,18 +297,7 @@
       "build_file": "Qurma Faylı",
       "public_ledger": "Açıq Dəftər",
       "transparency_log_entry": "Şəffaflıq jurnalı qeydi",
-      "view_more_details": "Daha çox detala bax",
-      "error_loading": "Mənşə detalları yüklənə bilmədi"
-    },
-    "security_downgrade": {
-      "title": "Etibar azalması",
-      "description_to_none_provenance": "Bu versiya {provenance} olmadan dərc edilib.",
-      "description_to_none_trustedPublisher": "Bu versiya {trustedPublishing} olmadan dərc edilib.",
-      "description_to_provenance_trustedPublisher": "Bu versiya {provenance} istifadə edir, lakin {trustedPublishing} yox.",
-      "fallback_install_provenance": "Quraşdırma əmrləri {version} versiyasına sabitlənib — mənşəsi olan son versiya.",
-      "fallback_install_trustedPublisher": "Quraşdırma əmrləri {version} versiyasına sabitlənib — etibarlı nəşrçi olan son versiya.",
-      "provenance_link_text": "mənşə",
-      "trusted_publishing_link_text": "etibarlı nəşr"
+      "view_more_details": "Daha çox detala bax"
     },
     "keywords_title": "Açar sözlər",
     "compatibility": "Uyğunluq",
@@ -485,8 +461,7 @@
       "no_types": "TypeScript tipləri yoxdur"
     },
     "license": {
-      "view_spdx": "SPDX-də lisenziya mətnini göstər",
-      "none": "Yoxdur"
+      "view_spdx": "SPDX-də lisenziya mətnini göstər"
     },
     "vulnerabilities": {
       "tree_found": "{packages}/{total} paketdə {vulns} zəiflik | {packages}/{total} paketdə {vulns} zəiflik",
@@ -971,8 +946,7 @@
       "search_add": "Başqa paket əlavə edin...",
       "searching": "Axtarılır...",
       "remove_package": "{package} sil",
-      "packages_selected": "{count}/{max} paket seçilib.",
-      "add_hint": "Müqayisə üçün ən azı 2 paket əlavə edin."
+      "packages_selected": "{count}/{max} paket seçilib."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1057,7 +1031,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "İstənilən",
         "none": "Yoxdur",
         "unknown": "Naməlum",
         "deprecated": "Köhnəlmiş",

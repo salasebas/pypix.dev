@@ -264,7 +264,9 @@ export function useFacetSelection(queryParam = 'facets') {
   const facetsByCategory = computed(() => {
     const result: Record<string, FacetInfoWithLabels[]> = {}
     for (const category of CATEGORY_ORDER) {
-      result[category] = FACETS_BY_CATEGORY[category].map(buildFacetInfo)
+      result[category] = FACETS_BY_CATEGORY[category]
+        .filter(id => id !== 'moduleFormat' && id !== 'types')
+        .map(buildFacetInfo)
     }
     return result
   })

@@ -138,11 +138,11 @@ try {
           {{ pkgNameParts.short }}
         </div>
         <div
-          v-if="version"
+          v-if="displayVersion"
           class="pt-3 lg:text-4xl text-3xl font-mono tracking-tight leading-none"
           style="opacity: 0.7; text-overflow: ellipsis; line-clamp: 1"
         >
-          v{{ version }}
+          v{{ displayVersion.version }}
         </div>
       </div>
 

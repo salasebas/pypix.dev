@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { encodePackageName } from '#shared/utils/npm'
-
-const { packages = [], emptyDescription = 'Compare npm packages side-by-side' } = defineProps<{
+const { packages = [], emptyDescription = 'Compare PyPI releases side-by-side' } = defineProps<{
   packages?: string | string[]
   emptyDescription?: string
 }>()
@@ -41,70 +39,12 @@ const layoutTier = computed<LayoutTier>(() => {
   return 'summary'
 })
 
-interface PkgStats {
-  name: string
-  downloads: number
-  version: string
-  color: string
-}
-
-const stats = shallowRef<PkgStats[]>([])
-
-const FETCH_TIMEOUT_MS = 2500
-
-if (layoutTier.value !== 'summary') {
-  try {
-    const results = await Promise.all(
-      displayPackages.value.map(async (name, index) => {
-        const encoded = encodePackageName(name)
-        const [dlData, pkgData] = await Promise.all([
-          $fetch<{ downloads: number }>(
-            `https://api.npmjs.org/downloads/point/last-week/${encoded}`,
-            { timeout: FETCH_TIMEOUT_MS },
-          ).catch(() => null),
-          $fetch<{ 'dist-tags'?: { latest?: string } }>(`https://registry.npmjs.org/${encoded}`, {
-            timeout: FETCH_TIMEOUT_MS,
-            headers: { Accept: 'application/vnd.npm.install-v1+json' },
-          }).catch(() => null),
-        ])
-        return {
-          name,
-          downloads: dlData?.downloads ?? 0,
-          version: pkgData?.['dist-tags']?.latest ?? '',
-          color: ACCENT_COLORS[index % ACCENT_COLORS.length]!,
-        }
-      }),
-    )
-    // Sort by downloads descending for readability
-    stats.value = results.sort((a, b) => b.downloads - a.downloads)
-  } catch {
-    stats.value = displayPackages.value.map((name, index) => ({
-      name,
-      downloads: 0,
-      version: '',
-      color: ACCENT_COLORS[index % ACCENT_COLORS.length]!,
-    }))
-  }
-}
-
-const maxDownloads = computed(() => Math.max(...stats.value.map(s => s.downloads), 1))
-
-function formatDownloads(n: number): string {
-  if (n === 0) return '—'
-  return Intl.NumberFormat('en', {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(n)
-}
-
-const BAR_MIN_PCT = 5
-const BAR_MAX_PCT = 100
-
-function barPct(downloads: number): string {
-  if (downloads <= 0) return '0%'
-  const pct = (downloads / maxDownloads.value) * 100
-  return `${Math.min(BAR_MAX_PCT, Math.max(pct, BAR_MIN_PCT))}%`
-}
+const stats = computed(() =>
+  displayPackages.value.map((name, index) => ({
+    name,
+    color: ACCENT_COLORS[index % ACCENT_COLORS.length],
+  })),
+)
 
 const summaryTopNames = computed(() => displayPackages.value.slice(0, SUMMARY_TOP_COUNT))
 const summaryRemainder = computed(() =>
@@ -128,84 +68,24 @@ const summaryRemainder = computed(() =>
         {{ emptyDescription }}
       </div>
 
-      <!-- FULL layout (1-4 packages): name + downloads + version badge + bar -->
-      <div v-else-if="layoutTier === 'full'" class="flex flex-col gap-2">
-        <div v-for="pkg in stats" :key="pkg.name" class="flex flex-col gap-1">
-          <div class="flex items-center gap-3">
-            <span
-              class="text-2xl font-semibold tracking-tight font-mono"
-              :style="{
-                color: pkg.color,
-                maxWidth: '400px',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }"
-            >
-              {{ pkg.name }}
-            </span>
-            <span
-              v-if="pkg.version"
-              class="text-lg px-2 py-0.5 rounded-md border font-mono"
-              :style="{
-                color: pkg.color,
-                backgroundColor: pkg.color + '10',
-                borderColor: pkg.color + '30',
-              }"
-            >
-              {{ pkg.version }}
-            </span>
-            <span class="text-3xl font-bold text-fg">
-              {{ formatDownloads(pkg.downloads) }}/wk
-            </span>
-          </div>
-          <div
-            class="h-6 rounded-md"
-            :style="{
-              width: barPct(pkg.downloads),
-              background: `linear-gradient(90deg, ${pkg.color}50, ${pkg.color}20)`,
-            }"
-          />
-        </div>
-      </div>
-
-      <!-- COMPACT layout (5-6 packages): name + downloads + thinner bar, no version -->
-      <div v-else-if="layoutTier === 'compact'" class="flex flex-col gap-2">
-        <div v-for="pkg in stats" :key="pkg.name" class="flex flex-col gap-0.5">
-          <div class="flex items-center gap-2">
-            <span
-              class="text-xl font-semibold tracking-tight font-mono"
-              :style="{
-                color: pkg.color,
-                maxWidth: '300px',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }"
-            >
-              {{ pkg.name }}
-            </span>
-            <span
-              v-if="pkg.version"
-              class="text-sm px-1.5 py-0.5 rounded border font-mono"
-              :style="{
-                color: pkg.color,
-                backgroundColor: pkg.color + '10',
-                borderColor: pkg.color + '30',
-              }"
-            >
-              {{ pkg.version }}
-            </span>
-            <span class="text-xl font-bold text-fg"> {{ formatDownloads(pkg.downloads) }}/wk </span>
-          </div>
-          <div
-            class="h-3 rounded-sm"
-            :style="{
-              width: barPct(pkg.downloads),
-              background: `linear-gradient(90deg, ${pkg.color}50, ${pkg.color}20)`,
-            }"
-          />
-        </div>
+      <div
+        v-else-if="layoutTier === 'full' || layoutTier === 'compact'"
+        class="flex flex-col gap-3"
+      >
+        <span
+          v-for="pkg in stats"
+          :key="pkg.name"
+          class="font-mono font-semibold tracking-tight"
+          :class="layoutTier === 'full' ? 'text-4xl' : 'text-2xl'"
+          :style="{
+            color: pkg.color,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }"
+        >
+          {{ pkg.name }}
+        </span>
       </div>
 
       <!-- GRID layout (7-12 packages): flex-wrap grid -->
@@ -240,10 +120,6 @@ const summaryRemainder = computed(() =>
             }"
             >{{ pkg.name }}</span
           >
-          <span :style="{ display: 'flex', alignItems: 'baseline', gap: 2 }">
-            <span class="text-2xl font-bold text-fg">{{ formatDownloads(pkg.downloads) }}</span>
-            <span class="text-sm font-medium text-fg-muted">/wk</span>
-          </span>
         </span>
       </div>
 

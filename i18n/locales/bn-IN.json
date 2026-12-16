@@ -128,11 +128,6 @@
     "verified_provenance": "যাচাইকৃত প্রোভেন্স",
     "navigation": "প্যাকেজ",
     "copy_name": "প্যাকেজের নাম কপি করুন",
-    "deprecation": {
-      "package": "এই প্যাকেজটি নিষ্ক্রিয় করা হয়েছে।",
-      "version": "এই ভার্সনটি নিষ্ক্রিয় করা হয়েছে।",
-      "no_reason": "কোনো কারণ দেওয়া হয়নি"
-    },
     "size_increase": {},
     "size_decrease": {},
     "replacement": {
@@ -148,13 +143,7 @@
       "license": "লাইসেন্স",
       "deps": "নির্ভরতা",
       "install_size": "ইনস্টল সাইজ",
-      "vulns": "দুর্বলতা",
-      "view_dependency_graph": "নির্ভরতা গ্রাফ দেখুন",
-      "inspect_dependency_tree": "নির্ভরতা ট্রি পরিদর্শন করুন",
-      "size_tooltip": {
-        "unpacked": "{size} আনপ্যাকড সাইজ (এই প্যাকেজ)",
-        "total": "{size} মোট আনপ্যাকড সাইজ (linux-x64 এর জন্য সব {count} নির্ভরতা সহ)"
-      }
+      "vulns": "দুর্বলতা"
     },
     "skills": {
       "title": "এজেন্ট স্কিল",
@@ -199,7 +188,6 @@
       "copy_command": "তৈরির কমান্ড কপি করুন"
     },
     "run": {
-      "title": "চালান",
       "locally": "স্থানীয়ভাবে চালান"
     },
     "readme": {
@@ -307,8 +295,7 @@
       "no_types": "TypeScript টাইপ নেই"
     },
     "license": {
-      "view_spdx": "SPDX এ লাইসেন্স টেক্সট দেখুন",
-      "none": "কিছু নেই"
+      "view_spdx": "SPDX এ লাইসেন্স টেক্সট দেখুন"
     },
     "vulnerabilities": {
       "tree_found": "{packages}/{total} প্যাকেজে {vulns}টি দুর্বলতা | {packages}/{total} প্যাকেজে {vulns}টি দুর্বলতা",
@@ -769,8 +756,7 @@
       "search_add": "আরেকটি প্যাকেজ যোগ করুন...",
       "searching": "অনুসন্ধান করা হচ্ছে...",
       "remove_package": "{package} সরান",
-      "packages_selected": "{count}/{max}টি প্যাকেজ নির্বাচিত।",
-      "add_hint": "তুলনা করার জন্য কমপক্ষে ২টি প্যাকেজ যোগ করুন।"
+      "packages_selected": "{count}/{max}টি প্যাকেজ নির্বাচিত।"
     },
     "scatter_chart": {
       "copy_alt": {}

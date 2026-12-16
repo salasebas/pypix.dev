@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "requests",
+    "version": "2.32.5",
+    "requires_dist": [
+      "charset_normalizer<4,>=2",
+      "idna<4,>=2.5",
+      "urllib3<3,>=1.21.1",
+      "certifi>=2017.4.17",
+      "PySocks!=1.5.7,>=1.5.6; extra == \"socks\"",
+      "chardet<6,>=3.0.2; extra == \"use-chardet-on-py3\""
+    ],
+    "requires_python": ">=3.9",
+    "provides_extra": ["security", "socks", "use-chardet-on-py3"],
+    "author": "Kenneth Reitz",
+    "author_email": "me@kennethreitz.org",
+    "project_urls": {
+      "Documentation": "https://requests.readthedocs.io",
+      "Homepage": "https://requests.readthedocs.io",
+      "Source": "https://github.com/psf/requests"
+    },
+    "summary": "Python HTTP for Humans.",
+    "license": "Apache-2.0",
+    "license_files": ["LICENSE"],
+    "dynamic": [
+      "Author",
+      "Author-Email",
+      "Classifier",
+      "Description",
+      "Description-Content-Type",
+      "Home-Page",
+      "License",
+      "License-File",
+      "Project-Url",
+      "Provides-Extra",
+      "Requires-Dist",
+      "Requires-Python",
+      "Summary"
+    ],
+    "description_content_type": "text/markdown"
+  },
+  "urls": [
+    {
+      "filename": "requests-2.32.5-py3-none-any.whl",
+      "size": 64738,
+      "packagetype": "bdist_wheel",
+      "upload_time_iso_8601": "2025-08-18T20:46:00.542304Z",
+      "url": "https://files.pythonhosted.org/packages/1e/db/4254e3eabe8020b458f1a747140d32277ec7a271daf1d235b70dc0b4e6e3/requests-2.32.5-py3-none-any.whl"
+    },
+    {
+      "filename": "requests-2.32.5.tar.gz",
+      "size": 134517,
+      "packagetype": "sdist",
+      "upload_time_iso_8601": "2025-08-18T20:46:02.573425Z",
+      "url": "https://files.pythonhosted.org/packages/c9/74/b3ff8e6c8446842c3f5c837e9c3dfcfe2018ea6ecef224c710c85ef728f4/requests-2.32.5.tar.gz"
+    }
+  ],
+  "ownership": {
+    "organization": null,
+    "roles": [
+      {
+        "role": "Owner",
+        "user": "Lukasa"
+      },
+      {
+        "role": "Owner",
+        "user": "graffatcolmingov"
+      },
+      {
+        "role": "Owner",
+        "user": "nateprewitt"
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "aliases": ["CVE-2026-25645", "PYSEC-2026-2275"],
+      "details": "### Impact\nThe `requests.utils.extract_zipped_paths()` utility function uses a predictable filename when extracting files from zip archives into the system temporary directory. If the target file already exists, it is reused without validation. A local attacker with write access to the temp directory could pre-create a malicious file that would be loaded in place of the legitimate one.\n\n### Affected usages\n**Standard usage of the Requests library is not affected by this vulnerability.** Only applications that call `extract_zipped_paths()` directly are impacted.\n\n### Remediation\nUpgrade to at least Requests 2.33.0, where the library now extracts files to a non-deterministic location.\n\nIf developers are unable to upgrade, they can set `TMPDIR` in their environment to a directory with restricted write access.",
+      "fixed_in": ["2.33.0"],
+      "id": "GHSA-gc5v-m9x4-r6x2",
+      "link": "https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2",
+      "source": "osv",
+      "summary": null,
+      "withdrawn": null
+    },
+    {
+      "aliases": ["CVE-2026-25645", "GHSA-gc5v-m9x4-r6x2"],
+      "details": "Requests is a HTTP library. Prior to version 2.33.0, the `requests.utils.extract_zipped_paths()` utility function uses a predictable filename when extracting files from zip archives into the system temporary directory. If the target file already exists, it is reused without validation. A local attacker with write access to the temp directory could pre-create a malicious file that would be loaded in place of the legitimate one. Standard usage of the Requests library is not affected by this vulnerability. Only applications that call `extract_zipped_paths()` directly are impacted. Starting in version 2.33.0, the library extracts files to a non-deterministic location. If developers are unable to upgrade, they can set `TMPDIR` in their environment to a directory with restricted write access.",
+      "fixed_in": ["2.33.0"],
+      "id": "PYSEC-2026-2275",
+      "link": "https://osv.dev/vulnerability/PYSEC-2026-2275",
+      "source": "osv",
+      "summary": null,
+      "withdrawn": null
+    }
+  ]
+}

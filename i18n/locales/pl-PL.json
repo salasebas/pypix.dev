@@ -212,11 +212,6 @@
     "verified_provenance": "Zweryfikowane pochodzenie",
     "navigation": "Pakiet",
     "copy_name": "Kopiuj nazwę pakietu",
-    "deprecation": {
-      "package": "Ten pakiet został oznaczony jako przestarzały.",
-      "version": "Ta wersja została oznaczona jako przestarzała.",
-      "no_reason": "Brak podanego powodu"
-    },
     "size_increase": {
       "title_size": "Rozmiar znacząco wzrósł od v{version}",
       "title_deps": "Liczba zależności znacząco wzrosła od v{version}",
@@ -241,14 +236,7 @@
       "deps": "Zależności",
       "install_size": "Rozmiar instalacji",
       "vulns": "Luki",
-      "published": "Opublikowano",
-      "published_tooltip": "Data publikacji {package}{'@'}{version}",
-      "view_dependency_graph": "Pokaż graf zależności",
-      "inspect_dependency_tree": "Przejrzyj drzewo zależności",
-      "size_tooltip": {
-        "unpacked": "{size} rozpakowany rozmiar (ten pakiet)",
-        "total": "{size} łączny rozpakowany rozmiar (w tym {count} zależności dla linux-x64)"
-      }
+      "published": "Opublikowano"
     },
     "skills": {
       "title": "Umiejętności agenta",
@@ -296,7 +284,6 @@
       "view": "{packageName} ma tego samego opiekuna. Kliknij, aby zobaczyć szczegóły."
     },
     "run": {
-      "title": "Uruchom",
       "locally": "Uruchom lokalnie"
     },
     "readme": {
@@ -320,18 +307,7 @@
       "build_file": "Plik kompilacji",
       "public_ledger": "Publiczny rejestr",
       "transparency_log_entry": "Wpis w rejestrze transparentności",
-      "view_more_details": "Więcej szczegółów",
-      "error_loading": "Nie udało się załadować szczegółów dotyczących pochodzenia"
-    },
-    "security_downgrade": {
-      "title": "Obniżone zaufanie",
-      "description_to_none_provenance": "Ta wersja została opublikowana bez {provenance}.",
-      "description_to_none_trustedPublisher": "Ta wersja została opublikowana bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ta wersja wykorzystuje {provenance} ale nie {trustedPublishing}.",
-      "fallback_install_provenance": "Komenda instalacyjna jest ustawiona na wersji {version}, ostatniej z poświadczonym pochodzeniem.",
-      "fallback_install_trustedPublisher": "Komenda instalacyjna jest ustawiona na wersji {version}, ostatniej z zaufaną publikacją.",
-      "provenance_link_text": "pochodzenie",
-      "trusted_publishing_link_text": "zaufana publikacja"
+      "view_more_details": "Więcej szczegółów"
     },
     "keywords_title": "Słowa kluczowe",
     "compatibility": "Zgodność",
@@ -499,8 +475,7 @@
       "no_types": "Brak typów TypeScript"
     },
     "license": {
-      "view_spdx": "Zobacz tekst licencji na SPDX",
-      "none": "Brak"
+      "view_spdx": "Zobacz tekst licencji na SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} luk w {packages}/{total} pakietach | {vulns} luka w {packages}/{total} pakietach | {vulns} luki w {packages}/{total} pakietach | {vulns} luk w {packages}/{total} pakietach | {vulns} luk w {packages}/{total} pakietach",
@@ -987,8 +962,7 @@
       "search_add": "Dodaj kolejny pakiet...",
       "searching": "Wyszukiwanie...",
       "remove_package": "Usuń {package}",
-      "packages_selected": "Wybrano pakiety: {count}/{max}.",
-      "add_hint": "Dodaj co najmniej 2 pakiety do porównania."
+      "packages_selected": "Wybrano pakiety: {count}/{max}."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1073,7 +1047,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Dowolne",
         "none": "Brak",
         "unknown": "Nieznana",
         "deprecated": "Wycofany",

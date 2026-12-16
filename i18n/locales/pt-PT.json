@@ -321,11 +321,6 @@
     "verified_provenance": "Proveniência verificada",
     "navigation": "Pacote",
     "copy_name": "Copiar nome do pacote",
-    "deprecation": {
-      "package": "Este pacote foi descontinuado.",
-      "version": "Esta versão foi descontinuada.",
-      "no_reason": "Nenhum motivo fornecido"
-    },
     "size_increase": {
       "title_size": "Aumento significativo de tamanho desde v{version}",
       "title_deps": "Aumento significativo no número de dependências desde v{version}",
@@ -358,14 +353,7 @@
       "deps": "Deps",
       "install_size": "Tamanho de Instalação",
       "vulns": "Vulns",
-      "published": "Publicado",
-      "published_tooltip": "Data em que {package}{'@'}{version} foi publicado",
-      "view_dependency_graph": "Ver gráfico de dependências",
-      "inspect_dependency_tree": "Inspecionar árvore de dependências",
-      "size_tooltip": {
-        "unpacked": "{size} tamanho descompactado (este pacote)",
-        "total": "{size} tamanho total descompactado (incluindo {count} dependência para linux-x64) | {size} tamanho total descompactado (incluindo todas as {count} dependências para linux-x64)"
-      }
+      "published": "Publicado"
     },
     "skills": {
       "title": "Agent Skills",
@@ -424,7 +412,6 @@
       "view": "{packageName} tem o mesmo responsável. Clica para mais detalhes."
     },
     "run": {
-      "title": "Executar",
       "locally": "Executar localmente"
     },
     "readme": {
@@ -449,18 +436,7 @@
       "build_file": "Ficheiro de Compilação",
       "public_ledger": "Registo Público",
       "transparency_log_entry": "Entrada de registo de transparência",
-      "view_more_details": "Ver mais detalhes",
-      "error_loading": "Falha ao carregar detalhes de proveniência"
-    },
-    "security_downgrade": {
-      "title": "Redução de confiança",
-      "description_to_none_provenance": "Esta versão foi publicada sem {provenance}.",
-      "description_to_none_trustedPublisher": "Esta versão foi publicada sem {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Esta versão usa {provenance} mas não {trustedPublishing}.",
-      "fallback_install_provenance": "Os comandos de instalação estão fixos em {version}, a última versão com proveniência.",
-      "fallback_install_trustedPublisher": "Os comandos de instalação estão fixos em {version}, a última versão com publicação de confiança.",
-      "provenance_link_text": "proveniência",
-      "trusted_publishing_link_text": "publicação de confiança"
+      "view_more_details": "Ver mais detalhes"
     },
     "keywords_title": "Palavras-chave",
     "compatibility": "Compatibilidade",
@@ -651,8 +627,7 @@
       "no_types": "Sem tipos"
     },
     "license": {
-      "view_spdx": "Ver texto da licença no SPDX",
-      "none": "Nenhuma"
+      "view_spdx": "Ver texto da licença no SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} vulnerabilidade em {packages}/{total} pacotes | {vulns} vulnerabilidades em {packages}/{total} pacotes",
@@ -1155,8 +1130,7 @@
       "search_add": "Adicionar outro pacote...",
       "searching": "A pesquisar...",
       "remove_package": "Remover {package}",
-      "packages_selected": "{count}/{max} pacotes selecionados.",
-      "add_hint": "Adiciona pelo menos 2 pacotes para comparar."
+      "packages_selected": "{count}/{max} pacotes selecionados."
     },
     "scatter_chart": {
       "title": "Comparar {x} vs {y}",
@@ -1262,7 +1236,6 @@
         }
       },
       "values": {
-        "any": "Qualquer",
         "none": "Nenhum",
         "unknown": "Desconhecido",
         "deprecated": "Descontinuado",

@@ -318,11 +318,6 @@
     "verified_provenance": "Подтвержденное происхождение",
     "navigation": "Навигация по пакету",
     "copy_name": "Скопировать имя пакета",
-    "deprecation": {
-      "package": "Этот пакет устарел.",
-      "version": "Эта версия устарела.",
-      "no_reason": "Причина не указана"
-    },
     "size_increase": {
       "title_size": "Значительное увеличение размера с версии v{version}",
       "title_deps": "Значительное увеличение количества зависимостей с версии v{version}",
@@ -347,14 +342,7 @@
       "deps": "Зависимости",
       "install_size": "Размер установки",
       "vulns": "Уязвимости",
-      "published": "Опубликовано",
-      "published_tooltip": "Дата публикации {package}{'@'}{version}",
-      "view_dependency_graph": "Посмотреть граф зависимостей",
-      "inspect_dependency_tree": "Изучить дерево зависимостей",
-      "size_tooltip": {
-        "unpacked": "{size} в распакованном виде (этот пакет)",
-        "total": "{size} общий размер в распакованном виде (включая {count} зависимость для linux-x64) | {size} общий размер в распакованном виде (включая {count} зависимости для linux-x64) | {size} общий размер в распакованном виде (включая все {count} зависимостей для linux-x64)"
-      }
+      "published": "Опубликовано"
     },
     "skills": {
       "title": "Навыки агента",
@@ -413,7 +401,6 @@
       "view": "У {packageName} тот же мейнтейнер. Нажмите для получения подробностей."
     },
     "run": {
-      "title": "Запуск",
       "locally": "Запустить локально"
     },
     "readme": {
@@ -438,18 +425,7 @@
       "build_file": "Файл сборки",
       "public_ledger": "Публичный реестр",
       "transparency_log_entry": "Запись в журнале прозрачности",
-      "view_more_details": "Просмотреть подробности",
-      "error_loading": "Не удалось загрузить данные о происхождении"
-    },
-    "security_downgrade": {
-      "title": "Снижение уровня доверия",
-      "description_to_none_provenance": "Эта версия была опубликована без {provenance}.",
-      "description_to_none_trustedPublisher": "Эта версия была опубликована без {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Эта версия использует {provenance}, но не {trustedPublishing}.",
-      "fallback_install_provenance": "Команды установки зафиксированы на версии {version} — последней версии с подтвержденным происхождением.",
-      "fallback_install_trustedPublisher": "Команды установки зафиксированы на версии {version} — последней версии с доверенной публикацией.",
-      "provenance_link_text": "происхождения",
-      "trusted_publishing_link_text": "доверенной публикации"
+      "view_more_details": "Просмотреть подробности"
     },
     "keywords_title": "Ключевые слова",
     "compatibility": "Совместимость",
@@ -640,8 +616,7 @@
       "no_types": "Нет типов TypeScript"
     },
     "license": {
-      "view_spdx": "Посмотреть текст лицензии на SPDX",
-      "none": "Нет"
+      "view_spdx": "Посмотреть текст лицензии на SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} уязвимость в {packages}/{total} пакетах | {vulns} уязвимости в {packages}/{total} пакетах | {vulns} уязвимостей в {packages}/{total} пакетах",
@@ -1144,8 +1119,7 @@
       "search_add": "Добавить ещё один пакет...",
       "searching": "Поиск...",
       "remove_package": "Удалить {package}",
-      "packages_selected": "Выбрано пакетов: {count}/{max}.",
-      "add_hint": "Добавьте как минимум 2 пакета для сравнения."
+      "packages_selected": "Выбрано пакетов: {count}/{max}."
     },
     "scatter_chart": {
       "title": "Сравнить {x} с {y}",
@@ -1251,7 +1225,6 @@
         }
       },
       "values": {
-        "any": "Любой",
         "none": "Нет",
         "unknown": "Неизвестно",
         "deprecated": "Устарело",

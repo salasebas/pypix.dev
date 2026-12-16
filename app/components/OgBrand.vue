@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 const props = withDefaults(
   defineProps<{
     height?: number
@@ -14,7 +16,7 @@ const width = computed(() => Math.round(props.height * (602 / 170)))
 <template>
   <img
     src="/logo.svg"
-    alt="npmx"
+    alt="pypix"
     :width="width"
     :height="height"
     :style="{ width: `${width}px`, height: `${height}px` }"

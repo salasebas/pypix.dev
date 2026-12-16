@@ -232,11 +232,6 @@
     "verified_provenance": "Перевірене походження",
     "navigation": "Пакет",
     "copy_name": "Скопіювати назву пакета",
-    "deprecation": {
-      "package": "Цей пакет більше не підтримується.",
-      "version": "Ця версія більше не підтримується.",
-      "no_reason": "Причину не вказано"
-    },
     "size_increase": {
       "title_size": "Значне збільшення розміру починаючи з v{version}",
       "title_deps": "Значне збільшення кількості залежностей починаючи з v{version}",
@@ -261,14 +256,7 @@
       "deps": "Залежності",
       "install_size": "Розмір встановлення",
       "vulns": "Вразливості",
-      "published": "Опубліковано",
-      "published_tooltip": "Дата публікації {package}{'@'}{version}",
-      "view_dependency_graph": "Переглянути граф залежностей",
-      "inspect_dependency_tree": "Дослідити дерево залежностей",
-      "size_tooltip": {
-        "unpacked": "{size} розпаковано розмір (цей пакет)",
-        "total": "{size} загальний розпаковано розмір (включаючи всі {count} залежностей для linux-x64)"
-      }
+      "published": "Опубліковано"
     },
     "skills": {
       "title": "Навички агента",
@@ -326,7 +314,6 @@
       "view": "{packageName} має того ж супроводжувача. Натисніть для деталей."
     },
     "run": {
-      "title": "Запустити",
       "locally": "Запустити локально"
     },
     "readme": {
@@ -350,18 +337,7 @@
       "build_file": "Файл збірки",
       "public_ledger": "Публічний реєстр",
       "transparency_log_entry": "Запис журналу прозорості",
-      "view_more_details": "Переглянути більше деталей",
-      "error_loading": "Не вдалося завантажити деталі походження"
-    },
-    "security_downgrade": {
-      "title": "Зниження довіри",
-      "description_to_none_provenance": "Ця версія була опублікована без {provenance}.",
-      "description_to_none_trustedPublisher": "Ця версія була опублікована без {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ця версія використовує {provenance}, але не {trustedPublishing}.",
-      "fallback_install_provenance": "Команди встановлення закріплені на {version}, останній версії з походженням.",
-      "fallback_install_trustedPublisher": "Команди встановлення закріплені на {version}, останній версії з довіреною публікацією.",
-      "provenance_link_text": "походження",
-      "trusted_publishing_link_text": "довірена публікація"
+      "view_more_details": "Переглянути більше деталей"
     },
     "keywords_title": "Ключові слова",
     "compatibility": "Сумісність",
@@ -546,8 +522,7 @@
       "no_types": "Немає типів TypeScript"
     },
     "license": {
-      "view_spdx": "Переглянути текст ліцензії на SPDX",
-      "none": "Відсутня"
+      "view_spdx": "Переглянути текст ліцензії на SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} вразливість в {packages}/{total} пакетах | {vulns} вразливостей в {packages}/{total} пакетах",
@@ -1045,8 +1020,7 @@
       "search_add": "Додати ще пакет...",
       "searching": "Пошук...",
       "remove_package": "Видалити {package}",
-      "packages_selected": "Вибрано {count}/{max} пакетів.",
-      "add_hint": "Додайте щонайменше 2 пакети для порівняння."
+      "packages_selected": "Вибрано {count}/{max} пакетів."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1135,7 +1109,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Будь-яке",
         "none": "Відсутні",
         "unknown": "Невідомо",
         "deprecated": "Припинено",

@@ -167,7 +167,7 @@ describe('package versions page', () => {
     await vi.waitFor(() => expect(component.text()).toContain('2.0.0'))
     await component.vm.$router.push('/package/test-package')
     await vi.waitFor(() => expect(component.text()).toContain('Local README'))
-    const button = component.get('[aria-label="Copy README as Markdown"]')
+    const button = component.get('[aria-label="Copy README"]')
     await button.trigger('mouseenter')
     await button.trigger('click')
     await vi.waitFor(() => expect(write).toHaveBeenCalledOnce())
@@ -180,6 +180,34 @@ describe('package versions page', () => {
     await component.vm.$router.push('/package/test-package/versions')
     await vi.waitFor(() => expect(component.text()).toContain('Version History'))
     expect(requestedReadme).toHaveBeenCalledOnce()
+  })
+
+  it('copies the README for the active version after navigating in both directions', async () => {
+    const releases = ['2.0.0', '1.0.0']
+    const data = makeVersionData(releases, { latest: '2.0.0' })
+    registerEndpoint('/api/pypi/package/test-package', event => ({
+      ...data,
+      requestedVersion: { version: getQuery(event).version, dist: {} },
+    }))
+    const descriptions = new Map([
+      ['1.0.0', 'Original guide'],
+      ['2.0.0', 'Updated guide'],
+    ])
+    registerEndpoint('/api/pypi/readme/markdown/test-package', event => ({
+      markdown: descriptions.get(String(getQuery(event).version)),
+    }))
+    const write = vi.spyOn(navigator.clipboard, 'write').mockResolvedValue()
+    onTestFinished(() => write.mockRestore())
+    const component = await mountPage('/package/test-package/v/1.0.0')
+    for (const version of ['1.0.0', '2.0.0', '1.0.0']) {
+      await component.vm.$router.push('/package/test-package/v/' + version)
+      await vi.waitFor(() => expect(component.text()).toContain('test-package==' + version))
+      write.mockClear()
+      await component.get('#readme button').trigger('click')
+      await vi.waitFor(() => expect(write).toHaveBeenCalledOnce())
+      const blob = await write.mock.calls[0]![0][0]!.getType('text/plain')
+      expect(await blob.text()).toBe(descriptions.get(version))
+    }
   })
 
   describe('version filter', () => {

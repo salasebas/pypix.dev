@@ -2,6 +2,7 @@
 import type { ModuleReplacement } from 'module-replacements'
 
 interface ComparisonGridColumn {
+  spec?: string
   name: string
   version?: string
   /** Module replacement data for this package (if available) */
@@ -43,7 +44,7 @@ function getReplacementTooltip(col: ComparisonGridColumn): string {
         <!-- Package columns -->
         <div
           v-for="col in columns"
-          :key="col.name"
+          :key="col.spec ?? col.name"
           class="comparison-cell comparison-cell-header min-w-0"
         >
           <div class="flex items-start justify-center gap-1.5 min-w-0">

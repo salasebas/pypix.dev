@@ -232,11 +232,6 @@
     "verified_provenance": "Nguồn gốc đã xác minh",
     "navigation": "Gói",
     "copy_name": "Sao chép tên gói",
-    "deprecation": {
-      "package": "Gói này đã bị ngừng hỗ trợ.",
-      "version": "Phiên bản này đã bị ngừng hỗ trợ.",
-      "no_reason": "Không có lý do"
-    },
     "size_increase": {
       "title_size": "Kích thước tăng đáng kể kể từ v{version}",
       "title_deps": "Số lượng dependency tăng đáng kể kể từ v{version}",
@@ -261,14 +256,7 @@
       "deps": "Dependency",
       "install_size": "Kích thước cài đặt",
       "vulns": "Lỗ hổng",
-      "published": "Đã phát hành",
-      "published_tooltip": "Ngày {package}{'@'}{version} được phát hành",
-      "view_dependency_graph": "Xem đồ thị dependency",
-      "inspect_dependency_tree": "Xem cây dependency",
-      "size_tooltip": {
-        "unpacked": "{size} kích thước giải nén (gói này)",
-        "total": "{size} tổng kích thước giải nén (bao gồm {count} dependency cho linux-x64) | {size} tổng kích thước giải nén (bao gồm toàn bộ {count} dependency cho linux-x64)"
-      }
+      "published": "Đã phát hành"
     },
     "skills": {
       "title": "Kỹ năng Agent",
@@ -326,7 +314,6 @@
       "view": "{packageName} có cùng maintainer. Bấm để xem chi tiết."
     },
     "run": {
-      "title": "Chạy",
       "locally": "Chạy cục bộ"
     },
     "readme": {
@@ -350,18 +337,7 @@
       "build_file": "Tệp build",
       "public_ledger": "Sổ cái công khai",
       "transparency_log_entry": "Mục nhật ký minh bạch",
-      "view_more_details": "Xem thêm chi tiết",
-      "error_loading": "Không thể tải chi tiết provenance"
-    },
-    "security_downgrade": {
-      "title": "Giảm mức độ tin cậy",
-      "description_to_none_provenance": "Phiên bản này được phát hành mà không có {provenance}.",
-      "description_to_none_trustedPublisher": "Phiên bản này được phát hành mà không có {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Phiên bản này dùng {provenance} nhưng không dùng {trustedPublishing}.",
-      "fallback_install_provenance": "Lệnh cài đặt được ghim về {version}, phiên bản cuối cùng có provenance.",
-      "fallback_install_trustedPublisher": "Lệnh cài đặt được ghim về {version}, phiên bản cuối cùng có trusted publishing.",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "xuất bản đáng tin cậy"
+      "view_more_details": "Xem thêm chi tiết"
     },
     "keywords_title": "Từ khóa",
     "compatibility": "Tương thích",
@@ -546,8 +522,7 @@
       "no_types": "Không có types"
     },
     "license": {
-      "view_spdx": "Xem nội dung giấy phép trên SPDX",
-      "none": "Không có"
+      "view_spdx": "Xem nội dung giấy phép trên SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} lỗ hổng trong {packages}/{total} gói | {vulns} lỗ hổng trong {packages}/{total} gói",
@@ -1045,8 +1020,7 @@
       "search_add": "Thêm một package khác...",
       "searching": "Đang tìm kiếm...",
       "remove_package": "Gỡ {package}",
-      "packages_selected": "Đã chọn {count}/{max} package.",
-      "add_hint": "Thêm ít nhất 2 package để so sánh."
+      "packages_selected": "Đã chọn {count}/{max} package."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1135,7 +1109,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Bất kỳ",
         "none": "Không",
         "unknown": "Không xác định",
         "deprecated": "Ngừng hỗ trợ (deprecated)",
