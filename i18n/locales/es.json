@@ -209,9 +209,6 @@
       "members": "miembros"
     },
     "scroll_to_top": "Volver arriba",
-    "cancel": "Cancelar",
-    "save": "Guardar",
-    "edit": "Editar",
     "error": "Error",
     "view_on": {
       "npm": "ver en npm",
@@ -231,11 +228,7 @@
     "expand": "Expandir"
   },
   "profile": {
-    "display_name": "Nombre visible",
-    "description": "Descripción",
-    "no_description": "Sin descripción",
     "website": "Sitio web",
-    "website_placeholder": "https://ejemplo.com",
     "likes": "Me gusta",
     "seo_title": "{handle} - npmx",
     "seo_description": "Perfil de npmx de {handle}",
@@ -320,10 +313,7 @@
       "compare": "comparar",
       "compare_this_package": "comparar este paquete"
     },
-    "likes": {
-      "like": "Me gusta este paquete",
-      "unlike": "Ya no me gusta este paquete"
-    },
+    "likes": {},
     "docs": {
       "contents": "Contenido",
       "default_not_available": "La documentación no está disponible para esta versión.",
@@ -1025,22 +1015,6 @@
     "connect": "conectar",
     "account": "Cuenta"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Conectado como {'@'}{handle}",
-      "disconnect": "Desconectar",
-      "connect_prompt": "Conectar con tu cuenta de la Atmosphere",
-      "handle_label": "Nombre de usuario",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Conectar",
-      "create_account": "Crear una nueva cuenta",
-      "what_is_atmosphere": "¿Qué es una cuenta de la Atmosphere?",
-      "atmosphere_explanation": "{npmx} utiliza {atproto} para proporcionar muchas de sus funciones sociales, lo que permite a los usuarios ser propietarios de sus datos y utilizar una cuenta para todas las aplicaciones compatibles. Una vez que crea una cuenta, puede usar otras aplicaciones como {bluesky} y {tangled} con la misma cuenta.",
-      "default_input_error": "Por favor, introduce un handle, DID o URL de PDS válido",
-      "profile": "Perfil"
-    }
-  },
   "header": {
     "home": "inicio npmx",
     "packages": "paquetes",
@@ -1267,12 +1241,9 @@
         "p1": "Solo utilizamos {bold} para fines estrictamente necesarios para el funcionamiento del sitio. No utilizamos cookies de terceros ni publicitarias.",
         "bold": "cookies técnicas esenciales",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Esta cookie es utilizada por nuestro proveedor de alojamiento (Vercel) para la protección contra sesgos (skew protection). Asegura que obtengas los recursos de la versión de despliegue correcta si se lanza una nueva actualización mientras navegas. No te rastrea.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Esta es nuestra cookie de sesión segura. Almacena el token de acceso OAuth cuando conectas tu cuenta de Atmosphere. Es esencial para mantener tu sesión autenticada."
+        "cookie_vdpl_desc": "Esta cookie es utilizada por nuestro proveedor de alojamiento (Vercel) para la protección contra sesgos (skew protection). Asegura que obtengas los recursos de la versión de despliegue correcta si se lanza una nueva actualización mientras navegas. No te rastrea."
       },
       "local_storage": {
         "title": "Almacenamiento local",
@@ -1312,7 +1283,6 @@
       "p1": "Tienes derecho a:",
       "li1": "Acceder a la información sobre qué datos recopilamos",
       "li2": "Borrar tu almacenamiento local y cookies en cualquier momento",
-      "li3": "Desconectar tu sesión autenticada",
       "li4": "Solicitar información sobre nuestras prácticas de datos",
       "p2": "Dado que no recopilamos datos personales, normalmente no hay información personal que eliminar o exportar."
     },

@@ -10,11 +10,6 @@ mockNuxtImport('useConnector', () => () => ({
   avatar: computed(() => null),
 }))
 
-// Mock useAtproto
-mockNuxtImport('useAtproto', () => () => ({
-  user: computed(() => null),
-}))
-
 // Mock useFocusTrap (from @vueuse/integrations)
 vi.mock('@vueuse/integrations/useFocusTrap', () => ({
   useFocusTrap: () => ({

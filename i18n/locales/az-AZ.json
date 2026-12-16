@@ -178,9 +178,6 @@
       "members": "üzvlər"
     },
     "scroll_to_top": "Yuxarı qayıt",
-    "cancel": "Ləğv et",
-    "save": "Saxla",
-    "edit": "Redaktə et",
     "error": "Xəta",
     "view_on": {
       "npm": "npm-də bax",
@@ -188,11 +185,7 @@
     }
   },
   "profile": {
-    "display_name": "Görünən Ad",
-    "description": "Təsvir",
-    "no_description": "Təsvir yoxdur",
     "website": "Veb-sayt",
-    "website_placeholder": "https://example.com",
     "likes": "Bəyənmələr",
     "seo_title": "{handle} - npmx",
     "seo_description": "{handle} tərəfindən npmx profili",
@@ -274,10 +267,7 @@
       "fund": "maliyyələşdirmə",
       "compare": "müqayisə"
     },
-    "likes": {
-      "like": "Bu paketi bəyən",
-      "unlike": "Bəyənməni geri al"
-    },
+    "likes": {},
     "docs": {
       "not_available": "Sənədlər mövcud deyil",
       "not_available_detail": "Bu versiya üçün sənədlər yaradıla bilmədi."
@@ -939,22 +929,6 @@
     "connect": "qoşul",
     "account": "Hesab"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "{'@'}{handle} kimi qoşulub",
-      "disconnect": "Ayrıl",
-      "connect_prompt": "Atmosphere hesabınızla qoşulun",
-      "handle_label": "İstifadəçi adı",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Qoşul",
-      "create_account": "Yeni hesab yarat",
-      "what_is_atmosphere": "Atmosphere hesabı nədir?",
-      "atmosphere_explanation": "{npmx} sosial funksiyalarını gücləndirmək üçün {atproto} istifadə edir, istifadəçilərə öz məlumatlarına sahib olmağa və bütün uyğun tətbiqlər üçün bir hesab istifadə etməyə imkan verir. Hesab yaratdıqdan sonra eyni hesabla {bluesky} və {tangled} kimi digər tətbiqlərdən istifadə edə bilərsiniz.",
-      "default_input_error": "Xahiş edirik düzgün istifadəçi adı, DID və ya tam PDS URL daxil edin",
-      "profile": "Profil"
-    }
-  },
   "header": {
     "home": "npmx ana səhifə",
     "packages": "paketlər",
@@ -1152,12 +1126,9 @@
         "p1": "Biz yalnız saytın funksionallığı üçün zəruri olan məqsədlərdə {bold} istifadə edirik. Üçüncü tərəf və ya reklam kukilərindən istifadə etmirik.",
         "bold": "əsas texniki kukilər",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Bu kuki hostinq provayderimiz (Vercel) tərəfindən sapma qorunması üçün istifadə olunur. Siz baxarkən yeni yeniləmə buraxılarsa, düzgün deployment versiyasından resursları aldığınızı təmin edir. Sizi izləmir.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Bu bizim təhlükəsiz sessiya kukimizdir. Atmosphere hesabınızı qoşduğunuzda OAuth giriş tokenini saxlayır. Autentifikasiya olunmuş sessiyanızın saxlanması üçün vacibdir."
+        "cookie_vdpl_desc": "Bu kuki hostinq provayderimiz (Vercel) tərəfindən sapma qorunması üçün istifadə olunur. Siz baxarkən yeni yeniləmə buraxılarsa, düzgün deployment versiyasından resursları aldığınızı təmin edir. Sizi izləmir."
       },
       "local_storage": {
         "title": "Lokal yaddaş",
@@ -1197,7 +1168,6 @@
       "p1": "Sizin aşağıdakı hüquqlarınız var:",
       "li1": "Hansı məlumatları topladığımız barədə məlumat əldə edin",
       "li2": "İstənilən vaxt lokal yaddaşınızı və kukilərinizi təmizləyin",
-      "li3": "Autentifikasiya olunmuş sessiyanızı ayırın",
       "li4": "Məlumat təcrübələrimiz barədə məlumat tələb edin",
       "p2": "Şəxsi məlumat toplamadığımız üçün adətən silinəcək və ya ixrac ediləcək şəxsi məlumat yoxdur."
     },

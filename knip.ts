@@ -3,7 +3,6 @@ import type { KnipConfig } from 'knip'
 const config: KnipConfig = {
   ignoreIssues: {
     '.nuxt/{imports,types/nitro-imports}.d.ts': ['unlisted'],
-    'app/utils/atproto/helpers.ts': ['exports'],
   },
   workspaces: {
     '.': {
@@ -30,7 +29,6 @@ const config: KnipConfig = {
       msw: {
         entry: ['.storybook/.public/mockServiceWorker.js'],
       },
-      ignoreBinaries: ['redis-cli'],
       ignoreDependencies: [
         '@aws-amplifygen3/adapter-nuxt',
         '@iconify-json/*',
@@ -45,7 +43,6 @@ const config: KnipConfig = {
         /** Used in test/e2e/helpers/ which is excluded from knip project scope */
         'h3-next',
       ],
-      ignoreUnresolved: ['#oauth/config'],
       ignoreFiles: [
         'app/assets/logos/oss-partners/index.ts',
         'app/assets/logos/sponsors/index.ts',
@@ -53,7 +50,6 @@ const config: KnipConfig = {
         'app/components/About/LogoList.vue',
         'app/components/Alert.vue',
         'app/components/BlogPostListCard.vue',
-        'app/components/Header/AuthModal.client.vue',
         'app/components/Header/ConnectorModal.vue',
         'app/components/Header/OrgsDropdown.vue',
         'app/components/Header/PackagesDropdown.vue',

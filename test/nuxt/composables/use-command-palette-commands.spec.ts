@@ -22,9 +22,7 @@ const mockConnectorState = ref<{
   npmUser: null,
 })
 
-const mockAtprotoHandle = ref<string | null>(null)
 const mockDisconnectNpm = vi.fn()
-const mockLogout = vi.fn(async () => {})
 
 mockNuxtImport('useConnector', () => {
   return () => ({
@@ -34,20 +32,12 @@ mockNuxtImport('useConnector', () => {
   })
 })
 
-mockNuxtImport('useAtproto', () => {
-  return () => ({
-    user: computed(() => (mockAtprotoHandle.value ? { handle: mockAtprotoHandle.value } : null)),
-    logout: mockLogout,
-  })
-})
-
 async function captureCommandPalette(options?: {
   route?: string
   query?: string
   colorMode?: 'system' | 'light' | 'dark'
   view?: CommandPaletteView
   npmUser?: string | null
-  atprotoHandle?: string | null
   packageContext?: CommandPalettePackageContext | null
   versionUrlPattern?: string
   contextCommands?: CommandPaletteContextCommandInput[]
@@ -61,7 +51,6 @@ async function captureCommandPalette(options?: {
     connected: !!options?.npmUser,
     npmUser: options?.npmUser ?? null,
   }
-  mockAtprotoHandle.value = options?.atprotoHandle ?? null
 
   const WrapperComponent = defineComponent({
     setup() {
@@ -124,7 +113,6 @@ afterEach(() => {
     connected: false,
     npmUser: null,
   }
-  mockAtprotoHandle.value = null
   vi.clearAllMocks()
 })
 
@@ -301,10 +289,9 @@ describe('useCommandPaletteCommands', () => {
     wrapper.unmount()
   })
 
-  it('does not add atproto account commands when a profile is connected', async () => {
+  it('does not add atproto account commands on a public profile', async () => {
     const { wrapper, flatCommands } = await captureCommandPalette({
       route: '/profile/alice.bsky.social',
-      atprotoHandle: 'alice.bsky.social',
     })
 
     expect(flatCommands.value.find(command => command.id === 'atproto-disconnect')).toBeUndefined()

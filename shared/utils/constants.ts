@@ -1,5 +1,3 @@
-import * as dev from '../types/lexicons/dev'
-
 // Duration
 export const CACHE_MAX_AGE_ONE_MINUTE = 60
 export const CACHE_MAX_AGE_FIVE_MINUTES = 60 * 5
@@ -38,14 +36,12 @@ export const ERROR_JSR_FETCH_FAILED = 'Failed to fetch package from JSR registry
 export const ERROR_NPM_FETCH_FAILED = 'Failed to fetch package from PyPI registry.'
 export const ERROR_PDS_FETCH_FAILED = 'Failed to fetch PDS repos.'
 export const ERROR_PROVENANCE_FETCH_FAILED = 'Failed to fetch provenance.'
-export const UNSET_NUXT_SESSION_PASSWORD = 'NUXT_SESSION_PASSWORD not set'
 export const ERROR_SUGGESTIONS_FETCH_FAILED = 'Failed to fetch suggestions.'
 export const ERROR_SKILLS_FETCH_FAILED = 'Failed to fetch skills.'
 export const ERROR_SKILL_NOT_FOUND = 'Skill not found.'
 export const ERROR_SKILL_FILE_NOT_FOUND = 'Skill file not found.'
 export const ERROR_GRAVATAR_FETCH_FAILED = 'Failed to fetch Gravatar profile.'
 export const ERROR_GRAVATAR_EMAIL_UNAVAILABLE = "User's email not accessible."
-export const ERROR_NEED_REAUTH = 'User needs to reauthenticate'
 
 // microcosm services
 export const CONSTELLATION_HOST = 'constellation.microcosm.blue'
@@ -55,9 +51,6 @@ export const SLINGSHOT_HOST = 'slingshot.microcosm.blue'
 // References used to link packages to things that are not inherently atproto
 export const PACKAGE_SUBJECT_REF = (packageName: string) =>
   `https://pypix.dev/package/${packageName}`
-// OAuth scopes as we add new ones we need to check these on certain actions. If not redirect the user to login again to upgrade the scopes
-export const LIKES_SCOPE = `repo:${dev.npmx.feed.like.$nsid}`
-export const PROFILE_SCOPE = `repo:${dev.npmx.actor.profile.$nsid}`
 export const NPMX_DEV_DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
 export const TID_CLOCK_ID = 3
 

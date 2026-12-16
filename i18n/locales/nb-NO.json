@@ -283,9 +283,6 @@
       "members": "medlemmer"
     },
     "scroll_to_top": "Rull til toppen",
-    "cancel": "Avbryt",
-    "save": "Lagre",
-    "edit": "Rediger",
     "error": "Feil",
     "view_on": {
       "npm": "vis på npm",
@@ -308,11 +305,7 @@
     "expand_with_name": "Utvid {name}"
   },
   "profile": {
-    "display_name": "Visningsnavn",
-    "description": "Beskrivelse",
-    "no_description": "Ingen beskrivelse",
     "website": "Nettsted",
-    "website_placeholder": "https://eksempel.no",
     "likes": "Likerklikk",
     "seo_title": "{handle} - npmx",
     "seo_description": "npmx-profil av {handle}",
@@ -407,8 +400,6 @@
       "compare_this_package": "sammenlign denne pakken"
     },
     "likes": {
-      "like": "Lik denne pakken",
-      "unlike": "Fjern like fra denne pakken",
       "top_rank_tooltip": "Dette er blant de 10 mest likte pakkene på npmx! (#{rank})",
       "top_rank_label": "#{rank}",
       "top_rank_link_label": "Vis likes-rangeringen. Denne pakken er rangert som #{rank}."
@@ -1128,22 +1119,6 @@
     "connect": "koble til",
     "account": "Konto"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Koblet til som {'@'}{handle}",
-      "disconnect": "Koble fra",
-      "connect_prompt": "Koble til med din Atmosphere-konto",
-      "handle_label": "Brukernavn (handle)",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Koble til",
-      "create_account": "Opprett en ny konto",
-      "what_is_atmosphere": "Hva er en Atmosphere-konto?",
-      "atmosphere_explanation": "{npmx} bruker {atproto} for å drive mange av sine sosiale funksjoner, slik at brukere kan eie sine egne data og bruke én konto for alle kompatible applikasjoner. Når du oppretter en konto, kan du bruke andre apper som {bluesky} og {tangled} med samme konto.",
-      "default_input_error": "Vennligst skriv inn et gyldig brukernavn, DID eller en full PDS-URL",
-      "profile": "Profil"
-    }
-  },
   "header": {
     "home": "npmx hjem",
     "packages": "pakker",
@@ -1387,12 +1362,9 @@
         "p1": "Vi bruker kun {bold} for formål som er strengt nødvendige for nettstedets funksjonalitet. Vi bruker ikke tredjeparts- eller reklamekapsler.",
         "bold": "nødvendige tekniske informasjonskapsler",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Denne informasjonskapselen brukes av vår hostingleverandør (Vercel) for skjevhetsbeskyttelse. Den sikrer at du henter ressurser fra riktig distribusjonsversjon hvis en ny oppdatering utgis mens du surfer. Den sporer deg ikke.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Dette er vår sikre øktkapsel. Den lagrer OAuth-tilgangstokenet når du kobler til din Atmosphere-konto. Den er nødvendig for å opprettholde din autentiserte økt."
+        "cookie_vdpl_desc": "Denne informasjonskapselen brukes av vår hostingleverandør (Vercel) for skjevhetsbeskyttelse. Den sikrer at du henter ressurser fra riktig distribusjonsversjon hvis en ny oppdatering utgis mens du surfer. Den sporer deg ikke."
       },
       "local_storage": {
         "title": "Lokal lagring",
@@ -1432,7 +1404,6 @@
       "p1": "Du har rett til å:",
       "li1": "Få tilgang til informasjon om hvilke data vi samler inn",
       "li2": "Tømme lokal lagring og informasjonskapsler når som helst",
-      "li3": "Koble fra din autentiserte økt",
       "li4": "Be om informasjon om våre datapraksiser",
       "p2": "Siden vi ikke samler inn personopplysninger, er det vanligvis ingen personlig informasjon å slette eller eksportere."
     },

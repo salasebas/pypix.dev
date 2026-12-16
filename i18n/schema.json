@@ -898,15 +898,6 @@
         "scroll_to_top": {
           "type": "string"
         },
-        "cancel": {
-          "type": "string"
-        },
-        "save": {
-          "type": "string"
-        },
-        "edit": {
-          "type": "string"
-        },
         "error": {
           "type": "string"
         },
@@ -973,19 +964,7 @@
     "profile": {
       "type": "object",
       "properties": {
-        "display_name": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "no_description": {
-          "type": "string"
-        },
         "website": {
-          "type": "string"
-        },
-        "website_placeholder": {
           "type": "string"
         },
         "likes": {
@@ -1270,12 +1249,6 @@
         "likes": {
           "type": "object",
           "properties": {
-            "like": {
-              "type": "string"
-            },
-            "unlike": {
-              "type": "string"
-            },
             "top_rank_tooltip": {
               "type": "string"
             },
@@ -3499,54 +3472,6 @@
       },
       "additionalProperties": false
     },
-    "auth": {
-      "type": "object",
-      "properties": {
-        "modal": {
-          "type": "object",
-          "properties": {
-            "title": {
-              "type": "string"
-            },
-            "connected_as": {
-              "type": "string"
-            },
-            "disconnect": {
-              "type": "string"
-            },
-            "connect_prompt": {
-              "type": "string"
-            },
-            "handle_label": {
-              "type": "string"
-            },
-            "handle_placeholder": {
-              "type": "string"
-            },
-            "connect": {
-              "type": "string"
-            },
-            "create_account": {
-              "type": "string"
-            },
-            "what_is_atmosphere": {
-              "type": "string"
-            },
-            "atmosphere_explanation": {
-              "type": "string"
-            },
-            "default_input_error": {
-              "type": "string"
-            },
-            "profile": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        }
-      },
-      "additionalProperties": false
-    },
     "header": {
       "type": "object",
       "properties": {
@@ -4303,9 +4228,6 @@
                 "li1": {
                   "type": "string"
                 },
-                "li2": {
-                  "type": "string"
-                },
                 "separator": {
                   "type": "string"
                 },
@@ -4313,12 +4235,6 @@
                   "type": "string"
                 },
                 "cookie_vdpl_desc": {
-                  "type": "string"
-                },
-                "cookie_h3": {
-                  "type": "string"
-                },
-                "cookie_h3_desc": {
                   "type": "string"
                 }
               },
@@ -4436,9 +4352,6 @@
               "type": "string"
             },
             "li2": {
-              "type": "string"
-            },
-            "li3": {
               "type": "string"
             },
             "li4": {

@@ -45,4 +45,4 @@ A first search on the baseline reached 431.6 MiB of renderer RSS on macOS. The b
 
 ## Deployment gate
 
-Cold package renders consumed 160 and 270 ms of local process CPU. Billed CPU, peak isolate memory, and daily usage need a deployed preview. Local wall time cannot prove the 10 ms CPU limit. Cold SSR, archive decoding, and dynamic social images remain risks. Verify these routes under representative traffic and exercise OAuth with two accounts before moving DNS.
+Cold package renders consumed 160 and 270 ms of local process CPU. Billed CPU, peak isolate memory, and daily usage need a deployed preview. Local wall time cannot prove the 10 ms CPU limit. Cold SSR, archive decoding, and dynamic social images remain risks. Verify these routes under representative traffic before moving DNS.

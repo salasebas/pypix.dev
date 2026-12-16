@@ -3,12 +3,7 @@ import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { PACKAGE_SUBJECT_REF } from '#shared/utils/constants'
 import { getTopLikedRank } from '#server/utils/likes-leaderboard'
 
-/**
- * GET /api/social/likes/:name
- *
- * Gets the likes for a npm package on npmx
- */
-export default eventHandlerWithOAuthSession(async (event, oAuthSession) => {
+export default defineEventHandler(async event => {
   const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
   const { rawPackageName } = parsePackageParams(pkgParamSegments)
 
@@ -26,7 +21,7 @@ export default eventHandlerWithOAuthSession(async (event, oAuthSession) => {
 
     const likesUtil = new PackageLikesUtils()
     const [likes, topLikedRank] = await Promise.all([
-      likesUtil.getLikes(packageName, oAuthSession?.did.toString()),
+      likesUtil.getLikes(packageName),
       getTopLikedRank(event, PACKAGE_SUBJECT_REF(packageName)),
     ])
 

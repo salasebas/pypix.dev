@@ -282,9 +282,6 @@
       "members": "membros"
     },
     "scroll_to_top": "Rolar para o topo",
-    "cancel": "Cancelar",
-    "save": "Salvar",
-    "edit": "Editar",
     "error": "Erro",
     "view_on": {
       "npm": "Ver no npm",
@@ -307,11 +304,7 @@
     "expand_with_name": "Expandir {name}"
   },
   "profile": {
-    "display_name": "Nome visível",
-    "description": "Descrição",
-    "no_description": "Sem descrição",
     "website": "Site",
-    "website_placeholder": "https://example.com",
     "likes": "Curtidas",
     "seo_title": "{handle} - npmx",
     "seo_description": "Perfil npmx de {handle}",
@@ -405,10 +398,7 @@
       "timeline": "linha do tempo",
       "compare_this_package": "comparar este pacote"
     },
-    "likes": {
-      "like": "Gosto deste pacote",
-      "unlike": "Não gosto deste pacote"
-    },
+    "likes": {},
     "docs": {
       "contents": "Conteúdo",
       "default_not_available": "Documentação não disponível para esta versão.",
@@ -1117,22 +1107,6 @@
     "connect": "conectar",
     "account": "Conta"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosfera",
-      "connected_as": "Conectado como {'@'}{handle}",
-      "disconnect": "Desconectar",
-      "connect_prompt": "Conecte-se com sua conta da Atmosfera",
-      "handle_label": "Nome de identificação",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Conectar",
-      "create_account": "Criar uma nova conta",
-      "what_is_atmosphere": "O que é uma conta da Atmosfera?",
-      "atmosphere_explanation": "{npmx} usa o {atproto} para alimentar muitos de seus recursos sociais, permitindo que os usuários possuam seus dados e usem uma conta para todos os aplicativos compatíveis. Depois de criar uma conta, você pode usar outros aplicativos como {bluesky} e {tangled} com a mesma conta.",
-      "default_input_error": "Insira um identificador válido, DID ou um URL PDS completo",
-      "profile": "Perfil"
-    }
-  },
   "header": {
     "home": "página inicial npmx",
     "packages": "pacotes",
@@ -1376,12 +1350,9 @@
         "p1": "Utilizamos {bold} apenas para fins estritamente necessários ao funcionamento do site. Não utilizamos cookies de terceiros ou de publicidade.",
         "bold": "cookies técnicos essenciais",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Este cookie é usado pelo nosso provedor de hospedagem (Vercel) para proteção contra distorção. Garante que você busque ativos da versão de implantação correta se uma nova atualização for lançada enquanto você navega. Não rastreia você.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Este é o nosso cookie de sessão segura. Ele armazena o token de acesso OAuth quando você conecta sua conta Atmosphere. É essencial para manter sua sessão autenticada."
+        "cookie_vdpl_desc": "Este cookie é usado pelo nosso provedor de hospedagem (Vercel) para proteção contra distorção. Garante que você busque ativos da versão de implantação correta se uma nova atualização for lançada enquanto você navega. Não rastreia você."
       },
       "local_storage": {
         "title": "Armazenamento local",
@@ -1421,7 +1392,6 @@
       "p1": "Você tem o direito de:",
       "li1": "Acesse informações sobre quais dados coletamos",
       "li2": "Limpe seu armazenamento local e cookies a qualquer momento",
-      "li3": "Desconecte sua sessão autenticada",
       "li4": "Solicitar informações sobre nossas práticas de dados",
       "p2": "Como não coletamos dados pessoais, normalmente não há informações pessoais para excluir ou exportar."
     },

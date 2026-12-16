@@ -30,6 +30,9 @@ Open the Requests page in a browser. Check that the search field says
 "Search PyPI packages" and the README shows installation instructions.
 Search for Flask, select the exact match, and open `pyproject.toml` under **Code**.
 
-The preview disables login. A session check returns 204 without a cookie.
-The sign-in endpoint returns 403. Production needs its own OAuth configuration,
-session password, and shared storage before sign-in can work.
+Check the browser network log for requests to `/api/auth/`. There should be none.
+The smoke check rejects session cookies on public responses.
+
+After deploying the version that removes sign-in, remove `NUXT_LOGIN_DISABLED`
+from each updated environment. Keep the flag on environments running older builds.
+Leave the image signing secret and shared cache settings in place.

@@ -280,9 +280,6 @@
       "members": "membres"
     },
     "scroll_to_top": "Retour en haut",
-    "cancel": "Annuler",
-    "save": "Enregistrer",
-    "edit": "Modifier",
     "error": "Erreur",
     "view_on": {
       "npm": "voir sur npm",
@@ -305,11 +302,7 @@
     "expand_with_name": "Développer {name}"
   },
   "profile": {
-    "display_name": "Nom d'affichage",
-    "description": "Description",
-    "no_description": "Aucune description",
     "website": "Site web",
-    "website_placeholder": "https://exemple.com",
     "likes": "Mentions j'aime",
     "seo_title": "{handle} - npmx",
     "seo_description": "Profil npmx par {handle}",
@@ -396,8 +389,6 @@
       "compare_this_package": "comparer ce paquet"
     },
     "likes": {
-      "like": "Liker ce paquet",
-      "unlike": "Retirer le like",
       "top_rank_tooltip": "Ce paquet figure parmi les 10 ayant le plus de likes sur npmx (n°{rank})",
       "top_rank_label": "n°{rank}",
       "top_rank_link_label": "Voir le classement des likes. Ce paquet est classé n°{rank}."
@@ -1117,22 +1108,6 @@
     "connect": "connexion",
     "account": "Compte"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Connecté·e en tant que {'@'}{handle}",
-      "disconnect": "Déconnexion",
-      "connect_prompt": "Connectez-vous avec votre compte Atmosphere",
-      "handle_label": "Identifiant",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Connexion",
-      "create_account": "Créer un nouveau compte",
-      "what_is_atmosphere": "Qu'est-ce qu'un compte Atmosphere ?",
-      "atmosphere_explanation": "{npmx} utilise {atproto} pour alimenter plusieurs de ses fonctionnalités sociales, permettant aux utilisateurs de posséder leurs données et d'utiliser un seul compte pour toutes les applications compatibles. Une fois votre compte créé, vous pouvez utiliser d'autres applications comme {bluesky} ou {tangled} avec le même compte.",
-      "default_input_error": "Veuillez entrer un identifiant, DID ou URL PDS valide",
-      "profile": "Profil"
-    }
-  },
   "header": {
     "home": "accueil npmx",
     "packages": "paquets",
@@ -1376,12 +1351,9 @@
         "p1": "Nous utilisons uniquement des {bold} strictement nécessaires au fonctionnement du site. Nous n'utilisons pas de cookies tiers ni publicitaires.",
         "bold": "cookies techniques essentiels",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": " :",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Ce cookie est utilisé par notre hébergeur (Vercel) pour la protection contre les décalages de version. Il garantit que vous récupérez les ressources de la bonne version du déploiement si une mise à jour est publiée pendant votre navigation. Il ne vous piste pas.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "C'est notre cookie de session sécurisé. Il stocke le jeton d'accès OAuth lorsque vous connectez votre compte Atmosphere. Il est essentiel au maintien de votre session authentifiée."
+        "cookie_vdpl_desc": "Ce cookie est utilisé par notre hébergeur (Vercel) pour la protection contre les décalages de version. Il garantit que vous récupérez les ressources de la bonne version du déploiement si une mise à jour est publiée pendant votre navigation. Il ne vous piste pas."
       },
       "local_storage": {
         "title": "Stockage local",
@@ -1421,7 +1393,6 @@
       "p1": "Vous avez le droit :",
       "li1": "D'accéder aux informations sur les données que nous collectons",
       "li2": "D'effacer votre stockage local et vos cookies à tout moment",
-      "li3": "De déconnecter votre session authentifiée",
       "li4": "De demander des informations sur nos pratiques en matière de données",
       "p2": "Puisque nous ne collectons pas de données personnelles, il n'y a aucune information personnelle à supprimer ou exporter."
     },

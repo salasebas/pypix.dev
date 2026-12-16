@@ -98,24 +98,6 @@ const { locale } = useI18n()
                 </i18n-t>
               </span>
             </li>
-            <li class="flex items-start gap-3">
-              <span class="text-fg-subtle shrink-0">&mdash;</span>
-              <span>
-                <i18n-t keypath="privacy_policy.cookies.types.li2" tag="span">
-                  <template #li21>
-                    <strong class="text-fg font-mono text-sm">
-                      <bdi>{{ $t('privacy_policy.cookies.types.cookie_h3') }}</bdi>
-                    </strong>
-                  </template>
-                  <template #separator>
-                    <bdi>{{ $t('privacy_policy.cookies.types.separator') }}</bdi>
-                  </template>
-                  <template #li22>
-                    <bdi>{{ $t('privacy_policy.cookies.types.cookie_h3_desc') }}</bdi>
-                  </template>
-                </i18n-t>
-              </span>
-            </li>
           </ul>
         </div>
 
@@ -271,10 +253,6 @@ const { locale } = useI18n()
             <li class="flex items-start gap-3">
               <span class="text-fg-subtle shrink-0">&mdash;</span>
               <span>{{ $t('privacy_policy.your_rights.li2') }}</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="text-fg-subtle shrink-0">&mdash;</span>
-              <span>{{ $t('privacy_policy.your_rights.li3') }}</span>
             </li>
             <li class="flex items-start gap-3">
               <span class="text-fg-subtle shrink-0">&mdash;</span>

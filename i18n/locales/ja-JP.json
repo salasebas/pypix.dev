@@ -178,9 +178,6 @@
       "members": "メンバー"
     },
     "scroll_to_top": "トップへ戻る",
-    "cancel": "キャンセル",
-    "save": "保存",
-    "edit": "編集",
     "error": "エラー",
     "view_on": {
       "npm": "npmで表示",
@@ -198,11 +195,7 @@
     }
   },
   "profile": {
-    "display_name": "表示名",
-    "description": "説明",
-    "no_description": "説明なし",
     "website": "ウェブサイト",
-    "website_placeholder": "https://example.com",
     "likes": "いいね",
     "seo_title": "{handle} - npmx",
     "seo_description": "{handle} のnpmxプロフィール",
@@ -284,10 +277,7 @@
       "fund": "資金援助",
       "compare": "比較"
     },
-    "likes": {
-      "like": "このパッケージをいいねする",
-      "unlike": "このパッケージのいいねを解除する"
-    },
+    "likes": {},
     "docs": {
       "not_available": "ドキュメントは利用できません",
       "not_available_detail": "このバージョンのドキュメントを生成できませんでした。"
@@ -953,22 +943,6 @@
     "connect": "接続",
     "account": "アカウント"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "{'@'}{handle} として接続済み",
-      "disconnect": "切断",
-      "connect_prompt": "Atmosphereアカウントで接続",
-      "handle_label": "ハンドル",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "接続",
-      "create_account": "アカウントを新規作成",
-      "what_is_atmosphere": "Atmosphereアカウントとは？",
-      "atmosphere_explanation": "{npmx} は多くのソーシャル機能に {atproto} を利用しています。AT Protocolにより、ユーザーは自分自身のデータを所有し、1つのアカウントでAT Protocolに対応するすべてのアプリケーションを利用できるようになります。アカウントを作成すると、{bluesky} や {tangled} などの他のアプリでも同じアカウントを使用できます。",
-      "default_input_error": "有効なハンドル、DID、または完全なPDS URLを入力してください",
-      "profile": "プロフィール"
-    }
-  },
   "header": {
     "home": "ホーム",
     "packages": "パッケージ",
@@ -1168,12 +1142,9 @@
         "p1": "サイトの機能に厳密に必要な目的のために{bold}のみを使用します。サードパーティCookieや広告用Cookieは使用しません。",
         "bold": "必須の技術的なCookie",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "このCookieは、ホスティングプロバイダー（Vercel）がスキュー保護のために使用します。ブラウジング中に新しいアップデートがリリースされた場合でも、正しいデプロイバージョンからアセットを取得できるようにします。あなたの行動の追跡には利用されません。",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "これはセキュアなセッションCookieです。Atmosphereアカウント接続時にOAuthアクセストークンを保存します。認証セッションの維持に不可欠です。"
+        "cookie_vdpl_desc": "このCookieは、ホスティングプロバイダー（Vercel）がスキュー保護のために使用します。ブラウジング中に新しいアップデートがリリースされた場合でも、正しいデプロイバージョンからアセットを取得できるようにします。あなたの行動の追跡には利用されません。"
       },
       "local_storage": {
         "title": "ローカルストレージ",
@@ -1213,7 +1184,6 @@
       "p1": "あなたには以下の権利があります。",
       "li1": "私たちが収集したデータに関する情報にアクセスする権利",
       "li2": "いつでもローカルストレージとCookieを消去する権利",
-      "li3": "認証済みセッションを切断する権利",
       "li4": "データ取り扱いに関する情報を要求する権利",
       "p2": "私たちは個人情報を収集していないため、通常、削除やエクスポートの対象となる個人情報はありません。"
     },

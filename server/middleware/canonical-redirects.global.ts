@@ -15,7 +15,6 @@ import { normalizePypiName } from '#shared/utils/pypi'
  * - /docs/*         → /package-docs/*
  */
 const pages = [
-  '/oauth-client-metadata.json',
   '/200.html',
   '/opensearch.xml',
   '/about',

@@ -178,9 +178,6 @@
       "members": "członkowie"
     },
     "scroll_to_top": "Przewiń na górę",
-    "cancel": "Anuluj",
-    "save": "Zapisz",
-    "edit": "Edytuj",
     "error": "Błąd",
     "view_on": {
       "npm": "zobacz na npm",
@@ -198,11 +195,7 @@
     }
   },
   "profile": {
-    "display_name": "Nazwa profilu",
-    "description": "Opis",
-    "no_description": "Brak opisu",
     "website": "Strona www",
-    "website_placeholder": "https://example.com",
     "likes": "Polubienia",
     "seo_title": "{handle} - npmx",
     "seo_description": "profil npmx {handle}",
@@ -284,10 +277,7 @@
       "fund": "wesprzyj",
       "compare": "porównaj"
     },
-    "likes": {
-      "like": "Polub ten pakiet",
-      "unlike": "Przestań lubić ten pakiet"
-    },
+    "likes": {},
     "docs": {
       "not_available": "Dokumentacja niedostępna",
       "not_available_detail": "Nie mogliśmy wygenerować dokumentacji dla tej wersji."
@@ -953,22 +943,6 @@
     "connect": "połącz",
     "account": "Konto"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Połączono jako {'@'}{handle}",
-      "disconnect": "Rozłącz",
-      "connect_prompt": "Połącz się ze swoim kontem Atmosphere",
-      "handle_label": "Identyfikator",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Połącz",
-      "create_account": "Utwórz nowe konto",
-      "what_is_atmosphere": "Czym jest konto Atmosphere?",
-      "atmosphere_explanation": "{npmx} używa {atproto} do zasilania wielu funkcji społecznościowych, umożliwiając użytkownikom posiadanie swoich danych i korzystanie z jednego konta we wszystkich kompatybilnych aplikacjach. Gdy utworzysz konto, możesz używać innych aplikacji, takich jak {bluesky} i {tangled}, z tym samym kontem.",
-      "default_input_error": "Wprowadź poprawny identyfikator, DID lub pełny adres do PDS",
-      "profile": "Profil"
-    }
-  },
   "header": {
     "home": "npmx — strona główna",
     "packages": "pakiety",
@@ -1168,12 +1142,9 @@
         "p1": "Używamy wyłącznie {bold} w celach ściśle niezbędnych do działania serwisu. Nie używamy plików cookie podmiotów trzecich ani reklamowych.",
         "bold": "niezbędnych technicznych plików cookie",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Ten plik cookie jest używany przez naszego dostawcę hostingu (Vercel) do ochrony przed rozjazdem wersji (skew protection). Zapewnia pobieranie zasobów z właściwej wersji wdrożenia, jeśli podczas przeglądania zostanie opublikowana aktualizacja. Nie służy do śledzenia użytkownika.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "To nasz bezpieczny plik cookie sesji. Przechowuje token dostępu OAuth, gdy łączysz konto Atmosphere. Jest niezbędny do utrzymania uwierzytelnionej sesji."
+        "cookie_vdpl_desc": "Ten plik cookie jest używany przez naszego dostawcę hostingu (Vercel) do ochrony przed rozjazdem wersji (skew protection). Zapewnia pobieranie zasobów z właściwej wersji wdrożenia, jeśli podczas przeglądania zostanie opublikowana aktualizacja. Nie służy do śledzenia użytkownika."
       },
       "local_storage": {
         "title": "Pamięć lokalna",
@@ -1213,7 +1184,6 @@
       "p1": "Masz prawo do:",
       "li1": "Uzyskania informacji o tym, jakie dane zbieramy",
       "li2": "Wyczyszczenia pamięci lokalnej i plików cookie w dowolnym momencie",
-      "li3": "Odłączenia uwierzytelnionej sesji",
       "li4": "Żądania informacji o naszych praktykach dotyczących danych",
       "p2": "Ponieważ nie zbieramy danych osobowych, zazwyczaj nie ma informacji osobistych do usunięcia ani wyeksportowania."
     },
