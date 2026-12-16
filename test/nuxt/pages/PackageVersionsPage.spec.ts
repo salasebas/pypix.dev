@@ -152,6 +152,7 @@ describe('package versions page', () => {
       const component = await mountPage()
 
       await vi.waitFor(() => expect(component.find('[title="Broken wheel"]').exists()).toBe(true))
+      expect(component.get('[title="Broken wheel"]').text()).toBe('Yanked')
       expect(requestedHistory.mock.calls).toEqual([['all']])
       expect(requestedReadme).not.toHaveBeenCalled()
     })
@@ -193,21 +194,39 @@ describe('package versions page', () => {
       ['1.0.0', 'Original guide'],
       ['2.0.0', 'Updated guide'],
     ])
+    const gate = Promise.withResolvers<void>()
+    registerEndpoint('/api/pypi/readme/test-package', async event => {
+      const version = String(getQuery(event).version)
+      if (version === '2.0.0') await gate.promise
+      return { html: descriptions.get(version), mdExists: true, toc: [], playgroundLinks: [] }
+    })
     registerEndpoint('/api/pypi/readme/markdown/test-package', event => ({
       markdown: descriptions.get(String(getQuery(event).version)),
     }))
     const write = vi.spyOn(navigator.clipboard, 'write').mockResolvedValue()
     onTestFinished(() => write.mockRestore())
     const component = await mountPage('/package/test-package/v/1.0.0')
-    for (const version of ['1.0.0', '2.0.0', '1.0.0']) {
-      await component.vm.$router.push('/package/test-package/v/' + version)
+    async function checkReadme(version: string) {
       await vi.waitFor(() => expect(component.text()).toContain('test-package==' + version))
+      await vi.waitFor(() =>
+        expect(component.get('#readme').text()).toContain(descriptions.get(version)),
+      )
       write.mockClear()
       await component.get('#readme button').trigger('click')
       await vi.waitFor(() => expect(write).toHaveBeenCalledOnce())
       const blob = await write.mock.calls[0]![0][0]!.getType('text/plain')
       expect(await blob.text()).toBe(descriptions.get(version))
     }
+
+    await checkReadme('1.0.0')
+    await component.vm.$router.push('/package/test-package/v/2.0.0')
+    await vi.waitFor(() => expect(component.text()).toContain('test-package==2.0.0'))
+    expect(component.get('#readme').text()).not.toContain('Original guide')
+    expect(component.find('#readme button').exists()).toBe(false)
+    gate.resolve()
+    await checkReadme('2.0.0')
+    await component.vm.$router.push('/package/test-package/v/1.0.0')
+    await checkReadme('1.0.0')
   })
 
   describe('version filter', () => {

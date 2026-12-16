@@ -31,7 +31,14 @@ onMounted(() => {
   checkHeaderPosition()
 })
 
-const { packageName, requestedVersion } = usePackageRoute()
+const { packageName, requestedVersion: routeVersion } = usePackageRoute()
+const route = useRoute()
+const isVersionsRoute = computed(() => route.name === 'package-versions')
+const requestedVersion = computed(() =>
+  isVersionsRoute.value && typeof route.query.version === 'string'
+    ? route.query.version
+    : routeVersion.value,
+)
 
 defineOgImage(
   'Package.takumi',
@@ -55,8 +62,6 @@ if (import.meta.server) {
   assertValidPackageName(packageName.value)
 }
 
-const route = useRoute()
-const isVersionsRoute = computed(() => route.name === 'package-versions')
 const packageRequest = usePackage(packageName, requestedVersion, () =>
   isVersionsRoute.value ? 'all' : 'recent',
 )
@@ -67,7 +72,7 @@ const resolvedVersion = computed(() => resolvePackagePageVersion(pkg.value, requ
 const readmeQuery = computed(() =>
   requestedVersion.value ? { version: requestedVersion.value } : {},
 )
-const { data: readmeData, status: readmeStatus } = useLazyFetch<ReadmeResponse>(
+const { data: readmeResponse, status: readmeStatus } = useLazyFetch<ReadmeResponse>(
   () => {
     return `/api/pypi/readme/${packageName.value}`
   },
@@ -129,6 +134,7 @@ function prefetchReadmeMarkdown() {
 }
 
 // Track active TOC item based on scroll position
+const readmeData = computed(() => (readmeStatus.value === 'success' ? readmeResponse.value : null))
 const tocItems = computed(() => readmeData.value?.toc ?? [])
 const { activeId: activeTocId } = useActiveTocItem(tocItems)
 
@@ -320,7 +326,7 @@ const showSkeleton = shallowRef(false)
     <article
       v-else-if="
         isHydratingWithServerContent ||
-        (hasServerContentOnly && serverRenderedHtml && (!pkg || readmeData?.defaultValue))
+        (hasServerContentOnly && serverRenderedHtml && (!pkg || readmeResponse?.defaultValue))
       "
       id="package-article"
       class="container w-full"
@@ -493,11 +499,7 @@ const showSkeleton = shallowRef(false)
               </ul>
               <LinkBase
                 class="py-2 text-sm"
-                :to="{
-                  name: 'package-versions',
-                  params: { name: pkg.name },
-                  query: { version: resolvedVersion },
-                }"
+                :to="packageVersionsRoute(pkg.name, resolvedVersion)"
                 data-testid="view-all-versions-link"
                 >{{ $t('package.versions.view_all_versions') }}</LinkBase
               >

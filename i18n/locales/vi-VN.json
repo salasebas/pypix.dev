@@ -997,8 +997,6 @@
     "packages": {
       "title": "so sánh package",
       "tagline": "đối chiếu để đưa ra lựa chọn tốt nhất",
-      "meta_title": "So sánh {packages} - npmx",
-      "meta_title_empty": "So sánh package - npmx",
       "meta_description": "Đối chiếu {packages}",
       "meta_description_empty": "Đối chiếu package",
       "section_packages": "Package",
@@ -1052,10 +1050,6 @@
         "security": "Bảo mật & Tuân thủ"
       },
       "items": {
-        "packageSize": {
-          "label": "Kích thước package",
-          "description": "Kích thước của chính package (sau khi giải nén)"
-        },
         "installSize": {
           "label": "Kích thước cài đặt",
           "description": "Tổng kích thước cài đặt bao gồm tất cả dependency"
@@ -1083,10 +1077,6 @@
         "deprecated": {
           "label": "Ngừng hỗ trợ (deprecated)?",
           "description": "Liệu package có bị ngừng hỗ trợ hay không"
-        },
-        "engines": {
-          "label": "Engine",
-          "description": "Yêu cầu phiên bản Node.js"
         },
         "types": {
           "label": "Types",

@@ -802,11 +802,7 @@
   "compare": {
     "packages": {
       "title": "தொகுப்புகளை ஒப்பிடு",
-      "tagline": "சரியான தொகுப்பைத் தேர்வு செய்ய npm தொகுப்புகளை அருகருகே ஒப்பிடுங்கள்.",
-      "meta_title": "{packages} ஒப்பிடு - npmx",
-      "meta_title_empty": "தொகுப்புகளை ஒப்பிடு - npmx",
       "meta_description": "{packages} அருகருகே ஒப்பீடு",
-      "meta_description_empty": "npm தொகுப்புகளை அருகருகே ஒப்பிடுங்கள்",
       "section_packages": "தொகுப்புகள்",
       "section_facets": "அம்சங்கள்",
       "section_comparison": "ஒப்பீடு",
@@ -849,10 +845,6 @@
         "security": "பாதுகாப்பு & இணக்கம்"
       },
       "items": {
-        "packageSize": {
-          "label": "தொகுப்பு அளவு",
-          "description": "தொகுப்பின் அளவு (விரிக்கப்பட்ட)"
-        },
         "installSize": {
           "label": "நிறுவல் அளவு",
           "description": "அனைத்து சார்புகள் உட்பட மொத்த நிறுவல் அளவு"
@@ -880,10 +872,6 @@
         "deprecated": {
           "label": "நிறுத்தப்பட்டதா?",
           "description": "தொகுப்பு நிறுத்தப்பட்டதா என்பது"
-        },
-        "engines": {
-          "label": "இயந்திரங்கள்",
-          "description": "Node.js பதிப்புத் தேவைகள்"
         },
         "types": {
           "label": "வகைகள்",

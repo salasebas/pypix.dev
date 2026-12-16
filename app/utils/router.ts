@@ -31,9 +31,16 @@ export function packageRoute(
 }
 
 /** Full version history page (`/package/.../versions`) */
-export function packageVersionsRoute(packageName: string): RouteLocationRaw {
+export function packageVersionsRoute(
+  packageName: string,
+  version?: string | null,
+): RouteLocationRaw {
   const [org, name = ''] = packageName.startsWith('@') ? packageName.split('/') : ['', packageName]
-  return { name: 'package-versions', params: { org: org || null, name } }
+  return {
+    name: 'package-versions',
+    params: { org: org || null, name },
+    ...(version && { query: { version } }),
+  }
 }
 
 export function diffRoute(

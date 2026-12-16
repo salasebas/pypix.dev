@@ -987,11 +987,7 @@
   "compare": {
     "packages": {
       "title": "पैकेज की तुलना करें",
-      "tagline": "सही चुनाव करने में मदद के लिए npm पैकेज की साथ-साथ तुलना करें।",
-      "meta_title": "{packages} की तुलना करें - npmx",
-      "meta_title_empty": "पैकेज की तुलना करें - npmx",
       "meta_description": "{packages} की साथ-साथ तुलना",
-      "meta_description_empty": "npm पैकेज की साथ-साथ तुलना करें",
       "section_packages": "पैकेज",
       "section_facets": "फेसेट्स",
       "section_comparison": "तुलना",
@@ -1039,10 +1035,6 @@
         "security": "सुरक्षा और अनुपालन"
       },
       "items": {
-        "packageSize": {
-          "label": "पैकेज आकार",
-          "description": "केवल पैकेज का आकार (unpacked)"
-        },
         "installSize": {
           "label": "इंस्टॉल आकार",
           "description": "सभी निर्भरताओं सहित कुल इंस्टॉल आकार"
@@ -1070,10 +1062,6 @@
         "deprecated": {
           "label": "डेप्रीकेटेड?",
           "description": "क्या यह पैकेज डेप्रीकेटेड है"
-        },
-        "engines": {
-          "label": "इंजन",
-          "description": "Node.js संस्करण आवश्यकताएँ"
         },
         "types": {
           "label": "टाइप्स",

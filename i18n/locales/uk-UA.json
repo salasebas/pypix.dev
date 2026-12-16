@@ -996,11 +996,7 @@
   "compare": {
     "packages": {
       "title": "порівняння пакетів",
-      "tagline": "порівнюйте npm пакети один з одним, щоб вибрати правильний.",
-      "meta_title": "Порівняння {packages} - npmx",
-      "meta_title_empty": "Порівняння пакетів - npmx",
       "meta_description": "Порівняння {packages} один з одним",
-      "meta_description_empty": "Порівнюйте npm пакети один з одним",
       "section_packages": "Пакети",
       "section_facets": "Аспекти",
       "section_comparison": "Порівняння",
@@ -1052,10 +1048,6 @@
         "security": "Безпека та відповідність"
       },
       "items": {
-        "packageSize": {
-          "label": "Розмір пакета",
-          "description": "Розмір самого пакета (розпакованого)"
-        },
         "installSize": {
           "label": "Розмір встановлення",
           "description": "Загальний розмір встановлення включаючи всі залежності"
@@ -1083,10 +1075,6 @@
         "deprecated": {
           "label": "Застарілий?",
           "description": "Чи пакет застарів"
-        },
-        "engines": {
-          "label": "Середовища виконання",
-          "description": "Вимоги до версії Node.js"
         },
         "types": {
           "label": "Типи",

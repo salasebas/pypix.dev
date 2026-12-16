@@ -40,17 +40,24 @@ describe('transformPypiProject', () => {
     })
   })
 
-  it('distinguishes extra markers from URL parameters and quoted platform values', () => {
-    const raw = 'demo @ https://example.org/demo.whl;extra=1 ; sys_platform == "extra"'
-    const optional = 'demo @ https://example.org/demo.whl ; "dev" == extra'
+  it.each([
+    ['demo @ https://example.org/demo.whl;extra=1 ; sys_platform == "extra"', false],
+    ['demo @ https://example.org/demo.whl ; "dev" == extra', true],
+    ['demo; extra != "docs"', false],
+    ['demo; "docs" != extra', false],
+    ['demo; extra != ""', true],
+    ['demo; extra == "docs" or sys_platform == "linux"', false],
+    ['demo; (extra == "docs" or "test" == extra) and python_version >= "3.8"', true],
+    ['demo; extra == "dev" and (extra != "docs" or sys_platform == "linux")', true],
+    ['demo; extra in "docs"', false],
+    ['demo; "docs" in extra', true],
+    ['demo; extra not in "docs"', true],
+  ] as const)('classifies %s as optional=%s', (raw, optional) => {
     const result = transformPypiProject({
-      info: { name: 'example', version: '1', requires_dist: [raw, optional] },
+      info: { name: 'example', version: '1', requires_dist: [raw] },
       urls: [{}],
     })
-    expect(result.pypi?.requirements).toEqual([
-      { name: 'demo', raw, optional: false },
-      { name: 'demo', raw: optional, optional: true },
-    ])
+    expect(result.pypi?.requirements).toEqual([{ name: 'demo', raw, optional }])
   })
 
   it('keeps missing metadata distinct from explicit empty lists', () => {

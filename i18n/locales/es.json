@@ -1090,19 +1090,19 @@
     "requirements": "Requisitos de la versión",
     "packages": {
       "title": "comparar paquetes",
-      "tagline": "compara paquetes npm lado a lado para ayudarte a elegir el correcto.",
-      "meta_title": "Comparar {packages} - npmx",
-      "meta_title_empty": "Comparar Paquetes - npmx",
+      "tagline": "Compara paquetes de Python y sus versiones para elegir la opción que más te convenga.",
+      "meta_title": "Comparar {packages} - pypix",
+      "meta_title_empty": "Comparar paquetes - pypix",
       "meta_description": "Comparación lado a lado de {packages}",
-      "meta_description_empty": "Compara paquetes npm lado a lado",
+      "meta_description_empty": "Compara paquetes de Python y sus versiones.",
       "section_packages": "Paquetes",
       "section_facets": "Facetas",
       "section_comparison": "Comparación",
       "copy_as_markdown": "Copiar tabla",
       "loading": "Cargando datos del paquete...",
       "error": "Error al cargar datos del paquete. Por favor, inténtalo de nuevo.",
-      "empty_title": "Selecciona paquetes para comparar",
-      "empty_description": "Busca y añade al menos 2 paquetes arriba para ver una comparación lado a lado de sus métricas.",
+      "empty_title": "Selecciona paquetes o versiones para comparar",
+      "empty_description": "Añade al menos dos paquetes o versiones para comparar sus datos.",
       "table_view": "Tabla",
       "charts_view": "Gráficos",
       "no_chartable_data": "No hay datos disponibles para las facetas seleccionadas.",
@@ -1148,16 +1148,16 @@
       },
       "items": {
         "packageSize": {
-          "label": "Tamaño del Paquete",
-          "description": "Tamaño del paquete en sí (desempaquetado)"
+          "label": "Tamaño de la distribución",
+          "description": "Tamaño del archivo de distribución seleccionado en PyPI"
         },
         "installSize": {
           "label": "Tamaño de Instalación",
           "description": "Tamaño total de instalación incluyendo todas las dependencias"
         },
         "dependencies": {
-          "label": "Dependencias Directas",
-          "description": "Número de dependencias directas"
+          "label": "Dependencias directas",
+          "description": "Número de requisitos directos sin incluir los opcionales"
         },
         "totalDependencies": {
           "label": "Dependencias Totales",
@@ -1180,8 +1180,8 @@
           "description": "Si el paquete está obsoleto"
         },
         "engines": {
-          "label": "Motores",
-          "description": "Requisitos de versión de Node.js"
+          "label": "Python requerido",
+          "description": "Versiones de Python admitidas según los metadatos de PyPI"
         },
         "types": {
           "label": "Tipos",

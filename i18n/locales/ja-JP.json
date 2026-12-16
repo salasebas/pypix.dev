@@ -940,11 +940,7 @@
   "compare": {
     "packages": {
       "title": "パッケージ比較",
-      "tagline": "npmパッケージを並べて比較し、適切なパッケージの選択を助けます。",
-      "meta_title": "{packages} の比較 - npmx",
-      "meta_title_empty": "パッケージ比較 - npmx",
       "meta_description": "{packages} の詳細比較",
-      "meta_description_empty": "npmパッケージを並べて比較します",
       "section_packages": "パッケージ",
       "section_facets": "比較項目",
       "section_comparison": "比較",
@@ -990,10 +986,6 @@
         "security": "セキュリティとコンプライアンス"
       },
       "items": {
-        "packageSize": {
-          "label": "パッケージサイズ",
-          "description": "パッケージ自体のサイズ（展開時）"
-        },
         "installSize": {
           "label": "インストールサイズ",
           "description": "すべての依存関係を含む総インストールサイズ"
@@ -1021,10 +1013,6 @@
         "deprecated": {
           "label": "非推奨？",
           "description": "パッケージが非推奨かどうか"
-        },
-        "engines": {
-          "label": "エンジン",
-          "description": "Node.jsのバージョン要件"
         },
         "types": {
           "label": "型定義",

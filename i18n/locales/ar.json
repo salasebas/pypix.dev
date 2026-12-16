@@ -832,11 +832,7 @@
   "compare": {
     "packages": {
       "title": "مقارنة الحزم",
-      "tagline": "قارن حزم npm جنبًا إلى جنب لمساعدتك على اختيار الأنسب.",
-      "meta_title": "مقارنة {packages} - npmx",
-      "meta_title_empty": "مقارنة الحزم - npmx",
       "meta_description": "مقارنة جنبًا إلى جنب لـ {packages}",
-      "meta_description_empty": "مقارنة حزم npm جنبًا إلى جنب",
       "section_packages": "الحزم",
       "section_facets": "المحاور",
       "section_comparison": "المقارنة",
@@ -879,10 +875,6 @@
         "security": "الأمان والامتثال"
       },
       "items": {
-        "packageSize": {
-          "label": "حجم الحزمة",
-          "description": "حجم الحزمة نفسها (غير المضغوطة)"
-        },
         "installSize": {
           "label": "حجم التثبيت",
           "description": "إجمالي حجم التثبيت بما في ذلك جميع التبعيات"
@@ -910,10 +902,6 @@
         "deprecated": {
           "label": "مهملة؟",
           "description": "هل الحزمة مهملة"
-        },
-        "engines": {
-          "label": "المحركات",
-          "description": "متطلبات إصدار Node.js"
         },
         "types": {
           "label": "الأنواع",

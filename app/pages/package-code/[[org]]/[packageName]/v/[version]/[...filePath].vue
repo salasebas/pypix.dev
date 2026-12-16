@@ -288,7 +288,8 @@ const { copy: copyFileContent } = useClipboard({
 const rawFileUrl = computed<string | null>(() => null)
 
 // Canonical URL for this code page
-const canonicalUrl = computed(() => `https://npmx.dev${getCodeUrl(route.params)}`)
+const site = useSiteConfig()
+const canonicalUrl = computed(() => `${site.url}${getCodeUrl(route.params)}`)
 
 const markdownViewMode = shallowRef<'preview' | 'code'>('preview')
 

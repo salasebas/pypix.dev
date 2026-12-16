@@ -888,11 +888,7 @@
   "compare": {
     "packages": {
       "title": "csomagok összehasonlítása",
-      "tagline": "npm csomagok egymás melletti összehasonlítása, hogy segítsen kiválasztani a megfelelőt.",
-      "meta_title": "{packages} összehasonlítása - npmx",
-      "meta_title_empty": "Csomagok összehasonlítása - npmx",
       "meta_description": "{packages} egymás melletti összehasonlítása",
-      "meta_description_empty": "npm csomagok egymás melletti összehasonlítása",
       "section_packages": "Csomagok",
       "section_facets": "Aspektusok",
       "section_comparison": "Összehasonlítás",
@@ -936,10 +932,6 @@
         "security": "Biztonság és megfelelőség"
       },
       "items": {
-        "packageSize": {
-          "label": "Csomag mérete",
-          "description": "A csomag mérete (kicsomagolt)"
-        },
         "installSize": {
           "label": "Telepítési méret",
           "description": "Teljes telepítési méret az összes függőséggel"
@@ -967,10 +959,6 @@
         "deprecated": {
           "label": "Elavult?",
           "description": "Hogy a csomag elavult-e"
-        },
-        "engines": {
-          "label": "Motorok",
-          "description": "Node.js verzió követelmények"
         },
         "types": {
           "label": "Típusok",

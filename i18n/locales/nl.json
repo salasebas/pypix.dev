@@ -1087,11 +1087,7 @@
   "compare": {
     "packages": {
       "title": "vergelijk pakketten",
-      "tagline": "vergelijk npm pakketten naast elkaar om u te helpen bij het kiezen van de juiste.",
-      "meta_title": "Vergelijk {packages} - npmx",
-      "meta_title_empty": "Vergelijk pakketten - npmx",
       "meta_description": "Vergelijking van {packages} naast elkaar",
-      "meta_description_empty": "Vergelijk npm pakketten naast elkaar",
       "section_packages": "Pakketten",
       "section_facets": "Aspecten",
       "section_comparison": "Vergelijking",
@@ -1144,10 +1140,6 @@
         "security": "Beveiliging & Naleving"
       },
       "items": {
-        "packageSize": {
-          "label": "Pakket grote",
-          "description": "De grootte van het pakket zelf (uitgepakt)"
-        },
         "installSize": {
           "label": "Installatiegrootte",
           "description": "Totale installatiegrootte inclusief alle depenencies"
@@ -1175,10 +1167,6 @@
         "deprecated": {
           "label": "Afgeraden?",
           "description": "Is het pakket afgeraden"
-        },
-        "engines": {
-          "label": "Omgevingen",
-          "description": "Node.js versie verplichtingen"
         },
         "types": {
           "label": "Types",

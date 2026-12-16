@@ -236,6 +236,9 @@ import {
   PackageTableRow,
   PackageTimelineSkeleton,
   PackageVersions,
+  PypiDistributions,
+  PypiReleaseDetails,
+  PypiRequirements,
   PackageVulnerabilityTree,
   PaginationControls,
   PyPIAdminActions,
@@ -1473,6 +1476,39 @@ describe('component accessibility audits', () => {
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('PyPI release information', () => {
+    it('exposes accessible release and distribution disclosures', async () => {
+      const name = 'requests'
+      const version = '2.32.5'
+      const pkg = {
+        '_id': name,
+        name,
+        'dist-tags': { latest: version },
+        'time': {},
+        'requestedVersion': null,
+        'versions': {},
+      }
+      const details = await mountSuspended(PypiReleaseDetails, { props: { pkg, version } })
+      expect((await runAxe(details)).violations).toEqual([])
+      const distributions = await mountSuspended(PypiDistributions, { props: { name, version } })
+      expect((await runAxe(distributions)).violations).toEqual([])
+    })
+
+    it('exposes accessible links for conditional requirements', async () => {
+      const component = await mountSuspended(PypiRequirements, {
+        props: {
+          release: {
+            extras: ['socks'],
+            requirements: [
+              { name: 'PySocks', raw: 'PySocks>=1.5.6; extra == "socks"', optional: true },
+            ],
+          },
+        },
+      })
+      expect((await runAxe(component)).violations).toEqual([])
     })
   })
 

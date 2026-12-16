@@ -926,11 +926,7 @@
   "compare": {
     "packages": {
       "title": "Paketleri Karşılaştır",
-      "tagline": "npm paketlerini yan yana karşılaştırın",
-      "meta_title": "{packages} karşılaştırması - npmx",
-      "meta_title_empty": "Paketleri karşılaştır - npmx",
       "meta_description": "{packages} paketlerini boyut, bağımlılıklar ve daha fazlası açısından karşılaştırın",
-      "meta_description_empty": "npm paketlerini boyut, bağımlılıklar, indirmeler ve daha fazlası açısından karşılaştırın",
       "section_packages": "Paketler",
       "section_facets": "Özellikler",
       "section_comparison": "Karşılaştırma",
@@ -974,10 +970,6 @@
         "security": "Güvenlik"
       },
       "items": {
-        "packageSize": {
-          "label": "Paket boyutu",
-          "description": "Sıkıştırılmış paket boyutu"
-        },
         "installSize": {
           "label": "Kurulum boyutu",
           "description": "Tüm bağımlılıklarla birlikte açılmış boyut"
@@ -1005,10 +997,6 @@
         "deprecated": {
           "label": "Kullanımdan kaldırıldı",
           "description": "Paket kullanımdan kaldırıldı mı"
-        },
-        "engines": {
-          "label": "Motor gereksinimleri",
-          "description": "Node.js ve npm sürüm gereksinimleri"
         },
         "types": {
           "label": "TypeScript tipleri",

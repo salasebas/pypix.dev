@@ -69,10 +69,7 @@ const {
   data: initialTimeline,
   status: initialTimelineStatus,
   error: initialTimelineError,
-} = await useAsyncData(
-  () => `timeline:${packageName.value}`,
-  () => fetchTimeline(0),
-)
+} = timelineRequest
 
 watch(
   initialTimeline,

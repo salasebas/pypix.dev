@@ -1106,11 +1106,7 @@
   "compare": {
     "packages": {
       "title": "Comparer les paquets",
-      "tagline": "Comparez les paquets npm côte à côte pour vous aider à choisir le bon.",
-      "meta_title": "Comparer {packages} - npmx",
-      "meta_title_empty": "Comparer les paquets - npmx",
       "meta_description": "Comparaison côte à côte de {packages}",
-      "meta_description_empty": "Comparez les paquets npm côte à côte",
       "section_packages": "Paquets",
       "section_facets": "Facettes",
       "section_comparison": "Comparaison",
@@ -1171,10 +1167,6 @@
         "security": "Sécurité & Conformité"
       },
       "items": {
-        "packageSize": {
-          "label": "Taille du paquet",
-          "description": "Taille du paquet lui-même (décompressé)"
-        },
         "installSize": {
           "label": "Taille d'installation",
           "description": "Taille d'installation totale incluant toutes les dépendances"
@@ -1202,10 +1194,6 @@
         "deprecated": {
           "label": "Déprécié ?",
           "description": "Si le paquet est déprécié"
-        },
-        "engines": {
-          "label": "Moteurs",
-          "description": "Versions de Node.js requises"
         },
         "types": {
           "label": "Types",

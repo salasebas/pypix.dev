@@ -1088,11 +1088,7 @@
   "compare": {
     "packages": {
       "title": "包对比",
-      "tagline": "并排对比 npm 包，帮你选出最合适的。",
-      "meta_title": "对比 {packages} - npmx",
-      "meta_title_empty": "包对比 - npmx",
       "meta_description": "并排对比 {packages}",
-      "meta_description_empty": "并排对比 npm 包，帮你选出最合适的。",
       "section_packages": "包",
       "section_facets": "维度",
       "section_comparison": "对比",
@@ -1153,10 +1149,6 @@
         "security": "安全与合规"
       },
       "items": {
-        "packageSize": {
-          "label": "包大小",
-          "description": "包的大小（未压缩）"
-        },
         "installSize": {
           "label": "安装大小",
           "description": "包括所有依赖项的总安装大小"
@@ -1184,10 +1176,6 @@
         "deprecated": {
           "label": "已弃用？",
           "description": "包是否已弃用"
-        },
-        "engines": {
-          "label": "引擎",
-          "description": "Node.js 版本要求"
         },
         "types": {
           "label": "类型",

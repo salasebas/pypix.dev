@@ -999,11 +999,7 @@
   "compare": {
     "packages": {
       "title": "bandingkan paket",
-      "tagline": "bandingkan paket npm secara berdampingan untuk membantu Anda memilih yang tepat.",
-      "meta_title": "Bandingkan {packages} - npmx",
-      "meta_title_empty": "Bandingkan Paket - npmx",
       "meta_description": "Perbandingan berdampingan untuk {packages}",
-      "meta_description_empty": "Bandingkan paket npm secara berdampingan",
       "section_packages": "Paket",
       "section_facets": "Aspek",
       "section_comparison": "Perbandingan",
@@ -1056,10 +1052,6 @@
         "security": "Keamanan & Kepatuhan"
       },
       "items": {
-        "packageSize": {
-          "label": "Ukuran Paket",
-          "description": "Ukuran paket itu sendiri (dibuka)"
-        },
         "installSize": {
           "label": "Ukuran Instalasi",
           "description": "Total ukuran instalasi termasuk semua ketergantungan"
@@ -1087,10 +1079,6 @@
         "deprecated": {
           "label": "Usang?",
           "description": "Apakah paket tersebut sudah usang"
-        },
-        "engines": {
-          "label": "Mesin",
-          "description": "Persyaratan versi Node.js"
         },
         "types": {
           "label": "Tipe",

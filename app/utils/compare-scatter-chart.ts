@@ -87,10 +87,6 @@ function getNumericFacetValue(
   }
 }
 
-function getPackageName(packageData: PackageComparisonData, fallbackName: string): string {
-  return packageData.package?.name || fallbackName
-}
-
 export function buildCompareScatterChartDataset(
   packagesData: ReadonlyArray<PackageComparisonData | null>,
   packages: string[],
@@ -109,21 +105,17 @@ export function buildCompareScatterChartDataset(
       return acc
     }
 
-    const fallbackName = packages[index] || `package-${index + 1}`
-    const packageName = getPackageName(packageData, fallbackName)
+    const packageName = packageData.package?.name || packages[index] || `package-${index + 1}`
+    const version = packageData.package?.version
+    const suffix = version ? `@${version}` : ''
+    const name = applyEllipsis(packageName, 14) + suffix
+    const fullName = packageName + suffix
 
     acc.push({
-      name: applyEllipsis(packageName, 14),
-      fullName: packageName,
+      name,
+      fullName,
       color: isListedFramework(packageName) ? getFrameworkColor(packageName) : undefined,
-      values: [
-        {
-          x,
-          y,
-          name: applyEllipsis(packageName, 14),
-          fullName: packageName,
-        },
-      ],
+      values: [{ x, y, name, fullName }],
     })
 
     return acc

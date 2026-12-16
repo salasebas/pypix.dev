@@ -724,11 +724,7 @@
   "compare": {
     "packages": {
       "title": "प्याकेज तुलना",
-      "tagline": "सही प्याकेज छनोट गर्न मद्दतका लागि npm प्याकेजहरू सँगै राखेर तुलना गर्नुहोस्।",
-      "meta_title": "{packages} तुलना - npmx",
-      "meta_title_empty": "प्याकेज तुलना - npmx",
       "meta_description": "{packages} को साइड-बाइ-साइड तुलना",
-      "meta_description_empty": "npm प्याकेजहरू साइड-बाइ-साइड तुलना गर्नुहोस्",
       "section_packages": "प्याकेजहरू",
       "section_facets": "पक्षहरू",
       "section_comparison": "तुलना",

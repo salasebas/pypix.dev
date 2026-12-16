@@ -738,11 +738,7 @@
   "compare": {
     "packages": {
       "title": "ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಹೋಲಿಸಿ",
-      "tagline": "ಸರಿಯಾದ ಆಯ್ಕೆ ಮಾಡಲು npm ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಪಕ್ಕಪಕ್ಕದಲ್ಲಿ ಹೋಲಿಸಿ.",
-      "meta_title": "{packages} ಹೋಲಿಸಿ - npmx",
-      "meta_title_empty": "ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಹೋಲಿಸಿ - npmx",
       "meta_description": "{packages} ಪಕ್ಕಪಕ್ಕದ ಹೋಲಿಕೆ",
-      "meta_description_empty": "npm ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಪಕ್ಕಪಕ್ಕದಲ್ಲಿ ಹೋಲಿಸಿ",
       "section_packages": "ಪ್ಯಾಕೇಜ್‌ಗಳು",
       "section_facets": "ಫ್ಯಾಸೆಟ್‌ಗಳು",
       "section_comparison": "ಹೋಲಿಕೆ",

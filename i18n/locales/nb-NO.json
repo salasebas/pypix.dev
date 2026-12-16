@@ -1117,11 +1117,7 @@
   "compare": {
     "packages": {
       "title": "sammenlign pakker",
-      "tagline": "sammenlign npm-pakker side-om-side for å hjelpe deg å velge den rette.",
-      "meta_title": "Sammenlign {packages} - npmx",
-      "meta_title_empty": "Sammenlign pakker - npmx",
       "meta_description": "Side-om-side sammenligning av {packages}",
-      "meta_description_empty": "Sammenlign npm-pakker side-om-side",
       "section_packages": "Pakker",
       "section_facets": "Fasetter",
       "section_comparison": "Sammenligning",
@@ -1182,10 +1178,6 @@
         "security": "Sikkerhet og samsvar"
       },
       "items": {
-        "packageSize": {
-          "label": "Pakkestørrelse",
-          "description": "Størrelse på selve pakken (utpakket)"
-        },
         "installSize": {
           "label": "Installasjonsstr.",
           "description": "Total installasjonsstørrelse inkludert alle avhengigheter"
@@ -1213,10 +1205,6 @@
         "deprecated": {
           "label": "Utfaset?",
           "description": "Om pakken er utfaset (deprecated)"
-        },
-        "engines": {
-          "label": "Motorer",
-          "description": "Krav til Node.js-versjon"
         },
         "types": {
           "label": "Typer",

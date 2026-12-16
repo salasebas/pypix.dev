@@ -1086,11 +1086,7 @@
   "compare": {
     "packages": {
       "title": "比較套件",
-      "tagline": "並排比較 npm 套件，幫助你選擇合適的套件。",
-      "meta_title": "比較 {packages} - npmx",
-      "meta_title_empty": "比較套件 - npmx",
       "meta_description": "並排比較 {packages}",
-      "meta_description_empty": "並排比較 npm 套件，幫助你選擇合適的套件。",
       "section_packages": "套件",
       "section_facets": "維度",
       "section_comparison": "比較",
@@ -1151,10 +1147,6 @@
         "security": "安全與合規"
       },
       "items": {
-        "packageSize": {
-          "label": "套件大小",
-          "description": "套件本身大小（未壓縮）"
-        },
         "installSize": {
           "label": "安裝大小",
           "description": "包含所有相依套件的總安裝大小"
@@ -1182,10 +1174,6 @@
         "deprecated": {
           "label": "已棄用？",
           "description": "套件是否已棄用"
-        },
-        "engines": {
-          "label": "引擎",
-          "description": "Node.js 版本需求"
         },
         "types": {
           "label": "型別",

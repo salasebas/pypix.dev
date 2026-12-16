@@ -996,11 +996,7 @@
   "compare": {
     "packages": {
       "title": "uporedite pakete",
-      "tagline": "uporedite npm pakete jedan pored drugog da bi vam pomoglo da izaberete pravi.",
-      "meta_title": "Uporedite {packages} - npmx",
-      "meta_title_empty": "Uporedite pakete - npmx",
       "meta_description": "Uporedni prikaz paketa {packages}",
-      "meta_description_empty": "Uporedite npm pakete jedan pored drugog",
       "section_packages": "Paketi",
       "section_facets": "Aspekti",
       "section_comparison": "Poređenje",
@@ -1052,10 +1048,6 @@
         "security": "Bezbednost i usaglašenost"
       },
       "items": {
-        "packageSize": {
-          "label": "Veličina paketa",
-          "description": "Veličina samog paketa (raspakovano)"
-        },
         "installSize": {
           "label": "Veličina instalacije",
           "description": "Ukupna veličina instalacije uključujući sve zavisnosti"
@@ -1083,10 +1075,6 @@
         "deprecated": {
           "label": "Zastareo?",
           "description": "Da li je paket zastareo"
-        },
-        "engines": {
-          "label": "Okruženja",
-          "description": "Zahtevi za verziju Node.js-a"
         },
         "types": {
           "label": "Tipovi",

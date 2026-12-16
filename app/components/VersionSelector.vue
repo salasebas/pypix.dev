@@ -454,6 +454,7 @@ function handleListboxKeydown(event: KeyboardEvent) {
     }
     case 'Enter':
     case ' ':
+      if (event.target !== event.currentTarget) return
       event.preventDefault()
       if (focusedIndex.value >= 0 && focusedIndex.value < items.length) {
         const item = items[focusedIndex.value]
@@ -679,7 +680,7 @@ watch(
         <!-- Link to package page for full version list -->
         <div class="border-t border-border mt-1 pt-1 px-3 py-2">
           <NuxtLink
-            :to="packageVersionsRoute(packageName)"
+            :to="packageVersionsRoute(packageName, currentVersion)"
             class="text-xs text-fg-subtle hover:text-fg transition-[color] focus-visible:outline-none focus-visible:text-fg"
             @click="isOpen = false"
           >

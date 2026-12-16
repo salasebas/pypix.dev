@@ -926,11 +926,7 @@
   "compare": {
     "packages": {
       "title": "paketləri müqayisə et",
-      "tagline": "düzgün seçim etməyinizə kömək etmək üçün npm paketlərini yan-yana müqayisə edin.",
-      "meta_title": "{packages} Müqayisəsi - npmx",
-      "meta_title_empty": "Paketləri Müqayisə Et - npmx",
       "meta_description": "{packages} yan-yana müqayisəsi",
-      "meta_description_empty": "npm paketlərini yan-yana müqayisə edin",
       "section_packages": "Paketlər",
       "section_facets": "Aspektlər",
       "section_comparison": "Müqayisə",
@@ -974,10 +970,6 @@
         "security": "Təhlükəsizlik və Uyğunluq"
       },
       "items": {
-        "packageSize": {
-          "label": "Paket Həcmi",
-          "description": "Paketin öz həcmi (açılmış)"
-        },
         "installSize": {
           "label": "Quraşdırma Həcmi",
           "description": "Bütün asılılıqlar daxil ümumi quraşdırma həcmi"
@@ -1005,10 +997,6 @@
         "deprecated": {
           "label": "Köhnəlmiş?",
           "description": "Paketin köhnəlmiş olub-olmadığı"
-        },
-        "engines": {
-          "label": "Mühərriklər",
-          "description": "Node.js versiya tələbləri"
         },
         "types": {
           "label": "Tiplər",

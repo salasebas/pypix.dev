@@ -737,11 +737,7 @@
   "compare": {
     "packages": {
       "title": "প্যাকেজ তুলনা করুন",
-      "tagline": "সঠিক পছন্দ করতে সাহায্যের জন্য npm প্যাকেজগুলি পাশাপাশি তুলনা করুন।",
-      "meta_title": "{packages} তুলনা করুন - npmx",
-      "meta_title_empty": "প্যাকেজ তুলনা করুন - npmx",
       "meta_description": "{packages} পাশাপাশি তুলনা",
-      "meta_description_empty": "npm প্যাকেজগুলি পাশাপাশি তুলনা করুন",
       "section_packages": "প্যাকেজ",
       "section_facets": "ফ্যাসেট",
       "section_comparison": "তুলনা",

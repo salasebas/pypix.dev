@@ -1089,10 +1089,7 @@
     "packages": {
       "title": "porovnat balíčky",
       "tagline": "porovnejte balíčky vedle sebe pro výběr toho nejlepšího.",
-      "meta_title": "Srovnání {packages} - npmx",
-      "meta_title_empty": "Porovnat balíčky - npmx",
       "meta_description": "Porovnání {packages} vedle sebe",
-      "meta_description_empty": "Porovnat balíčky npm vedle sebe",
       "section_packages": "Balíčky",
       "section_facets": "Vlastnosti",
       "section_comparison": "Srovnání",
@@ -1145,10 +1142,6 @@
         "security": "Bezpečnost"
       },
       "items": {
-        "packageSize": {
-          "label": "Velikost balíčku",
-          "description": "Velikost samotného balíčku (rozbaleného)"
-        },
         "installSize": {
           "label": "Velikost instalace",
           "description": "Celková velikost instalace včetně všech závislostí"
@@ -1176,10 +1169,6 @@
         "deprecated": {
           "label": "Zastaralé?",
           "description": "Zda byl balíček označen jako zastaralý"
-        },
-        "engines": {
-          "label": "Enginy",
-          "description": "Požadavky na verzi Node.js"
         },
         "types": {
           "label": "Typy",
