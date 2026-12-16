@@ -56,6 +56,9 @@ export const TID_CLOCK_ID = 3
 
 // Theming
 export const ACCENT_COLOR_IDS = [
+  'python',
+  'menta',
+  'iris',
   'sky',
   'coral',
   'amber',
@@ -69,8 +72,11 @@ export type AccentColorId = (typeof ACCENT_COLOR_IDS)[number]
 
 export const ACCENT_COLORS = {
   light: {
+    python: 'oklch(0.46806 0.12142 253.66756)',
+    menta: 'oklch(0.45977 0.09201 169.02155)',
+    iris: 'oklch(0.4739 0.1931 292.50667)',
+    coral: 'oklch(0.50734 0.15202 30.50941)',
     sky: 'oklch(0.53 0.16 247.27)',
-    coral: 'oklch(0.56 0.17 10.75)',
     amber: 'oklch(0.58 0.18 46.34)',
     emerald: 'oklch(0.51 0.13 162.4)',
     violet: 'oklch(0.56 0.13 282.067)',
@@ -78,8 +84,11 @@ export const ACCENT_COLORS = {
     neutral: 'oklch(0.145 0 0)',
   },
   dark: {
+    python: 'oklch(0.88242 0.14938 89.63289)',
+    menta: 'oklch(0.8628 0.14114 165.14146)',
+    iris: 'oklch(0.76148 0.14214 298.80481)',
+    coral: 'oklch(0.76861 0.13864 34.26696)',
     sky: 'oklch(0.787 0.128 230.318)',
-    coral: 'oklch(0.704 0.177 14.75)',
     amber: 'oklch(0.828 0.165 84.429)',
     emerald: 'oklch(0.792 0.153 166.95)',
     violet: 'oklch(0.78 0.148 286.067)',
@@ -89,6 +98,10 @@ export const ACCENT_COLORS = {
 } as const satisfies Record<'light' | 'dark', Record<AccentColorId, string>>
 
 export const BACKGROUND_THEMES = {
+  python: 'oklch(0.44332 0.07033 250.33282)',
+  menta: 'oklch(0.49359 0.0797 171.81054)',
+  iris: 'oklch(0.49726 0.09798 295.22465)',
+  coral: 'oklch(0.50368 0.09098 30.52761)',
   neutral: 'oklch(0.555 0 0)',
   stone: 'oklch(0.555 0.013 58.123)',
   zinc: 'oklch(0.555 0.016 285.931)',

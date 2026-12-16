@@ -83,21 +83,30 @@ describe('useCssVariables', () => {
     wrapper.unmount()
   })
 
-  it('attaches html mutation observer when client is supported', async () => {
+  it('refreshes cached colors when the background theme changes', async () => {
+    vi.unstubAllGlobals()
     const { useCssVariables } = await import('~/composables/useColors')
-
-    useSupportedMock.mockReturnValueOnce(computed(() => true))
-    mockComputedStyle({ '--bg': 'oklch(1 0 0)' })
-
+    const root = document.documentElement
+    const previous = root.dataset.bgTheme
+    const element = document.createElement('div')
+    document.body.append(element)
+    element.style.setProperty('--bg', 'white')
+    let palette!: ReturnType<typeof useCssVariables>
     const wrapper = mountWithSetup(() => {
-      useCssVariables(['--bg'], { watchHtmlAttributes: true })
+      palette = useCssVariables(['--bg'], { element, watchHtmlAttributes: true })
     })
 
-    await nextTick()
-
-    expect(lastMutationObserverInstance).not.toBeNull()
-    expect(lastMutationObserverInstance!.observe).toHaveBeenCalledTimes(1)
-
-    wrapper.unmount()
+    try {
+      await nextTick()
+      expect(palette.colors.value.bg).toBe('white')
+      element.style.setProperty('--bg', 'navy')
+      root.dataset.bgTheme = 'python'
+      await expect.poll(() => palette.colors.value.bg).toBe('navy')
+    } finally {
+      wrapper.unmount()
+      element.remove()
+      if (previous === undefined) delete root.dataset.bgTheme
+      else root.dataset.bgTheme = previous
+    }
   })
 })

@@ -168,9 +168,8 @@ describe('CommandPalette', () => {
       '[data-command-id="background-themes"] [data-command-preview="true"]',
     )
 
-    // No accent color or background theme set by default, so no preview swatches
-    expect(accentPreview).toBeNull()
-    expect(backgroundPreview).toBeNull()
+    expect(accentPreview).not.toBeNull()
+    expect(backgroundPreview).not.toBeNull()
   })
 
   it('announces setting changes after the palette closes', async () => {

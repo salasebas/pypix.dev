@@ -73,7 +73,7 @@ defineOgImage('Splash.takumi', {}, { alt: () => $t('seo.home.description') })
                 <ButtonBase
                   type="submit"
                   variant="primary"
-                  class="absolute inset-ie-2 border-transparent"
+                  class="search-submit absolute inset-ie-2 border-transparent"
                   classicon="i-lucide:search"
                 >
                   <span class="sr-only sm:not-sr-only">
@@ -115,6 +115,18 @@ defineOgImage('Splash.takumi', {}, { alt: () => $t('seo.home.description') })
 </template>
 
 <style scoped>
+.search-submit:enabled,
+.search-submit:enabled:focus-visible {
+  background-color: var(--primary-bg, var(--fg));
+  color: var(--primary-fg, var(--bg));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .search-submit:hover:enabled {
+    background-color: color-mix(in oklch, var(--primary-bg) 92%, var(--primary-hover));
+  }
+}
+
 /* Windows High Contrast Mode support */
 @media (forced-colors: active) {
   .home-tag-dot {

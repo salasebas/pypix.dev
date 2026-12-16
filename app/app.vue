@@ -50,6 +50,17 @@ if (import.meta.server) {
 const keyboardShortcuts = useKeyboardShortcuts()
 const { settings } = useSettings()
 
+if (import.meta.client) {
+  const { selectedAccentColor } = useAccentColor()
+  const { selectedBackgroundTheme } = useBackgroundTheme()
+  watchEffect(() => {
+    const { dataset } = document.documentElement
+    dataset.uiStyle = settings.value.uiStyle
+    dataset.accent = selectedAccentColor.value
+    dataset.bgTheme = selectedBackgroundTheme.value
+  })
+}
+
 initKeyShortcuts()
 
 onKeyDown(

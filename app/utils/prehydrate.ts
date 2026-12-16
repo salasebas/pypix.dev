@@ -10,7 +10,10 @@ export function initPreferencesOnPrehydrate() {
   // All constants must be hardcoded inside the callback.
   onPrehydrate(() => {
     // Valid accent color IDs (must match --swatch-* variables defined in main.css)
-    const accentColorIds = new Set([
+    const accentColorIds = new Set<string>([
+      'python',
+      'menta',
+      'iris',
       'sky',
       'coral',
       'amber',
@@ -24,20 +27,36 @@ export function initPreferencesOnPrehydrate() {
     const validPMs = new Set(['uv', 'pip', 'poetry', 'pipenv', 'conda'])
 
     // Read settings from localStorage
-    const settings = JSON.parse(
-      localStorage.getItem('npmx-settings') || '{}',
-    ) as Partial<AppSettings>
+    const settings: Partial<AppSettings> & { colorPalette?: unknown } =
+      JSON.parse(localStorage.getItem('npmx-settings') || '{}') ?? {}
 
-    const accentColorId = settings.accentColorId
-    if (accentColorId && accentColorIds.has(accentColorId)) {
-      document.documentElement.style.setProperty('--accent-color', `var(--swatch-${accentColorId})`)
-    }
-
-    // Apply background accent
-    const preferredBackgroundTheme = settings.preferredBackgroundTheme
-    if (preferredBackgroundTheme) {
-      document.documentElement.dataset.bgTheme = preferredBackgroundTheme
-    }
+    const { dataset } = document.documentElement
+    dataset.uiStyle = settings.uiStyle === 'rounded' ? 'rounded' : 'original'
+    const palette =
+      ['Python', 'Menta', 'Coral', 'Iris', 'Original']
+        .find(name => name === settings.colorPalette)
+        ?.toLowerCase() ?? 'python'
+    const accent = settings.accentColorId
+    const background = settings.preferredBackgroundTheme
+    const backgrounds = [
+      'python',
+      'menta',
+      'iris',
+      'coral',
+      'neutral',
+      'stone',
+      'zinc',
+      'slate',
+      'black',
+    ]
+    dataset.accent =
+      accent && accentColorIds.has(accent) ? accent : palette === 'original' ? 'sky' : palette
+    dataset.bgTheme =
+      background && backgrounds.includes(background)
+        ? background
+        : palette === 'original'
+          ? 'neutral'
+          : palette
 
     let pm =
       settings.pythonInstaller && validPMs.has(settings.pythonInstaller)

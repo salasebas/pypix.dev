@@ -2,36 +2,23 @@
 const { backgroundThemes, selectedBackgroundTheme, setBackgroundTheme } = useBackgroundTheme()
 
 onPrehydrate(el => {
-  const settings = JSON.parse(localStorage.getItem('npmx-settings') || '{}')
-  // Hardcoded — onPrehydrate is serialized into a <script> tag and cannot reference imports
-  const defaultId = 'neutral'
-  const id = settings.preferredBackgroundTheme
-  if (id) {
-    const input = el.querySelector<HTMLInputElement>(`input[value="${id}"]`)
-    if (input) {
-      input.checked = true
-      input.setAttribute('checked', '')
-    }
-    // Remove checked from the server-default (clear button, value="")
-    if (id !== defaultId) {
-      const clearInput = el.querySelector<HTMLInputElement>(`input[value="${defaultId}"]`)
-      if (clearInput) {
-        clearInput.checked = false
-        clearInput.removeAttribute('checked')
-      }
-    }
+  const id = document.documentElement.dataset.bgTheme ?? 'python'
+  for (const input of el.querySelectorAll<HTMLInputElement>('input')) {
+    input.checked = input.value === id
+    input.toggleAttribute('checked', input.checked)
   }
 })
 </script>
 
 <template>
   <fieldset
-    class="flex items-center gap-4 has-[input:focus-visible]:(outline-solid outline-accent/70 outline-offset-4) rounded-xl w-fit"
+    class="flex flex-wrap items-center gap-x-1.5 gap-y-3 sm:gap-4 has-[input:focus-visible]:(outline-solid outline-accent/70 outline-offset-4) rounded-xl w-fit"
   >
     <legend class="sr-only">{{ $t('settings.background_themes.label') }}</legend>
     <label
       v-for="theme in backgroundThemes"
       :key="theme.id"
+      :title="theme.label"
       class="size-6 rounded-full transition-transform duration-150 motion-safe:hover:scale-110 has-[:checked]:(ring-2 ring-fg ring-offset-2 ring-offset-bg-subtle) has-[:focus-visible]:(ring-2 ring-fg ring-offset-2 ring-offset-bg-subtle)"
       :style="{ backgroundColor: theme.value }"
     >
@@ -40,10 +27,7 @@ onPrehydrate(el => {
         name="background-theme"
         class="sr-only"
         :value="theme.id"
-        :checked="
-          selectedBackgroundTheme === theme.id ||
-          (!selectedBackgroundTheme && theme.id === 'neutral')
-        "
+        :checked="selectedBackgroundTheme === theme.id"
         :aria-label="theme.label"
         @change="setBackgroundTheme(theme.id)"
       />
