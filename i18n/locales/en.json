@@ -298,9 +298,6 @@
       "members": "members"
     },
     "scroll_to_top": "Scroll to top",
-    "cancel": "Cancel",
-    "save": "Save",
-    "edit": "Edit",
     "error": "Error",
     "view_on": {
       "npm": "View on npm",
@@ -323,11 +320,7 @@
     "expand_with_name": "Expand {name}"
   },
   "profile": {
-    "display_name": "Display Name",
-    "description": "Description",
-    "no_description": "No description",
     "website": "Website",
-    "website_placeholder": "https://example.com",
     "likes": "Likes",
     "seo_title": "{handle} - pypix",
     "seo_description": "pypix profile by {handle}",
@@ -422,8 +415,6 @@
       "compare_this_package": "compare this package"
     },
     "likes": {
-      "like": "Like this package",
-      "unlike": "Unlike this package",
       "top_rank_tooltip": "This is among the top 10 most liked packages on pypix! (#{rank})",
       "top_rank_label": "#{rank}",
       "top_rank_link_label": "View likes leaderboard. This package is ranked #{rank}."
@@ -1165,22 +1156,6 @@
     "connect": "connect",
     "account": "Account"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Connected as {'@'}{handle}",
-      "disconnect": "Disconnect",
-      "connect_prompt": "Connect with your Atmosphere account",
-      "handle_label": "Handle",
-      "handle_placeholder": "alice.pypix.social",
-      "connect": "Connect",
-      "create_account": "Create a new account",
-      "what_is_atmosphere": "What is an Atmosphere account?",
-      "atmosphere_explanation": "pypix may use {atproto} for future social features, allowing users to own their data and use one account for compatible applications like {tangled}.",
-      "default_input_error": "Please enter a valid handle, DID, or a full PDS URL",
-      "profile": "Profile"
-    }
-  },
   "header": {
     "home": "pypix home",
     "packages": "packages",
@@ -1433,16 +1408,13 @@
         "p1": "We only use {bold} for purposes strictly necessary for the site's functionality. We do not use third-party or advertising cookies.",
         "bold": "essential technical cookies",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "This cookie is used by our hosting provider (Vercel) for skew protection. It ensures you fetch assets from the correct deployment version if a new update is released while you are browsing. It does not track you.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "This is a secure session cookie used by the application runtime when session features are enabled. Authentication features are not currently exposed on the public site."
+        "cookie_vdpl_desc": "This cookie is used by our hosting provider (Vercel) for skew protection. It ensures you fetch assets from the correct deployment version if a new update is released while you are browsing. It does not track you."
       },
       "local_storage": {
         "title": "Local storage",
-        "p1": "In addition to session cookies, we use your browser's {bold} to save your display preferences. This allows us to remember the theme (light/dark) and some other {settings} you have selected, so you don't have to reconfigure them on each visit.",
+        "p1": "We use your browser's {bold} to save your display preferences. This allows us to remember the theme (light/dark) and some other {settings} you have selected, so you don't have to reconfigure them on each visit.",
         "bold": "Local Storage",
         "p2": "This information is purely functional, stored only on your device, and {bold2}. We use it exclusively to improve your experience on our website.",
         "bold2": "contains no personal data nor is it used to track you",
@@ -1471,14 +1443,13 @@
     },
     "data_retention": {
       "title": "Data retention",
-      "p1": "Session cookies are automatically deleted when you close your browser or after a period of inactivity. Local storage preferences remain on your device until you clear your browser data. Analytics data is retained in aggregate form and cannot be linked by pypix to individual users."
+      "p1": "Local storage preferences remain on your device until you clear your browser data. Analytics data is retained in aggregate form and cannot be linked by pypix to individual users."
     },
     "your_rights": {
       "title": "Your rights",
       "p1": "You have the right to:",
       "li1": "Access information about what data we collect",
       "li2": "Clear your local storage and cookies at any time",
-      "li3": "Clear any session cookies stored by your browser",
       "li4": "Request information about our data practices",
       "p2": "Since we do not collect personal data, there is typically no personal information to delete or export."
     },

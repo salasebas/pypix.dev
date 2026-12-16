@@ -196,9 +196,6 @@
       "members": "članovi"
     },
     "scroll_to_top": "Vratite se na vrh",
-    "cancel": "Otkažite",
-    "save": "Sačuvajte",
-    "edit": "Uredite",
     "error": "Greška",
     "view_on": {
       "npm": "pogledajte na npm-u",
@@ -218,11 +215,7 @@
     "expand": "Proširite"
   },
   "profile": {
-    "display_name": "Ime za prikaz",
-    "description": "Opis",
-    "no_description": "Nema opisa",
     "website": "Veb sajt",
-    "website_placeholder": "https://example.com",
     "likes": "Sviđanja",
     "seo_title": "{handle} - npmx",
     "seo_description": "npmx profil korisnika {handle}",
@@ -307,10 +300,7 @@
       "compare": "uporedite",
       "compare_this_package": "uporedite ovaj paket"
     },
-    "likes": {
-      "like": "Sviđa mi se ovaj paket",
-      "unlike": "Uklonite sviđanje"
-    },
+    "likes": {},
     "docs": {
       "contents": "Sadržaj",
       "default_not_available": "Dokumentacija nije dostupna za ovu verziju.",
@@ -1008,22 +998,6 @@
     "connect": "povežite se",
     "account": "Nalog"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosfera",
-      "connected_as": "Povezani ste kao {'@'}{handle}",
-      "disconnect": "Prekinite vezu",
-      "connect_prompt": "Povežite se sa svojim nalogom na Atmosferi",
-      "handle_label": "Korisničko ime",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Povežite se",
-      "create_account": "Napravite novi nalog",
-      "what_is_atmosphere": "Šta je Atmosphere nalog?",
-      "atmosphere_explanation": "{npmx} koristi {atproto} za pokretanje mnogih svojih društvenih funkcija, omogućavajući korisnicima da poseduju svoje podatke i koriste jedan nalog za sve kompatibilne aplikacije. Kada napravite nalog, možete ga koristiti sa drugim aplikacijama poput {bluesky} i {tangled}.",
-      "default_input_error": "Unesite važeće korisničko ime, DID ili puni PDS URL",
-      "profile": "Profil"
-    }
-  },
   "header": {
     "home": "npmx početna",
     "packages": "paketi",
@@ -1249,12 +1223,9 @@
         "p1": "Koristimo {bold} isključivo u svrhe koje su neophodne za funkcionalnost sajta. Ne koristimo kolačiće trećih strana ili reklamne kolačiće.",
         "bold": "esencijalne tehničke kolačiće",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Ovaj kolačić koristi naš hosting provajder (Vercel) radi zaštite od neslaganja između verzija. Osigurava da preuzimate resurse iz ispravne verzije deploy-a ako se tokom pregledanja objavi novo ažuriranje. Ne koristi se za vaše praćenje.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Ovo je naš bezbednosni sesijski kolačić. Čuva OAuth pristupni token kada povežete svoj nalog na Atmosferi. Neophodan je za održavanje vaše autentifikovane sesije."
+        "cookie_vdpl_desc": "Ovaj kolačić koristi naš hosting provajder (Vercel) radi zaštite od neslaganja između verzija. Osigurava da preuzimate resurse iz ispravne verzije deploy-a ako se tokom pregledanja objavi novo ažuriranje. Ne koristi se za vaše praćenje."
       },
       "local_storage": {
         "title": "Lokalno skladište",
@@ -1294,7 +1265,6 @@
       "p1": "Imate pravo na:",
       "li1": "Pristup informacijama o tome koje podatke prikupljamo",
       "li2": "Brisanje vašeg lokalnog skladišta i kolačića u bilo kom trenutku",
-      "li3": "Prekid vaše autentifikovane sesije",
       "li4": "Zahtev za informacijama o našim praksama u vezi sa podacima",
       "p2": "Pošto ne prikupljamo lične podatke, obično nema ličnih informacija za brisanje ili izvoz."
     },

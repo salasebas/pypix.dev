@@ -10,6 +10,9 @@ async function get(path: string, status = 200) {
     signal: AbortSignal.timeout(20000),
   })
   assert.equal(response.status, status, path)
+  for (const cookie of response.headers.getSetCookie()) {
+    assert.doesNotMatch(cookie, /^(?:h3|atproto_oauth_req[^=]*)=/i, path)
+  }
   return response
 }
 
@@ -84,9 +87,14 @@ for (const preference of ['sdist', 'wheels']) {
 const versionPage = await (await get(path + '/v/2.32.5')).text()
 assert.match(versionPage, /version-selector-button"><span[^>]*>2\.32\.5</)
 await get(path + '/v/99999.0.0', 404)
-const session = await get('/api/auth/session', 204)
-assert.match(session.headers.get('cache-control') ?? '', /no-store/)
-assert.equal(session.headers.has('set-cookie'), false)
+for (const route of [
+  '/search?q=requests',
+  '/compare?packages=requests,django',
+  '/package-code/requests/v/2.32.5',
+]) {
+  const body = await (await get(route)).text()
+  assert.doesNotMatch(body, /\/api\/auth\/|auth-modal/)
+}
 
 for (let attempt = 0; attempt < 4; attempt++) {
   const cached = await get(path)

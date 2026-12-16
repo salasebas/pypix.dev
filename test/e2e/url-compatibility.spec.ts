@@ -1,6 +1,34 @@
 import { expect, test } from './test-utils'
 
 test.describe('PyPI URL Compatibility', () => {
+  test('browses public packages without an account', async ({ page, goto }) => {
+    const authRequests: string[] = []
+    page.on('request', request => {
+      if (new URL(request.url()).pathname.startsWith('/api/auth/')) authRequests.push(request.url())
+    })
+
+    for (const path of [
+      '/search?q=django',
+      '/compare?packages=requests,django',
+      '/package/requests',
+      '/package/requests/v/2.32.5',
+      '/package-code/requests/v/2.32.5',
+    ]) {
+      const response = await goto(path, { waitUntil: 'hydration' })
+      expect(response?.status(), path).toBe(200)
+      await expect(page.locator('a[href^="/api/auth/"], #auth-modal')).toHaveCount(0)
+      await expect(
+        page.getByRole('button', { name: /^(sign in|sign out|log in|log out)$/i }),
+      ).toHaveCount(0)
+      const cookies = await page.context().cookies()
+      expect(
+        cookies.map(cookie => cookie.name),
+        path,
+      ).not.toContainEqual(expect.stringMatching(/^(h3$|atproto_oauth_req)/))
+    }
+    expect(authRequests).toEqual([])
+  })
+
   test.describe('Package Pages', () => {
     test('/package/requests -> package page', async ({ page, goto }) => {
       await goto('/package/requests', { waitUntil: 'domcontentloaded' })

@@ -278,9 +278,6 @@
       "members": "成员"
     },
     "scroll_to_top": "回到顶部",
-    "cancel": "取消",
-    "save": "保存",
-    "edit": "编辑",
     "error": "加载出错",
     "view_on": {
       "npm": "在 npm 上查看",
@@ -303,11 +300,7 @@
     "expand_with_name": "展开 {name}"
   },
   "profile": {
-    "display_name": "显示名称",
-    "description": "简介",
-    "no_description": "暂无简介",
     "website": "网站",
-    "website_placeholder": "https://example.com",
     "likes": "喜欢",
     "seo_title": "{handle} - npmx",
     "seo_description": "{handle} 的 npmx 个人资料",
@@ -392,10 +385,7 @@
       "compare": "比较",
       "compare_this_package": "比较此包"
     },
-    "likes": {
-      "like": "点赞此包",
-      "unlike": "取消点赞"
-    },
+    "likes": {},
     "docs": {
       "contents": "目录",
       "default_not_available": "此版本没有可用的文档。",
@@ -1100,22 +1090,6 @@
     "connect": "连接",
     "account": "账户"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "已连接为 {'@'}{handle}",
-      "disconnect": "断开连接",
-      "connect_prompt": "使用 Atmosphere 账户登录",
-      "handle_label": "账户代码",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "连接",
-      "create_account": "创建一个新账户",
-      "what_is_atmosphere": "什么是 Atmosphere 账户？",
-      "atmosphere_explanation": "{npmx} 使用 {atproto} 为其多项社交功能提供支持，让用户真正拥有自己的数据并使用一个账户登录所有兼容的应用。一旦创建账户，你便可以使用其他应用，例如 {bluesky} 和 {tangled}。",
-      "default_input_error": "请输入有效的 handle、DID 或完整的 PDS URL",
-      "profile": "个人资料"
-    }
-  },
   "header": {
     "home": "npmx 主页",
     "packages": "包",
@@ -1359,12 +1333,9 @@
         "p1": "我们仅将 {bold} 用于网站功能严格必要的目的。我们不使用第三方或广告 Cookie。",
         "bold": "必要的技术性 Cookie",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": "：",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "此 Cookie 由我们的托管提供商（Vercel）用于倾斜保护。它确保在你浏览时如果发布了新更新，你能从正确的部署版本获取资源。它不会追踪你。",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "这是我们的安全会话 Cookie。当你连接 Atmosphere 账户时，它存储 OAuth 访问令牌。它对于维护你的认证会话是必需的。"
+        "cookie_vdpl_desc": "此 Cookie 由我们的托管提供商（Vercel）用于倾斜保护。它确保在你浏览时如果发布了新更新，你能从正确的部署版本获取资源。它不会追踪你。"
       },
       "local_storage": {
         "title": "本地存储",
@@ -1404,7 +1375,6 @@
       "p1": "你有权：",
       "li1": "访问关于我们收集哪些数据的信息",
       "li2": "随时清除你的本地存储和 Cookie",
-      "li3": "断开你的认证会话",
       "li4": "请求有关我们数据实践的信息",
       "p2": "由于我们不收集个人数据，通常没有需要删除或导出的个人信息。"
     },

@@ -142,9 +142,6 @@
       "members": "tagok"
     },
     "scroll_to_top": "Görgetés a tetejére",
-    "cancel": "Mégse",
-    "save": "Mentés",
-    "edit": "Szerkesztés",
     "error": "Hiba",
     "view_on": {
       "npm": "megtekintés npm-en",
@@ -152,11 +149,7 @@
     }
   },
   "profile": {
-    "display_name": "Megjelenítési név",
-    "description": "Leírás",
-    "no_description": "Nincs leírás",
     "website": "Weboldal",
-    "website_placeholder": "https://example.com",
     "likes": "Kedvelések",
     "seo_title": "{handle} - npmx",
     "seo_description": "npmx profil: {handle}",
@@ -238,10 +231,7 @@
       "fund": "támogatás",
       "compare": "összehasonlítás"
     },
-    "likes": {
-      "like": "Szeretem ezt a csomagot",
-      "unlike": "Nem szeretem ezt a csomagot"
-    },
+    "likes": {},
     "docs": {
       "not_available": "Dokumentáció nem elérhető",
       "not_available_detail": "Nem sikerült legenerálni a dokumentációt ehhez a verzióhoz."
@@ -901,22 +891,6 @@
     "connect": "csatlakozás",
     "account": "Fiók"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Csatlakoztatva mint {'@'}{handle}",
-      "disconnect": "Szétkapcsolás",
-      "connect_prompt": "Csatlakozz az Atmosphere fiókkal",
-      "handle_label": "Kezelő",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Csatlakozás",
-      "create_account": "Új fiók létrehozása",
-      "what_is_atmosphere": "Mi az Atmosphere fiók?",
-      "atmosphere_explanation": "{npmx} az {atproto} -t használja sok szociális funkciójának meghajtásához, lehetővé téve a felhasználók számára az adatok tulajdonlását és egy fiók használatát az összes kompatibilis alkalmazásban. Miután létrehozol egy fiókot, más appokkal is használhatod ugyanazzal a fiókkal, mint a {bluesky} és a {tangled}.",
-      "default_input_error": "Kérjük, adj meg egy érvényes kezelőt, DID-t vagy egy teljes PDS URL-t",
-      "profile": "Profil"
-    }
-  },
   "header": {
     "home": "npmx kezdőlap",
     "packages": "csomagok",
@@ -1111,12 +1085,9 @@
         "p1": "Csak {bold} -t használunk a webhely működésének feltétlenül szükséges céljaira. Nem használunk harmadik fél vagy hirdetési cookie-kat.",
         "bold": "alapvető technikai cookie-kat",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Ezt a cookie-t a tárhelyszolgáltatónk (Vercel) használja szinkronizációs okoból. Biztosítja, hogy az eszközöket a megfelelő telepítési verzióból szerezd meg, ha egy új frissítés jelenik meg a böngészés közben. Ez nem követ nyomon.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Ez az egyedi munkamenet cookie-nk. Az Atmosphere fiók csatlakoztatásakor tárolja az OAuth hozzáférési tokent. Elengedhetetlen az hitelesített munkamenet fenntartásához."
+        "cookie_vdpl_desc": "Ezt a cookie-t a tárhelyszolgáltatónk (Vercel) használja szinkronizációs okoból. Biztosítja, hogy az eszközöket a megfelelő telepítési verzióból szerezd meg, ha egy új frissítés jelenik meg a böngészés közben. Ez nem követ nyomon."
       },
       "local_storage": {
         "title": "Helyi tárolás",
@@ -1156,7 +1127,6 @@
       "p1": "Jogod van:",
       "li1": "Információt megtudni arról, milyen adatokat gyűjtünk",
       "li2": "Bármikor törölheted a helyi tárolást és cookie-kat",
-      "li3": "Szétkapcsolhatod a hitelesített munkamenedet",
       "li4": "Információt kérni az adatgyűjtési gyakorlatunkról",
       "p2": "Mivel nem gyűjtünk személyes adatokat, általában nincs személyes információ a törlésre vagy az exportálásra."
     },

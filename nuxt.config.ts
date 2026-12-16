@@ -1,5 +1,5 @@
 import process from 'node:process'
-import { getPreviewUrl, getProductionUrl, isProduction } from './config/env'
+import { getPreviewUrl, getProductionUrl } from './config/env'
 import { currentLocales } from './config/i18n'
 import { isCI, isTest } from 'std-env'
 
@@ -38,15 +38,11 @@ export default defineNuxtConfig({
   css: ['~/assets/main.css'],
 
   runtimeConfig: {
-    loginDisabled: amplify && !isProduction,
-    sessionPassword: '',
     imageProxySecret: '',
     appSecret: process.env.NUXT_IMAGE_PROXY_SECRET || '',
     github: {
       orgToken: '',
     },
-    oauthJwkOne: process.env.OAUTH_JWK_ONE || undefined,
-    // Upstash Redis for distributed OAuth token refresh locking in production
     upstash: {
       redisRestUrl: process.env.UPSTASH_KV_REST_API_URL || '',
       redisRestToken: process.env.UPSTASH_KV_REST_API_TOKEN || '',
@@ -55,12 +51,6 @@ export default defineNuxtConfig({
   },
 
   devtools: { enabled: true },
-
-  devServer: {
-    // Used with atproto oauth
-    // https://atproto.com/specs/oauth#localhost-client-development
-    host: '127.0.0.1',
-  },
 
   app: {
     head: {
@@ -122,11 +112,8 @@ export default defineNuxtConfig({
     '/:scope/:pkg/.well-known/skills/**': { isr: 3600 },
     '/_avatar/**': { isr: 3600, proxy: 'https://www.gravatar.com/avatar/**' },
     '/opensearch.xml': { isr: true },
-    '/oauth-client-metadata.json': { prerender: true },
-    '/.well-known/jwks.json': { prerender: true },
     '/.well-known/site.standard.publication': { prerender: true },
     // never cache
-    '/api/auth/**': { isr: false, cache: false, headers: { 'Cache-Control': 'private, no-store' } },
     '/api/social/**': {
       isr: false,
       cache: false,
@@ -224,10 +211,6 @@ export default defineNuxtConfig({
       'payload-cache': {
         driver: 'fsLite',
         base: amplify ? '/tmp/pypix/payload' : './.cache/payload',
-      },
-      'atproto': {
-        driver: 'fsLite',
-        base: amplify ? '/tmp/pypix/atproto' : './.cache/atproto',
       },
     },
     typescript: {

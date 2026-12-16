@@ -107,12 +107,4 @@ export class ProfileUtils {
 
     return profile
   }
-
-  async updateProfileCache(handle: string, profile: NPMXProfile): Promise<NPMXProfile | undefined> {
-    const miniDoc = await this.slingshotMiniDoc(handle)
-    const profileKey = CACHE_PROFILE_KEY(miniDoc.did)
-    profile.handle = miniDoc.handle
-    await this.cache.set(profileKey, profile, CACHE_MAX_AGE)
-    return profile
-  }
 }

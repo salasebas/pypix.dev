@@ -277,9 +277,6 @@
       "members": "成員"
     },
     "scroll_to_top": "回到頂端",
-    "cancel": "取消",
-    "save": "儲存",
-    "edit": "編輯",
     "error": "錯誤",
     "view_on": {
       "npm": "在 npm 上檢視",
@@ -301,11 +298,7 @@
     "expand_with_name": "展開 {name}"
   },
   "profile": {
-    "display_name": "顯示名稱",
-    "description": "個人簡介",
-    "no_description": "尚無簡介",
     "website": "網站",
-    "website_placeholder": "https://example.com",
     "likes": "喜歡數",
     "seo_title": "{handle} - npmx",
     "seo_description": "{handle} 的 npmx 個人檔案",
@@ -390,10 +383,7 @@
       "compare": "比較",
       "compare_this_package": "比較這個套件"
     },
-    "likes": {
-      "like": "喜歡這個套件",
-      "unlike": "取消喜歡這個套件"
-    },
+    "likes": {},
     "docs": {
       "contents": "目錄",
       "default_not_available": "此版本沒有可用的文件。",
@@ -1098,22 +1088,6 @@
     "connect": "連線",
     "account": "帳戶"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "已連線為 {'@'}{handle}",
-      "disconnect": "中斷連線",
-      "connect_prompt": "使用 Atmosphere 帳戶連線",
-      "handle_label": "帳號",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "連線",
-      "create_account": "建立新帳戶",
-      "what_is_atmosphere": "什麼是 Atmosphere 帳戶？",
-      "atmosphere_explanation": "{npmx} 使用 {atproto} 為其多項社交功能提供支援，讓使用者真正擁有自己的資料並使用一個帳戶登入所有相容的應用程式。一旦建立帳戶，你便可以使用其他應用程式，例如 {bluesky} 和 {tangled}。",
-      "default_input_error": "請輸入有效的 Bluesky 用戶名、DID（去中心化識別） 或完整的 PDS URL",
-      "profile": "個人檔案"
-    }
-  },
   "header": {
     "home": "npmx 首頁",
     "packages": "套件",
@@ -1348,12 +1322,9 @@
         "p1": "我們僅使用 {bold} 維持網站功能所絕對必要之用途。我們不使用第三方或廣告追蹤 Cookies。",
         "bold": "技術上必要的 Cookies",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "此 Cookie 由我們的託管服務商 (Vercel) 用於偏斜保護 (Skew Protection)。其目的是確保當你在瀏覽網頁時若有新版本發布，系統能引導你從正確的佈署版本獲取資源。此 Cookie 不具備任何追蹤功能。",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "此為我們的安全工作階段 (Secure Session) Cookie。當你連接 Atmosphere 帳戶時，它會儲存你的 OAuth 存取權杖 (Access Token)。此 Cookie 對於維持你的登入驗證狀態十分重要。"
+        "cookie_vdpl_desc": "此 Cookie 由我們的託管服務商 (Vercel) 用於偏斜保護 (Skew Protection)。其目的是確保當你在瀏覽網頁時若有新版本發布，系統能引導你從正確的佈署版本獲取資源。此 Cookie 不具備任何追蹤功能。"
       },
       "local_storage": {
         "title": "本地儲存",
@@ -1393,7 +1364,6 @@
       "p1": "你有權要求:",
       "li1": "查閱我們所收集之數據的相關資訊",
       "li2": "隨時清除你的本地儲存空間 (Local Storage) 與 Cookies",
-      "li3": "中斷你的已驗證工作階段 (Authenticated Session)",
       "li4": "向我們索取數據處理的相關資訊",
       "p2": "由於我們不收集個人資料，因此通常沒有可供刪除或匯出的個人資訊。"
     },

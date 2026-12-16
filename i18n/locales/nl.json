@@ -277,9 +277,6 @@
       "members": "leden"
     },
     "scroll_to_top": "Naar boven scrollen",
-    "cancel": "Annuleer",
-    "save": "Opslaan",
-    "edit": "Wijzigen",
     "error": "Fout",
     "view_on": {
       "npm": "Bekijk op npm",
@@ -302,11 +299,7 @@
     "expand_with_name": "uitklappen {name}"
   },
   "profile": {
-    "display_name": "Profiel naam",
-    "description": "Bescrijving",
-    "no_description": "Geen bescrijving",
     "website": "Website",
-    "website_placeholder": "https://example.com",
     "likes": "Vind leuk",
     "seo_title": "{handle} - npmx",
     "seo_description": "npmx profiel bij {handle}",
@@ -391,10 +384,7 @@
       "compare": "vergelijk",
       "compare_this_package": "Vergelijk dit pakket"
     },
-    "likes": {
-      "like": "Dit pakket leuk vinden",
-      "unlike": "Dit pakket niet meer leuk vinden"
-    },
+    "likes": {},
     "docs": {
       "contents": "Inhoud",
       "default_not_available": "Documentatie is niet beschikbaar voor deze versie",
@@ -1098,22 +1088,6 @@
   "account_menu": {
     "connect": "verbinden",
     "account": "Account"
-  },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Verbonden als {'@'}{handle}",
-      "disconnect": "Ontkoppelen",
-      "connect_prompt": "Verbind met uw Atmosphere account",
-      "handle_label": "Handle",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Verbinden",
-      "create_account": "Nieuw account maken",
-      "what_is_atmosphere": "wat is een Atmosphere account?",
-      "atmosphere_explanation": "{npmx} maakt gebruik van {atproto} voor veel van zijn sociale functies, waardoor gebruikers eigenaar zijn van hun gegevens en één account kunnen gebruiken voor alle compatibele applicaties. Zodra u een account hebt aangemaakt, kunt u andere apps zoals {bluesky} en {tangled} met hetzelfde account gebruiken.",
-      "default_input_error": "Voer een geldige handle, DID of volledige PDS-URL in.",
-      "profile": "Profiel"
-    }
   },
   "header": {
     "home": "npmx startpagina",

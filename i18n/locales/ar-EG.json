@@ -78,9 +78,6 @@
     "default": "حدث خطأ ما"
   },
   "common": {
-    "cancel": "إلغاء",
-    "save": "حفظ",
-    "edit": "تعديل",
     "error": "خطأ",
     "view_on": {
       "gitlab": "عرض على GitLab",
@@ -98,11 +95,7 @@
     "expand": "توسيع"
   },
   "profile": {
-    "display_name": "الاسم المعروض",
-    "description": "الوصف",
-    "no_description": "لا يوجد وصف",
     "website": "الموقع الإلكتروني",
-    "website_placeholder": "https://example.com",
     "likes": "الإعجابات",
     "seo_title": "ملف {name} الشخصي على npmx",
     "seo_description": "استعرض ملف {name} الشخصي والحزم التي أعجبته على npmx",
@@ -243,11 +236,6 @@
         "description": "انضم إلى مجتمع مطوري npmx وساهم في تطوير المشروع",
         "cta": "انضم إلى المطورين"
       }
-    }
-  },
-  "auth": {
-    "modal": {
-      "profile": "الملف الشخصي"
     }
   },
   "header": {

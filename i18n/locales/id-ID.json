@@ -196,9 +196,6 @@
       "members": "anggota"
     },
     "scroll_to_top": "Kembali ke atas",
-    "cancel": "Batal",
-    "save": "Simpan",
-    "edit": "Edit",
     "error": "Kesalahan",
     "view_on": {
       "npm": "lihat di npm",
@@ -218,11 +215,7 @@
     "expand": "Perluas"
   },
   "profile": {
-    "display_name": "Nama tampilan",
-    "description": "Deskripsi",
-    "no_description": "Tidak ada deskripsi",
     "website": "Situs web",
-    "website_placeholder": "https://contoh.com",
     "likes": "Suka",
     "seo_title": "{handle} - npmx",
     "seo_description": "Profil npmx oleh {handle}",
@@ -307,10 +300,7 @@
       "compare": "bandingkan",
       "compare_this_package": "Bandingkan paket ini"
     },
-    "likes": {
-      "like": "Sukai paket ini",
-      "unlike": "Batal sukai paket ini"
-    },
+    "likes": {},
     "docs": {
       "contents": "Daftar Isi",
       "default_not_available": "Dokumentasi tidak tersedia untuk versi ini.",
@@ -1011,22 +1001,6 @@
     "connect": "hubungkan",
     "account": "Akun"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Terhubung sebagai {'@'}{handle}",
-      "disconnect": "Putuskan",
-      "connect_prompt": "Hubungkan dengan akun Atmosphere Anda",
-      "handle_label": "Handle",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Hubungkan",
-      "create_account": "Buat akun baru",
-      "what_is_atmosphere": "Apa itu akun Atmosphere?",
-      "atmosphere_explanation": "{npmx} menggunakan {atproto} untuk mendukung berbagai fitur sosialnya, memungkinkan pengguna memiliki data mereka sendiri dan menggunakan satu akun untuk semua aplikasi yang kompatibel. Setelah membuat akun, Anda dapat menggunakan aplikasi lain seperti {bluesky} dan {tangled} dengan akun yang sama.",
-      "default_input_error": "Silakan masukkan handle, DID, atau URL PDS yang valid",
-      "profile": "Profil"
-    }
-  },
   "header": {
     "home": "beranda npmx",
     "packages": "paket",
@@ -1253,12 +1227,9 @@
         "p1": "Kami hanya menggunakan {bold} yang sangat diperlukan agar situs dapat berfungsi dengan baik. Kami tidak menggunakan cookie dari pihak ketiga maupun cookie untuk kebutuhan iklan.",
         "bold": "cookie teknis dasar",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Cookie ini digunakan oleh penyedia layanan hosting kami (Vercel) untuk menjaga stabilitas versi rilis (skew protection). Fungsinya memastikan Anda tetap memuat aset dari versi aplikasi yang tepat, meskipun ada pembaruan baru yang dirilis saat Anda sedang membuka situs. Cookie ini tidak melacak data Anda.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Ini adalah cookie berbasis sesi kami. Fungsinya untuk menyimpan token akses OAuth saat Anda menghubungkan akun Atmosphere. Cookie ini penting untuk menjaga sesi login Anda tetap aktif dan aman."
+        "cookie_vdpl_desc": "Cookie ini digunakan oleh penyedia layanan hosting kami (Vercel) untuk menjaga stabilitas versi rilis (skew protection). Fungsinya memastikan Anda tetap memuat aset dari versi aplikasi yang tepat, meskipun ada pembaruan baru yang dirilis saat Anda sedang membuka situs. Cookie ini tidak melacak data Anda."
       },
       "local_storage": {
         "title": "Penyimpanan Lokal (Local Storage)",
@@ -1298,7 +1269,6 @@
       "p1": "Hak-hak Anda meliputi:",
       "li1": "Akses terhadap informasi yang kami kumpulkan.",
       "li2": "Kebebasan menghapus data cookies dan local storage kapan saja.",
-      "li3": "Mencabut akses dan mengatur profil Anda sepenuhnya.",
       "li4": "Meminta informasi mengenai praktik penggunaan data situs ini.",
       "p2": "Karena kami tidak mengumpulkan data pribadi, biasanya tidak ada informasi pribadi yang perlu dihapus atau diekspor."
     },

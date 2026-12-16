@@ -218,10 +218,7 @@
       "fund": "finanzia",
       "compare": "confronta"
     },
-    "likes": {
-      "like": "Metti mi piace a questo pacchetto",
-      "unlike": "Togli mi piace a questo pacchetto"
-    },
+    "likes": {},
     "docs": {
       "not_available": "Documenti non disponibili",
       "not_available_detail": "Non abbiamo potuto generare i documenti per questa versione."
@@ -816,21 +813,6 @@
     "connect": "connetti",
     "account": "Account"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Connesso come {'@'}{handle}",
-      "disconnect": "Disconnetti",
-      "connect_prompt": "Connetti con il tuo account Atmosphere",
-      "handle_label": "Handle",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Connetti",
-      "create_account": "Crea un nuovo account",
-      "what_is_atmosphere": "Cos'è un account Atmosphere?",
-      "atmosphere_explanation": "{npmx} utilizza {atproto} per potenziare molte delle sue funzionalità sociali, consentendo agli utenti di possedere i loro dati e utilizzare un account per tutte le applicazioni compatibili. Una volta creato un account, puoi utilizzare altre app come {bluesky} e {tangled} con lo stesso account.",
-      "default_input_error": "Inserisci un handle valido, DID o URL PDS completo"
-    }
-  },
   "header": {
     "home": "npmx home",
     "packages": "pacchetti",
@@ -992,12 +974,9 @@
         "p1": "Usiamo solo {bold} per scopi strettamente necessari al funzionamento del sito. Non utilizziamo cookie di terze parti o pubblicitari.",
         "bold": "cookie tecnici essenziali",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Questo cookie è utilizzato dal nostro provider di hosting (Vercel) per la protezione dallo skew. Garantisce che tu scarichi le risorse dalla versione di deployment corretta se viene rilasciato un nuovo aggiornamento mentre stai navigando. Non ti traccia.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Questo è il nostro cookie di sessione sicuro. Memorizza il token di accesso OAuth quando colleghi il tuo account Atmosphere. È essenziale per mantenere la tua sessione autenticata."
+        "cookie_vdpl_desc": "Questo cookie è utilizzato dal nostro provider di hosting (Vercel) per la protezione dallo skew. Garantisce che tu scarichi le risorse dalla versione di deployment corretta se viene rilasciato un nuovo aggiornamento mentre stai navigando. Non ti traccia."
       },
       "local_storage": {
         "title": "Archiviazione locale",
@@ -1037,7 +1016,6 @@
       "p1": "Hai il diritto di:",
       "li1": "Accedere alle informazioni sui dati che raccogliamo",
       "li2": "Cancellare la tua archiviazione locale e i cookie in qualsiasi momento",
-      "li3": "Disconnettere la tua sessione autenticata",
       "li4": "Richiedere informazioni sulle nostre pratiche di gestione dei dati",
       "p2": "Poiché non raccogliamo dati personali, di solito non ci sono informazioni personali da cancellare o esportare."
     },

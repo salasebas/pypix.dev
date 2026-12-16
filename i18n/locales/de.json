@@ -277,9 +277,6 @@
       "members": "Mitglieder"
     },
     "scroll_to_top": "Nach oben scrollen",
-    "cancel": "Abbrechen",
-    "save": "Speichern",
-    "edit": "Bearbeiten",
     "error": "Fehler",
     "view_on": {
       "npm": "Auf npm ansehen",
@@ -302,11 +299,7 @@
     "expand_with_name": "{name} ausklappen"
   },
   "profile": {
-    "display_name": "Anzeigename",
-    "description": "Beschreibung",
-    "no_description": "Keine Beschreibung vorhanden",
     "website": "Website",
-    "website_placeholder": "https://beispiel.de",
     "likes": "Likes",
     "seo_title": "{handle} - npmx",
     "seo_description": "npmx-Profil von {handle}",
@@ -391,10 +384,7 @@
       "compare": "Vergleichen",
       "compare_this_package": "Dieses Paket vergleichen"
     },
-    "likes": {
-      "like": "Dieses Paket liken",
-      "unlike": "Like entfernen"
-    },
+    "likes": {},
     "docs": {
       "contents": "inhalt",
       "default_not_available": "Dokumentation für diese Version ist nicht verfügbar.",
@@ -1099,22 +1089,6 @@
     "connect": "Verbinden",
     "account": "Konto"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Verbunden als {'@'}{handle}",
-      "disconnect": "Trennen",
-      "connect_prompt": "Verbinde dich mit deinem Atmosphere-Konto",
-      "handle_label": "Handle",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Verbinden",
-      "create_account": "Neues Konto erstellen",
-      "what_is_atmosphere": "Was ist ein Atmosphere-Konto?",
-      "atmosphere_explanation": "{npmx} nutzt das {atproto}, um viele seiner sozialen Funktionen zu betreiben. So können Nutzer ihre Daten selbst verwalten und ein einziges Konto für alle kompatiblen Anwendungen nutzen. Sobald du ein Konto erstellt hast, kannst du andere Apps wie {bluesky} und {tangled} mit demselben Konto nutzen.",
-      "default_input_error": "Bitte gib einen gültigen Handle, eine DID oder eine vollständige PDS-URL ein",
-      "profile": "Profil anzeigen"
-    }
-  },
   "header": {
     "home": "npmx Startseite",
     "packages": "Pakete",
@@ -1341,12 +1315,9 @@
         "p1": "Wir verwenden ausschließlich {bold} für Zwecke, die für die Funktionalität der Seite unbedingt erforderlich sind. Wir verwenden keine Cookies von Drittanbietern oder für Werbezwecke.",
         "bold": "technisch notwendige Cookies",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Dieser Cookie wird von unserem Hosting-Anbieter (Vercel) für den Skew-Schutz verwendet. Er stellt sicher, dass du Assets der korrekten Deployment-Version lädst, wenn während deines Besuchs ein neues Update veröffentlicht wird. Er dient nicht dem Tracking.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Dies ist unser sicheres Sitzungs-Cookie. Es speichert das OAuth-Access-Token, wenn du dein Atmosphere-Konto verbindest. Es ist unerlässlich, um deine authentifizierte Sitzung aufrechtzuerhalten."
+        "cookie_vdpl_desc": "Dieser Cookie wird von unserem Hosting-Anbieter (Vercel) für den Skew-Schutz verwendet. Er stellt sicher, dass du Assets der korrekten Deployment-Version lädst, wenn während deines Besuchs ein neues Update veröffentlicht wird. Er dient nicht dem Tracking."
       },
       "local_storage": {
         "title": "Lokaler Speicher",
@@ -1386,7 +1357,6 @@
       "p1": "Du hast das Recht:",
       "li1": "Informationen darüber zu erhalten, welche Daten wir sammeln",
       "li2": "Deinen Local Storage und deine Cookies jederzeit zu löschen",
-      "li3": "Deine authentifizierte Sitzung zu beenden",
       "li4": "Auskunft über unsere Datenpraktiken zu verlangen",
       "p2": "Da wir keine personenbezogenen Daten sammeln, gibt es in der Regel keine persönlichen Informationen, die gelöscht oder exportiert werden könnten."
     },

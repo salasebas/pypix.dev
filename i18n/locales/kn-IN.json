@@ -729,20 +729,6 @@
     "connect": "ಸಂಪರ್ಕಿಸಿ",
     "account": "ಖಾತೆ"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "{'@'}{handle} ಎಂದು ಸಂಪರ್ಕಿಸಲಾಗಿದೆ",
-      "disconnect": "ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ",
-      "connect_prompt": "ನಿಮ್ಮ Atmosphere ಖಾತೆಯೊಂದಿಗೆ ಸಂಪರ್ಕಿಸಿ",
-      "handle_label": "ಹ್ಯಾಂಡಲ್",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "ಸಂಪರ್ಕಿಸಿ",
-      "create_account": "ಹೊಸ ಖಾತೆ ರಚಿಸಿ",
-      "what_is_atmosphere": "Atmosphere ಖಾತೆ ಎಂದರೇನು?",
-      "atmosphere_explanation": "{npmx} ತನ್ನ ಹಲವಾರು ಸಾಮಾಜಿಕ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ನಿರ್ವಹಿಸಲು {atproto} ಬಳಸುತ್ತದೆ. ಇದು ಬಳಕೆದಾರರಿಗೆ ತಮ್ಮ ಡೇಟಾದ ಮಾಲೀಕರಾಗಲು ಮತ್ತು ಎಲ್ಲಾ ಹೊಂದಾಣಿಕೆಯ ಅಪ್ಲಿಕೇಶನ್‌ಗಳಿಗೆ ಒಂದೇ ಖಾತೆಯನ್ನು ಬಳಸಲು ಅವಕಾಶ ನೀಡುತ್ತದೆ. ನೀವು ಖಾತೆ ರಚಿಸಿದ ನಂತರ, {bluesky} ಮತ್ತು {tangled} ಮುಂತಾದ ಇತರ ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಅದೇ ಖಾತೆಯಿಂದ ಬಳಸಬಹುದು."
-    }
-  },
   "header": {
     "home": "npmx ಮುಖಪುಟ",
     "packages": "ಪ್ಯಾಕೇಜ್‌ಗಳು",

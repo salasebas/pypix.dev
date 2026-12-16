@@ -196,9 +196,6 @@
       "members": "thành viên"
     },
     "scroll_to_top": "Cuộn lên đầu trang",
-    "cancel": "Hủy",
-    "save": "Lưu",
-    "edit": "Chỉnh sửa",
     "error": "Lỗi",
     "view_on": {
       "npm": "xem trên npm",
@@ -218,11 +215,7 @@
     "expand": "Mở rộng"
   },
   "profile": {
-    "display_name": "Tên hiển thị",
-    "description": "Mô tả",
-    "no_description": "Không có mô tả",
     "website": "Trang web",
-    "website_placeholder": "https://example.com",
     "likes": "Lượt thích",
     "seo_title": "{handle} - npmx",
     "seo_description": "npmx profile by {handle}",
@@ -307,10 +300,7 @@
       "compare": "so sánh",
       "compare_this_package": "so sánh gói này"
     },
-    "likes": {
-      "like": "Thích gói này",
-      "unlike": "Bỏ thích gói này"
-    },
+    "likes": {},
     "docs": {
       "contents": "Mục lục",
       "default_not_available": "Tài liệu không khả dụng cho phiên bản này.",
@@ -1008,22 +998,6 @@
     "connect": "kết nối",
     "account": "Tài khoản"
   },
-  "auth": {
-    "modal": {
-      "title": "Atmosphere",
-      "connected_as": "Đã kết nối dưới tên {'@'}{handle}",
-      "disconnect": "Ngắt kết nối",
-      "connect_prompt": "Kết nối với tài khoản Atmosphere của bạn",
-      "handle_label": "Handle",
-      "handle_placeholder": "alice.npmx.social",
-      "connect": "Kết nối",
-      "create_account": "Tạo tài khoản mới",
-      "what_is_atmosphere": "Tài khoản Atmosphere là gì?",
-      "atmosphere_explanation": "{npmx} sử dụng {atproto} để vận hành nhiều tính năng mạng xã hội, cho phép người dùng sở hữu dữ liệu của chính mình và sử dụng một tài khoản cho tất cả các ứng dụng tương thích. Một khi bạn tạo tài khoản, bạn có thể sử dụng các ứng dụng khác như {bluesky} và {tangled} với cùng một tài khoản đó.",
-      "default_input_error": "Vui lòng nhập handle, DID hoặc URL PDS đầy đủ hợp lệ",
-      "profile": "Hồ sơ"
-    }
-  },
   "header": {
     "home": "trang chủ npmx",
     "packages": "package",
@@ -1249,12 +1223,9 @@
         "p1": "Chúng tôi chỉ sử dụng {bold} cho các mục đích thực sự cần thiết đối với chức năng của trang web. Chúng tôi không sử dụng cookie của bên thứ ba hoặc cookie quảng cáo.",
         "bold": "các cookie kỹ thuật thiết yếu",
         "li1": "{li11}{separator} {li12}",
-        "li2": "{li21}{separator} {li22}",
         "separator": ":",
         "cookie_vdpl": "__vdpl",
-        "cookie_vdpl_desc": "Cookie này được sử dụng bởi nhà cung cấp dịch vụ lưu trữ của chúng tôi (Vercel) để bảo vệ chống sai lệch phiên bản, đảm bảo bạn tải các tài nguyên từ đúng phiên bản triển khai nếu có một bản cập nhật mới được phát hành trong khi bạn đang duyệt web, và không dùng để theo dõi bạn.",
-        "cookie_h3": "h3",
-        "cookie_h3_desc": "Đây là cookie secure session của chúng tôi. Nó lưu trữ mã xác thực OAuth khi bạn kết nối tài khoản Atmosphere, là thiết yếu để duy trì phiên đăng nhập của bạn."
+        "cookie_vdpl_desc": "Cookie này được sử dụng bởi nhà cung cấp dịch vụ lưu trữ của chúng tôi (Vercel) để bảo vệ chống sai lệch phiên bản, đảm bảo bạn tải các tài nguyên từ đúng phiên bản triển khai nếu có một bản cập nhật mới được phát hành trong khi bạn đang duyệt web, và không dùng để theo dõi bạn."
       },
       "local_storage": {
         "title": "Local storage",
@@ -1294,7 +1265,6 @@
       "p1": "Bạn có quyền:",
       "li1": "Truy cập thông tin về những dữ liệu chúng tôi thu thập",
       "li2": "Xóa lưu trữ cục bộ và cookie của bạn bất kỳ lúc nào",
-      "li3": "Ngắt kết nối phiên đăng nhập của bạn",
       "li4": "Yêu cầu thông tin về các phương thức xử lý dữ liệu của chúng tôi",
       "p2": "Vì chúng tôi không thu thập dữ liệu cá nhân, nên thường không có thông tin cá nhân nào để xóa hoặc xuất."
     },
