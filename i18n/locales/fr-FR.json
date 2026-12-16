@@ -319,11 +319,6 @@
     "verified_provenance": "Provenance vérifiée",
     "navigation": "Paquet",
     "copy_name": "Copier le nom du paquet",
-    "deprecation": {
-      "package": "Ce paquet a été déprécié.",
-      "version": "Cette version a été dépréciée.",
-      "no_reason": "Aucune raison fournie"
-    },
     "size_increase": {
       "title_size": "Augmentation significative de la taille depuis la v{version}",
       "title_deps": "Augmentation significative du nombre de dépendances depuis la v{version}",
@@ -348,14 +343,7 @@
       "deps": "Dépendances",
       "install_size": "Taille d'install.",
       "vulns": "Vulnérabilités",
-      "published": "Publié",
-      "published_tooltip": "Date de publication de {package}{'@'}{version}",
-      "view_dependency_graph": "Voir le graphe de dépendances",
-      "inspect_dependency_tree": "Inspecter l'arbre de dépendances",
-      "size_tooltip": {
-        "unpacked": "{size} taille décompressée (ce paquet)",
-        "total": "{size} taille totale décompressée (incluant les {count} dépendances pour linux-x64)"
-      }
+      "published": "Publié"
     },
     "skills": {
       "title": "Compétences de l'agent",
@@ -418,7 +406,6 @@
       "view": "{packageName} a le même mainteneur. Cliquer pour plus de détails."
     },
     "run": {
-      "title": "Exécuter",
       "locally": "Exécuter localement"
     },
     "readme": {
@@ -443,18 +430,7 @@
       "build_file": "Fichier de build",
       "public_ledger": "Registre public",
       "transparency_log_entry": "Entrée du journal de transparence",
-      "view_more_details": "Voir plus de détails",
-      "error_loading": "Échec du chargement des détails de provenance"
-    },
-    "security_downgrade": {
-      "title": "Faire confiance au rétrogradage",
-      "description_to_none_provenance": "Cette version a été publiée sans {provenance}.",
-      "description_to_none_trustedPublisher": "Cette version a été publiée sans {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Cette version utilise la {provenance} mais pas la {trustedPublishing}.",
-      "fallback_install_provenance": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec preuve de provenance.",
-      "fallback_install_trustedPublisher": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec vérification.",
-      "provenance_link_text": "preuve de provenance",
-      "trusted_publishing_link_text": "vérification"
+      "view_more_details": "Voir plus de détails"
     },
     "keywords_title": "Mots-clés",
     "compatibility": "Compatibilité",
@@ -645,8 +621,7 @@
       "no_types": "Pas de types TypeScript"
     },
     "license": {
-      "view_spdx": "Voir le texte de la licence sur SPDX",
-      "none": "Aucune"
+      "view_spdx": "Voir le texte de la licence sur SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} vulnérabilité dans {packages}/{total} paquets | {vulns} vulnérabilités dans {packages}/{total} paquets",
@@ -1131,11 +1106,7 @@
   "compare": {
     "packages": {
       "title": "Comparer les paquets",
-      "tagline": "Comparez les paquets npm côte à côte pour vous aider à choisir le bon.",
-      "meta_title": "Comparer {packages} - npmx",
-      "meta_title_empty": "Comparer les paquets - npmx",
       "meta_description": "Comparaison côte à côte de {packages}",
-      "meta_description_empty": "Comparez les paquets npm côte à côte",
       "section_packages": "Paquets",
       "section_facets": "Facettes",
       "section_comparison": "Comparaison",
@@ -1156,8 +1127,7 @@
       "search_add": "Ajouter un autre paquet...",
       "searching": "Recherche...",
       "remove_package": "Supprimer {package}",
-      "packages_selected": "{count}/{max} paquets sélectionnés.",
-      "add_hint": "Ajoutez au moins 2 paquets à comparer."
+      "packages_selected": "{count}/{max} paquets sélectionnés."
     },
     "scatter_chart": {
       "title": "Comparaison {x} vs {y}",
@@ -1197,10 +1167,6 @@
         "security": "Sécurité & Conformité"
       },
       "items": {
-        "packageSize": {
-          "label": "Taille du paquet",
-          "description": "Taille du paquet lui-même (décompressé)"
-        },
         "installSize": {
           "label": "Taille d'installation",
           "description": "Taille d'installation totale incluant toutes les dépendances"
@@ -1228,10 +1194,6 @@
         "deprecated": {
           "label": "Déprécié ?",
           "description": "Si le paquet est déprécié"
-        },
-        "engines": {
-          "label": "Moteurs",
-          "description": "Versions de Node.js requises"
         },
         "types": {
           "label": "Types",
@@ -1263,7 +1225,6 @@
         }
       },
       "values": {
-        "any": "Tout",
         "none": "Aucun",
         "unknown": "Inconnu",
         "deprecated": "Déprécié",

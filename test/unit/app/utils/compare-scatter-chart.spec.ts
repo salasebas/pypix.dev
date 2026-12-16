@@ -54,6 +54,32 @@ describe('buildCompareScatterChartDataset', () => {
     ])
   })
 
+  it('keeps each release visible in shortened legend and point labels', () => {
+    const name = 'long-package-name-for-comparison'
+    const versions = ['2.32.5', '2.34.0.dev1']
+    const data = versions.map(version => ({
+      package: { name, version },
+      directDeps: 4,
+      packageSize: 100,
+    }))
+    const result = buildCompareScatterChartDataset(
+      data,
+      versions.map(version => `${name}@${version}`),
+      'dependencies',
+      'packageSize',
+    )
+
+    expect(result).toHaveLength(2)
+    for (const [index, series] of result.entries()) {
+      const suffix = `@${versions[index]}`
+      expect(series.name.endsWith(suffix)).toBe(true)
+      expect(series).toMatchObject({
+        fullName: name + suffix,
+        values: [{ name: series.name, fullName: name + suffix }],
+      })
+    }
+  })
+
   it('does not set a color when the package is not a listed framework', () => {
     const packagesData = [
       {

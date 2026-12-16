@@ -1,5 +1,43 @@
 {
   "$schema": "../schema.json",
+  "pypi_distributions": {
+    "title": "Distribution files",
+    "filter": "Filter by filename, type or platform…",
+    "failed": "Couldn’t load data from PyPI.",
+    "empty": "No files were published for this release.",
+    "no_matches": "No files match your filter.",
+    "file": "File",
+    "compatibility": "Compatibility",
+    "download": "Download size",
+    "wheel": "Wheel",
+    "source": "Source",
+    "yanked": "Yanked",
+    "inspect": "Inspect file",
+    "universal": "Universal wheels (none-any) work across operating systems and architectures for the indicated Python versions.",
+    "requirements": "File requirements",
+    "metadata": {
+      "checked": "The metadata matches PyPI’s SHA-256 hash.",
+      "mismatch": "The metadata hash doesn’t match PyPI’s record. Requirements are hidden.",
+      "no_hash": "PyPI didn’t provide a SHA-256 hash for this metadata.",
+      "unavailable": "Separate metadata is unavailable for this file.",
+      "error": "Couldn’t load the file metadata."
+    },
+    "provenance": "Provenance",
+    "no_attestations": "PyPI lists no attestations for this file.",
+    "unverified": "PyPI provides attestations. PyPix hasn’t verified them.",
+    "publisher": "Publisher",
+    "repository": "Repository",
+    "workflow": "Workflow",
+    "environment": "Environment"
+  },
+  "pypi_overview": {
+    "direct": "Direct deps",
+    "status": "Project status",
+    "unknown": "Unknown",
+    "yanked": "Release yanked",
+    "files": "Distributions",
+    "copy": "Copy README"
+  },
   "seo": {
     "home": {
       "title": "pypix - Package Browser for PyPI",
@@ -7,6 +45,34 @@
     }
   },
   "built_at": "built {0}",
+  "pypi_release": {
+    "requirements": "Requirements and extras",
+    "advisories": "Release advisories",
+    "people": "People and ownership",
+    "release-metadata": "Project links and release metadata",
+    "permalink": "Link to {section}",
+    "direct": "Direct requirements",
+    "optional": "Optional requirements",
+    "extras": "Declared extras",
+    "authors": "Declared authors",
+    "maintainers": "Declared maintainers",
+    "ownership": "Current PyPI roles",
+    "organization": "Organization",
+    "content_type": "README content type",
+    "license_expression": "License expression",
+    "license_files": "License files",
+    "keywords": "Keywords",
+    "platforms": "Declared platforms",
+    "dynamic": "Dynamic fields",
+    "classifiers": "Trove classifiers",
+    "unavailable": "Unavailable",
+    "none": "None declared",
+    "no_advisories": "PyPI lists no advisories for version {version}.",
+    "reported": "Reported for {name} {version}",
+    "fixes": "Fixed in {versions}",
+    "no_fixes": "No fixed version listed.",
+    "withdrawn": "Withdrawn"
+  },
   "alt_logo": "pypix logo",
   "tagline": "a fast, modern browser for the PyPI registry",
   "non_affiliation_disclaimer": "not affiliated with the Python Software Foundation",
@@ -337,11 +403,6 @@
     "verified_provenance": "Verified provenance",
     "navigation": "Package",
     "copy_name": "Copy package name",
-    "deprecation": {
-      "package": "This package has been deprecated.",
-      "version": "This version has been deprecated.",
-      "no_reason": "No reason provided"
-    },
     "size_increase": {
       "title_size": "Significant size increase since v{version}",
       "title_deps": "Significant dependency count increase since v{version}",
@@ -374,14 +435,7 @@
       "deps": "Deps",
       "install_size": "Install Size",
       "vulns": "Vulns",
-      "published": "Published",
-      "published_tooltip": "Date {package}{'@'}{version} was published",
-      "view_dependency_graph": "View dependency graph",
-      "inspect_dependency_tree": "Inspect dependency tree",
-      "size_tooltip": {
-        "unpacked": "{size} unpacked size (this package)",
-        "total": "{size} total unpacked size (including {count} dependency for linux-x64) | {size} total unpacked size (including all {count} dependencies for linux-x64)"
-      }
+      "published": "Published"
     },
     "skills": {
       "title": "Agent Skills",
@@ -444,7 +498,6 @@
       "view": "{packageName} has the same maintainer. Click for more details."
     },
     "run": {
-      "title": "Run",
       "locally": "Run locally"
     },
     "readme": {
@@ -469,18 +522,7 @@
       "build_file": "Build File",
       "public_ledger": "Public Ledger",
       "transparency_log_entry": "Transparency log entry",
-      "view_more_details": "View more details",
-      "error_loading": "Failed to load provenance details"
-    },
-    "security_downgrade": {
-      "title": "Trust downgrade",
-      "description_to_none_provenance": "This version was published without {provenance}.",
-      "description_to_none_trustedPublisher": "This version was published without {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "This version uses {provenance} but not {trustedPublishing}.",
-      "fallback_install_provenance": "Install commands are pinned to {version}, the last version with provenance.",
-      "fallback_install_trustedPublisher": "Install commands are pinned to {version}, the last version with trusted publishing.",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "trusted publishing"
+      "view_more_details": "View more details"
     },
     "keywords_title": "Keywords",
     "compatibility": "Compatibility",
@@ -539,6 +581,13 @@
       "no_match_filter": "No versions match {filter}"
     },
     "timeline": {
+      "title": "{name} {version} release timeline",
+      "description": "Browse {name} releases and compare them with {version}.",
+      "latest": "Latest",
+      "yanked": "Yanked",
+      "empty": "No releases with upload dates are available.",
+      "compare_pair": "Compare {from} with {to}",
+      "compare": "Compare with {version}",
       "load_more": "Load more",
       "load_error": "Failed to load timeline. Please try again later."
     },
@@ -672,8 +721,7 @@
     },
     "license": {
       "view": "View license",
-      "view_spdx": "View license text on SPDX",
-      "none": "None"
+      "view_spdx": "View license text on SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} vulnerability in {packages}/{total} packages | {vulns} vulnerabilities in {packages}/{total} packages",
@@ -1198,14 +1246,16 @@
       "bar_chart_nav_hint": "Use ↑ ↓",
       "line_chart_nav_hint": "Use ← →"
     },
+    "release_hint": "Add a package or a release such as {example}.",
+    "release_error": "Could not load {release}. Check the name and version.",
+    "requirements": "Release requirements",
     "selector": {
       "search_label": "Search for packages",
       "search_first": "Search for a package...",
       "search_add": "Add another package...",
       "searching": "Searching...",
       "remove_package": "Remove {package}",
-      "packages_selected": "{count}/{max} packages selected.",
-      "add_hint": "Add at least 2 packages to compare."
+      "packages_selected": "{count}/{max} packages selected."
     },
     "scatter_chart": {
       "title": "Compare {x} vs {y}",
@@ -1312,7 +1362,6 @@
         }
       },
       "values": {
-        "any": "Any",
         "none": "None",
         "unknown": "Unknown",
         "deprecated": "Deprecated",

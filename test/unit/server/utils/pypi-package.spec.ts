@@ -1,10 +1,118 @@
+import requests from '../../../fixtures/pypi/requests-2.32.5.json'
+import fastapi from '../../../fixtures/pypi/fastapi-0.115.12.json'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.stubGlobal('defineCachedFunction', (fn: Function) => fn)
 
-const { getPypiProjectCacheKey, transformPypiProject } = await import('#server/utils/pypi-package')
+const { compactPypiProject, getPypiProjectCacheKey, transformPypiProject } =
+  await import('#server/utils/pypi-package')
 
 describe('transformPypiProject', () => {
+  it('uses Requests 2.32.5 metadata while retaining current project ownership', () => {
+    const project = {
+      info: { name: 'requests', version: '2.34.2', requires_python: '>=3.10', summary: 'Latest' },
+      ownership: { organization: 'current', roles: [] },
+      vulnerabilities: [],
+    }
+    const result = transformPypiProject(project, '2.32.5', 'recent', requests)
+    expect(result.requestedVersion?.engines?.python).toBe('>=3.9')
+    expect(result.description).toBe('Python HTTP for Humans.')
+    expect(result.pypi?.ownership?.organization).toBe('current')
+    expect(
+      result.pypi?.requirements?.filter(item => !item.optional).map(item => item.name),
+    ).toEqual(['charset_normalizer', 'idna', 'urllib3', 'certifi'])
+    expect(result.pypi?.requirements?.filter(item => item.optional)).toHaveLength(2)
+    expect(result.pypi?.advisories).toHaveLength(1)
+    expect(result.pypi?.advisories?.[0]?.ids).toContain('CVE-2026-25645')
+    expect(result.pypi?.advisories?.[0]?.fixedIn).toEqual(['2.33.0'])
+    expect(result.pypi?.distributionSize).toBe(134517)
+    expect(result.requestedVersion?.dist.unpackedSize).toBeUndefined()
+    expect(result.time['2.32.5']).toBe('2025-08-18T20:46:00.542304Z')
+  })
+
+  it('preserves nested extras and conditional constraints from FastAPI', () => {
+    const result = transformPypiProject(fastapi)
+    expect(result.pypi?.extras).toEqual(['standard', 'all'])
+    expect(result.pypi?.requirements).toContainEqual({
+      name: 'fastapi-cli',
+      raw: 'fastapi-cli[standard]>=0.0.5; extra == "standard"',
+      optional: true,
+    })
+  })
+
+  it.each([
+    ['demo @ https://example.org/demo.whl;extra=1 ; sys_platform == "extra"', false],
+    ['demo @ https://example.org/demo.whl ; "dev" == extra', true],
+    ['demo; extra != "docs"', false],
+    ['demo; "docs" != extra', false],
+    ['demo; extra != ""', true],
+    ['demo; extra == "docs" or sys_platform == "linux"', false],
+    ['demo; (extra == "docs" or "test" == extra) and python_version >= "3.8"', true],
+    ['demo; extra == "dev" and (extra != "docs" or sys_platform == "linux")', true],
+    ['demo; extra in "docs"', false],
+    ['demo; "docs" in extra', true],
+    ['demo; extra not in "docs"', true],
+  ] as const)('classifies %s as optional=%s', (raw, optional) => {
+    const result = transformPypiProject({
+      info: { name: 'example', version: '1', requires_dist: [raw] },
+      urls: [{}],
+    })
+    expect(result.pypi?.requirements).toEqual([{ name: 'demo', raw, optional }])
+  })
+
+  it('keeps missing metadata distinct from explicit empty lists', () => {
+    const info = { name: 'demo', version: '1', project_urls: { Source: 'javascript:void(0)' } }
+    const urls = [{ packagetype: 'sdist' }]
+    const unknown = transformPypiProject({ info, urls })
+    expect(unknown.pypi?.requirements).toBeNull()
+    expect(unknown.pypi?.advisories).toBeNull()
+    expect(unknown.repository).toBeUndefined()
+    expect(unknown.pypi?.urls).toEqual({})
+    const empty = transformPypiProject({
+      info: { ...info, requires_dist: [] },
+      urls,
+      vulnerabilities: [],
+    })
+    expect(empty.pypi?.requirements).toEqual([])
+    expect(empty.pypi?.advisories).toEqual([])
+  })
+
+  it('merges transitive aliases and excludes fixes from withdrawn records', () => {
+    const result = transformPypiProject({
+      info: { name: 'demo', version: '1' },
+      urls: [{}],
+      vulnerabilities: [
+        { id: 'A', fixed_in: ['2'] },
+        { id: 'B', withdrawn: '2025-01-01', fixed_in: ['3'] },
+        { id: 'C', aliases: ['A', 'B'] },
+      ],
+    })
+    expect(result.pypi?.advisories).toHaveLength(1)
+    expect(result.pypi?.advisories?.[0]?.fixedIn).toEqual(['2'])
+  })
+
+  it('keeps mixed yanks available and dates them by first upload after compaction', () => {
+    const files = [
+      { packagetype: 'sdist', yanked: true, upload_time: '2025-02-01' },
+      { packagetype: 'bdist_wheel', upload_time: '2025-01-01', size: 64738 },
+    ]
+    const project = {
+      info: { name: 'demo', version: '2', summary: 'Latest' },
+      releases: { '1': files },
+    }
+    compactPypiProject(project)
+    const history = transformPypiProject(project, '1')
+    expect(history.description).toBeUndefined()
+    expect(history.time['1']).toBe('2025-01-01')
+    expect(history.versions['1']?.deprecated).toBeUndefined()
+    const selected = transformPypiProject(project, '1', 'recent', {
+      info: { name: 'demo', version: '1' },
+      urls: files,
+    })
+    expect(selected.requestedVersion?.deprecated).toBeUndefined()
+    expect(selected.pypi?.distributionSize).toBe(64738)
+  })
+
   it('maps PyPI JSON metadata into the package page data contract', () => {
     const transformed = transformPypiProject(
       {
@@ -67,8 +175,8 @@ describe('transformPypiProject', () => {
     expect(transformed.description).toBe('API Reference for your Better Auth Instance')
     expect(transformed['dist-tags'].latest).toBe('0.0.1b11')
     expect(transformed.time.created).toBe('2025-12-02T01:00:00.000Z')
-    expect(transformed.time.modified).toBe('2025-12-02T02:01:00.000Z')
-    expect(transformed.time['0.0.1b11']).toBe('2025-12-02T02:01:00.000Z')
+    expect(transformed.time.modified).toBe('2025-12-02T02:00:00.000Z')
+    expect(transformed.time['0.0.1b11']).toBe('2025-12-02T02:00:00.000Z')
     expect(transformed.license).toBe('MIT')
     expect(transformed.keywords).toEqual(['OpenAPI', 'OpenAPI-Generator', 'Better Auth'])
     expect(transformed.repository?.url).toBe(
@@ -87,7 +195,6 @@ describe('transformPypiProject', () => {
       dist: {
         tarball: 'https://files.pythonhosted.org/packages/better_auth-0.0.1b11.tar.gz',
         shasum: 'sdist-sha',
-        unpackedSize: 84_300,
       },
       engines: {
         python: '>=3.9',

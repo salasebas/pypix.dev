@@ -315,11 +315,6 @@
     "verified_provenance": "已驗證的來源",
     "navigation": "套件導覽",
     "copy_name": "複製套件名稱",
-    "deprecation": {
-      "package": "此套件已被棄用。",
-      "version": "此版本已被棄用。",
-      "no_reason": "未提供原因"
-    },
     "size_increase": {
       "title_size": "自 v{version} 起，安裝大小顯著增加",
       "title_deps": "自 v{version} 起，相依套件數量顯著增加",
@@ -344,14 +339,7 @@
       "deps": "相依",
       "install_size": "安裝大小",
       "vulns": "漏洞",
-      "published": "發布於",
-      "published_tooltip": "{package}{'@'}{version} 的發布日期",
-      "view_dependency_graph": "檢視相依關係圖",
-      "inspect_dependency_tree": "檢視相依樹",
-      "size_tooltip": {
-        "unpacked": "未壓縮大小（此套件）：{size}",
-        "total": "總未壓縮大小（包含 {count} 個相依套件）：{size}"
-      }
+      "published": "發布於"
     },
     "skills": {
       "title": "代理技能",
@@ -409,7 +397,6 @@
       "view": "{packageName} 由同一位維護者維護，點擊檢視詳細資訊"
     },
     "run": {
-      "title": "執行",
       "locally": "在本機執行"
     },
     "readme": {
@@ -433,18 +420,7 @@
       "build_file": "建置檔",
       "public_ledger": "公開帳本",
       "transparency_log_entry": "透明度日誌條目",
-      "view_more_details": "檢視更多細節",
-      "error_loading": "載入來源詳情失敗"
-    },
-    "security_downgrade": {
-      "title": "信任等級調降",
-      "description_to_none_provenance": "此版本發佈時未包含 {provenance}。",
-      "description_to_none_trustedPublisher": "此版本發佈時未包含 {trustedPublishing}。",
-      "description_to_provenance_trustedPublisher": "此版本使用了 {provenance}，但未使用 {trustedPublishing}。",
-      "fallback_install_provenance": "安裝指令已固定在 {version}，這是最後一個具有來源證明 (provenance) 的版本。",
-      "fallback_install_trustedPublisher": "安裝指令已固定在 {version}，這是最後一個具有信任發佈 (trusted publishing) 的版本。",
-      "provenance_link_text": "來源證明 (provenance)",
-      "trusted_publishing_link_text": "信任發佈 (trusted publishing)"
+      "view_more_details": "檢視更多細節"
     },
     "keywords_title": "關鍵字",
     "compatibility": "相容性",
@@ -632,8 +608,7 @@
       "no_types": "沒有 TypeScript 型別"
     },
     "license": {
-      "view_spdx": "在 SPDX 上檢視授權條款",
-      "none": "無"
+      "view_spdx": "在 SPDX 上檢視授權條款"
     },
     "vulnerabilities": {
       "tree_found": "在 {packages}/{total} 個套件中發現 {vulns} 個漏洞",
@@ -1111,11 +1086,7 @@
   "compare": {
     "packages": {
       "title": "比較套件",
-      "tagline": "並排比較 npm 套件，幫助你選擇合適的套件。",
-      "meta_title": "比較 {packages} - npmx",
-      "meta_title_empty": "比較套件 - npmx",
       "meta_description": "並排比較 {packages}",
-      "meta_description_empty": "並排比較 npm 套件，幫助你選擇合適的套件。",
       "section_packages": "套件",
       "section_facets": "維度",
       "section_comparison": "比較",
@@ -1136,8 +1107,7 @@
       "search_add": "新增另一個套件…",
       "searching": "搜尋中…",
       "remove_package": "移除 {package}",
-      "packages_selected": "已選擇 {count}/{max} 個套件。",
-      "add_hint": "至少新增 2 個套件以進行比較。"
+      "packages_selected": "已選擇 {count}/{max} 個套件。"
     },
     "scatter_chart": {
       "title": "比較 {x} 與 {y}",
@@ -1177,10 +1147,6 @@
         "security": "安全與合規"
       },
       "items": {
-        "packageSize": {
-          "label": "套件大小",
-          "description": "套件本身大小（未壓縮）"
-        },
         "installSize": {
           "label": "安裝大小",
           "description": "包含所有相依套件的總安裝大小"
@@ -1209,10 +1175,6 @@
           "label": "已棄用？",
           "description": "套件是否已棄用"
         },
-        "engines": {
-          "label": "引擎",
-          "description": "Node.js 版本需求"
-        },
         "types": {
           "label": "型別",
           "description": "TypeScript 型別定義"
@@ -1234,7 +1196,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "不限",
         "none": "無",
         "unknown": "未知",
         "deprecated": "已棄用",

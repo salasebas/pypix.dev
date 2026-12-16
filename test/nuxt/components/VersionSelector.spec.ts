@@ -157,6 +157,10 @@ describe('VersionSelector', () => {
       await button.trigger('click')
 
       expect(component.text()).toContain('View all 3 versions')
+      const history = component.get('a[href="/package/test-package/versions?version=1.0.0"]')
+      const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+      history.element.dispatchEvent(enter)
+      expect(enter.defaultPrevented).toBe(false)
     })
   })
 

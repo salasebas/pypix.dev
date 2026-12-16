@@ -160,6 +160,7 @@ export function usePackage(
         signal,
         retry: 0,
         query: {
+          view: 'overview',
           version: version.value === 'latest' ? undefined : version.value,
           history: toValue(history) === 'all' ? 'all' : undefined,
         },

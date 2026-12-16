@@ -71,6 +71,16 @@ describe('OgImagePackage', () => {
     expect(component.text()).toContain('vue')
   })
 
+  it('shows the resolved release on an unversioned package preview', async () => {
+    setupMocks()
+
+    const component = await mountSuspended(OgImagePackage, {
+      props: { ...baseProps, version: null },
+    })
+
+    expect(component.text()).toContain('v1.0.0')
+  })
+
   describe('license', () => {
     it('renders the license when present', async () => {
       setupMocks({ license: 'MIT' })

@@ -102,7 +102,7 @@ export function useCommandPalettePackageCommands(
           to: {
             name: 'compare',
             query: {
-              packages: resolvedContext.packageName,
+              packages: `${resolvedContext.packageName}@${resolvedContext.resolvedVersion}`,
             },
           },
         },

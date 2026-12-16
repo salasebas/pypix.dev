@@ -209,7 +209,12 @@ const flatItems = computed<FlatItem[]>(() => {
       <div class="container py-3 flex items-center justify-between gap-4">
         <div class="flex items-center gap-2 min-w-0">
           <NuxtLink
-            :to="packageRoute(packageName)"
+            :to="
+              packageRoute(
+                packageName,
+                typeof route.query.version === 'string' ? route.query.version : null,
+              )
+            "
             class="text-lg font-medium hover:text-fg-muted transition-colors min-w-0 truncate"
             :title="packageName"
             dir="ltr"
@@ -285,7 +290,7 @@ const flatItems = computed<FlatItem[]>(() => {
                 v-if="fullVersionMap?.get(latestTagRow!.version)?.deprecated"
                 class="text-3xs font-medium text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded"
                 :title="fullVersionMap!.get(latestTagRow!.version)!.deprecated"
-                >deprecated</span
+                >{{ $t('package.timeline.yanked') }}</span
               >
             </div>
             <div class="flex items-center gap-2">
@@ -372,7 +377,7 @@ const flatItems = computed<FlatItem[]>(() => {
                 v-if="fullVersionMap?.get(row.version)?.deprecated"
                 class="text-3xs font-medium text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded relative z-10"
                 :title="fullVersionMap!.get(row.version)!.deprecated"
-                >deprecated</span
+                >{{ $t('package.timeline.yanked') }}</span
               >
             </div>
 
@@ -461,7 +466,7 @@ const flatItems = computed<FlatItem[]>(() => {
                     <span
                       v-if="deprecatedGroupKeys.has(item.groupKey)"
                       class="text-3xs font-medium text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded"
-                      >deprecated</span
+                      >{{ $t('package.timeline.yanked') }}</span
                     >
                     <span class="text-xs text-fg-subtle">({{ item.versions.length }})</span>
                     <span class="text-xs text-fg-muted" :title="item.versions[0]" dir="ltr"
@@ -519,7 +524,7 @@ const flatItems = computed<FlatItem[]>(() => {
                           "
                           :title="
                             fullVersionMap?.get(item.version)?.deprecated
-                              ? $t('package.versions.deprecated_title', { version: item.version })
+                              ? item.version + ' · ' + $t('package.timeline.yanked')
                               : item.version
                           "
                           dir="ltr"
@@ -553,7 +558,7 @@ const flatItems = computed<FlatItem[]>(() => {
                           class="text-3xs font-medium text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded relative z-10"
                           :title="fullVersionMap.get(item.version)!.deprecated"
                         >
-                          deprecated
+                          {{ $t('package.timeline.yanked') }}
                         </span>
                       </div>
 

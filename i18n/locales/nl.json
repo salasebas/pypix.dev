@@ -316,11 +316,6 @@
     "verified_provenance": "Geverifieerde herkomst",
     "navigation": "Pakket",
     "copy_name": "Kopieer pakket naam",
-    "deprecation": {
-      "package": "Dit pakket wordt afgeraden.",
-      "version": "Deze versie wordt afgeraden.",
-      "no_reason": "Geen reden gegeven"
-    },
     "size_increase": {
       "title_size": "Aanzienlijke toenamen in grootte sinds v{version}",
       "title_deps": "Aanzienlijke toename van het aantal dependencies sinds versie {version}",
@@ -345,14 +340,7 @@
       "deps": "Deps",
       "install_size": "installatiegrootte",
       "vulns": "Kwetsbaarheden",
-      "published": "Gepubliceerd",
-      "published_tooltip": "Datum waarop {package}{'@'}{version} is gepubliceerd",
-      "view_dependency_graph": "Dependency grafiek bekijken",
-      "inspect_dependency_tree": "Dependency structuur inspecteren",
-      "size_tooltip": {
-        "unpacked": "{size} uitgepakte grootte (dit pakket)",
-        "total": "totale grootte na uitpakken (inclusief {count} dependencies voor linux-x64)"
-      }
+      "published": "Gepubliceerd"
     },
     "skills": {
       "title": "Agent Skills",
@@ -410,7 +398,6 @@
       "view": "{packageName} heeft dezelfde beheerder. Klik hier voor meer informatie."
     },
     "run": {
-      "title": "Uitvoeren",
       "locally": "Lokaal uitvoeren"
     },
     "readme": {
@@ -434,18 +421,7 @@
       "build_file": "Bouw bestand",
       "public_ledger": "Publiek logboek",
       "transparency_log_entry": "Vermelding in het transparantielogboek",
-      "view_more_details": "Meer informatie bekijken",
-      "error_loading": "Het laden van de herkomstgegevens is mislukt"
-    },
-    "security_downgrade": {
-      "title": "Vertrouwensvermindering",
-      "description_to_none_provenance": "Deze versie is gepubliceerd zonder {provenance}.",
-      "description_to_none_trustedPublisher": "Deze versie is gepubliceerd zonder {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Deze versie gebruikt {provenance} maar niet {trustedPublishing}.",
-      "fallback_install_provenance": "Installatie commands zijn vastgezet op {version}, de laatste versie met geverifieerde herkomst.",
-      "fallback_install_trustedPublisher": "Installatie commands zijn vastgezet op {version}, the last version with vertrouwd publiceren.",
-      "provenance_link_text": "herkomstverificatie",
-      "trusted_publishing_link_text": "vertrouwd publiceren"
+      "view_more_details": "Meer informatie bekijken"
     },
     "keywords_title": "Trefwoorden",
     "compatibility": "Compatibiliteit",
@@ -633,8 +609,7 @@
       "no_types": "Geen TypeScript types"
     },
     "license": {
-      "view_spdx": "bekijk licentie tekst op SPDX",
-      "none": "Geen"
+      "view_spdx": "bekijk licentie tekst op SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} kwetsbaarheid in {packages}/{total} pakketten | {vulns} kwetsbaarheden in {packages}/{total} pakketten",
@@ -1112,11 +1087,7 @@
   "compare": {
     "packages": {
       "title": "vergelijk pakketten",
-      "tagline": "vergelijk npm pakketten naast elkaar om u te helpen bij het kiezen van de juiste.",
-      "meta_title": "Vergelijk {packages} - npmx",
-      "meta_title_empty": "Vergelijk pakketten - npmx",
       "meta_description": "Vergelijking van {packages} naast elkaar",
-      "meta_description_empty": "Vergelijk npm pakketten naast elkaar",
       "section_packages": "Pakketten",
       "section_facets": "Aspecten",
       "section_comparison": "Vergelijking",
@@ -1137,8 +1108,7 @@
       "search_add": "Voeg nog een pakket toe...",
       "searching": "Zoeken...",
       "remove_package": "Verwijder {package}",
-      "packages_selected": "{count}/{max} pakketten geselecteerd.",
-      "add_hint": "Voeg tenminste 2 pakketten toe om te vergelijken"
+      "packages_selected": "{count}/{max} pakketten geselecteerd."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1170,10 +1140,6 @@
         "security": "Beveiliging & Naleving"
       },
       "items": {
-        "packageSize": {
-          "label": "Pakket grote",
-          "description": "De grootte van het pakket zelf (uitgepakt)"
-        },
         "installSize": {
           "label": "Installatiegrootte",
           "description": "Totale installatiegrootte inclusief alle depenencies"
@@ -1202,10 +1168,6 @@
           "label": "Afgeraden?",
           "description": "Is het pakket afgeraden"
         },
-        "engines": {
-          "label": "Omgevingen",
-          "description": "Node.js versie verplichtingen"
-        },
         "types": {
           "label": "Types",
           "description": "TypeScript type definities"
@@ -1227,7 +1189,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Alle",
         "none": "Geen",
         "unknown": "Onbekend",
         "deprecated": "Afgeraden",

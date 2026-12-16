@@ -61,7 +61,7 @@ function getCodeUrl(args: {
 }
 
 // Fetch package data for version list
-const { data: pkg } = usePackage(packageName)
+const { data: pkg } = usePackage(packageName, version)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 
@@ -288,7 +288,8 @@ const { copy: copyFileContent } = useClipboard({
 const rawFileUrl = computed<string | null>(() => null)
 
 // Canonical URL for this code page
-const canonicalUrl = computed(() => `https://npmx.dev${getCodeUrl(route.params)}`)
+const site = useSiteConfig()
+const canonicalUrl = computed(() => `${site.url}${getCodeUrl(route.params)}`)
 
 const markdownViewMode = shallowRef<'preview' | 'code'>('preview')
 
@@ -306,28 +307,18 @@ useHead({
   link: [{ rel: 'canonical', href: canonicalUrl }],
 })
 
+const title = computed(
+  () => `${filePath.value || 'Code'} - ${packageName.value} ${version.value} - pypix`,
+)
+const description = computed(() => `Browse source code for ${packageName.value} ${version.value}`)
+
 useSeoMeta({
-  title: () => {
-    if (filePath.value) {
-      return `${filePath.value} - ${packageName.value}@${version.value} - npmx`
-    }
-    return `Code - ${packageName.value}@${version.value} - npmx`
-  },
-  ogTitle: () => {
-    if (filePath.value) {
-      return `${filePath.value} - ${packageName.value}@${version.value} - npmx`
-    }
-    return `Code - ${packageName.value}@${version.value} - npmx`
-  },
-  twitterTitle: () => {
-    if (filePath.value) {
-      return `${filePath.value} - ${packageName.value}@${version.value} - npmx`
-    }
-    return `Code - ${packageName.value}@${version.value} - npmx`
-  },
-  description: () => `Browse source code for ${packageName.value}@${version.value}`,
-  ogDescription: () => `Browse source code for ${packageName.value}@${version.value}`,
-  twitterDescription: () => `Browse source code for ${packageName.value}@${version.value}`,
+  title,
+  ogTitle: title,
+  twitterTitle: title,
+  description,
+  ogDescription: description,
+  twitterDescription: description,
 })
 
 defineOgImage(
@@ -338,12 +329,12 @@ defineOgImage(
     variant: 'code-tree',
   },
   [
-    { key: 'og', alt: () => `Source code file tree for ${packageName.value}@${version.value}` },
+    { key: 'og', alt: () => `Source code file tree for ${packageName.value} ${version.value}` },
     {
       key: 'whatsapp',
       width: 800,
       height: 800,
-      alt: () => `Source code file tree for ${packageName.value}@${version.value}`,
+      alt: () => `Source code file tree for ${packageName.value} ${version.value}`,
     },
   ],
 )

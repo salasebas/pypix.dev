@@ -212,11 +212,6 @@
     "verified_provenance": "検証済みprovenance",
     "navigation": "パッケージナビゲーション",
     "copy_name": "パッケージ名をコピー",
-    "deprecation": {
-      "package": "このパッケージは非推奨になりました。",
-      "version": "このバージョンは非推奨になりました。",
-      "no_reason": "理由は提供されていません"
-    },
     "size_increase": {
       "title_size": "v{version} 以降、大幅なサイズ増加",
       "title_deps": "v{version} 以降、大幅な依存関係数の増加",
@@ -241,14 +236,7 @@
       "deps": "依存関係",
       "install_size": "インストールサイズ",
       "vulns": "脆弱性",
-      "published": "公開日",
-      "published_tooltip": "{package}{'@'}{version} が公開された日付",
-      "view_dependency_graph": "依存関係グラフを表示",
-      "inspect_dependency_tree": "依存関係ツリーを検査",
-      "size_tooltip": {
-        "unpacked": "展開サイズ: {size} (このパッケージ)",
-        "total": "総展開サイズ: {size} (linux-x64向けの全 {count} 個の依存関係を含む)"
-      }
+      "published": "公開日"
     },
     "skills": {
       "title": "エージェント スキル",
@@ -296,7 +284,6 @@
       "view": "{packageName} は同じメンテナにより管理されています。詳細を確認するにはクリックしてください。"
     },
     "run": {
-      "title": "実行",
       "locally": "ローカルで実行"
     },
     "readme": {
@@ -320,18 +307,7 @@
       "build_file": "ビルドファイル",
       "public_ledger": "パブリックレジャー",
       "transparency_log_entry": "透明性ログエントリ",
-      "view_more_details": "詳細を表示",
-      "error_loading": "provenance詳細情報の読み込みに失敗しました"
-    },
-    "security_downgrade": {
-      "title": "信頼性の低下",
-      "description_to_none_provenance": "このバージョンは {provenance} なしで公開されました。",
-      "description_to_none_trustedPublisher": "このバージョンは {trustedPublishing} なしで公開されました。",
-      "description_to_provenance_trustedPublisher": "このバージョンは {provenance} を使用していますが、{trustedPublishing} は使用していません。",
-      "fallback_install_provenance": "インストールコマンドは、provenanceが付与された最後のバージョン {version} に固定されています。",
-      "fallback_install_trustedPublisher": "インストールコマンドは、trusted publishingされた最後のバージョン {version} に固定されています。",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "trusted publishing"
+      "view_more_details": "詳細を表示"
     },
     "keywords_title": "キーワード",
     "compatibility": "互換性",
@@ -499,8 +475,7 @@
       "no_types": "TypeScript型定義なし"
     },
     "license": {
-      "view_spdx": "SPDXでライセンス条文を表示",
-      "none": "なし"
+      "view_spdx": "SPDXでライセンス条文を表示"
     },
     "vulnerabilities": {
       "tree_found": "{packages}/{total} 個のパッケージに {vulns} 件の脆弱性",
@@ -965,11 +940,7 @@
   "compare": {
     "packages": {
       "title": "パッケージ比較",
-      "tagline": "npmパッケージを並べて比較し、適切なパッケージの選択を助けます。",
-      "meta_title": "{packages} の比較 - npmx",
-      "meta_title_empty": "パッケージ比較 - npmx",
       "meta_description": "{packages} の詳細比較",
-      "meta_description_empty": "npmパッケージを並べて比較します",
       "section_packages": "パッケージ",
       "section_facets": "比較項目",
       "section_comparison": "比較",
@@ -987,8 +958,7 @@
       "search_add": "パッケージを追加...",
       "searching": "検索中...",
       "remove_package": "{package} を削除",
-      "packages_selected": "{count}/{max} パッケージ選択中。",
-      "add_hint": "比較するには少なくとも2つのパッケージを追加してください。"
+      "packages_selected": "{count}/{max} パッケージ選択中。"
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1016,10 +986,6 @@
         "security": "セキュリティとコンプライアンス"
       },
       "items": {
-        "packageSize": {
-          "label": "パッケージサイズ",
-          "description": "パッケージ自体のサイズ（展開時）"
-        },
         "installSize": {
           "label": "インストールサイズ",
           "description": "すべての依存関係を含む総インストールサイズ"
@@ -1048,10 +1014,6 @@
           "label": "非推奨？",
           "description": "パッケージが非推奨かどうか"
         },
-        "engines": {
-          "label": "エンジン",
-          "description": "Node.jsのバージョン要件"
-        },
         "types": {
           "label": "型定義",
           "description": "TypeScriptの型定義"
@@ -1073,7 +1035,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "指定なし",
         "none": "なし",
         "unknown": "不明",
         "deprecated": "非推奨",

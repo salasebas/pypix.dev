@@ -52,6 +52,21 @@ describe('buildPypiTimeline', () => {
     expect(result.versions.map(version => version.version)).toEqual(['2.0.0'])
   })
 
+  it('dates a release by its first upload and keeps it available when one file is yanked', () => {
+    const project = {
+      info: { name: 'demo', version: '2.0rc1' },
+      releases: {
+        '2.0rc1': [
+          { upload_time_iso_8601: '2024-03-02T00:00:00Z', yanked: true },
+          { upload_time_iso_8601: '2024-03-01T00:00:00Z', yanked: false },
+        ],
+      },
+    }
+    const { versions } = buildPypiTimeline(project, { offset: 0, limit: 10 })
+    expect(versions[0]?.time).toBe('2024-03-01T00:00:00Z')
+    expect(versions[0]?.yanked).toBeFalsy()
+  })
+
   it('includes yanked release metadata', () => {
     const project = {
       info: { name: 'demo', version: '1.0.1' },

@@ -166,11 +166,6 @@
     "verified_provenance": "Hitelesített eredet",
     "navigation": "Csomag",
     "copy_name": "Csomagnév másolása",
-    "deprecation": {
-      "package": "Ez a csomag elavult (deprecated).",
-      "version": "Ez a verzió elavult (deprecated).",
-      "no_reason": "Nincs indoklás megadva"
-    },
     "size_increase": {
       "title_size": "Jelentős méretbeli növekedés a v{version} óta",
       "title_deps": "Jelentős függőség számának növekedése a v{version} óta",
@@ -195,14 +190,7 @@
       "deps": "Függ.",
       "install_size": "Telepítési méret",
       "vulns": "Sebez.",
-      "published": "Közzétéve",
-      "published_tooltip": "{package}{'@'}{version} közzétételének dátuma",
-      "view_dependency_graph": "Függőségi gráf megtekintése",
-      "inspect_dependency_tree": "Függőségi fa vizsgálata",
-      "size_tooltip": {
-        "unpacked": "{size} kicsomagolt méret (ez a csomag)",
-        "total": "{size} teljes kicsomagolt méret ({count} függőséggel együtt linux-x64-en) | {size} teljes kicsomagolt méret (az összes {count} függőséggel együtt linux-x64-en)"
-      }
+      "published": "Közzétéve"
     },
     "skills": {
       "title": "Agent Skills",
@@ -250,7 +238,6 @@
       "view": "{packageName} ugyanaz a karbantartóval rendelkezik. Kattints további részletekért."
     },
     "run": {
-      "title": "Futtatás",
       "locally": "Futtatás helyileg"
     },
     "readme": {
@@ -274,18 +261,7 @@
       "build_file": "Fordítási fájl",
       "public_ledger": "Nyilvános nagykönyv",
       "transparency_log_entry": "Átláthatósági napló bejegyzése",
-      "view_more_details": "További részletek megtekintése",
-      "error_loading": "Nem sikerült az eredet részleteit betölteni"
-    },
-    "security_downgrade": {
-      "title": "Bizalom csökkentés",
-      "description_to_none_provenance": "Ez a verzió {provenance} nélkül volt közzétéve.",
-      "description_to_none_trustedPublisher": "Ez a verzió {trustedPublishing} nélkül volt közzétéve.",
-      "description_to_provenance_trustedPublisher": "Ez a verzió {provenance} használ, de nem {trustedPublishing}.",
-      "fallback_install_provenance": "A telepítési parancsok a {version} verzióra vannak rögzítve, az utolsó verzió eredéttel.",
-      "fallback_install_trustedPublisher": "A telepítési parancsok a {version} verzióra vannak rögzítve, az utolsó verzió megbízható közzétételsel.",
-      "provenance_link_text": "eredet",
-      "trusted_publishing_link_text": "megbízható közzététel"
+      "view_more_details": "További részletek megtekintése"
     },
     "keywords_title": "Kulcsszavak",
     "compatibility": "Kompatibilitás",
@@ -447,8 +423,7 @@
       "no_types": "Nincsenek TypeScript típusok"
     },
     "license": {
-      "view_spdx": "Licenc szöveg megtekintése az SPDX-en",
-      "none": "Nincs"
+      "view_spdx": "Licenc szöveg megtekintése az SPDX-en"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} sebezhetőség {packages}/{total} csomagban | {vulns} sebezhetőség {packages}/{total} csomagban",
@@ -913,11 +888,7 @@
   "compare": {
     "packages": {
       "title": "csomagok összehasonlítása",
-      "tagline": "npm csomagok egymás melletti összehasonlítása, hogy segítsen kiválasztani a megfelelőt.",
-      "meta_title": "{packages} összehasonlítása - npmx",
-      "meta_title_empty": "Csomagok összehasonlítása - npmx",
       "meta_description": "{packages} egymás melletti összehasonlítása",
-      "meta_description_empty": "npm csomagok egymás melletti összehasonlítása",
       "section_packages": "Csomagok",
       "section_facets": "Aspektusok",
       "section_comparison": "Összehasonlítás",
@@ -933,8 +904,7 @@
       "search_add": "Egy másik csomag hozzáadása...",
       "searching": "Keresés...",
       "remove_package": "{package} eltávolítása",
-      "packages_selected": "{count}/{max} csomag kiválasztva.",
-      "add_hint": "Adj hozzá legalább 2 csomagot az összehasonlításhoz."
+      "packages_selected": "{count}/{max} csomag kiválasztva."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -962,10 +932,6 @@
         "security": "Biztonság és megfelelőség"
       },
       "items": {
-        "packageSize": {
-          "label": "Csomag mérete",
-          "description": "A csomag mérete (kicsomagolt)"
-        },
         "installSize": {
           "label": "Telepítési méret",
           "description": "Teljes telepítési méret az összes függőséggel"
@@ -994,10 +960,6 @@
           "label": "Elavult?",
           "description": "Hogy a csomag elavult-e"
         },
-        "engines": {
-          "label": "Motorok",
-          "description": "Node.js verzió követelmények"
-        },
         "types": {
           "label": "Típusok",
           "description": "TypeScript típusú definíciók"
@@ -1019,7 +981,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Bármely",
         "none": "Nincs",
         "unknown": "Ismeretlen",
         "deprecated": "Elavult",

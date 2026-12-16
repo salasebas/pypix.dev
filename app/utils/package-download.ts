@@ -31,7 +31,9 @@ export async function downloadPackageTarball(
 
   downloadFileLink(
     downloadUrl ?? tarballUrl,
-    `${packageName.replace(/\//g, '__')}-${version.version}.tgz`,
+    tarballUrl.endsWith('.tgz')
+      ? `${packageName.replace(/\//g, '__')}-${version.version}.tgz`
+      : new URL(tarballUrl).pathname.split('/').pop()!,
   )
 
   if (downloadUrl) {

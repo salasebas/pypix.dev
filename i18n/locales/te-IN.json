@@ -1,5 +1,9 @@
 {
   "$schema": "../schema.json",
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm రిజిస్ట్రీకి ప్యాకేజ్ బ్రౌజర్",
@@ -7,6 +11,7 @@
     }
   },
   "built_at": "{0} నిర్మించారు",
+  "pypi_release": {},
   "alt_logo": "npmx లోగో",
   "tagline": "npm రిజిస్ట్రీకి మెరుగైన బ్రౌజర్",
   "non_affiliation_disclaimer": "npm, Inc. తో అనుబంధం లేదు.",
@@ -129,11 +134,6 @@
     "verified_provenance": "ధృవీకరించబడిన ప్రోవెనెన్స్",
     "navigation": "ప్యాకేజ్",
     "copy_name": "ప్యాకేజ్ పేరును కాపీ చేయండి",
-    "deprecation": {
-      "package": "ఈ ప్యాకేజ్ డిప్రికేట్ చేయబడింది.",
-      "version": "ఈ వెర్షన్ డిప్రికేట్ చేయబడింది.",
-      "no_reason": "కారణం అందించబడలేదు"
-    },
     "size_increase": {},
     "size_decrease": {},
     "replacement": {
@@ -149,13 +149,7 @@
       "license": "లైసెన్స్",
       "deps": "డిపెండెన్సీలు",
       "install_size": "ఇన్‌స్టాల్ సైజ్",
-      "vulns": "అసురక్షితత్వాలు",
-      "view_dependency_graph": "డిపెండెన్సీ గ్రాఫ్‌ను వీక్షించండి",
-      "inspect_dependency_tree": "డిపెండెంసీ ట్రీని పరిశీలించండి",
-      "size_tooltip": {
-        "unpacked": "{size} అన్‌ప్యాక్ చేసిన సైజ్ (ఈ ప్యాకేజ్)",
-        "total": "{size} మొత్తం అన్‌ప్యాక్ చేసిన సైజ్ (linux-x64 కోసం అన్ని {count} డిపెండెన్సీలతో సహా)"
-      }
+      "vulns": "అసురక్షితత్వాలు"
     },
     "skills": {
       "title": "ఏజెంట్ స్కిల్స్",
@@ -200,7 +194,6 @@
       "copy_command": "క్రియేట్ కమాండ్‌ను కాపీ చేయండి"
     },
     "run": {
-      "title": "అమలు చేయండి",
       "locally": "స్థానికంగా అమలు చేయండి"
     },
     "readme": {
@@ -209,7 +202,6 @@
       "callout": {}
     },
     "provenance_section": {},
-    "security_downgrade": {},
     "keywords_title": "కీవర్డ్‌లు",
     "compatibility": "అనుకూలత",
     "card": {
@@ -308,8 +300,7 @@
       "no_types": "TypeScript టైప్‌లు లేవు"
     },
     "license": {
-      "view_spdx": "SPDX లో లైసెన్స్ టెక్స్ట్‌ను వీక్షించండి",
-      "none": "ఏదీ లేదు"
+      "view_spdx": "SPDX లో లైసెన్స్ టెక్స్ట్‌ను వీక్షించండి"
     },
     "vulnerabilities": {
       "tree_found": "{packages}/{total} ప్యాకేజ్‌లో {vulns} అసురక్షితత్వం | {packages}/{total} ప్యాకేజ్‌లో {vulns} అసురక్షితత్వాలు",
@@ -751,11 +742,7 @@
   "compare": {
     "packages": {
       "title": "ప్యాకేజ్‌లను పోల్చండి",
-      "tagline": "సరైన ఎంపిక చేయడంలో సహాయం కోసం npm ప్యాకేజ్‌లను పక్కపక్కన పోల్చండి.",
-      "meta_title": "{packages} పోల్చండి - npmx",
-      "meta_title_empty": "ప్యాకేజ్‌లను పోల్చండి - npmx",
       "meta_description": "{packages} పక్కపక్కన పోలిక",
-      "meta_description_empty": "npm ప్యాకేజ్‌లను పక్కపక్కన పోల్చండి",
       "section_packages": "ప్యాకేజ్‌లు",
       "section_facets": "ఫేసెట్‌లు",
       "section_comparison": "పోలిక",
@@ -770,8 +757,7 @@
       "search_add": "మరో ప్యాకేజ్‌ను జోడించండి...",
       "searching": "శోధిస్తున్నారు...",
       "remove_package": "{package} ను తీసివేయండి",
-      "packages_selected": "{count}/{max} ప్యాకేజ్‌లు ఎంచుకోబడ్డాయి.",
-      "add_hint": "పోల్చడానికి కనీసం 2 ప్యాకేజ్‌లను జోడించండి."
+      "packages_selected": "{count}/{max} ప్యాకేజ్‌లు ఎంచుకోబడ్డాయి."
     },
     "scatter_chart": {
       "copy_alt": {}

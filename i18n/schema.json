@@ -4,6 +4,120 @@
   "description": "Schema for npmx i18n translation files. Generated from en.json — do not edit manually.",
   "type": "object",
   "properties": {
+    "pypi_distributions": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "filter": {
+          "type": "string"
+        },
+        "failed": {
+          "type": "string"
+        },
+        "empty": {
+          "type": "string"
+        },
+        "no_matches": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "compatibility": {
+          "type": "string"
+        },
+        "download": {
+          "type": "string"
+        },
+        "wheel": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "yanked": {
+          "type": "string"
+        },
+        "inspect": {
+          "type": "string"
+        },
+        "universal": {
+          "type": "string"
+        },
+        "requirements": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "checked": {
+              "type": "string"
+            },
+            "mismatch": {
+              "type": "string"
+            },
+            "no_hash": {
+              "type": "string"
+            },
+            "unavailable": {
+              "type": "string"
+            },
+            "error": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "provenance": {
+          "type": "string"
+        },
+        "no_attestations": {
+          "type": "string"
+        },
+        "unverified": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "workflow": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pypi_overview": {
+      "type": "object",
+      "properties": {
+        "direct": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "unknown": {
+          "type": "string"
+        },
+        "yanked": {
+          "type": "string"
+        },
+        "files": {
+          "type": "string"
+        },
+        "copy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "seo": {
       "type": "object",
       "properties": {
@@ -24,6 +138,90 @@
     },
     "built_at": {
       "type": "string"
+    },
+    "pypi_release": {
+      "type": "object",
+      "properties": {
+        "requirements": {
+          "type": "string"
+        },
+        "advisories": {
+          "type": "string"
+        },
+        "people": {
+          "type": "string"
+        },
+        "release-metadata": {
+          "type": "string"
+        },
+        "permalink": {
+          "type": "string"
+        },
+        "direct": {
+          "type": "string"
+        },
+        "optional": {
+          "type": "string"
+        },
+        "extras": {
+          "type": "string"
+        },
+        "authors": {
+          "type": "string"
+        },
+        "maintainers": {
+          "type": "string"
+        },
+        "ownership": {
+          "type": "string"
+        },
+        "organization": {
+          "type": "string"
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "license_expression": {
+          "type": "string"
+        },
+        "license_files": {
+          "type": "string"
+        },
+        "keywords": {
+          "type": "string"
+        },
+        "platforms": {
+          "type": "string"
+        },
+        "dynamic": {
+          "type": "string"
+        },
+        "classifiers": {
+          "type": "string"
+        },
+        "unavailable": {
+          "type": "string"
+        },
+        "none": {
+          "type": "string"
+        },
+        "no_advisories": {
+          "type": "string"
+        },
+        "reported": {
+          "type": "string"
+        },
+        "fixes": {
+          "type": "string"
+        },
+        "no_fixes": {
+          "type": "string"
+        },
+        "withdrawn": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     },
     "alt_logo": {
       "type": "string"
@@ -1015,21 +1213,6 @@
         "copy_name": {
           "type": "string"
         },
-        "deprecation": {
-          "type": "object",
-          "properties": {
-            "package": {
-              "type": "string"
-            },
-            "version": {
-              "type": "string"
-            },
-            "no_reason": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        },
         "size_increase": {
           "type": "object",
           "properties": {
@@ -1128,27 +1311,6 @@
             },
             "published": {
               "type": "string"
-            },
-            "published_tooltip": {
-              "type": "string"
-            },
-            "view_dependency_graph": {
-              "type": "string"
-            },
-            "inspect_dependency_tree": {
-              "type": "string"
-            },
-            "size_tooltip": {
-              "type": "object",
-              "properties": {
-                "unpacked": {
-                  "type": "string"
-                },
-                "total": {
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false
             }
           },
           "additionalProperties": false
@@ -1336,9 +1498,6 @@
         "run": {
           "type": "object",
           "properties": {
-            "title": {
-              "type": "string"
-            },
             "locally": {
               "type": "string"
             }
@@ -1412,39 +1571,6 @@
               "type": "string"
             },
             "view_more_details": {
-              "type": "string"
-            },
-            "error_loading": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        },
-        "security_downgrade": {
-          "type": "object",
-          "properties": {
-            "title": {
-              "type": "string"
-            },
-            "description_to_none_provenance": {
-              "type": "string"
-            },
-            "description_to_none_trustedPublisher": {
-              "type": "string"
-            },
-            "description_to_provenance_trustedPublisher": {
-              "type": "string"
-            },
-            "fallback_install_provenance": {
-              "type": "string"
-            },
-            "fallback_install_trustedPublisher": {
-              "type": "string"
-            },
-            "provenance_link_text": {
-              "type": "string"
-            },
-            "trusted_publishing_link_text": {
               "type": "string"
             }
           },
@@ -1621,6 +1747,27 @@
         "timeline": {
           "type": "object",
           "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "latest": {
+              "type": "string"
+            },
+            "yanked": {
+              "type": "string"
+            },
+            "empty": {
+              "type": "string"
+            },
+            "compare_pair": {
+              "type": "string"
+            },
+            "compare": {
+              "type": "string"
+            },
             "load_more": {
               "type": "string"
             },
@@ -2021,9 +2168,6 @@
               "type": "string"
             },
             "view_spdx": {
-              "type": "string"
-            },
-            "none": {
               "type": "string"
             }
           },
@@ -3598,6 +3742,15 @@
           },
           "additionalProperties": false
         },
+        "release_hint": {
+          "type": "string"
+        },
+        "release_error": {
+          "type": "string"
+        },
+        "requirements": {
+          "type": "string"
+        },
         "selector": {
           "type": "object",
           "properties": {
@@ -3617,9 +3770,6 @@
               "type": "string"
             },
             "packages_selected": {
-              "type": "string"
-            },
-            "add_hint": {
               "type": "string"
             }
           },
@@ -3940,9 +4090,6 @@
             "values": {
               "type": "object",
               "properties": {
-                "any": {
-                  "type": "string"
-                },
                 "none": {
                   "type": "string"
                 },

@@ -24,7 +24,10 @@ const homepageUrl = computed(() => {
   return homepage
 })
 
-const pypiUrl = computed(() => `https://pypi.org/project/${props.pkg.name}/`)
+const pypiUrl = computed(
+  () =>
+    `https://pypi.org/project/${props.pkg.name}/${displayVersion.value ? displayVersion.value.version + '/' : ''}`,
+)
 const socketUrl = computed(() => `https://socket.dev/pypi/package/${props.pkg.name}`)
 
 const PROVIDER_ICONS: Record<string, IconClass> = {

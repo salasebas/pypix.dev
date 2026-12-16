@@ -24,7 +24,7 @@ describe('PackageExternalLinks', () => {
     const hrefs = component.findAll('a').map(link => link.attributes('href'))
 
     expect(hrefs).toContain('https://socket.dev/pypi/package/requests')
-    expect(hrefs).toContain('https://pypi.org/project/requests/')
+    expect(hrefs).toContain('https://pypi.org/project/requests/2.32.5/')
     expect(hrefs).not.toContain('https://socket.dev/npm/package/requests')
     expect(hrefs).not.toContain('https://www.npmjs.com/package/requests')
   })

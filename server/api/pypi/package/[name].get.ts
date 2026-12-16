@@ -13,12 +13,22 @@ export default defineEventHandler(async event => {
         ? fetchPypiProject(name, requestedVersion)
         : undefined,
     ])
-    return transformPypiProject(
+    const pkg = transformPypiProject(
       project,
       requestedVersion,
       query.history === 'all' ? 'all' : 'recent',
       release,
     )
+    if (query.view !== 'overview' || !pkg.pypi) return pkg
+    const { pypi, ...overview } = pkg
+    return {
+      ...overview,
+      releaseCounts: {
+        direct: pypi.requirements?.filter(item => !item.optional).length,
+        requirements: pypi.requirements?.length,
+        advisories: pypi.advisories?.length,
+      },
+    }
   } catch (error: unknown) {
     handleApiError(error, {
       statusCode: 502,

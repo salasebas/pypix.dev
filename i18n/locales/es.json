@@ -1,5 +1,71 @@
 {
   "$schema": "../schema.json",
+  "pypi_distributions": {
+    "title": "Archivos de distribución",
+    "filter": "Filtrar por nombre de archivo, tipo o plataforma…",
+    "failed": "No se pudieron cargar los datos de PyPI.",
+    "empty": "No se publicaron archivos para esta versión.",
+    "no_matches": "Ningún archivo coincide con el filtro.",
+    "file": "Archivo",
+    "compatibility": "Compatibilidad",
+    "download": "Tamaño de descarga",
+    "wheel": "Wheel",
+    "source": "Código fuente",
+    "yanked": "Retirado",
+    "inspect": "Inspeccionar archivo",
+    "universal": "Los wheels universales (none-any) funcionan en cualquier sistema operativo y arquitectura con las versiones de Python indicadas.",
+    "requirements": "Requisitos del archivo",
+    "metadata": {
+      "checked": "Los metadatos coinciden con el hash SHA-256 de PyPI.",
+      "mismatch": "El hash de los metadatos no coincide con el de PyPI. Se ocultaron los requisitos.",
+      "no_hash": "PyPI no proporcionó un hash SHA-256 para estos metadatos.",
+      "unavailable": "Los metadatos de este archivo no están disponibles por separado.",
+      "error": "No se pudieron cargar los metadatos del archivo."
+    },
+    "provenance": "Procedencia",
+    "no_attestations": "PyPI no indica certificaciones para este archivo.",
+    "unverified": "PyPI ofrece certificaciones. PyPix no las ha verificado.",
+    "publisher": "Publicador",
+    "repository": "Repositorio",
+    "workflow": "Flujo de trabajo",
+    "environment": "Entorno"
+  },
+  "pypi_release": {
+    "requirements": "Requisitos y extras",
+    "advisories": "Avisos de seguridad de esta versión",
+    "people": "Personas y propietarios",
+    "release-metadata": "Enlaces del proyecto y metadatos de la versión",
+    "permalink": "Enlace a {section}",
+    "direct": "Requisitos directos",
+    "optional": "Requisitos opcionales",
+    "extras": "Extras declarados",
+    "authors": "Autores declarados",
+    "maintainers": "Responsables de mantenimiento declarados",
+    "ownership": "Roles actuales en PyPI",
+    "organization": "Organización",
+    "content_type": "Tipo de contenido del README",
+    "license_expression": "Expresión de licencia",
+    "license_files": "Archivos de licencia",
+    "keywords": "Palabras clave",
+    "platforms": "Plataformas declaradas",
+    "dynamic": "Campos dinámicos",
+    "classifiers": "Clasificadores de Trove",
+    "unavailable": "No disponible",
+    "none": "Sin declarar",
+    "no_advisories": "PyPI no indica avisos de seguridad para la versión {version}.",
+    "reported": "Aviso para {name} {version}",
+    "fixes": "Corregido en {versions}",
+    "no_fixes": "No se indica ninguna versión corregida.",
+    "withdrawn": "Retirado"
+  },
+  "pypi_overview": {
+    "direct": "Dep. directas",
+    "status": "Estado del proyecto",
+    "unknown": "Desconocido",
+    "yanked": "Versión retirada",
+    "files": "Distribuciones",
+    "copy": "Copiar README"
+  },
   "seo": {
     "home": {
       "title": "npmx - Explorador de Paquetes para el Registro npm",
@@ -245,11 +311,6 @@
     "verified_provenance": "Procedencia verificada",
     "navigation": "Navegación del paquete",
     "copy_name": "Copiar nombre del paquete",
-    "deprecation": {
-      "package": "Este paquete está obsoleto.",
-      "version": "Esta versión está obsoleta.",
-      "no_reason": "Sin razón proporcionada"
-    },
     "size_increase": {
       "title_size": "Aumento significativo del tamaño desde v{version}",
       "title_deps": "Aumento significativo del número de dependencias desde v{version}",
@@ -274,14 +335,7 @@
       "deps": "Dependencias",
       "install_size": "Tamaño de instalación",
       "vulns": "Vulnerabilidades",
-      "published": "Publicado",
-      "published_tooltip": "Fecha en que se publicó {package}{'@'}{version}",
-      "view_dependency_graph": "Ver gráfico de dependencias",
-      "inspect_dependency_tree": "Inspeccionar árbol de dependencias",
-      "size_tooltip": {
-        "unpacked": "{size} tamaño desempaquetado (este paquete)",
-        "total": "{size} tamaño total desempaquetado (incluidas las {count} dependencias para Linux-x64)"
-      }
+      "published": "Publicado"
     },
     "skills": {
       "title": "Habilidades del Agente",
@@ -339,7 +393,6 @@
       "view": "{packageName} tiene el mismo mantenedor. Haz clic para más detalles."
     },
     "run": {
-      "title": "Ejecutar",
       "locally": "Ejecutar localmente"
     },
     "readme": {
@@ -363,18 +416,7 @@
       "build_file": "Archivo de compilación",
       "public_ledger": "Registro público",
       "transparency_log_entry": "Entrada de registro de transparencia",
-      "view_more_details": "Ver más detalles",
-      "error_loading": "Error al cargar detalles de procedencia"
-    },
-    "security_downgrade": {
-      "title": "Reducción de confianza",
-      "description_to_none_provenance": "Esta versión se publicó sin {provenance}.",
-      "description_to_none_trustedPublisher": "Esta versión se publicó sin {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Esta versión usa {provenance} pero no {trustedPublishing}.",
-      "fallback_install_provenance": "Los comandos de instalación están fijados a la versión {version}, la última con procedencia verificada.",
-      "fallback_install_trustedPublisher": "Los comandos de instalación están fijados a la versión {version}, la última con publicación de confianza.",
-      "provenance_link_text": "procedencia",
-      "trusted_publishing_link_text": "publicación de confianza"
+      "view_more_details": "Ver más detalles"
     },
     "keywords_title": "Palabras clave",
     "compatibility": "Compatibilidad",
@@ -432,7 +474,15 @@
       "current_tags": "Etiquetas actuales",
       "no_match_filter": "Ninguna versión coincide con {filter}"
     },
-    "timeline": {},
+    "timeline": {
+      "title": "Historial de versiones de {name} {version}",
+      "description": "Consulta las versiones de {name} y compáralas con {version}.",
+      "latest": "Última",
+      "yanked": "Retirada",
+      "empty": "No hay versiones con fecha de publicación.",
+      "compare_pair": "Comparar {from} con {to}",
+      "compare": "Comparar con {version}"
+    },
     "dependencies": {
       "title": "Dependencias ({count})",
       "list_label": "Dependencias del paquete",
@@ -563,8 +613,7 @@
     },
     "license": {
       "view": "Ver licencia",
-      "view_spdx": "Ver texto de licencia en SPDX",
-      "none": "Ninguna"
+      "view_spdx": "Ver texto de licencia en SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} vulnerabilidad en {packages}/{total} paquetes | {vulns} vulnerabilidades en {packages}/{total} paquetes",
@@ -1036,21 +1085,24 @@
     "pr": "Abrir pull request #{prNumber} en GitHub"
   },
   "compare": {
+    "release_hint": "Añade un paquete o una versión como {example}.",
+    "release_error": "No se pudo cargar {release}. Revisa el nombre y la versión.",
+    "requirements": "Requisitos de la versión",
     "packages": {
       "title": "comparar paquetes",
-      "tagline": "compara paquetes npm lado a lado para ayudarte a elegir el correcto.",
-      "meta_title": "Comparar {packages} - npmx",
-      "meta_title_empty": "Comparar Paquetes - npmx",
+      "tagline": "Compara paquetes de Python y sus versiones para elegir la opción que más te convenga.",
+      "meta_title": "Comparar {packages} - pypix",
+      "meta_title_empty": "Comparar paquetes - pypix",
       "meta_description": "Comparación lado a lado de {packages}",
-      "meta_description_empty": "Compara paquetes npm lado a lado",
+      "meta_description_empty": "Compara paquetes de Python y sus versiones.",
       "section_packages": "Paquetes",
       "section_facets": "Facetas",
       "section_comparison": "Comparación",
       "copy_as_markdown": "Copiar tabla",
       "loading": "Cargando datos del paquete...",
       "error": "Error al cargar datos del paquete. Por favor, inténtalo de nuevo.",
-      "empty_title": "Selecciona paquetes para comparar",
-      "empty_description": "Busca y añade al menos 2 paquetes arriba para ver una comparación lado a lado de sus métricas.",
+      "empty_title": "Selecciona paquetes o versiones para comparar",
+      "empty_description": "Añade al menos dos paquetes o versiones para comparar sus datos.",
       "table_view": "Tabla",
       "charts_view": "Gráficos",
       "no_chartable_data": "No hay datos disponibles para las facetas seleccionadas.",
@@ -1063,8 +1115,7 @@
       "search_add": "Añadir otro paquete...",
       "searching": "Buscando...",
       "remove_package": "Eliminar {package}",
-      "packages_selected": "{count}/{max} paquetes seleccionados.",
-      "add_hint": "Añade al menos 2 paquetes para comparar."
+      "packages_selected": "{count}/{max} paquetes seleccionados."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1097,16 +1148,16 @@
       },
       "items": {
         "packageSize": {
-          "label": "Tamaño del Paquete",
-          "description": "Tamaño del paquete en sí (desempaquetado)"
+          "label": "Tamaño de la distribución",
+          "description": "Tamaño del archivo de distribución seleccionado en PyPI"
         },
         "installSize": {
           "label": "Tamaño de Instalación",
           "description": "Tamaño total de instalación incluyendo todas las dependencias"
         },
         "dependencies": {
-          "label": "Dependencias Directas",
-          "description": "Número de dependencias directas"
+          "label": "Dependencias directas",
+          "description": "Número de requisitos directos sin incluir los opcionales"
         },
         "totalDependencies": {
           "label": "Dependencias Totales",
@@ -1129,8 +1180,8 @@
           "description": "Si el paquete está obsoleto"
         },
         "engines": {
-          "label": "Motores",
-          "description": "Requisitos de versión de Node.js"
+          "label": "Python requerido",
+          "description": "Versiones de Python admitidas según los metadatos de PyPI"
         },
         "types": {
           "label": "Tipos",
@@ -1153,7 +1204,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Cualquiera",
         "none": "Ninguna",
         "unknown": "Desconocido",
         "deprecated": "Obsoleto",

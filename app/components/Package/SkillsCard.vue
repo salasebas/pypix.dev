@@ -41,5 +41,6 @@ useCommandPaletteContextCommands(
         $t('package.skills.skills_available', { count: skills.length }, skills.length)
       }}</span>
     </button>
+    <PackageSkillsModal :skills :package-name :version />
   </CollapsibleSection>
 </template>

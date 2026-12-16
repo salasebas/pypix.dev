@@ -316,11 +316,6 @@
     "verified_provenance": "Verifizierter Herkunftsnachweis",
     "navigation": "Paket",
     "copy_name": "Paketnamen kopieren",
-    "deprecation": {
-      "package": "Dieses Paket ist veraltet.",
-      "version": "Diese Version ist veraltet.",
-      "no_reason": "Kein Grund angegeben"
-    },
     "size_increase": {
       "title_size": "Deutlicher Größenanstieg seit v{version}",
       "title_deps": "Deutlich mehr Abhängigkeiten seit v{version}",
@@ -345,14 +340,7 @@
       "deps": "Abhängigkeiten",
       "install_size": "Installationsgröße",
       "vulns": "Sicherheitslücken",
-      "published": "Veröffentlicht",
-      "published_tooltip": "Datum, an dem {package}{'@'}{version} veröffentlicht wurde",
-      "view_dependency_graph": "Abhängigkeitsgraph anzeigen",
-      "inspect_dependency_tree": "Abhängigkeitsbaum untersuchen",
-      "size_tooltip": {
-        "unpacked": "{size} Größe nach dem Entpacken (dieses Paket)",
-        "total": "{size} Gesamtgröße nach dem Entpacken (inklusive {count} Abhängigkeit für linux-x64) | {size} Gesamtgröße nach dem Entpacken (inklusive aller {count} Abhängigkeiten für linux-x64)"
-      }
+      "published": "Veröffentlicht"
     },
     "skills": {
       "title": "Agentenfähigkeiten",
@@ -410,7 +398,6 @@
       "view": "{packageName} hat denselben Maintainer. Klicke für mehr Details."
     },
     "run": {
-      "title": "Ausführen",
       "locally": "Lokal ausführen"
     },
     "readme": {
@@ -434,18 +421,7 @@
       "build_file": "Build-Datei",
       "public_ledger": "Öffentliches Hauptbuch",
       "transparency_log_entry": "Transparenzprotokolleintrag",
-      "view_more_details": "Weitere Details anzeigen",
-      "error_loading": "Fehler beim Laden des Herkunftsnachweises"
-    },
-    "security_downgrade": {
-      "title": "Sicherheitsminderung",
-      "description_to_none_provenance": "Diese Version wurde ohne {provenance} veröffentlicht.",
-      "description_to_none_trustedPublisher": "Diese Version wurde ohne {trustedPublishing} veröffentlicht.",
-      "description_to_provenance_trustedPublisher": "Diese Version verwendet {provenance}, aber nicht {trustedPublishing}.",
-      "fallback_install_provenance": "Installationsbefehle sind auf {version} fixiert, die letzte Version mit Herkunftsnachweis.",
-      "fallback_install_trustedPublisher": "Installationsbefehle sind auf {version} fixiert, die letzte Version mit vertrauenswürdiger Veröffentlichung.",
-      "provenance_link_text": "Herkunftsnachweis",
-      "trusted_publishing_link_text": "vertrauenswürdige Veröffentlichung"
+      "view_more_details": "Weitere Details anzeigen"
     },
     "keywords_title": "Schlüsselwörter",
     "compatibility": "Kompatibilität",
@@ -633,8 +609,7 @@
       "no_types": "Keine TypeScript-Typen"
     },
     "license": {
-      "view_spdx": "Lizenztext auf SPDX ansehen",
-      "none": "Keine"
+      "view_spdx": "Lizenztext auf SPDX ansehen"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} Sicherheitslücke in {packages}/{total} Paketen | {vulns} Sicherheitslücken in {packages}/{total} Paketen",
@@ -1112,11 +1087,7 @@
   "compare": {
     "packages": {
       "title": "pakete vergleichen",
-      "tagline": "Vergleiche npm-Pakete direkt miteinander, um das richtige für dich zu finden.",
-      "meta_title": "{packages} vergleichen - npmx",
-      "meta_title_empty": "pakete vergleichen - npmx",
       "meta_description": "Direkter Vergleich von {packages}",
-      "meta_description_empty": "Vergleiche npm-Pakete direkt miteinander",
       "section_packages": "Pakete",
       "section_facets": "Facetten",
       "section_comparison": "Vergleich",
@@ -1137,8 +1108,7 @@
       "search_add": "Weiteres Paket hinzufügen...",
       "searching": "Suche läuft...",
       "remove_package": "{package} entfernen",
-      "packages_selected": "{count}/{max} Pakete ausgewählt.",
-      "add_hint": "Füge mindestens 2 Pakete zum Vergleichen hinzu."
+      "packages_selected": "{count}/{max} Pakete ausgewählt."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1170,10 +1140,6 @@
         "security": "Sicherheit & Compliance"
       },
       "items": {
-        "packageSize": {
-          "label": "Paketgröße",
-          "description": "Größe des Pakets selbst (entpackt)"
-        },
         "installSize": {
           "label": "Installationsgröße",
           "description": "Gesamtgröße inklusive aller Abhängigkeiten"
@@ -1202,10 +1168,6 @@
           "label": "Veraltet?",
           "description": "Ob das Paket als veraltet markiert ist"
         },
-        "engines": {
-          "label": "Engines",
-          "description": "Node.js-Versionsanforderungen"
-        },
         "types": {
           "label": "Typen",
           "description": "TypeScript-Typdefinitionen"
@@ -1227,7 +1189,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Beliebig",
         "none": "Keine",
         "unknown": "Unbekannt",
         "deprecated": "Veraltet",

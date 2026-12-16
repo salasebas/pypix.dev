@@ -26,6 +26,9 @@ test.describe('PyPI URL Compatibility', () => {
         path,
       ).not.toContainEqual(expect.stringMatching(/^(h3$|atproto_oauth_req)/))
     }
+    await expect(
+      page.getByRole('table').getByRole('link', { name: 'requests-2.32.5.dist-info' }),
+    ).toBeVisible()
     expect(authRequests).toEqual([])
   })
 

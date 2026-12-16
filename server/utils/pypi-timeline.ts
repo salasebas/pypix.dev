@@ -1,6 +1,10 @@
 import { hash } from 'ohash'
 import { normalizePypiName } from '#shared/utils/pypi'
-import type { PypiProjectJson } from '#server/utils/pypi-package'
+import {
+  getReleasePublishedAt,
+  getReleaseYankedReason,
+  type PypiProjectJson,
+} from '#server/utils/pypi-package'
 
 export interface PypiTimelineOptions {
   offset: number
@@ -26,24 +30,6 @@ export interface PypiTimelineResponse {
   total: number
 }
 
-function getUploadTime(
-  files: NonNullable<PypiProjectJson['releases']>[string],
-): string | undefined {
-  return files
-    .map(file => file.upload_time_iso_8601 ?? file.upload_time)
-    .filter(Boolean)
-    .sort()
-    .at(-1)
-}
-
-function getReleaseYankedReason(
-  files: NonNullable<PypiProjectJson['releases']>[string],
-): string | undefined {
-  const yankedFile = files.find(file => file.yanked)
-  if (!yankedFile) return undefined
-  return yankedFile.yanked_reason?.trim() || 'Yanked release'
-}
-
 export function buildPypiTimeline(
   project: PypiProjectJson,
   options: PypiTimelineOptions,
@@ -51,7 +37,7 @@ export function buildPypiTimeline(
   const latestVersion = project.info.version
   const allVersions: PypiTimelineVersion[] = Object.entries(project.releases ?? {})
     .flatMap(([version, files]) => {
-      const time = getUploadTime(files)
+      const time = getReleasePublishedAt(files)
       if (!time) return []
       const entry: PypiTimelineVersion = {
         version,

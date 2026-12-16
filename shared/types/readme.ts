@@ -28,6 +28,7 @@ export interface TocItem {
  * Response from README API endpoint
  */
 export interface ReadmeResponse {
+  contentType?: string | null
   /** Whether the response is the default value */
   defaultValue?: boolean
   /** Whether the README exists */
@@ -41,6 +42,7 @@ export interface ReadmeResponse {
 }
 
 export interface ReadmeMarkdownResponse {
+  contentType?: string | null
   /** Original markdown content */
   markdown?: string
 }

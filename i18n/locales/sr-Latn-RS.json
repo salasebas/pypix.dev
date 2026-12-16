@@ -232,11 +232,6 @@
     "verified_provenance": "Verifikovano poreklo",
     "navigation": "Paket",
     "copy_name": "Kopirajte ime paketa",
-    "deprecation": {
-      "package": "Ovaj paket je zastareo.",
-      "version": "Ova verzija je zastarela.",
-      "no_reason": "Nije naveden razlog"
-    },
     "size_increase": {
       "title_size": "Značajno povećanje veličine od verzije v{version}",
       "title_deps": "Značajno povećanje broja zavisnosti od verzije v{version}",
@@ -261,14 +256,7 @@
       "deps": "Zavisnosti",
       "install_size": "Veličina instalacije",
       "vulns": "Ranjivosti",
-      "published": "Objavljen",
-      "published_tooltip": "Datum kada je {package}{'@'}{version} objavljen",
-      "view_dependency_graph": "Pogledajte grafikon zavisnosti",
-      "inspect_dependency_tree": "Pregledajte stablo zavisnosti",
-      "size_tooltip": {
-        "unpacked": "{size} raspakovana veličina (ovaj paket)",
-        "total": "{size} ukupna raspakovana veličina (uključujući {count} zavisnost za linux-x64) | {size} ukupna raspakovana veličina (uključujući {count} zavisnosti za linux-x64) | {size} ukupna raspakovana veličina (uključujući svih {count} zavisnosti za linux-x64)"
-      }
+      "published": "Objavljen"
     },
     "skills": {
       "title": "Agent veštine",
@@ -326,7 +314,6 @@
       "view": "{packageName} ima istog održavaoca. Kliknite za više detalja."
     },
     "run": {
-      "title": "Pokrenite",
       "locally": "Pokrenite lokalno"
     },
     "readme": {
@@ -350,18 +337,7 @@
       "build_file": "Build datoteka",
       "public_ledger": "Javni dnevnik",
       "transparency_log_entry": "Zapis u transparentnom dnevniku",
-      "view_more_details": "Pogledajte više detalja",
-      "error_loading": "Neuspešno učitavanje detalja o poreklu"
-    },
-    "security_downgrade": {
-      "title": "Smanjenje poverenja",
-      "description_to_none_provenance": "Ova verzija je objavljena bez {provenance}.",
-      "description_to_none_trustedPublisher": "Ova verzija je objavljena bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ova verzija koristi {provenance}, ali ne i {trustedPublishing}.",
-      "fallback_install_provenance": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poreklom.",
-      "fallback_install_trustedPublisher": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poverljivim objavljivanjem.",
-      "provenance_link_text": "poreklo",
-      "trusted_publishing_link_text": "poverljivo objavljivanje"
+      "view_more_details": "Pogledajte više detalja"
     },
     "keywords_title": "Ključne reči",
     "compatibility": "Kompatibilnost",
@@ -546,8 +522,7 @@
       "no_types": "Nema tipova"
     },
     "license": {
-      "view_spdx": "Pogledajte tekst licence na SPDX-u",
-      "none": "Nema"
+      "view_spdx": "Pogledajte tekst licence na SPDX-u"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} ranjivost u {packages}/{total} paketa | {vulns} ranjivosti u {packages}/{total} paketa | {vulns} ranjivosti u {packages}/{total} paketa",
@@ -1021,11 +996,7 @@
   "compare": {
     "packages": {
       "title": "uporedite pakete",
-      "tagline": "uporedite npm pakete jedan pored drugog da bi vam pomoglo da izaberete pravi.",
-      "meta_title": "Uporedite {packages} - npmx",
-      "meta_title_empty": "Uporedite pakete - npmx",
       "meta_description": "Uporedni prikaz paketa {packages}",
-      "meta_description_empty": "Uporedite npm pakete jedan pored drugog",
       "section_packages": "Paketi",
       "section_facets": "Aspekti",
       "section_comparison": "Poređenje",
@@ -1045,8 +1016,7 @@
       "search_add": "Dodajte još jedan paket...",
       "searching": "Pretraživanje...",
       "remove_package": "Uklonite {package}",
-      "packages_selected": "{count}/{max} paketa izabrano.",
-      "add_hint": "Dodajte najmanje 2 paketa za poređenje."
+      "packages_selected": "{count}/{max} paketa izabrano."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1078,10 +1048,6 @@
         "security": "Bezbednost i usaglašenost"
       },
       "items": {
-        "packageSize": {
-          "label": "Veličina paketa",
-          "description": "Veličina samog paketa (raspakovano)"
-        },
         "installSize": {
           "label": "Veličina instalacije",
           "description": "Ukupna veličina instalacije uključujući sve zavisnosti"
@@ -1110,10 +1076,6 @@
           "label": "Zastareo?",
           "description": "Da li je paket zastareo"
         },
-        "engines": {
-          "label": "Okruženja",
-          "description": "Zahtevi za verziju Node.js-a"
-        },
         "types": {
           "label": "Tipovi",
           "description": "TypeScript definicije tipova"
@@ -1135,7 +1097,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Bilo koje",
         "none": "Nema",
         "unknown": "Nepoznato",
         "deprecated": "Zastarelo",

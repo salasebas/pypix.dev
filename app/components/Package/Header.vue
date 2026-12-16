@@ -62,6 +62,9 @@ const { y: scrollY } = useScroll(window)
 const showScrollToTop = computed(() => scrollY.value > SCROLL_TO_TOP_THRESHOLD)
 
 const packageName = computed(() => props.pkg?.name ?? props.packageName ?? '')
+const comparisonPackage = computed(() =>
+  props.resolvedVersion ? `${packageName.value}@${props.resolvedVersion}` : packageName.value,
+)
 const fundingUrl = computed(() => {
   let funding = props.displayVersion?.funding
   if (Array.isArray(funding)) funding = funding[0]
@@ -183,7 +186,7 @@ useShortcuts({
   'm': () => mainLink.value,
   'd': () => docsLink.value,
   'c': () =>
-    packageName.value && { name: 'compare' as const, query: { packages: packageName.value } },
+    packageName.value && { name: 'compare' as const, query: { packages: comparisonPackage.value } },
   'f': () => diffLink.value,
   't': () => timelineLink.value,
 })
@@ -219,7 +222,7 @@ useShortcuts({
         <LinkBase
           v-if="packageName"
           variant="button-secondary"
-          :to="{ name: 'compare', query: { packages: packageName } }"
+          :to="{ name: 'compare', query: { packages: comparisonPackage } }"
           aria-keyshortcuts="c"
           classicon="i-lucide:git-compare"
         >

@@ -32,7 +32,6 @@ const SKIPPED_COMPONENTS: Record<string, string> = {
   'OgImage/Splash.takumi.vue': 'OG Image component - server-rendered image, not interactive UI',
 
   // Client-only components with complex dependencies
-  'Header/AuthModal.client.vue': 'Complex auth modal with navigation - requires full app context',
   'Brand/Customize.vue':
     'Client-only component using useAccentColor, useLocalStorage, and canvas API',
   'LogoContextMenu.vue':

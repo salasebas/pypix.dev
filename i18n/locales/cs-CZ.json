@@ -317,11 +317,6 @@
     "verified_provenance": "Ověřený původ",
     "navigation": "Navigace balíčku",
     "copy_name": "Zkopírovat název balíčku",
-    "deprecation": {
-      "package": "Tento balíček byl označen jako zastaralý.",
-      "version": "Tato verze byla označena jako zastaralá.",
-      "no_reason": "Bez uvedeného důvodu."
-    },
     "size_increase": {
       "title_size": "Významné zvýšení velikosti od verze v{version}",
       "title_deps": "Významné zvýšení počtu závislostí od verze v{version}",
@@ -346,14 +341,7 @@
       "deps": "Závislosti",
       "install_size": "Velikost instalace",
       "vulns": "Zranitelnosti",
-      "published": "Publikováno",
-      "published_tooltip": "Datum publikace verze {package}{'@'}{version}",
-      "view_dependency_graph": "Zobrazit graf závislostí",
-      "inspect_dependency_tree": "Prozkoumat strom závislostí",
-      "size_tooltip": {
-        "unpacked": "{size} velikost po rozbalení (tento balíček)",
-        "total": "{size} celková velikost po rozbalení (včetně všech závislostí ({count}) pro linux-x64)"
-      }
+      "published": "Publikováno"
     },
     "skills": {
       "title": "Dovednosti agentů",
@@ -411,7 +399,6 @@
       "view": "{packageName} má stejného správce. Klikněte pro více informací."
     },
     "run": {
-      "title": "Spustit",
       "locally": "Spustit lokálně"
     },
     "readme": {
@@ -435,18 +422,7 @@
       "build_file": "Soubor sestavení",
       "public_ledger": "Veřejný účetní deník",
       "transparency_log_entry": "Záznam v deníku transparentnosti",
-      "view_more_details": "Zobrazit více podrobností",
-      "error_loading": "Nepodařilo se načíst podrobnosti o původu"
-    },
-    "security_downgrade": {
-      "title": "Snížení důvěryhodnosti",
-      "description_to_none_provenance": "Tato verze byla publikována bez {provenance}.",
-      "description_to_none_trustedPublisher": "Tato verze byla publikována bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Tato verze používá {provenance}, ale ne {trustedPublishing}.",
-      "fallback_install_provenance": "Instalační příkazy jsou připnuty na {version}, poslední verzi s původem.",
-      "fallback_install_trustedPublisher": "Instalační příkazy jsou připnuty na {version}, poslední verzi s důvěryhodným publikováním.",
-      "provenance_link_text": "původu",
-      "trusted_publishing_link_text": "důvěryhodné publikování"
+      "view_more_details": "Zobrazit více podrobností"
     },
     "keywords_title": "Klíčová slova",
     "compatibility": "Kompatibilita",
@@ -634,8 +610,7 @@
       "no_types": "Žádné typy TypeScriptu"
     },
     "license": {
-      "view_spdx": "Zobrazit text licence na SPDX",
-      "none": "Žádná"
+      "view_spdx": "Zobrazit text licence na SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} zranitelnost v {packages}/{total} balíčcích | {vulns} zranitelnosti v {packages}/{total} balíčcích | {vulns} zranitelností v {packages}/{total} balíčcích",
@@ -1114,10 +1089,7 @@
     "packages": {
       "title": "porovnat balíčky",
       "tagline": "porovnejte balíčky vedle sebe pro výběr toho nejlepšího.",
-      "meta_title": "Srovnání {packages} - npmx",
-      "meta_title_empty": "Porovnat balíčky - npmx",
       "meta_description": "Porovnání {packages} vedle sebe",
-      "meta_description_empty": "Porovnat balíčky npm vedle sebe",
       "section_packages": "Balíčky",
       "section_facets": "Vlastnosti",
       "section_comparison": "Srovnání",
@@ -1138,8 +1110,7 @@
       "search_add": "Přidat další balíček...",
       "searching": "Vyhledávání...",
       "remove_package": "Odebrat {package}",
-      "packages_selected": "Vybrané balíčky: {count}/{max}.",
-      "add_hint": "Přidejte alespoň 2 balíčky ke srovnání."
+      "packages_selected": "Vybrané balíčky: {count}/{max}."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1171,10 +1142,6 @@
         "security": "Bezpečnost"
       },
       "items": {
-        "packageSize": {
-          "label": "Velikost balíčku",
-          "description": "Velikost samotného balíčku (rozbaleného)"
-        },
         "installSize": {
           "label": "Velikost instalace",
           "description": "Celková velikost instalace včetně všech závislostí"
@@ -1203,10 +1170,6 @@
           "label": "Zastaralé?",
           "description": "Zda byl balíček označen jako zastaralý"
         },
-        "engines": {
-          "label": "Enginy",
-          "description": "Požadavky na verzi Node.js"
-        },
         "types": {
           "label": "Typy",
           "description": "Definice typů TypeScript"
@@ -1228,7 +1191,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Jakékoliv",
         "none": "Žádné",
         "unknown": "Neznámé",
         "deprecated": "Zastaralé",

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import requests from '../../fixtures/pypi/requests-2.32.5.json'
+import { transformPypiProject } from '../../../server/utils/pypi-package'
 import type { PackageComparisonData } from '~/composables/usePackageComparison'
 
 /**
@@ -342,6 +344,38 @@ describe('usePackageComparison', () => {
   })
 
   describe('PyPI metadata facets', () => {
+    it('keeps pinned requirements and Python support separate from zero and missing counts', async () => {
+      const project = {
+        info: { name: 'requests', version: '3.0rc1', requires_python: '>=3.10', requires_dist: [] },
+        urls: [{ upload_time: '2026-01-01T00:00:00Z' }],
+      }
+      vi.stubGlobal('$fetch', async (url: string, options?: { query?: { version?: string } }) => {
+        if (url === '/api/pypi/package/unknown') {
+          return transformPypiProject({
+            info: { name: 'unknown', version: '1' },
+            urls: project.urls,
+          })
+        }
+        if (url !== '/api/pypi/package/requests') return null
+        const version = options?.query?.version
+        return transformPypiProject(
+          project,
+          version,
+          'recent',
+          version === '2.32.5' ? requests : undefined,
+        )
+      })
+      const { status, getFacetValues, packagesData } = await usePackageComparisonInComponent([
+        'requests@2.32.5',
+        'requests@3.0rc1',
+        'unknown',
+      ])
+      await vi.waitFor(() => expect(status.value).toBe('success'))
+      expect(getFacetValues('dependencies').map(value => value?.raw)).toEqual([4, 0, null])
+      expect(getFacetValues('engines').map(value => value?.raw)).toEqual(['>=3.9', '>=3.10', null])
+      expect(packagesData.value[0]?.release?.requirements).toHaveLength(6)
+    })
+
     it('uses Python requirements from PyPI package metadata for the engines facet', async () => {
       vi.stubGlobal(
         '$fetch',

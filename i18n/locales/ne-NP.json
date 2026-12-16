@@ -1,5 +1,9 @@
 {
   "$schema": "../schema.json",
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm रजिस्ट्रीका लागि प्याकेज ब्राउजर",
@@ -7,6 +11,7 @@
     }
   },
   "built_at": "बिल्ड गरिएको {0}",
+  "pypi_release": {},
   "alt_logo": "npmx लोगो",
   "tagline": "npm रजिस्ट्रीका लागि अझ राम्रो ब्राउजर",
   "non_affiliation_disclaimer": "npm, Inc. सँग सम्बद्ध छैन",
@@ -129,11 +134,6 @@
     "verified_provenance": "प्रमाणित प्रुभेनेन्स",
     "navigation": "प्याकेज",
     "copy_name": "प्याकेज नाम कपी गर्नुहोस्",
-    "deprecation": {
-      "package": "यो प्याकेज अप्रचलित (deprecated) गरिएको छ।",
-      "version": "यो संस्करण अप्रचलित (deprecated) गरिएको छ।",
-      "no_reason": "कारण दिइएको छैन"
-    },
     "size_increase": {},
     "size_decrease": {},
     "replacement": {
@@ -149,13 +149,7 @@
       "license": "लाइसेन्स",
       "deps": "डिपेन्डेन्सी",
       "install_size": "इन्स्टल साइज",
-      "vulns": "कमजोरीहरू",
-      "view_dependency_graph": "डिपेन्डेन्सी ग्राफ हेर्नुहोस्",
-      "inspect_dependency_tree": "डिपेन्डेन्सी ट्री जाँच्नुहोस्",
-      "size_tooltip": {
-        "unpacked": "{size} अनप्याक्ड साइज (यो प्याकेज)",
-        "total": "{size} कुल अनप्याक्ड साइज (linux-x64 का लागि {count} सबै डिपेन्डेन्सीहरू सहित)"
-      }
+      "vulns": "कमजोरीहरू"
     },
     "skills": {
       "file_counts": {}
@@ -186,7 +180,6 @@
       "copy_command": "create कमाण्ड कपी गर्नुहोस्"
     },
     "run": {
-      "title": "चलाउनुहोस्",
       "locally": "लोकल रूपमा चलाउनुहोस्"
     },
     "readme": {
@@ -195,7 +188,6 @@
       "callout": {}
     },
     "provenance_section": {},
-    "security_downgrade": {},
     "keywords_title": "किवर्ड्स",
     "compatibility": "कम्प्याटिबिलिटी",
     "card": {
@@ -736,11 +728,7 @@
   "compare": {
     "packages": {
       "title": "प्याकेज तुलना",
-      "tagline": "सही प्याकेज छनोट गर्न मद्दतका लागि npm प्याकेजहरू सँगै राखेर तुलना गर्नुहोस्।",
-      "meta_title": "{packages} तुलना - npmx",
-      "meta_title_empty": "प्याकेज तुलना - npmx",
       "meta_description": "{packages} को साइड-बाइ-साइड तुलना",
-      "meta_description_empty": "npm प्याकेजहरू साइड-बाइ-साइड तुलना गर्नुहोस्",
       "section_packages": "प्याकेजहरू",
       "section_facets": "पक्षहरू",
       "section_comparison": "तुलना",
@@ -755,8 +743,7 @@
       "search_add": "अर्को प्याकेज थप्नुहोस्...",
       "searching": "खोजिँदैछ...",
       "remove_package": "{package} हटाउनुहोस्",
-      "packages_selected": "{count}/{max} प्याकेज चयन गरियो।",
-      "add_hint": "तुलना गर्न कम्तिमा २ प्याकेज थप्नुहोस्।"
+      "packages_selected": "{count}/{max} प्याकेज चयन गरियो।"
     },
     "scatter_chart": {
       "copy_alt": {}

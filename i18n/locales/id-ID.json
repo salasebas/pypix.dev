@@ -232,11 +232,6 @@
     "verified_provenance": "Provenans terverifikasi",
     "navigation": "Paket",
     "copy_name": "Salin nama paket",
-    "deprecation": {
-      "package": "Paket ini telah usang (deprecated).",
-      "version": "Versi ini telah usang (deprecated).",
-      "no_reason": "Alasan tidak diberikan"
-    },
     "size_increase": {
       "title_size": "Peningkatan ukuran yang signifikan sejak v{version}",
       "title_deps": "Peningkatan jumlah dependensi yang signifikan sejak v{version}",
@@ -261,14 +256,7 @@
       "deps": "Dep",
       "install_size": "Ukuran Instal",
       "vulns": "Kerentanan",
-      "published": "Diterbitkan",
-      "published_tooltip": "Tanggal {package}{'@'}{version} diterbitkan",
-      "view_dependency_graph": "Lihat grafik dependensi",
-      "inspect_dependency_tree": "Periksa pohon dependensi",
-      "size_tooltip": {
-        "unpacked": "{size} ukuran tidak terkompresi (paket ini)",
-        "total": "{size} total ukuran tidak terkompresi (termasuk semua {count} dependensi untuk linux-x64)"
-      }
+      "published": "Diterbitkan"
     },
     "skills": {
       "title": "Keahlian Agen",
@@ -326,7 +314,6 @@
       "view": "{packageName} memiliki pemelihara yang sama. Klik untuk detail selengkapnya."
     },
     "run": {
-      "title": "Jalankan",
       "locally": "Jalankan secara lokal"
     },
     "readme": {
@@ -350,18 +337,7 @@
       "build_file": "Berkas Pembuatan",
       "public_ledger": "Buku Besar Publik",
       "transparency_log_entry": "Entri log transparansi",
-      "view_more_details": "Lihat detail selengkapnya",
-      "error_loading": "Gagal memuat detail provenans"
-    },
-    "security_downgrade": {
-      "title": "Ketidakpercayaan",
-      "description_to_none_provenance": "Versi ini diterbitkan tanpa {provenance}.",
-      "description_to_none_trustedPublisher": "Versi ini diterbitkan tanpa {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Versi ini menggunakan {provenance} tetapi tidak menggunakan {trustedPublishing}.",
-      "fallback_install_provenance": "Perintah instal dipatok ke {version}, versi terakhir yang memiliki provenans.",
-      "fallback_install_trustedPublisher": "Perintah instal dipatok ke {version}, versi terakhir yang memiliki penerbit tepercaya.",
-      "provenance_link_text": "provenans",
-      "trusted_publishing_link_text": "penerbitan terpercaya"
+      "view_more_details": "Lihat detail selengkapnya"
     },
     "keywords_title": "Kata Kunci",
     "compatibility": "Kompatibilitas",
@@ -549,8 +525,7 @@
       "no_types": "Tidak ada types untuk TypeScript"
     },
     "license": {
-      "view_spdx": "Lihat teks lisensi di SPDX",
-      "none": "Tidak Ada"
+      "view_spdx": "Lihat teks lisensi di SPDX"
     },
     "vulnerabilities": {
       "tree_found": "{vulns} kerentanan di {packages}/{total} paket | {vulns} kerentanan di {packages}/{total} paket",
@@ -1024,11 +999,7 @@
   "compare": {
     "packages": {
       "title": "bandingkan paket",
-      "tagline": "bandingkan paket npm secara berdampingan untuk membantu Anda memilih yang tepat.",
-      "meta_title": "Bandingkan {packages} - npmx",
-      "meta_title_empty": "Bandingkan Paket - npmx",
       "meta_description": "Perbandingan berdampingan untuk {packages}",
-      "meta_description_empty": "Bandingkan paket npm secara berdampingan",
       "section_packages": "Paket",
       "section_facets": "Aspek",
       "section_comparison": "Perbandingan",
@@ -1049,8 +1020,7 @@
       "search_add": "Tambah paket lain...",
       "searching": "Mencari...",
       "remove_package": "Hapus {package}",
-      "packages_selected": "{count}/{max} paket dipilih.",
-      "add_hint": "Tambah setidaknya 2 paket untuk dibandingkan."
+      "packages_selected": "{count}/{max} paket dipilih."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1082,10 +1052,6 @@
         "security": "Keamanan & Kepatuhan"
       },
       "items": {
-        "packageSize": {
-          "label": "Ukuran Paket",
-          "description": "Ukuran paket itu sendiri (dibuka)"
-        },
         "installSize": {
           "label": "Ukuran Instalasi",
           "description": "Total ukuran instalasi termasuk semua ketergantungan"
@@ -1114,10 +1080,6 @@
           "label": "Usang?",
           "description": "Apakah paket tersebut sudah usang"
         },
-        "engines": {
-          "label": "Mesin",
-          "description": "Persyaratan versi Node.js"
-        },
         "types": {
           "label": "Tipe",
           "description": "Definisi tipe TypeScript"
@@ -1139,7 +1101,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "Apa saja",
         "none": "Tidak Ada",
         "unknown": "Tidak Diketahui",
         "deprecated": "Usang",

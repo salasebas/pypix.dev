@@ -207,11 +207,6 @@
     "verified_provenance": "सत्यापित उत्पत्ती",
     "navigation": "पॅकेज",
     "copy_name": "पॅकेज नाव कॉपी करा",
-    "deprecation": {
-      "package": "हे पॅकेज कालबाह्य घोषित केले गेले आहे.",
-      "version": "ही आवृत्ती कालबाह्य घोषित केली गेली आहे.",
-      "no_reason": "कोणतेही कारण प्रदान केलेले नाही"
-    },
     "size_increase": {
       "title_size": "v{version} पासून आकारात लक्षणीय वाढ",
       "title_deps": "v{version} पासून निर्भरतांच्या संख्येत लक्षणीय वाढ",
@@ -236,14 +231,7 @@
       "deps": "निर्भरता",
       "install_size": "स्थापना आकार",
       "vulns": "असुरक्षितता",
-      "published": "प्रकाशित",
-      "published_tooltip": "{package}{'@'}{version} प्रकाशित झाल्याची तारीख",
-      "view_dependency_graph": "निर्भरता आलेख पहा",
-      "inspect_dependency_tree": "निर्भरता वृक्षाची तपासणी करा",
-      "size_tooltip": {
-        "unpacked": "{size} अनपॅक केलेला आकार (हे पॅकेज)",
-        "total": "{size} एकूण अनपॅक केलेला आकार (linux-x64 साठी सर्व {count} निर्भरतांसह)"
-      }
+      "published": "प्रकाशित"
     },
     "skills": {
       "title": "एजंट कौशल्ये",
@@ -301,7 +289,6 @@
       "view": "{packageName} चा समान देखभालकर्ता आहे. अधिक तपशीलांसाठी क्लिक करा."
     },
     "run": {
-      "title": "चालवा",
       "locally": "स्थानिकरित्या चालवा"
     },
     "readme": {
@@ -325,18 +312,7 @@
       "build_file": "बिल्ड फाइल",
       "public_ledger": "सार्वजनिक लेजर",
       "transparency_log_entry": "ट्रान्सपरन्सी लॉग नोंद",
-      "view_more_details": "अधिक तपशील पहा",
-      "error_loading": "प्रोव्हनन्स तपशील लोड करण्यात अयशस्वी"
-    },
-    "security_downgrade": {
-      "title": "विश्वास पातळी घट",
-      "description_to_none_provenance": "ही आवृत्ती {provenance} शिवाय प्रकाशित झाली.",
-      "description_to_none_trustedPublisher": "ही आवृत्ती {trustedPublishing} शिवाय प्रकाशित झाली.",
-      "description_to_provenance_trustedPublisher": "ही आवृत्ती {provenance} वापरते पण {trustedPublishing} नाही.",
-      "fallback_install_provenance": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी प्रोव्हनन्स असलेली शेवटची आवृत्ती आहे.",
-      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी trusted publishing असलेली शेवटची आवृत्ती आहे.",
-      "provenance_link_text": "प्रोव्हनन्स",
-      "trusted_publishing_link_text": "trusted publishing"
+      "view_more_details": "अधिक तपशील पहा"
     },
     "keywords_title": "कीवर्ड",
     "compatibility": "सुसंगतता",
@@ -515,8 +491,7 @@
       "no_types": "कोणतेही प्रकार नाहीत"
     },
     "license": {
-      "view_spdx": "SPDX वर परवान्याचा मजकूर पहा",
-      "none": "काहीही नाही"
+      "view_spdx": "SPDX वर परवान्याचा मजकूर पहा"
     },
     "vulnerabilities": {
       "tree_found": "{packages}/{total} पॅकेजमध्ये {vulns} असुरक्षा | {packages}/{total} पॅकेजमध्ये {vulns} असुरक्षा",
@@ -990,11 +965,7 @@
   "compare": {
     "packages": {
       "title": "पॅकेजेसची तुलना करा",
-      "tagline": "योग्य पॅकेज निवडण्यासाठी npm पॅकेजेसची शेजारी-शेजारी तुलना करा.",
-      "meta_title": "{packages} ची तुलना - npmx",
-      "meta_title_empty": "पॅकेजेसची तुलना - npmx",
       "meta_description": "{packages} ची शेजारी-शेजारी तुलना",
-      "meta_description_empty": "npm पॅकेजेसची शेजारी-शेजारी तुलना करा",
       "section_packages": "पॅकेजेस",
       "section_facets": "घटक",
       "section_comparison": "तुलना",
@@ -1012,8 +983,7 @@
       "search_add": "आणखी एक पॅकेज जोडा...",
       "searching": "शोधत आहे...",
       "remove_package": "{package} काढा",
-      "packages_selected": "{count}/{max} पॅकेजेस निवडली.",
-      "add_hint": "तुलनेसाठी किमान 2 पॅकेजेस जोडा."
+      "packages_selected": "{count}/{max} पॅकेजेस निवडली."
     },
     "scatter_chart": {
       "copy_alt": {}
@@ -1041,10 +1011,6 @@
         "security": "सुरक्षा आणि अनुपालन"
       },
       "items": {
-        "packageSize": {
-          "label": "पॅकेज आकार",
-          "description": "पॅकेजचाच आकार (unpacked)"
-        },
         "installSize": {
           "label": "स्थापना आकार",
           "description": "सर्व निर्भरतांसह एकूण स्थापना आकार"
@@ -1073,10 +1039,6 @@
           "label": "कालबाह्य?",
           "description": "हे पॅकेज कालबाह्य घोषित केले आहे का"
         },
-        "engines": {
-          "label": "इंजिन्स",
-          "description": "Node.js आवृत्ती आवश्यकता"
-        },
         "types": {
           "label": "प्रकार",
           "description": "TypeScript type definitions"
@@ -1098,7 +1060,6 @@
         "createdAt": {}
       },
       "values": {
-        "any": "कोणतेही",
         "none": "काहीही नाही",
         "unknown": "अज्ञात",
         "deprecated": "कालबाह्य",
