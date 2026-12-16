@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { NuxtPage } from '#components'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { SlimPackument } from '#shared/types/npm-registry'
 import { getQuery } from 'h3'
-import VersionsPage from '~/pages/package/[[org]]/[name]/versions.vue'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -42,10 +42,13 @@ function makeVersionData(
  * Set this before mounting the page.
  */
 const requestedHistory = vi.fn()
+const requestedReadme = vi.fn()
 let nextFetchResponse: ReturnType<typeof makeVersionData> | null = null
 
 async function mountPage(route = '/package/test-package/versions') {
-  return mountSuspended(VersionsPage, { route })
+  const component = await mountSuspended(NuxtPage, { route })
+  onTestFinished(() => component.unmount())
+  return component
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
@@ -54,6 +57,11 @@ describe('package versions page', () => {
   beforeEach(() => {
     nextFetchResponse = null
     requestedHistory.mockClear()
+    requestedReadme.mockClear()
+    registerEndpoint('/api/pypi/readme/test-package', () => {
+      requestedReadme()
+      return { html: 'Local README', mdExists: true, toc: [], playgroundLinks: [] }
+    })
     registerEndpoint('/api/pypi/package/test-package', event => {
       requestedHistory(getQuery(event).history)
       return nextFetchResponse ?? makeVersionData([], {})
@@ -65,7 +73,8 @@ describe('package versions page', () => {
     it('renders the package name in the header', async () => {
       nextFetchResponse = makeVersionData(['1.0.0'], { latest: '1.0.0' })
       const component = await mountPage()
-      await vi.waitFor(() => expect(component.text()).toContain('test-package'))
+      await vi.waitFor(() => expect(component.text()).toContain('1.0.0'))
+      expect(component.text()).toContain('test-package')
     })
 
     it('renders "Version History" section with total count', async () => {
@@ -144,7 +153,33 @@ describe('package versions page', () => {
 
       await vi.waitFor(() => expect(component.find('[title="Broken wheel"]').exists()).toBe(true))
       expect(requestedHistory.mock.calls).toEqual([['all']])
+      expect(requestedReadme).not.toHaveBeenCalled()
     })
+  })
+
+  it('loads the README after leaving history and reuses prefetched Markdown when copying', async () => {
+    nextFetchResponse = makeVersionData(['2.0.0'], { latest: '2.0.0' })
+    const markdown = vi.fn(() => ({ markdown: '# Local README' }))
+    registerEndpoint('/api/pypi/readme/markdown/test-package', markdown)
+    const write = vi.spyOn(navigator.clipboard, 'write').mockResolvedValue()
+    onTestFinished(() => write.mockRestore())
+    const component = await mountPage()
+    await vi.waitFor(() => expect(component.text()).toContain('2.0.0'))
+    await component.vm.$router.push('/package/test-package')
+    await vi.waitFor(() => expect(component.text()).toContain('Local README'))
+    const button = component.get('[aria-label="Copy README as Markdown"]')
+    await button.trigger('mouseenter')
+    await button.trigger('click')
+    await vi.waitFor(() => expect(write).toHaveBeenCalledOnce())
+    const blob = await write.mock.calls[0]![0][0]!.getType('text/plain')
+    expect(await blob.text()).toBe('# Local README')
+    await button.trigger('click')
+    await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(2))
+    expect(markdown).toHaveBeenCalledOnce()
+
+    await component.vm.$router.push('/package/test-package/versions')
+    await vi.waitFor(() => expect(component.text()).toContain('Version History'))
+    expect(requestedReadme).toHaveBeenCalledOnce()
   })
 
   describe('version filter', () => {

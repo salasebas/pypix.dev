@@ -1,25 +1,17 @@
 import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-const { mockUsePackage, mockUseRepoMeta, mockFetchPackageDownloadEvolution } = vi.hoisted(() => ({
+const { mockUsePackage, mockUseRepoMeta, fetchNpmDownloadsRange } = vi.hoisted(() => ({
   mockUsePackage: vi.fn(),
   mockUseRepoMeta: vi.fn(),
-  mockFetchPackageDownloadEvolution: vi.fn().mockResolvedValue([]),
+  fetchNpmDownloadsRange: vi.fn().mockResolvedValue({ downloads: [] }),
 }))
 
 mockNuxtImport('usePackage', () => mockUsePackage)
 mockNuxtImport('useRepoMeta', () => mockUseRepoMeta)
 mockNuxtImport('normalizeGitUrl', () => () => 'https://github.com/test/repo')
 
-// Mock explicit imports used by sparkline
-vi.mock('~/utils/npm/api', () => ({
-  fetchNpmDownloadsRange: vi.fn().mockResolvedValue(null),
-}))
-vi.mock('~/composables/useCharts', () => ({
-  useCharts: vi.fn().mockReturnValue({
-    fetchPackageDownloadEvolution: mockFetchPackageDownloadEvolution,
-  }),
-}))
+vi.mock('~/utils/npm/api', () => ({ fetchNpmDownloadsRange }))
 
 import OgImagePackage from '~/components/OgImage/Package.takumi.vue'
 
@@ -35,33 +27,16 @@ describe('OgImagePackage', () => {
       stars?: number
       license?: string | null
       packageName?: string
-      downloads?: number
     } = {},
   ) {
-    const {
-      stars = 0,
-      license = 'MIT',
-      packageName = 'test-package',
-      downloads = 12500,
-    } = overrides
-
-    // Mock weekly evolution to provide download counts
-    mockFetchPackageDownloadEvolution.mockResolvedValue(downloads > 0 ? [{ value: downloads }] : [])
-
-    // Mock $fetch for likes endpoint
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    vi.spyOn(globalThis, '$fetch').mockImplementation(((url: string) => {
-      if (typeof url === 'string' && url.includes('/api/social/likes/')) {
-        return Promise.resolve({ totalLikes: 0, userHasLiked: false })
-      }
-      return Promise.resolve(null)
-    }) as any)
+    const { stars = 0, license = 'MIT', packageName = 'test-package' } = overrides
 
     mockUsePackage.mockReturnValue({
       data: ref({
         name: packageName,
         license,
         requestedVersion: {
+          version: baseProps.version,
           repository: { url: 'git+https://github.com/test/repo.git' },
         },
       }),
@@ -77,14 +52,10 @@ describe('OgImagePackage', () => {
       stars: computed(() => stars),
       refresh: vi.fn().mockResolvedValue(undefined),
     })
-
-    registerEndpoint(`/api/social/likes/${packageName}`, () => ({
-      totalLikes: 0,
-      userHasLiked: false,
-    }))
   }
 
   beforeEach(() => {
+    fetchNpmDownloadsRange.mockClear()
     mockUsePackage.mockReset()
     mockUseRepoMeta.mockReset()
     vi.restoreAllMocks()
@@ -144,28 +115,33 @@ describe('OgImagePackage', () => {
     })
   })
 
-  describe('downloads', () => {
-    it('shows formatted downloads when present', async () => {
-      setupMocks({ downloads: 12500 })
-
+  it.each(['download-chart', 'function-tree'] as const)(
+    'skips npm downloads and documentation for %s',
+    async variant => {
+      setupMocks()
+      const docs = vi.fn(() => ({ toc: null }))
+      registerEndpoint('/api/registry/docs/test-package/v/1.0.0', docs)
       const component = await mountSuspended(OgImagePackage, {
-        props: baseProps,
+        props: { ...baseProps, variant },
       })
-
-      expect(component.find('[data-testid="downloads"]').exists()).toBe(true)
-      expect(component.text()).toContain('12.5K')
-      expect(component.text()).toContain('/wk')
-    })
-
-    it('hides downloads when count is 0', async () => {
-      setupMocks({ downloads: 0 })
-
-      const component = await mountSuspended(OgImagePackage, {
-        props: baseProps,
-      })
-
+      expect(fetchNpmDownloadsRange).not.toHaveBeenCalled()
+      expect(docs).not.toHaveBeenCalled()
       expect(component.find('[data-testid="downloads"]').exists()).toBe(false)
+    },
+  )
+
+  it('renders nested files from the PyPI distribution without querying npm', async () => {
+    setupMocks()
+    registerEndpoint('/api/pypi/files/test-package/v/1.0.0', () => ({
+      tree: [{ name: 'src', type: 'directory', children: [{ name: 'client.py', type: 'file' }] }],
+    }))
+
+    const component = await mountSuspended(OgImagePackage, {
+      props: { ...baseProps, variant: 'code-tree' },
     })
+
+    expect(fetchNpmDownloadsRange).not.toHaveBeenCalled()
+    expect(component.text()).toContain('client.py')
   })
 
   it('renders repo info', async () => {

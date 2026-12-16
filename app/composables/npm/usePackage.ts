@@ -149,16 +149,20 @@ export function transformPackument(
 export function usePackage(
   name: MaybeRefOrGetter<string>,
   requestedVersion?: MaybeRefOrGetter<string | null>,
+  history: MaybeRefOrGetter<'recent' | 'all'> = 'recent',
 ) {
   const project = computed(() => normalizePypiName(toValue(name)))
   const version = computed(() => toValue(requestedVersion) || 'latest')
   return useAsyncData(
-    () => `package:${project.value}:${version.value}`,
+    () => `package:${project.value}:${version.value}:${toValue(history)}`,
     (_, { signal }) =>
       $fetch<SlimPackument>(`/api/pypi/package/${encodeURIComponent(project.value)}`, {
         signal,
         retry: 0,
-        query: version.value === 'latest' ? undefined : { version: version.value },
+        query: {
+          version: version.value === 'latest' ? undefined : version.value,
+          history: toValue(history) === 'all' ? 'all' : undefined,
+        },
       }),
   )
 }

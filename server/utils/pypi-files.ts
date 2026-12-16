@@ -1,6 +1,7 @@
 import { hash } from 'ohash'
 import type { H3Event } from 'h3'
 import {
+  type PypiArchiveEntry,
   ArchiveError,
   buildPypiFileTree,
   downloadPypiArchive,
@@ -39,12 +40,22 @@ export async function resolvePypiArchive(event: H3Event) {
 
 type ArchiveRequest = Awaited<ReturnType<typeof resolvePypiArchive>>
 
+let lastArchive: { key: string; entries: PypiArchiveEntry[] } | undefined
+
+async function getArchiveEntries({ digest, file, signal }: ArchiveRequest) {
+  signal.throwIfAborted()
+  const key = JSON.stringify([digest, file.url, file.filename, file.size])
+  if (lastArchive?.key === key) return lastArchive.entries
+
+  const entries = await downloadPypiArchive(file, limits, signal)
+  lastArchive = { key, entries }
+  return entries
+}
+
 export const getPypiPackageFileTree = defineCachedFunction(
-  async (
-    _event: H3Event,
-    { name, version, file, signal }: ArchiveRequest,
-  ): Promise<PackageFileTreeResponse> => {
-    const entries = await downloadPypiArchive(file, limits, signal)
+  async (_event: H3Event, request: ArchiveRequest): Promise<PackageFileTreeResponse> => {
+    const { name, version } = request
+    const entries = await getArchiveEntries(request)
     return { package: name, version, tree: buildPypiFileTree(entries) }
   },
   {
@@ -59,10 +70,11 @@ export const getPypiPackageFileTree = defineCachedFunction(
 export const getPypiPackageFileContent = defineCachedFunction(
   async (
     _event: H3Event,
-    { name, version, file, signal }: ArchiveRequest,
+    request: ArchiveRequest,
     path: string,
   ): Promise<PackageFileContentResponse> => {
-    const entries = await downloadPypiArchive(file, limits, signal)
+    const { name, version } = request
+    const entries = await getArchiveEntries(request)
     const data = await readPypiFile(entries, path)
     const binary = data.subarray(0, 1024).includes(0)
     const language = getLanguageFromPath(path)

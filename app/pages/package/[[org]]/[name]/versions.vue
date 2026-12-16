@@ -11,7 +11,6 @@ import {
   getVersionGroupKey,
   getVersionGroupLabel,
 } from '~/utils/versions'
-import { normalizePypiName } from '#shared/utils/pypi'
 
 definePageMeta({
   name: 'package-versions',
@@ -33,26 +32,10 @@ const packageName = computed(() => {
 })
 const orgName = computed(() => route.params.org?.replace('@', '') ?? null)
 
-const projectName = computed(() => normalizePypiName(packageName.value))
-const { data: versionSummary } = useLazyAsyncData(
-  () => `package-version-summary:${projectName.value}`,
-  async (_, { signal }) => {
-    const data = await $fetch<SlimPackument>(
-      `/api/pypi/package/${encodeURIComponent(projectName.value)}`,
-      { query: { history: 'all' }, signal },
-    )
-    return {
-      distTags: data['dist-tags'],
-      versions: data.versions,
-      time: data.time,
-    }
-  },
-  { deep: false },
-)
-
-const distTags = computed(() => versionSummary.value?.distTags ?? {})
-const versionStrings = computed(() => Object.keys(versionSummary.value?.versions ?? {}))
-const versionTimes = computed(() => versionSummary.value?.time ?? {})
+const props = defineProps<{ pkg: SlimPackument | undefined }>()
+const distTags = computed(() => props.pkg?.['dist-tags'] ?? {})
+const versionStrings = computed(() => Object.keys(props.pkg?.versions ?? {}))
+const versionTimes = computed(() => props.pkg?.time ?? {})
 
 const packageVersions = computed<NpmWebsiteVersionDownload[]>(() => [])
 
@@ -95,7 +78,7 @@ function getDownloadsAriaLabel(downloads: number): string {
   return `${numberFormatter.value.format(downloads)} ${t('package.downloads.title')}`
 }
 
-const fullVersionMap = computed(() => new Map(Object.entries(versionSummary.value?.versions ?? {})))
+const fullVersionMap = computed(() => new Map(Object.entries(props.pkg?.versions ?? {})))
 
 // ─── Derived data ─────────────────────────────────────────────────────────────
 

@@ -2,6 +2,7 @@ import type { H3Event } from 'h3'
 import type { CachedFetchEntry, CachedFetchResult } from '#shared/utils/fetch-cache-config'
 import { hash } from 'ohash'
 import { $fetch } from 'ofetch'
+import { isPublicRepoRequest } from '#server/utils/repo-cache'
 import {
   FETCH_CACHE_DEFAULT_TTL,
   FETCH_CACHE_STORAGE_BASE,
@@ -47,7 +48,11 @@ export default defineNitroPlugin(nitroApp => {
         return { data, isStale: false, cachedAt: null }
       }
 
-      const cacheKey = `${FETCH_CACHE_VERSION}:${hash(url)}`
+      const prefix =
+        import.meta.preset === 'cloudflare-module' && isPublicRepoRequest(url, options)
+          ? 'repo:'
+          : ''
+      const cacheKey = `${prefix}${FETCH_CACHE_VERSION}:${hash(url)}`
 
       // Try to get cached response (with error handling for storage failures)
       let cached: CachedFetchEntry<T> | null = null
