@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs'
+import { IncomingMessage, ServerResponse } from 'node:http'
+import { Socket } from 'node:net'
 import { gzipSync } from 'node:zlib'
-import { describe, expect, it } from 'vitest'
+import { createEvent } from 'h3'
+import { describe, expect, it, vi } from 'vitest'
+import { highlightCode } from '#server/utils/code-highlight'
+import { getLanguageFromPath } from '#shared/utils/code-language'
+import { CACHE_MAX_AGE_ONE_YEAR } from '#shared/utils/constants'
 import {
   buildPypiFileTree,
   extractPypiArchiveEntries,
@@ -179,4 +185,61 @@ describe('pypi-files utils', () => {
     const file = { filename: 'demo.zip', url: 'https://example.test/demo.zip', yanked: true }
     expect(pickPypiInspectableFile([file])).toBeUndefined()
   })
+})
+
+function newEvent() {
+  const request = new IncomingMessage(new Socket())
+  return createEvent(request, new ServerResponse(request))
+}
+
+it('downloads a distribution once for the tree and two source files', async ({
+  onTestFinished,
+}) => {
+  onTestFinished(() => {
+    vi.unstubAllGlobals()
+  })
+  const files = { 'a.py': 'x = 1\n', 'b.py': 'y = 2\n' }
+  const archive = makeTarGz(files)
+  const download = vi.fn(() => new Response(Uint8Array.from(archive)))
+  vi.stubGlobal('fetch', download)
+  vi.stubGlobal('defineCachedFunction', (fn: unknown) => fn)
+  vi.stubGlobal('CACHE_MAX_AGE_ONE_YEAR', CACHE_MAX_AGE_ONE_YEAR)
+  vi.stubGlobal('getLanguageFromPath', getLanguageFromPath)
+  vi.stubGlobal('highlightCode', highlightCode)
+  const { getPypiPackageFileTree, getPypiPackageFileContent } =
+    await import('#server/utils/pypi-files')
+  const distribution = {
+    name: 'demo',
+    version: '1',
+    digest: 'original',
+    file: {
+      url: 'https://files.pythonhosted.org/demo.tar.gz',
+      filename: 'demo.tar.gz',
+      size: archive.length,
+    },
+    signal: new AbortController().signal,
+  }
+  const { tree } = await getPypiPackageFileTree(newEvent(), distribution)
+  expect(tree.map(node => node.path)).toEqual(Object.keys(files))
+  for (const [path, content] of Object.entries(files)) {
+    expect(
+      (
+        await getPypiPackageFileContent(
+          newEvent(),
+          { ...distribution, signal: new AbortController().signal },
+          path,
+        )
+      ).content,
+    ).toBe(content)
+  }
+  expect(download).toHaveBeenCalledTimes(1)
+
+  const updated = makeTarGz({ ...files, 'a.py': 'x = 3\n' })
+  download.mockReturnValueOnce(new Response(Uint8Array.from(updated)))
+  const result = await getPypiPackageFileContent(
+    newEvent(),
+    { ...distribution, digest: 'updated' },
+    'a.py',
+  )
+  expect(result.content).toBe('x = 3\n')
 })

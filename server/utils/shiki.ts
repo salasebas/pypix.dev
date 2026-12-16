@@ -1,6 +1,5 @@
 import { adjustLightTheme, escapeRawGt } from '#shared/code/shiki'
-import { createHighlighterCore, type HighlighterCore, type LanguageInput } from 'shiki/core'
-import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
+import type { HighlighterCore, LanguageInput } from 'shiki/core'
 
 function grammar(load: LanguageInput, ...names: string[]) {
   return names.map(name => [name, load] as const)
@@ -43,6 +42,21 @@ const grammars = new Map([
   ...grammar(() => import('@shikijs/langs/go'), 'go'),
 ])
 
+async function createHighlighter() {
+  const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([
+    import('shiki/core'),
+    import('shiki/engine/javascript'),
+  ])
+  return createHighlighterCore({
+    themes: [
+      import('@shikijs/themes/github-dark'),
+      import('@shikijs/themes/github-light').then(t => adjustLightTheme(t.default)),
+    ],
+    langs: [],
+    engine: createJavaScriptRegexEngine(),
+  })
+}
+
 let highlighterPromise: Promise<HighlighterCore> | undefined
 
 export function getShikiHighlighter(): Promise<HighlighterCore>
@@ -51,14 +65,7 @@ export async function getShikiHighlighter(languages: Iterable<string> = grammars
   const requested = Array.from(languages).filter(lang => grammars.has(lang))
   if (!requested.length) return null
 
-  highlighterPromise ??= createHighlighterCore({
-    themes: [
-      import('@shikijs/themes/github-dark'),
-      import('@shikijs/themes/github-light').then(t => adjustLightTheme(t.default)),
-    ],
-    langs: [],
-    engine: createJavaScriptRegexEngine(),
-  }).catch(error => {
+  highlighterPromise ??= createHighlighter().catch(error => {
     highlighterPromise = undefined
     throw error
   })

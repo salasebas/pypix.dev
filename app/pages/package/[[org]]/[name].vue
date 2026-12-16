@@ -57,7 +57,11 @@ if (import.meta.server) {
   assertValidPackageName(packageName.value)
 }
 
-const packageRequest = usePackage(packageName, requestedVersion)
+const route = useRoute()
+const isVersionsRoute = computed(() => route.name === 'package-versions')
+const packageRequest = usePackage(packageName, requestedVersion, () =>
+  isVersionsRoute.value ? 'all' : 'recent',
+)
 const { data: pkg, status: packageStatus, error } = packageRequest
 
 const resolvedVersion = computed(() => resolvePackagePageVersion(pkg.value, requestedVersion.value))
@@ -70,6 +74,8 @@ const { data: readmeData, status: readmeStatus } = useLazyFetch<ReadmeResponse>(
     return `/api/pypi/readme/${packageName.value}`
   },
   {
+    enabled: () => !isVersionsRoute.value,
+    watch: [isVersionsRoute],
     query: readmeQuery,
     retry: 0,
     default: () => ({
@@ -110,6 +116,8 @@ const {
     retry: 0,
     server: false,
     immediate: false,
+    watch: false,
+    dedupe: 'defer',
     default: () => ({}),
   },
 )
@@ -125,7 +133,7 @@ const {
 
 function copyReadme() {
   copy(async () => {
-    await fetchReadmeMarkdown()
+    if (readmeMarkdownStatus.value !== 'success') await fetchReadmeMarkdown()
     return readmeMarkdownData.value?.markdown ?? ''
   })
 }
@@ -229,7 +237,9 @@ const commandPalettePackageContext = computed(() => {
 })
 
 useCommandPalettePackageContext(commandPalettePackageContext, {
-  onOpen: ensureCommandPaletteVersionsLoaded,
+  onOpen: () => {
+    if (!isVersionsRoute.value) return ensureCommandPaletteVersionsLoaded()
+  },
 })
 useCommandPalettePackageCommands(commandPalettePackageContext)
 
@@ -242,10 +252,6 @@ useCommandPalettePackageCommands(commandPalettePackageContext)
 //    returned an ISR fallback.
 //    → Preserve the server-rendered DOM, don't flash to skeleton.
 const nuxtApp = useNuxtApp()
-const route = useRoute()
-// Gates template rendering only — data fetches intentionally still run.
-// immediate is set once at mount — skipped requests won't re-fire on navigation, leaving data permanently missing.
-const isVersionsRoute = computed(() => route.name === 'package-versions')
 const hasEmptyPayload =
   import.meta.client &&
   nuxtApp.payload.serverRendered &&
@@ -501,7 +507,7 @@ const showSkeleton = shallowRef(false)
 </script>
 
 <template>
-  <NuxtPage v-if="isVersionsRoute" />
+  <NuxtPage v-if="isVersionsRoute" :pkg="pkg" />
   <DevOnly v-else>
     <ButtonBase
       class="fixed bottom-4 inset-is-4 z-50 shadow-lg rounded-full! px-3! py-2!"

@@ -5,6 +5,7 @@ import { currentLocales } from './config/i18n'
 import { isCI, isTest, provider } from 'std-env'
 
 const workers = process.env.NITRO_PRESET === 'cloudflare-module'
+const edgeDriver = fileURLToPath(new URL('./server/storage/edge.ts', import.meta.url))
 const hasSigningSecret =
   workers || Boolean(process.env.NUXT_APP_SECRET || process.env.NUXT_IMAGE_PROXY_SECRET)
 const isStorybook = process.env.STORYBOOK === 'true' || process.env.VITEST_STORYBOOK === 'true'
@@ -266,7 +267,9 @@ export default defineNuxtConfig({
         }
       : {}),
     devStorage: {
-      ...(workers ? { cache: { driver: 'memory' } } : {}),
+      ...(workers
+        ? { 'cache': { driver: 'memory' }, 'fetch-cache:repo': { driver: 'memory' } }
+        : {}),
       'cache:nuxt:payload': { driver: 'memory' },
     },
     externals: {
@@ -299,10 +302,11 @@ export default defineNuxtConfig({
     storage: workers
       ? {
           'cache': {
-            driver: fileURLToPath(new URL('./server/storage/edge.ts', import.meta.url)),
+            driver: edgeDriver,
             buildId: crypto.randomUUID(),
           },
           'fetch-cache': { driver: 'lru-cache', maxSize: 2 * 1024 * 1024 },
+          'fetch-cache:repo': { driver: edgeDriver, buildId: 'repo-v1' },
           'atproto': { driver: 'lru-cache', maxSize: 2 * 1024 * 1024 },
         }
       : {
