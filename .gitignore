@@ -44,9 +44,6 @@ public/blog/avatar
 
 **/__screenshots__/**
 
-# output
-.vercel
-
 # Storybook
 *storybook.log
 storybook-static
@@ -56,5 +53,5 @@ storybook-static
 .vscode/mcp.json
 AGENTS.md
 upstream/
-.wrangler
 .dev.vars*
+/.amplify/

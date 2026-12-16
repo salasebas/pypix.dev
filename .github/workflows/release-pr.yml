@@ -110,7 +110,6 @@ jobs:
 
           BODY="${BODY}---\n\n"
           BODY="${BODY}> Merging this PR will:\n"
-          BODY="${BODY}> - Deploy to \`npmx.dev\` via Vercel\n"
           BODY="${BODY}> - Create a \`${NEXT_VERSION}\` tag and GitHub Release\n"
           BODY="${BODY}> - Publish \`npmx-connector@${DISPLAY_NEXT}\` to npm"
 
@@ -125,7 +124,6 @@ jobs:
             TRUNCATED="${TRUNCATED}> [View full diff on GitHub](${COMPARE_URL})\n\n"
             TRUNCATED="${TRUNCATED}---\n\n"
             TRUNCATED="${TRUNCATED}> Merging this PR will:\n"
-            TRUNCATED="${TRUNCATED}> - Deploy to \`npmx.dev\` via Vercel\n"
             TRUNCATED="${TRUNCATED}> - Create a \`${NEXT_VERSION}\` tag and GitHub Release\n"
             TRUNCATED="${TRUNCATED}> - Publish \`npmx-connector@${DISPLAY_NEXT}\` to npm"
             echo -e "$TRUNCATED" > /tmp/pr-body.md

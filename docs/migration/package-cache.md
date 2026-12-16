@@ -1,10 +1,10 @@
 # Package cache measurements
 
-Keep Vercel serving production. Cold package pages, social images, and source inspection still exceed the [10 ms Workers Free CPU budget](https://developers.cloudflare.com/workers/platform/limits/) in local simulations. A Worker cache hit still consumes a dynamic request. At 50,000 dynamic page visits with one payload request each, the site would use all 100,000 daily requests before APIs or images. This example is a capacity calculation. The sample cannot establish daily traffic or peak memory against the 128 MB isolate limit.
+These historical measurements describe the retired Workers preview. Cold package pages, social images, and source inspection still exceed the [10 ms Workers Free CPU budget](https://developers.cloudflare.com/workers/platform/limits/) in local simulations. A Worker cache hit still consumes a dynamic request. At 50,000 dynamic page visits with one payload request each, the site would use all 100,000 daily requests before APIs or images. This example is a capacity calculation. The sample cannot establish daily traffic or peak memory against the 128 MB isolate limit.
 
 ## Local comparison
 
-The [paired samples](./cache-samples.csv) compare the parent of this change with the candidate. Both used Node 24 and Wrangler 4.173.1 on macOS. The [preview guide](./cloudflare.md) gives the build steps. A temporary wrapper counted Worker entries, outgoing fetches, decoded response bytes, and Cache API reads and hits. The client read each body. CPU sums local workerd process time in 10 ms increments and includes simulator overhead. Zero can mean less than one tick.
+The [paired samples](./cache-samples.csv) compare the parent of this change with the candidate. Both used Node 24 and Wrangler 4.173.1 on macOS. A temporary wrapper counted Worker entries, outgoing fetches, decoded response bytes, and Cache API reads and hits. The client read each body. CPU sums local workerd process time in 10 ms increments and includes simulator overhead. Zero can mean less than one tick.
 
 Run the routes in CSV order with an empty local store. The README and source rows follow the version page and share metadata. Source uses `src/requests/api.py` in requests 2.32.5. The payload and social image belong to sampleproject. The four concurrent peppercorn requests report maximum latency, aggregate counts and CPU, and bytes per response. Two cookie values bypassed the page cache. The next anonymous request hit it. These were synthetic sessions.
 

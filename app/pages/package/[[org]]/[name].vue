@@ -460,8 +460,9 @@ const isCreatePkg = computed(() => {
 })
 
 // Canonical URL for this package page
+const site = useSiteConfig()
 const canonicalUrl = computed(() => {
-  const base = `https://pypix.dev/package/${packageName.value}`
+  const base = `${site.url}/package/${packageName.value}`
   return requestedVersion.value ? `${base}/v/${requestedVersion.value}` : base
 })
 

@@ -31,20 +31,17 @@ vi.mock('@upstash/redis', () => ({
   },
 }))
 
-const worker = {
-  OAUTH_REDIS_REST_URL: 'https://redis.example.com',
-  OAUTH_REDIS_REST_TOKEN: 'token-123',
-}
+const upstash = { redisRestUrl: 'https://redis.example.com', redisRestToken: 'token-123' }
 
-function createWorkerEvent() {
+function createRequestEvent() {
   const request = new IncomingMessage(new Socket())
   const event = createEvent(request, new ServerResponse(request))
-  event.context.cloudflare = { env: worker }
   return event
 }
 
-describe('OAuth storage across Worker instances', () => {
+describe('OAuth storage across server instances', () => {
   beforeEach(() => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ upstash }))
     vi.stubGlobal('CACHE_MAX_AGE_ONE_MINUTE', CACHE_MAX_AGE_ONE_MINUTE)
     vi.stubGlobal('CACHE_MAX_AGE_ONE_DAY', CACHE_MAX_AGE_ONE_DAY)
   })
@@ -55,9 +52,9 @@ describe('OAuth storage across Worker instances', () => {
 
   it('publishes only the public signing key for the configured callback origin', async () => {
     const signingKey = await JoseKey.generate(['ES256'], 'test-signing-key')
-    vi.stubGlobal('useRuntimeConfig', () => ({ oauthJwkOne: signingKey.privateJwk }))
-    const client = await getOAuthClient(createWorkerEvent())
-    const keys = await loadJWKs(createWorkerEvent())
+    vi.stubGlobal('useRuntimeConfig', () => ({ upstash, oauthJwkOne: signingKey.privateJwk }))
+    const client = await getOAuthClient(createRequestEvent())
+    const keys = await loadJWKs(createRequestEvent())
     expect(client.clientMetadata.token_endpoint_auth_method).toBe('private_key_jwt')
     expect(client.clientMetadata.redirect_uris).toEqual([
       'https://preview.example.com/api/auth/atproto',
@@ -68,11 +65,10 @@ describe('OAuth storage across Worker instances', () => {
   })
 
   it('rejects a replay after the user denies authorization on another instance', async () => {
-    vi.stubGlobal('useRuntimeConfig', () => ({}))
-    const client = await getOAuthClient(createWorkerEvent())
+    const client = await getOAuthClient(createRequestEvent())
     const dpopKey = await client.runtime.generateKey(['ES256'])
     const { verifier } = await client.runtime.generatePKCE()
-    await useOAuthStorage(worker).stateStore.set('nonce', {
+    await useOAuthStorage().stateStore.set('nonce', {
       iss: 'https://issuer.example',
       authMethod: { method: 'none' },
       dpopKey,
@@ -80,22 +76,22 @@ describe('OAuth storage across Worker instances', () => {
       appState: 'pending',
     })
     const params = new URLSearchParams({ state: 'nonce', error: 'access_denied' })
-    const callback = await getOAuthClient(createWorkerEvent())
+    const callback = await getOAuthClient(createRequestEvent())
     await expect(callback.callback(params)).rejects.toMatchObject({ state: 'pending' })
     await expect(client.callback(params)).rejects.toThrow('Unknown authorization session')
   })
 
   it('allows one callback to recover the original DPoP key and verifier', async () => {
     const dpopKey = await JoseKey.generate(['ES256'])
-    await useOAuthStorage(worker).stateStore.set('nonce', {
+    await useOAuthStorage().stateStore.set('nonce', {
       iss: 'https://issuer.example',
       authMethod: { method: 'none' },
       dpopKey,
       verifier: 'verifier',
     })
     const callbacks = await Promise.all([
-      useOAuthStorage(worker).stateStore.get('nonce'),
-      useOAuthStorage(worker).stateStore.get('nonce'),
+      useOAuthStorage().stateStore.get('nonce'),
+      useOAuthStorage().stateStore.get('nonce'),
     ])
     const states = callbacks.filter(value => value !== undefined)
     expect(states).toHaveLength(1)
@@ -105,8 +101,8 @@ describe('OAuth storage across Worker instances', () => {
   })
 
   it('isolates sessions by DID and shares sign-out with other instances', async () => {
-    const first = useOAuthStorage(worker)
-    const second = useOAuthStorage(worker)
+    const first = useOAuthStorage()
+    const second = useOAuthStorage()
     const did = 'did:web:alice.example'
     const dpopKey = await JoseKey.generate(['ES256'])
     await first.sessionStore.set(did, {

@@ -1,0 +1,12 @@
+{
+  "name": "pypix-nuxt-trial",
+  "env": {
+    "production": {},
+    "preview": {},
+  },
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "CI=true NITRO_PRESET=@aws-amplifygen3/adapter-nuxt/nitro.config pnpm build",
+    "output_directory": ".amplify",
+  },
+}

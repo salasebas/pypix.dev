@@ -20,6 +20,9 @@ const slingshotClient = new Client({ service: `https://${SLINGSHOT_HOST}` })
 
 export default defineEventHandler(async event => {
   const config = useRuntimeConfig(event)
+  if (config.loginDisabled) {
+    throw createError({ status: 403, message: 'Login is disabled for this preview' })
+  }
   if (!config.sessionPassword) {
     throw createError({
       status: 500,

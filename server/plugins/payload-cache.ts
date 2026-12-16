@@ -39,7 +39,7 @@ function getRouteFromPayloadUrl(url: string): string {
  */
 function isISRRoute(event: H3Event): boolean {
   const rules = getRouteRules(event)
-  return !event.context.cloudflare && !!(rules.isr || rules.cache)
+  return !!(rules.isr || rules.cache)
 }
 
 export default defineNitroPlugin(nitroApp => {

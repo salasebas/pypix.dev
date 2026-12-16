@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict'
+import { setTimeout as wait } from 'node:timers/promises'
+
+const origin = process.argv[2]
+assert(origin, 'Pass the preview URL from the deployment output')
+
+async function get(path: string, status = 200) {
+  const response = await fetch(new URL(path, origin), {
+    redirect: 'manual',
+    signal: AbortSignal.timeout(20000),
+  })
+  assert.equal(response.status, status, path)
+  return response
+}
+
+const home = await (await get('/')).text()
+const styles = [...home.matchAll(/href="(\/_nuxt\/[^"]+\.css)"/g)]
+assert(styles.length > 0, 'Missing homepage CSS')
+for (const [, href] of styles) {
+  assert(href)
+  const css = await get(href)
+  assert.match(css.headers.get('content-type') ?? '', /^text\/css\b/)
+  assert((await css.text()).includes('{'), href)
+}
+for (const logo of ['/extra/npmx-cute.svg', '/extra/npmx-dark-press.png']) {
+  const image = await get(logo)
+  assert.match(image.headers.get('content-type') ?? '', /^image\//)
+  assert((await image.arrayBuffer()).byteLength > 0, logo)
+}
+
+const path = '/package/requests'
+const page = await get(path)
+const html = await page.text()
+assert.match(html, /<h1[^>]+title="requests"/)
+assert.match(html, /Installing Requests and Supported Versions/i)
+assert.match(page.headers.get('cache-control') ?? '', /s-maxage=86400\b/)
+assert(html.includes('rel="canonical" href="' + new URL(path, origin).href + '"'))
+for (const extension of ['js', 'css']) {
+  const asset = html.match(new RegExp('/_nuxt/[^" ]+?\\.' + extension + '(?=")'))?.[0]
+  assert(asset, extension)
+  const response = await get(asset)
+  assert((await response.arrayBuffer()).byteLength > 0)
+}
+
+const readme = await (await get('/api/pypi/readme/requests')).json()
+assert.match(readme.html, /Installing Requests and Supported Versions/i)
+for (const version of ['2.32.5', '2.32.3']) {
+  const metadata = await (await get('/api/pypi/package/requests?version=' + version)).json()
+  assert.equal(metadata.requestedVersion.version, version)
+}
+const versionPage = await (await get(path + '/v/2.32.5')).text()
+assert.match(versionPage, /version-selector-button"><span[^>]*>2\.32\.5</)
+await get(path + '/v/99999.0.0', 404)
+const session = await get('/api/auth/session', 204)
+assert.match(session.headers.get('cache-control') ?? '', /no-store/)
+assert.equal(session.headers.has('set-cookie'), false)
+
+for (let attempt = 0; attempt < 4; attempt++) {
+  const cached = await get(path)
+  await cached.text()
+  if (cached.headers.get('x-amplify-cache') === 'Hit') break
+  assert(attempt < 3, 'Amplify did not serve a cached response')
+  await wait(1000)
+}

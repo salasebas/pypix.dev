@@ -1,7 +1,7 @@
 import { PublicUserSessionSchema } from '#shared/schemas/publicUserSession'
 import { safeParse } from 'valibot'
 
-export default eventHandlerWithOAuthSession(async (event, _, serverSession) => {
+const readSession = eventHandlerWithOAuthSession(async (event, _, serverSession) => {
   const result = safeParse(PublicUserSessionSchema, serverSession.data.public)
   if (!result.success) {
     return null
@@ -20,4 +20,9 @@ export default eventHandlerWithOAuthSession(async (event, _, serverSession) => {
   }
 
   return result.output
+})
+
+export default defineEventHandler(event => {
+  if (useRuntimeConfig(event).loginDisabled) return null
+  return readSession(event)
 })
