@@ -103,7 +103,7 @@ function pypiProjectToFixturePath(projectName) {
  * @typedef {Object} MockResponse
  * @property {number} status
  * @property {string} contentType
- * @property {string} body
+ * @property {string | Buffer} body
  */
 
 /**
@@ -188,9 +188,15 @@ function matchPypi(urlString) {
     return fixture ? json(fixture) : json({ projects: [] })
   }
 
-  const projectMatch = pathname.match(/^\/pypi\/([^/]+)\/json$/)
+  const projectMatch = pathname.match(/^\/pypi\/([^/]+)(?:\/([^/]+))?\/json$/)
   if (projectMatch && projectMatch[1]) {
     const fixture = readFixture(pypiProjectToFixturePath(projectMatch[1]))
+    const version = projectMatch[2]
+    if (version) {
+      const urls = fixture?.releases?.[version]
+      if (!urls?.length) return json({ error: 'Not found' }, 404)
+      return json({ info: { name: fixture.info.name, version }, urls })
+    }
     if (fixture) return json(fixture)
     return json({ error: 'Not found' }, 404)
   }
@@ -689,6 +695,18 @@ function matchMicrolinkApi(urlString) {
  */
 const routes = [
   { name: 'PyPI', pattern: 'https://pypi.org/**', match: matchPypi },
+  {
+    name: 'PyPI distribution',
+    pattern: 'https://files.pythonhosted.org/**',
+    match: url => {
+      if (url !== 'https://files.pythonhosted.org/packages/requests-2.32.5.whl') return null
+      return {
+        status: 200,
+        contentType: 'application/zip',
+        body: readFileSync(join(FIXTURES_DIR, 'pypi/requests-2.32.5.zip')),
+      }
+    },
+  },
   { name: 'npm registry', pattern: 'https://registry.npmjs.org/**', match: matchNpmRegistry },
   { name: 'npm API', pattern: 'https://api.npmjs.org/**', match: matchNpmApi },
   { name: 'OSV API', pattern: 'https://api.osv.dev/**', match: matchOsvApi },

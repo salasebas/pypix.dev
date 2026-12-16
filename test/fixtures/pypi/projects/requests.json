@@ -21,6 +21,7 @@
     "2.32.5": [
       {
         "filename": "requests-2.32.5-py3-none-any.whl",
+        "yanked": false,
         "packagetype": "bdist_wheel",
         "python_version": "py3",
         "size": 64738,
