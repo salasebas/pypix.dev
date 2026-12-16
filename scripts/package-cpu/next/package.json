@@ -1,0 +1,23 @@
+{
+  "name": "package-cpu-next",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "dev:fast": "NEXT_FAST=1 next dev -H 127.0.0.1",
+    "build:fast": "NEXT_FAST=1 next build",
+    "start:fast": "NEXT_FAST=1 next start -H 127.0.0.1"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

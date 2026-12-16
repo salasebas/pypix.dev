@@ -1,0 +1,22 @@
+{
+  "name": "readme-svelte-vite-bench",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "^24.19.5",
+    "svelte": "5.61.0",
+    "svelte-check": "4.8.0",
+    "typescript": "^6.0.3",
+    "vite": "8.4.3"
+  },
+  "scripts": {
+    "dev": "node server.ts",
+    "dev:fast": "node server.ts --fast",
+    "build": "vite build --ssr entry.ts",
+    "build:fast": "vite build --ssr entry.ts --mode fast --minify oxc --outDir dist-fast",
+    "start": "node server.ts --production",
+    "start:fast": "node server.ts --production --fast",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json"
+  }
+}

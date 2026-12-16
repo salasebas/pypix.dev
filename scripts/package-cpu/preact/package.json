@@ -1,0 +1,23 @@
+{
+  "name": "package-cpu-preact",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "preact": "11.3.0",
+    "preact-render-to-string": "6.8.4",
+    "vite": "8.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2"
+  },
+  "scripts": {
+    "dev": "node server.ts",
+    "dev:fast": "node server.ts --fast",
+    "build": "vite build --ssr entry.tsx",
+    "build:fast": "vite build --ssr entry.tsx --mode fast --minify oxc --outDir dist-fast",
+    "start": "node server.ts --production",
+    "start:fast": "node server.ts --production --fast",
+    "typecheck": "tsc --noEmit"
+  }
+}

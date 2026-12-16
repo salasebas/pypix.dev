@@ -1,0 +1,23 @@
+{
+  "name": "readme-react-bench",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.3"
+  },
+  "scripts": {
+    "dev": "node server.ts",
+    "dev:fast": "node server.ts --fast",
+    "build": "vite build --ssr entry.tsx",
+    "build:fast": "vite build --ssr entry.tsx --mode fast --minify oxc --outDir dist-fast",
+    "start": "node server.ts --production",
+    "start:fast": "node server.ts --production --fast",
+    "typecheck": "tsc --noEmit"
+  }
+}

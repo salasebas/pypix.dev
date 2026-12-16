@@ -1,0 +1,24 @@
+{
+  "name": "package-cpu-svelte",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@sveltejs/adapter-node": "6.0.7",
+    "@sveltejs/kit": "3.5.3",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "^24.19.5",
+    "svelte": "5.61.0",
+    "svelte-check": "4.8.0",
+    "typescript": "^6.0.3",
+    "vite": "8.4.3"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "HOST=127.0.0.1 node build/index.js",
+    "dev:fast": "vite dev --mode fast",
+    "build:fast": "vite build --mode fast",
+    "start:fast": "HOST=127.0.0.1 node build/index.js",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "$app/tsconfig",
+  "include": ["src", "vite.config.ts"],
+  "compilerOptions": {
+    "strict": true,
+    "types": ["$app/types", "node", "vite/client"]
+  }
+}
