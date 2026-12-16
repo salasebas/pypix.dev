@@ -13,6 +13,13 @@ async function get(path: string, status = 200) {
   return response
 }
 
+const translations = await (await get('/lunaria/status.json')).json()
+assert.equal(translations.sourceLocale.lang, 'en')
+assert(translations.sourceLocale.totalKeys > 0)
+const english = translations.locales.find((locale: { lang: string }) => locale.lang === 'en-US')
+assert.equal(english.percentComplete, 100)
+assert.deepEqual(english.missingKeys, [])
+
 const home = await (await get('/')).text()
 const styles = [...home.matchAll(/href="(\/_nuxt\/[^"]+\.css)"/g)]
 assert(styles.length > 0, 'Missing homepage CSS')
