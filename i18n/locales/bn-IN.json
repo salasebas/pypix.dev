@@ -1,4 +1,8 @@
 {
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm রেজিস্ট্রির জন্য প্যাকেজ ব্রাউজার",
@@ -6,6 +10,7 @@
     }
   },
   "built_at": "{0} এ নির্মিত",
+  "pypi_release": {},
   "alt_logo": "npmx লোগো",
   "tagline": "npm রেজিস্ট্রির জন্য উন্নত ব্রাউজার",
   "non_affiliation_disclaimer": "npm, Inc. এর সাথে কোনো সম্পর্ক নেই।",
@@ -196,7 +201,6 @@
       "callout": {}
     },
     "provenance_section": {},
-    "security_downgrade": {},
     "keywords_title": "কীওয়ার্ড",
     "compatibility": "সামঞ্জস্য",
     "card": {

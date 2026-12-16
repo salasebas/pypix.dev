@@ -1,5 +1,9 @@
 {
   "$schema": "../schema.json",
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm ರಿಜಿಸ್ಟ್ರಿಗೆ ಪ್ಯಾಕೇಜ್ ಬ್ರೌಸರ್",
@@ -7,6 +11,7 @@
     }
   },
   "built_at": "{0} ನಿರ್ಮಿಸಲಾಗಿದೆ",
+  "pypi_release": {},
   "alt_logo": "npmx ಲೋಗೋ",
   "tagline": "npm ರಿಜಿಸ್ಟ್ರಿಗೆ ಉತ್ತಮ ಬ್ರೌಸರ್",
   "non_affiliation_disclaimer": "npm, Inc. ಜೊತೆ ಯಾವುದೇ ಸಂಬಂಧ ಇಲ್ಲ.",
@@ -197,7 +202,6 @@
       "callout": {}
     },
     "provenance_section": {},
-    "security_downgrade": {},
     "keywords_title": "ಕೀವರ್ಡ್‌ಗಳು",
     "compatibility": "ಹೊಂದಿಕೊಳ್ಳುವಿಕೆ",
     "card": {

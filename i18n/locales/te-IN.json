@@ -1,5 +1,9 @@
 {
   "$schema": "../schema.json",
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm రిజిస్ట్రీకి ప్యాకేజ్ బ్రౌజర్",
@@ -7,6 +11,7 @@
     }
   },
   "built_at": "{0} నిర్మించారు",
+  "pypi_release": {},
   "alt_logo": "npmx లోగో",
   "tagline": "npm రిజిస్ట్రీకి మెరుగైన బ్రౌజర్",
   "non_affiliation_disclaimer": "npm, Inc. తో అనుబంధం లేదు.",
@@ -197,7 +202,6 @@
       "callout": {}
     },
     "provenance_section": {},
-    "security_downgrade": {},
     "keywords_title": "కీవర్డ్‌లు",
     "compatibility": "అనుకూలత",
     "card": {

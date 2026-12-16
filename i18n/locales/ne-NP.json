@@ -1,5 +1,9 @@
 {
   "$schema": "../schema.json",
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm रजिस्ट्रीका लागि प्याकेज ब्राउजर",
@@ -7,6 +11,7 @@
     }
   },
   "built_at": "बिल्ड गरिएको {0}",
+  "pypi_release": {},
   "alt_logo": "npmx लोगो",
   "tagline": "npm रजिस्ट्रीका लागि अझ राम्रो ब्राउजर",
   "non_affiliation_disclaimer": "npm, Inc. सँग सम्बद्ध छैन",
@@ -183,7 +188,6 @@
       "callout": {}
     },
     "provenance_section": {},
-    "security_downgrade": {},
     "keywords_title": "किवर्ड्स",
     "compatibility": "कम्प्याटिबिलिटी",
     "card": {

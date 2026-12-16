@@ -74,6 +74,15 @@ describe('PyPI distribution files', () => {
     })
   })
 
+  it('distinguishes network failures from absent metadata and attestations', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Network unavailable')))
+    const provenance = 'https://pypi.org/integrity/demo/1/demo-1-py3-none-any.whl/provenance'
+    expect(await inspectDistribution(file, { ...index, provenance })).toEqual({
+      metadata: { status: 'error' },
+      provenance: null,
+    })
+  })
+
   it('avoids archive fallbacks and foreign provenance URLs when metadata is absent', async () => {
     const upstream = vi.fn()
     vi.stubGlobal('fetch', upstream)

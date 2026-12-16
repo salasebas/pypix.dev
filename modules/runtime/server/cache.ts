@@ -25,6 +25,7 @@ const FIXTURE_PATHS = {
   downloads: 'npm-api:downloads',
   pypiProject: 'pypi:projects',
   pypiSimple: 'pypi',
+  pypiIndex: 'pypi:index',
   user: 'users',
   esmHeaders: 'esm-sh:headers',
   esmTypes: 'esm-sh:types',
@@ -485,6 +486,9 @@ function matchUrlToFixture(url: string): FixtureMatchWithVersion | null {
     if (pathname === '/simple/' || pathname === '/simple') {
       return { type: 'pypiSimple', name: 'simple' }
     }
+
+    const indexMatch = pathname.match(/^\/simple\/([a-z0-9-]+)\/?$/)
+    if (indexMatch?.[1]) return { type: 'pypiIndex', name: indexMatch[1] }
 
     const projectMatch = pathname.match(/^\/pypi\/([^/]+)(?:\/([^/]+))?\/json$/)
     if (projectMatch?.[1]) {
