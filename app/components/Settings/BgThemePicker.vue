@@ -3,23 +3,10 @@ const { backgroundThemes, selectedBackgroundTheme, setBackgroundTheme } = useBac
 
 onPrehydrate(el => {
   const settings = JSON.parse(localStorage.getItem('npmx-settings') || '{}')
-  // Hardcoded — onPrehydrate is serialized into a <script> tag and cannot reference imports
-  const defaultId = 'neutral'
   const id = settings.preferredBackgroundTheme
-  if (id) {
-    const input = el.querySelector<HTMLInputElement>(`input[value="${id}"]`)
-    if (input) {
-      input.checked = true
-      input.setAttribute('checked', '')
-    }
-    // Remove checked from the server-default (clear button, value="")
-    if (id !== defaultId) {
-      const clearInput = el.querySelector<HTMLInputElement>(`input[value="${defaultId}"]`)
-      if (clearInput) {
-        clearInput.checked = false
-        clearInput.removeAttribute('checked')
-      }
-    }
+  for (const input of el.querySelectorAll<HTMLInputElement>('input')) {
+    input.checked = input.value === id
+    input.toggleAttribute('checked', input.checked)
   }
 })
 </script>
@@ -40,10 +27,7 @@ onPrehydrate(el => {
         name="background-theme"
         class="sr-only"
         :value="theme.id"
-        :checked="
-          selectedBackgroundTheme === theme.id ||
-          (!selectedBackgroundTheme && theme.id === 'neutral')
-        "
+        :checked="selectedBackgroundTheme === theme.id"
         :aria-label="theme.label"
         @change="setBackgroundTheme(theme.id)"
       />

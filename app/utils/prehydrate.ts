@@ -28,6 +28,8 @@ export function initPreferencesOnPrehydrate() {
       localStorage.getItem('npmx-settings') || '{}',
     ) as Partial<AppSettings>
 
+    if (settings.colorPalette) document.documentElement.dataset.palette = settings.colorPalette
+
     const accentColorId = settings.accentColorId
     if (accentColorId && accentColorIds.has(accentColorId)) {
       document.documentElement.style.setProperty('--accent-color', `var(--swatch-${accentColorId})`)

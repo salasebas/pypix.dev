@@ -1,5 +1,16 @@
 <script setup lang="ts">
 import type { LocaleObject } from '@nuxtjs/i18n'
+import { COLOR_PALETTES } from '~/composables/useSettings'
+
+const { selectedPalette, setColorPalette } = useColorPalette()
+
+onPrehydrate(el => {
+  const palette = document.documentElement.dataset.palette
+  if (!palette) return
+  for (const button of el.querySelectorAll<HTMLButtonElement>('button[name="color-palette"]')) {
+    button.setAttribute('aria-pressed', String(button.value === palette))
+  }
+})
 
 const router = useRouter()
 const { settings } = useSettings()
@@ -95,6 +106,34 @@ useSeoMeta({
                 ]"
               />
             </div>
+
+            <fieldset class="space-y-3">
+              <legend class="text-sm text-fg font-medium">
+                {{ $t('settings.color_palette') }}
+              </legend>
+              <div class="flex flex-wrap gap-2">
+                <ButtonBase
+                  v-for="palette in COLOR_PALETTES"
+                  :key="palette"
+                  name="color-palette"
+                  class="px-2!"
+                  :value="palette"
+                  :aria-pressed="selectedPalette === palette"
+                  @click="setColorPalette(palette)"
+                >
+                  <span
+                    :data-palette="palette"
+                    class="palette-swatch size-4 rounded-full border border-border"
+                    aria-hidden="true"
+                  />
+                  {{ palette }}
+                  <span
+                    class="i-lucide:check invisible group-aria-pressed:visible"
+                    aria-hidden="true"
+                  />
+                </ButtonBase>
+              </div>
+            </fieldset>
 
             <!-- Accent colors -->
             <div class="space-y-3">

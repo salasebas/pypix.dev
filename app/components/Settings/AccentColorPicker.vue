@@ -5,23 +5,10 @@ const { accentColors, selectedAccentColor, setAccentColor } = useAccentColor()
 
 onPrehydrate(el => {
   const settings = JSON.parse(localStorage.getItem('npmx-settings') || '{}')
-  // Hardcoded — onPrehydrate is serialized into a <script> tag and cannot reference imports
-  const defaultId = 'sky'
   const id = settings.accentColorId
-  if (id) {
-    const input = el.querySelector<HTMLInputElement>(`input[value="${id}"]`)
-    if (input) {
-      input.checked = true
-      input.setAttribute('checked', '')
-    }
-    // Remove checked from the server-default (clear button, value="")
-    if (id !== defaultId) {
-      const clearInput = el.querySelector<HTMLInputElement>(`input[value="${defaultId}"]`)
-      if (clearInput) {
-        clearInput.checked = false
-        clearInput.removeAttribute('checked')
-      }
-    }
+  for (const input of el.querySelectorAll<HTMLInputElement>('input')) {
+    input.checked = input.value === id
+    input.toggleAttribute('checked', input.checked)
   }
 })
 </script>
@@ -43,7 +30,7 @@ onPrehydrate(el => {
         name="accent-color"
         class="sr-only"
         :value="color.id"
-        :checked="selectedAccentColor === color.id || (!selectedAccentColor && color.id === 'sky')"
+        :checked="selectedAccentColor === color.id"
         :aria-label="color.label"
         @change="setAccentColor(color.id)"
       />

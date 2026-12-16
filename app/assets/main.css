@@ -147,6 +147,117 @@
   --bg-subtle: var(--bg-subtle-color, oklch(0.979 0 0));
 }
 
+:root:not([data-theme='light']),
+:root:not([data-theme='light']) .palette-swatch[data-palette='Python'] {
+  --palette-bg: #101e31;
+  --palette-surface: #192c43;
+  --palette-border: #344b63;
+  --palette-fg: #f5f8ff;
+  --palette-muted: #b6c9df;
+  --palette-accent: #ffd354;
+}
+
+:root:not([data-theme='light']):where([data-palette='Menta']),
+:root:not([data-theme='light']) .palette-swatch[data-palette='Menta'] {
+  --palette-bg: #0b211e;
+  --palette-surface: #12332c;
+  --palette-border: #2b5047;
+  --palette-fg: #ebfff6;
+  --palette-muted: #afd2c7;
+  --palette-accent: #67efbb;
+}
+
+:root:not([data-theme='light']):where([data-palette='Coral']),
+:root:not([data-theme='light']) .palette-swatch[data-palette='Coral'] {
+  --palette-bg: #25191b;
+  --palette-surface: #352325;
+  --palette-border: #55383a;
+  --palette-fg: #fff2e7;
+  --palette-muted: #dfbdb5;
+  --palette-accent: #ff9177;
+}
+
+:root:not([data-theme='light']):where([data-palette='Iris']),
+:root:not([data-theme='light']) .palette-swatch[data-palette='Iris'] {
+  --palette-bg: #1c1731;
+  --palette-surface: #2b2346;
+  --palette-border: #483d69;
+  --palette-fg: #f6f2ff;
+  --palette-muted: #cbc0e6;
+  --palette-accent: #be9cff;
+}
+
+:root[data-theme='light'],
+:root[data-theme='light'] .palette-swatch[data-palette='Python'] {
+  --palette-bg: #f3f7fc;
+  --palette-surface: #fff;
+  --palette-border: #bfcee1;
+  --palette-fg: #132e50;
+  --palette-muted: #436080;
+  --palette-accent: #205b9c;
+  --action-bg: #ffcf48;
+  --action-fg: var(--palette-fg);
+}
+
+:root[data-theme='light']:where([data-palette='Menta']),
+:root[data-theme='light'] .palette-swatch[data-palette='Menta'] {
+  --palette-bg: #f1faf5;
+  --palette-surface: #fff;
+  --palette-border: #b4d6ca;
+  --palette-fg: #10372d;
+  --palette-muted: #41665b;
+  --palette-accent: #00684f;
+}
+
+:root[data-theme='light']:where([data-palette='Coral']),
+:root[data-theme='light'] .palette-swatch[data-palette='Coral'] {
+  --palette-bg: #fff7ed;
+  --palette-surface: #fffdf9;
+  --palette-border: #e5cbb9;
+  --palette-fg: #422321;
+  --palette-muted: #795247;
+  --palette-accent: #ab392a;
+}
+
+:root[data-theme='light']:where([data-palette='Iris']),
+:root[data-theme='light'] .palette-swatch[data-palette='Iris'] {
+  --palette-bg: #f7f5ff;
+  --palette-surface: #fff;
+  --palette-border: #cfc6ed;
+  --palette-fg: #281d49;
+  --palette-muted: #60577b;
+  --palette-accent: #6439bc;
+}
+
+.palette-swatch[data-palette='Original'] {
+  --palette-bg: #101010;
+  --palette-accent: var(--swatch-sky);
+}
+
+.palette-swatch {
+  background: linear-gradient(120deg, var(--palette-bg) 50%, var(--palette-accent) 50%);
+}
+
+:root:not([data-palette='Original']) {
+  --fg: var(--palette-fg);
+  --fg-muted: var(--palette-muted);
+  --fg-subtle: color-mix(in oklch, var(--palette-muted) 89%, var(--palette-bg));
+  --border: var(--palette-border);
+  --border-subtle: color-mix(in oklch, var(--palette-border) 65%, var(--palette-bg));
+  --border-hover: var(--palette-muted);
+  --accent: var(--accent-color, var(--palette-accent));
+  --accent-muted: var(--accent);
+  --primary-bg: var(--action-bg, var(--palette-accent));
+  --primary-fg: var(--action-fg, var(--bg));
+}
+
+:root:not([data-bg-theme]):where(:not([data-palette='Original'])) {
+  --bg: var(--palette-bg);
+  --bg-subtle: var(--palette-surface);
+  --bg-muted: color-mix(in oklch, var(--palette-surface) 70%, var(--palette-border));
+  --bg-elevated: color-mix(in oklch, var(--palette-surface) 45%, var(--palette-border));
+}
+
 @media (prefers-contrast: more) {
   :root[data-theme='dark'] {
     /* text colors */

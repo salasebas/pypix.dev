@@ -22,6 +22,17 @@ const PAGES = [
 // ---------------------------------------------------------------------------
 
 test.describe('Hydration', () => {
+  test('settings restores the selected color palette', async ({ page, goto, hydrationErrors }) => {
+    await goto('/settings', { waitUntil: 'hydration' })
+    const palettes = page.getByRole('group', { name: 'Color palette' })
+    await expect(palettes.getByRole('button', { pressed: true })).toHaveText('Python')
+    await palettes.getByRole('button', { name: 'Menta' }).click()
+
+    await goto('/settings', { waitUntil: 'hydration' })
+    await expect(palettes.getByRole('button', { pressed: true })).toHaveText('Menta')
+    expect(hydrationErrors).toEqual([])
+  })
+
   test.describe('no user settings (empty localStorage)', () => {
     for (const page of PAGES) {
       test(`${page}`, async ({ goto, hydrationErrors }) => {

@@ -146,6 +146,7 @@
     "theme": "Tema",
     "theme_light": "Claro",
     "theme_dark": "Oscuro",
+    "color_palette": "Paleta de colores",
     "theme_system": "Sistema",
     "language": "Idioma",
     "help_translate": "Ayuda a traducir npmx",

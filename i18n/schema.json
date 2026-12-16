@@ -700,6 +700,9 @@
         "theme_dark": {
           "type": "string"
         },
+        "color_palette": {
+          "type": "string"
+        },
         "theme_system": {
           "type": "string"
         },

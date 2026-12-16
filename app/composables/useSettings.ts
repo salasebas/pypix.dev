@@ -6,6 +6,9 @@ import { BACKGROUND_THEMES } from '#shared/utils/constants'
 
 type BackgroundThemeId = keyof typeof BACKGROUND_THEMES
 
+export const COLOR_PALETTES = ['Python', 'Menta', 'Coral', 'Iris', 'Original'] as const
+type ColorPalette = (typeof COLOR_PALETTES)[number]
+
 export type PythonInstaller = 'pip' | 'uv' | 'poetry' | 'pipenv' | 'conda'
 export type PythonVersionStyle = 'unpinned' | 'exact'
 export type PypiFilePreference = 'all' | 'wheels' | 'sdist'
@@ -18,6 +21,7 @@ export interface AppSettings {
   relativeDates: boolean
   /** Include @types/* package in install command for packages without built-in types */
   includeTypesInInstall: boolean
+  colorPalette: ColorPalette
   /** Accent color theme */
   accentColorId: AccentColorId | null
   /** Preferred background shade */
@@ -60,6 +64,7 @@ export interface AppSettings {
 const DEFAULT_SETTINGS: AppSettings = {
   relativeDates: false,
   includeTypesInInstall: true,
+  colorPalette: 'Python',
   accentColorId: null,
   hidePlatformPackages: true,
   enableGraphPulseLooping: false,
@@ -267,3 +272,18 @@ export const useCodeLigatures = createSharedComposable(function useCodeLigatures
     toggleCodeLigatures,
   }
 })
+
+export function useColorPalette() {
+  const { settings } = useSettings()
+  const { setAccentColor } = useAccentColor()
+  const { setBackgroundTheme } = useBackgroundTheme()
+
+  function setColorPalette(palette: ColorPalette) {
+    settings.value.colorPalette = palette
+    document.documentElement.dataset.palette = palette
+    setAccentColor(null)
+    setBackgroundTheme(null)
+  }
+
+  return { selectedPalette: computed(() => settings.value.colorPalette), setColorPalette }
+}

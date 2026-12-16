@@ -232,6 +232,7 @@
     "theme": "Theme",
     "theme_light": "Light",
     "theme_dark": "Dark",
+    "color_palette": "Color palette",
     "theme_system": "System",
     "language": "Language",
     "help_translate": "Help translate pypix",

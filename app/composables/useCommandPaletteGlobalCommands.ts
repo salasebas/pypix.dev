@@ -1,5 +1,6 @@
 // @unocss-include
 import type { CommandPaletteCommand, CommandPaletteView } from '~/types/command-palette'
+import { COLOR_PALETTES } from '~/composables/useSettings'
 import { NPMX_DOCS_SITE } from '#shared/utils/constants'
 import { getPublishingGuidePath, getPyPIProjectsUrl } from '~/utils/pypi-admin'
 
@@ -70,6 +71,7 @@ export function useCommandPaletteGlobalCommands() {
   const { locale, locales, setLocale, t } = useI18n()
   const route = useRoute()
   const colorMode = useColorMode()
+  const { selectedPalette, setColorPalette } = useColorPalette()
   const { accentColors, selectedAccentColor, setAccentColor } = useAccentColor()
   const { backgroundThemes, selectedBackgroundTheme, setBackgroundTheme } = useBackgroundTheme()
   const keyboardShortcutsModal = useModal('keyboard-shortcuts-modal')
@@ -101,7 +103,7 @@ export function useCommandPaletteGlobalCommands() {
   })
   const currentAccentColorLabel = computed(() => {
     const id = selectedAccentColor.value
-    if (!id) return t('settings.accent_colors.neutral')
+    if (!id) return selectedPalette.value
     const color = accentColors.value.find(c => c.id === id)
     return color?.label ?? id
   })
@@ -112,7 +114,7 @@ export function useCommandPaletteGlobalCommands() {
   })
   const currentBackgroundThemeLabel = computed(() => {
     const id = selectedBackgroundTheme.value
-    if (!id) return t('settings.background_themes.neutral')
+    if (!id) return selectedPalette.value
     return backgroundThemes.value.find(theme => theme.id === id)?.label ?? id
   })
   const currentBackgroundThemePreview = computed(() => {
@@ -182,10 +184,8 @@ export function useCommandPaletteGlobalCommands() {
       keywords: [theme.label, theme.id, t('settings.background_themes.label'), t('settings.theme')],
       iconClass: 'i-lucide:swatch-book',
       previewColor: theme.value,
-      active: theme.id === 'neutral' ? !activeId : theme.id === activeId,
-      activeLabel: (theme.id === 'neutral' ? !activeId : theme.id === activeId)
-        ? t('command_palette.current')
-        : null,
+      active: theme.id === activeId,
+      activeLabel: theme.id === activeId ? t('command_palette.current') : null,
       action: runThenAnnounce(
         () => {
           setBackgroundTheme(theme.id)
@@ -415,6 +415,17 @@ export function useCommandPaletteGlobalCommands() {
         ),
       },
       {
+        id: 'color-palettes',
+        group: 'settings',
+        label: t('settings.color_palette'),
+        keywords: [t('settings.theme'), ...COLOR_PALETTES],
+        iconClass: 'i-lucide:palette',
+        badge: selectedPalette.value,
+        action: async () => {
+          setView('color-palettes')
+        },
+      },
+      {
         id: 'accent-colors',
         group: 'settings',
         label: t('settings.accent_colors.label'),
@@ -470,6 +481,23 @@ export function useCommandPaletteGlobalCommands() {
           withRootSearchLabel(command, `${t('settings.language')}: ${command.label}`),
         ),
         subtitle: t('command_palette.subtitle_languages'),
+      },
+      'color-palettes': {
+        commands: COLOR_PALETTES.map(palette => ({
+          id: `color-palette:${palette}`,
+          label: palette,
+          keywords: [palette, t('settings.color_palette')],
+          group: 'settings' as const,
+          iconClass: 'i-lucide:palette',
+          active: selectedPalette.value === palette,
+          activeLabel: activeLabel(selectedPalette.value === palette, t('command_palette.current')),
+          action: runThenAnnounce(
+            () => setColorPalette(palette),
+            () => t('command_palette.announcements.theme_changed', { theme: palette }),
+          ),
+        })),
+        placeholder: t('settings.color_palette'),
+        subtitle: t('settings.color_palette'),
       },
       'accent-colors': {
         commands: accentColorCommands.value,
