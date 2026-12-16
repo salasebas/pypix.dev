@@ -22,14 +22,82 @@ const PAGES = [
 // ---------------------------------------------------------------------------
 
 test.describe('Hydration', () => {
-  test('settings restores the selected color palette', async ({ page, goto, hydrationErrors }) => {
+  test('brand preview restores the accent on mobile without horizontal overflow', async ({
+    page,
+    goto,
+    hydrationErrors,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await injectLocalStorage(page, { 'npmx-settings': JSON.stringify({ colorPalette: 'Iris' }) })
+    await goto('/brand', { waitUntil: 'hydration' })
+    await expect(page.getByRole('radio', { name: 'Iris' })).toBeChecked()
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true)
+    expect(hydrationErrors).toEqual([])
+  })
+
+  test('interface style updates fields and cards and survives navigation', async ({
+    page,
+    goto,
+    hydrationErrors,
+  }) => {
     await goto('/settings', { waitUntil: 'hydration' })
-    const palettes = page.getByRole('group', { name: 'Color palette' })
-    await expect(palettes.getByRole('button', { pressed: true })).toHaveText('Python')
-    await palettes.getByRole('button', { name: 'Menta' }).click()
+    const style = page.getByRole('combobox', { name: /interface style/i })
+    const card = page.getByRole('group', { name: /appearance/i })
+    await expect(style).toHaveValue('original')
+    await expect(card).toHaveCSS('border-radius', '8px')
+
+    await style.selectOption('rounded')
+    await expect(style).toHaveCSS('border-radius', '18px')
+    await expect(card).toHaveCSS('border-radius', '24px')
 
     await goto('/settings', { waitUntil: 'hydration' })
-    await expect(palettes.getByRole('button', { pressed: true })).toHaveText('Menta')
+    await expect(style).toHaveValue('rounded')
+    await expect(style).toHaveCSS('border-radius', '18px')
+    await expect(card).toHaveCSS('border-radius', '24px')
+
+    await style.selectOption('original')
+    await expect(style).toHaveCSS('border-radius', '6px')
+    await expect(card).toHaveCSS('border-radius', '8px')
+    expect(hydrationErrors).toEqual([])
+  })
+
+  test('invalid appearance settings fall back without losing valid choices', async ({
+    page,
+    goto,
+    hydrationErrors,
+  }) => {
+    await injectLocalStorage(page, {
+      'npmx-settings': JSON.stringify({
+        colorPalette: 42,
+        accentColorId: 'invalid',
+        preferredBackgroundTheme: 'stone',
+        uiStyle: 'missing',
+      }),
+    })
+    await goto('/settings', { waitUntil: 'hydration' })
+    await expect(page.getByRole('combobox', { name: /interface style/i })).toHaveValue('original')
+    await expect(
+      page.getByRole('group', { name: 'Accent colors' }).getByRole('radio', { name: 'Python' }),
+    ).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Stone' })).toBeChecked()
+    expect(hydrationErrors).toEqual([])
+  })
+
+  test('settings restores the selected color palette', async ({ page, goto, hydrationErrors }) => {
+    await goto('/settings', { waitUntil: 'hydration' })
+    const accents = page.getByRole('group', { name: 'Accent colors' })
+    const backgrounds = page.getByRole('group', { name: 'Background shade' })
+    await expect(accents.getByRole('radio', { name: 'Python' })).toBeChecked()
+    await expect(backgrounds.getByRole('radio', { name: 'Python' })).toBeChecked()
+    await accents.getByRole('radio', { name: 'Python' }).press('ArrowRight')
+
+    await goto('/settings', { waitUntil: 'hydration' })
+    await expect(accents.getByRole('radio', { name: 'Menta' })).toBeChecked()
+    await expect(backgrounds.getByRole('radio', { name: 'Python' })).toBeChecked()
     expect(hydrationErrors).toEqual([])
   })
 

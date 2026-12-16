@@ -115,14 +115,15 @@ defineOgImage('Splash.takumi', {}, { alt: () => $t('seo.home.description') })
 </template>
 
 <style scoped>
-.search-submit {
+.search-submit:enabled,
+.search-submit:enabled:focus-visible {
   background-color: var(--primary-bg, var(--fg));
   color: var(--primary-fg, var(--bg));
 }
 
 @media (hover: hover) and (pointer: fine) {
   .search-submit:hover:enabled {
-    background-color: color-mix(in oklch, var(--primary-bg, var(--fg)) 90%, var(--bg));
+    background-color: color-mix(in oklch, var(--primary-bg) 92%, var(--primary-hover));
   }
 }
 

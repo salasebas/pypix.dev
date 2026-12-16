@@ -4,22 +4,26 @@ import { ACCENT_COLORS, type AccentColorId } from '#shared/utils/constants'
 const { selectedAccentColor } = useAccentColor()
 const { t } = useI18n()
 
-const customAccent = ref<string | null>(null)
+const customAccent = ref<AccentColorId | null>(null)
 const customBgDark = ref(true)
 const customLogoRef = useTemplateRef('customLogoRef')
 
-const activeAccentId = computed(() => customAccent.value ?? selectedAccentColor.value ?? 'sky')
+const isMounted = useMounted()
+const activeAccentId = computed(
+  () => customAccent.value ?? (isMounted.value ? selectedAccentColor.value : 'python'),
+)
 
 // Use the palette matching the preview background, not the site theme
 const previewPalette = computed(() =>
   customBgDark.value ? ACCENT_COLORS.dark : ACCENT_COLORS.light,
 )
 
-const activeAccentColor = computed(() => {
-  return previewPalette.value[activeAccentId.value as AccentColorId] ?? previewPalette.value.sky
-})
+const activeAccentColor = computed(() => previewPalette.value[activeAccentId.value])
 
 const accentColorLabels = computed<Record<AccentColorId, string>>(() => ({
+  python: 'Python',
+  menta: 'Menta',
+  iris: 'Iris',
   sky: t('settings.accent_colors.sky'),
   coral: t('settings.accent_colors.coral'),
   amber: t('settings.accent_colors.amber'),
@@ -138,12 +142,12 @@ async function downloadCustomPng() {
       <!-- Controls -->
       <div class="border-t border-border p-4 sm:p-6 flex flex-col gap-4">
         <!-- Row 1: Accent color picker -->
-        <fieldset class="flex items-center gap-3 border-none p-0 m-0">
+        <fieldset class="flex flex-wrap min-w-0 items-center gap-3 border-none p-0 m-0">
           <legend class="sr-only">{{ $t('brand.customize.accent_label') }}</legend>
           <span class="text-sm font-mono text-fg-muted shrink-0">{{
             $t('brand.customize.accent_label')
           }}</span>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             <label
               v-for="color in pickerColors"
               :key="color.id"

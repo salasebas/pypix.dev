@@ -700,6 +700,15 @@
         "theme_dark": {
           "type": "string"
         },
+        "ui_style": {
+          "type": "string"
+        },
+        "style_original": {
+          "type": "string"
+        },
+        "style_rounded": {
+          "type": "string"
+        },
         "color_palette": {
           "type": "string"
         },

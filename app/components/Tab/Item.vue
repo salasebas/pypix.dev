@@ -54,7 +54,6 @@ const select = () => {
 
 <style scoped>
 .tab-item {
-  border-radius: var(--radius, 0.375rem);
   border-style: solid;
   border-color: transparent;
   color: var(--fg-subtle);

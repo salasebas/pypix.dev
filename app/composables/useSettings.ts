@@ -9,6 +9,14 @@ type BackgroundThemeId = keyof typeof BACKGROUND_THEMES
 export const COLOR_PALETTES = ['Python', 'Menta', 'Coral', 'Iris', 'Original'] as const
 type ColorPalette = (typeof COLOR_PALETTES)[number]
 
+const PALETTE_COLORS = {
+  Python: { accent: 'python', background: 'python' },
+  Menta: { accent: 'menta', background: 'menta' },
+  Coral: { accent: 'coral', background: 'coral' },
+  Iris: { accent: 'iris', background: 'iris' },
+  Original: { accent: 'sky', background: 'neutral' },
+} as const satisfies Record<ColorPalette, { accent: AccentColorId; background: BackgroundThemeId }>
+
 export type PythonInstaller = 'pip' | 'uv' | 'poetry' | 'pipenv' | 'conda'
 export type PythonVersionStyle = 'unpinned' | 'exact'
 export type PypiFilePreference = 'all' | 'wheels' | 'sdist'
@@ -21,11 +29,11 @@ export interface AppSettings {
   relativeDates: boolean
   /** Include @types/* package in install command for packages without built-in types */
   includeTypesInInstall: boolean
-  colorPalette: ColorPalette
+  uiStyle: 'original' | 'rounded'
   /** Accent color theme */
-  accentColorId: AccentColorId | null
+  accentColorId: AccentColorId
   /** Preferred background shade */
-  preferredBackgroundTheme: BackgroundThemeId | null
+  preferredBackgroundTheme: BackgroundThemeId
   /** Hide platform-specific packages (e.g., @scope/pkg-linux-x64) from search results */
   hidePlatformPackages: boolean
   /** Enable weekly download graph pulse looping animation */
@@ -64,12 +72,12 @@ export interface AppSettings {
 const DEFAULT_SETTINGS: AppSettings = {
   relativeDates: false,
   includeTypesInInstall: true,
-  colorPalette: 'Python',
-  accentColorId: null,
+  uiStyle: 'original',
+  accentColorId: 'python',
   hidePlatformPackages: true,
   enableGraphPulseLooping: false,
   selectedLocale: null,
-  preferredBackgroundTheme: null,
+  preferredBackgroundTheme: 'python',
   pythonInstaller: 'uv',
   pythonVersionStyle: 'unpinned',
   pypiFilePreference: 'all',
@@ -103,7 +111,29 @@ let settingsRef: RemovableRef<AppSettings> | null = null
 export function useSettings() {
   if (!settingsRef) {
     settingsRef = useLocalStorage<AppSettings>(STORAGE_KEY, DEFAULT_SETTINGS, {
-      mergeDefaults: true,
+      serializer: {
+        read(raw) {
+          const { colorPalette, ...stored } = JSON.parse(raw) ?? {}
+          const palette = COLOR_PALETTES.find(name => name === colorPalette) ?? 'Python'
+          const defaults = PALETTE_COLORS[palette]
+          return {
+            ...DEFAULT_SETTINGS,
+            ...stored,
+            uiStyle: stored.uiStyle === 'rounded' ? 'rounded' : 'original',
+            accentColorId:
+              typeof stored.accentColorId === 'string' &&
+              Object.hasOwn(ACCENT_COLORS.dark, stored.accentColorId)
+                ? stored.accentColorId
+                : defaults.accent,
+            preferredBackgroundTheme:
+              typeof stored.preferredBackgroundTheme === 'string' &&
+              Object.hasOwn(BACKGROUND_THEMES, stored.preferredBackgroundTheme)
+                ? stored.preferredBackgroundTheme
+                : defaults.background,
+          }
+        },
+        write: JSON.stringify,
+      },
     })
   }
 
@@ -155,6 +185,9 @@ export function useAccentColor() {
   const { t } = useI18n()
 
   const accentColorLabels = computed<Record<AccentColorId, string>>(() => ({
+    python: 'Python',
+    menta: 'Menta',
+    iris: 'Iris',
     sky: t('settings.accent_colors.sky'),
     coral: t('settings.accent_colors.coral'),
     amber: t('settings.accent_colors.amber'),
@@ -175,12 +208,7 @@ export function useAccentColor() {
     }))
   })
 
-  function setAccentColor(id: AccentColorId | null) {
-    if (id) {
-      document.documentElement.style.setProperty('--accent-color', `var(--swatch-${id})`)
-    } else {
-      document.documentElement.style.removeProperty('--accent-color')
-    }
+  function setAccentColor(id: AccentColorId) {
     settings.value.accentColorId = id
   }
 
@@ -195,6 +223,10 @@ export function useBackgroundTheme() {
   const { t } = useI18n()
 
   const bgThemeLabels = computed<Record<BackgroundThemeId, string>>(() => ({
+    python: 'Python',
+    menta: 'Menta',
+    iris: 'Iris',
+    coral: t('settings.accent_colors.coral'),
     neutral: t('settings.background_themes.neutral'),
     stone: t('settings.background_themes.stone'),
     zinc: t('settings.background_themes.zinc'),
@@ -212,12 +244,7 @@ export function useBackgroundTheme() {
 
   const { settings } = useSettings()
 
-  function setBackgroundTheme(id: BackgroundThemeId | null) {
-    if (id) {
-      document.documentElement.dataset.bgTheme = id
-    } else {
-      document.documentElement.removeAttribute('data-bg-theme')
-    }
+  function setBackgroundTheme(id: BackgroundThemeId) {
     settings.value.preferredBackgroundTheme = id
   }
 
@@ -274,16 +301,21 @@ export const useCodeLigatures = createSharedComposable(function useCodeLigatures
 })
 
 export function useColorPalette() {
-  const { settings } = useSettings()
-  const { setAccentColor } = useAccentColor()
-  const { setBackgroundTheme } = useBackgroundTheme()
+  const { selectedAccentColor, setAccentColor } = useAccentColor()
+  const { selectedBackgroundTheme, setBackgroundTheme } = useBackgroundTheme()
+
+  const selectedPalette = computed(() =>
+    COLOR_PALETTES.find(palette => {
+      const { accent, background } = PALETTE_COLORS[palette]
+      return accent === selectedAccentColor.value && background === selectedBackgroundTheme.value
+    }),
+  )
 
   function setColorPalette(palette: ColorPalette) {
-    settings.value.colorPalette = palette
-    document.documentElement.dataset.palette = palette
-    setAccentColor(null)
-    setBackgroundTheme(null)
+    const { accent, background } = PALETTE_COLORS[palette]
+    setAccentColor(accent)
+    setBackgroundTheme(background)
   }
 
-  return { selectedPalette: computed(() => settings.value.colorPalette), setColorPalette }
+  return { selectedPalette, setColorPalette }
 }

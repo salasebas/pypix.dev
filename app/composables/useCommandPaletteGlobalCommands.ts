@@ -103,23 +103,20 @@ export function useCommandPaletteGlobalCommands() {
   })
   const currentAccentColorLabel = computed(() => {
     const id = selectedAccentColor.value
-    if (!id) return selectedPalette.value
+    if (id === 'neutral') return t('settings.accent_colors.neutral')
     const color = accentColors.value.find(c => c.id === id)
     return color?.label ?? id
   })
   const currentAccentColorPreview = computed(() => {
     const id = selectedAccentColor.value
-    if (!id) return null
     return accentColors.value.find(c => c.id === id)?.value ?? null
   })
   const currentBackgroundThemeLabel = computed(() => {
     const id = selectedBackgroundTheme.value
-    if (!id) return selectedPalette.value
     return backgroundThemes.value.find(theme => theme.id === id)?.label ?? id
   })
   const currentBackgroundThemePreview = computed(() => {
     const id = selectedBackgroundTheme.value
-    if (!id) return null
     return backgroundThemes.value.find(theme => theme.id === id)?.value ?? null
   })
   const localeCommands = computed<CommandPaletteCommand[]>(() =>
@@ -159,13 +156,11 @@ export function useCommandPaletteGlobalCommands() {
       keywords: [color.label, color.id, t('settings.accent_colors.label'), t('settings.theme')],
       iconClass: 'i-lucide:palette',
       previewColor: color.value,
-      active: color.id === 'neutral' ? !activeId : color.id === activeId,
-      activeLabel: (color.id === 'neutral' ? !activeId : color.id === activeId)
-        ? t('command_palette.current')
-        : null,
+      active: color.id === activeId,
+      activeLabel: color.id === activeId ? t('command_palette.current') : null,
       action: runThenAnnounce(
         () => {
-          setAccentColor(color.id === 'neutral' ? null : color.id)
+          setAccentColor(color.id)
         },
         () =>
           t('command_palette.announcements.accent_color_changed', {

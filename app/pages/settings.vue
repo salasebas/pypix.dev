@@ -1,16 +1,5 @@
 <script setup lang="ts">
 import type { LocaleObject } from '@nuxtjs/i18n'
-import { COLOR_PALETTES } from '~/composables/useSettings'
-
-const { selectedPalette, setColorPalette } = useColorPalette()
-
-onPrehydrate(el => {
-  const palette = document.documentElement.dataset.palette
-  if (!palette) return
-  for (const button of el.querySelectorAll<HTMLButtonElement>('button[name="color-palette"]')) {
-    button.setAttribute('aria-pressed', String(button.value === palette))
-  }
-})
 
 const router = useRouter()
 const { settings } = useSettings()
@@ -84,56 +73,40 @@ useSeoMeta({
       <div class="space-y-8">
         <!-- APPEARANCE Section -->
         <section>
-          <h2 class="text-xs text-fg-muted uppercase tracking-wider mb-4">
+          <h2 id="appearance-heading" class="text-xs text-fg-muted uppercase tracking-wider mb-4">
             {{ $t('settings.sections.appearance') }}
           </h2>
-          <div class="bg-bg-subtle border border-border rounded-lg p-4 sm:p-6 space-y-6">
-            <!-- Theme selector -->
-            <div class="space-y-2">
-              <label for="theme-select" class="block text-sm text-fg font-medium">
-                {{ $t('settings.theme') }}
-              </label>
+          <div
+            role="group"
+            aria-labelledby="appearance-heading"
+            class="bg-bg-subtle border border-border rounded-lg p-4 sm:p-6 space-y-6"
+          >
+            <div class="grid grid-cols-2 gap-4 max-w-100">
               <SelectField
                 id="theme-select"
+                :label="$t('settings.theme')"
                 v-model="colorMode.preference"
                 block
                 size="sm"
-                class="max-w-48"
                 :items="[
                   { label: $t('settings.theme_system'), value: 'system' },
                   { label: $t('settings.theme_light'), value: 'light' },
                   { label: $t('settings.theme_dark'), value: 'dark' },
                 ]"
               />
-            </div>
 
-            <fieldset class="space-y-3">
-              <legend class="text-sm text-fg font-medium">
-                {{ $t('settings.color_palette') }}
-              </legend>
-              <div class="flex flex-wrap gap-2">
-                <ButtonBase
-                  v-for="palette in COLOR_PALETTES"
-                  :key="palette"
-                  name="color-palette"
-                  class="px-2!"
-                  :value="palette"
-                  :aria-pressed="selectedPalette === palette"
-                  @click="setColorPalette(palette)"
-                >
-                  <span
-                    :data-palette="palette"
-                    class="palette-swatch size-4 rounded-full border border-border"
-                    aria-hidden="true"
-                  />
-                  {{ palette }}
-                  <span
-                    class="i-lucide:check invisible group-aria-pressed:visible"
-                    aria-hidden="true"
-                  />
-                </ButtonBase>
-              </div>
-            </fieldset>
+              <SelectField
+                id="ui-style"
+                v-model="settings.uiStyle"
+                :label="$t('settings.ui_style')"
+                block
+                size="sm"
+                :items="[
+                  { label: $t('settings.style_original'), value: 'original' },
+                  { label: $t('settings.style_rounded'), value: 'rounded' },
+                ]"
+              />
+            </div>
 
             <!-- Accent colors -->
             <div class="space-y-3">

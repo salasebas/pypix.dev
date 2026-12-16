@@ -1,4 +1,4 @@
-import { computed, type ComputedRef, type Ref, unref } from 'vue'
+import { computed, shallowRef, type ComputedRef, type Ref, unref } from 'vue'
 import { useMutationObserver, useResizeObserver, useSupported } from '@vueuse/core'
 
 type CssVariableSource = HTMLElement | null | undefined | Ref<HTMLElement | null | undefined>
@@ -63,7 +63,13 @@ export function useCssVariables(
 
   const elementComputed = computed(() => resolveElement(options.element))
 
+  const revision = shallowRef(0)
+  function refresh() {
+    revision.value++
+  }
+
   const colors = computed<Record<string, string>>(() => {
+    void revision.value
     const element = elementComputed.value
     if (!element) return {}
 
@@ -75,13 +81,13 @@ export function useCssVariables(
   })
 
   if (options.watchResize) {
-    useResizeObserver(elementComputed, () => void colors.value)
+    useResizeObserver(elementComputed, refresh)
   }
 
   if (options.watchHtmlAttributes && isClientSupported.value) {
-    useMutationObserver(document.documentElement, () => void colors.value, {
+    useMutationObserver(document.documentElement, refresh, {
       attributes: true,
-      attributeFilter: ['class', 'style', 'data-theme', 'data-bg-theme', 'data-palette'],
+      attributeFilter: ['class', 'style', 'data-theme', 'data-bg-theme', 'data-accent'],
     })
   }
 

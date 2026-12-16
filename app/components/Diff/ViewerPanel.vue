@@ -427,7 +427,7 @@ useCommandPaletteContextCommands(
   width: 100%;
   border: 1px solid var(--border);
   background: var(--bg-subtle);
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   cursor: grab;
   transition:
@@ -485,7 +485,7 @@ useCommandPaletteContextCommands(
   position: absolute;
   inset: 0;
   background: var(--bg-muted);
-  border-radius: 10px;
+  border-radius: calc(var(--radius-xl) - 2px);
   overflow: hidden;
   z-index: 1;
   pointer-events: none;
@@ -507,7 +507,7 @@ useCommandPaletteContextCommands(
   position: absolute;
   inset: 0 auto 0 0;
   background: var(--bg-subtle);
-  border-radius: 10px;
+  border-radius: calc(var(--radius-xl) - 2px);
   transition:
     width 150ms ease-out,
     background-color 150ms ease-out;

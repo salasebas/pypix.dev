@@ -182,7 +182,7 @@ function handleClick(event: MouseEvent) {
 .readme :deep(pre),
 .readme :deep(.shiki) {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   padding: 1rem;
   overflow-x: auto;
   margin: 1.5rem 0;
@@ -206,7 +206,7 @@ function handleClick(event: MouseEvent) {
   align-items: center;
   justify-content: center;
   padding: 0.25rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--bg-subtle) 80%, transparent);
   border: 1px solid var(--border);
   color: var(--fg-subtle);
@@ -438,7 +438,7 @@ function handleClick(event: MouseEvent) {
   max-width: 100%;
   height: revert-layer;
   display: revert-layer;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   margin: 1rem 0;
   position: relative;
   z-index: 1;

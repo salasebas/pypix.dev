@@ -171,11 +171,9 @@ describe('useCommandPaletteCommands', () => {
     expect(flatCommands.value.find(command => command.id === 'settings')?.label).toBe('settings')
     expect(flatCommands.value.find(command => command.id === 'theme-system')?.active).toBe(true)
     expect(flatCommands.value.find(command => command.id === 'theme-dark')).toBeTruthy()
-    expect(flatCommands.value.find(command => command.id === 'accent-colors')?.badge).toBe(
-      'Neutral',
-    )
+    expect(flatCommands.value.find(command => command.id === 'accent-colors')?.badge).toBe('Python')
     expect(flatCommands.value.find(command => command.id === 'background-themes')?.badge).toBe(
-      'Neutral',
+      'Python',
     )
 
     wrapper.unmount()
@@ -468,7 +466,7 @@ describe('useCommandPaletteCommands', () => {
     })
 
     expect(groupedCommands.value.map(group => group.id)).toEqual(['settings'])
-    expect(flatCommands.value.find(command => command.id === 'accent-color:neutral')?.active).toBe(
+    expect(flatCommands.value.find(command => command.id === 'accent-color:python')?.active).toBe(
       true,
     )
     expect(flatCommands.value.find(command => command.id === 'accent-color:coral')).toBeTruthy()
@@ -483,11 +481,31 @@ describe('useCommandPaletteCommands', () => {
 
     expect(groupedCommands.value.map(group => group.id)).toEqual(['settings'])
     expect(
-      flatCommands.value.find(command => command.id === 'background-theme:neutral')?.active,
+      flatCommands.value.find(command => command.id === 'background-theme:python')?.active,
     ).toBe(true)
     expect(flatCommands.value.find(command => command.id === 'background-theme:stone')).toBeTruthy()
 
     wrapper.unmount()
+  })
+
+  it('applies both preset colors and lets users override just the accent', async () => {
+    const { wrapper, flatCommands } = await captureCommandPalette({ view: 'color-palettes' })
+    const { settings } = useSettings()
+    const previous = { ...settings.value }
+    try {
+      await flatCommands.value.find(command => command.id === 'color-palette:Iris')?.action?.()
+      expect(settings.value.accentColorId).toBe('iris')
+      expect(settings.value.preferredBackgroundTheme).toBe('iris')
+
+      useCommandPalette().setView('accent-colors')
+      await nextTick()
+      await flatCommands.value.find(command => command.id === 'accent-color:menta')?.action?.()
+      expect(settings.value.accentColorId).toBe('menta')
+      expect(settings.value.preferredBackgroundTheme).toBe('iris')
+    } finally {
+      settings.value = previous
+      wrapper.unmount()
+    }
   })
 
   it('includes registered page context commands', async () => {
