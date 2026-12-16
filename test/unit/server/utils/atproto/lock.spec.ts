@@ -15,13 +15,11 @@ vi.mock('@upstash/redis', () => ({
   },
 }))
 
-const worker = {
-  OAUTH_REDIS_REST_URL: 'https://redis.example.com',
-  OAUTH_REDIS_REST_TOKEN: 'token-123',
-}
-
 function getUpstashLock() {
-  return getOAuthLock(getOAuthRedis(worker))
+  vi.stubGlobal('useRuntimeConfig', () => ({
+    upstash: { redisRestUrl: 'https://redis.example.com', redisRestToken: 'token-123' },
+  }))
+  return getOAuthLock(getOAuthRedis())
 }
 
 describe('lock', () => {
@@ -33,26 +31,29 @@ describe('lock', () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
   })
 
   it.each([
     { redisRestUrl: '', redisRestToken: '' },
     { redisRestUrl: 'https://redis.example.com', redisRestToken: '' },
     { redisRestUrl: '', redisRestToken: 'token-123' },
-  ])('returns local lock outside Workers with incomplete configuration %o', upstash => {
+  ])('returns local lock outside Amplify with incomplete configuration %o', upstash => {
     vi.stubGlobal('useRuntimeConfig', () => ({ upstash }))
     expect(getOAuthLock(getOAuthRedis())).toBe(requestLocalLock)
   })
 
-  it('returns a distributed lock for a configured Vercel deployment', () => {
+  it('returns a distributed lock for a configured deployment', () => {
     vi.stubGlobal('useRuntimeConfig', () => ({
       upstash: { redisRestUrl: 'https://redis.example.com', redisRestToken: 'token-123' },
     }))
     expect(getOAuthLock(getOAuthRedis())).not.toBe(requestLocalLock)
   })
 
-  it('refuses to store credentials locally on Workers', () => {
-    expect(() => getOAuthRedis({})).toThrow('OAuth storage is not configured')
+  it('refuses to store credentials locally on Amplify', () => {
+    vi.stubEnv('AMPLIFY_APP_NAME', 'preview')
+    vi.stubGlobal('useRuntimeConfig', () => ({ upstash: {} }))
+    expect(() => getOAuthRedis()).toThrow('OAuth storage is not configured')
   })
 
   it('acquires the lock and releases only its own lease atomically', async () => {

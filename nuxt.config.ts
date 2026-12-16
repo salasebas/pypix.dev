@@ -1,22 +1,16 @@
-import { fileURLToPath } from 'node:url'
 import process from 'node:process'
-import { getPreviewUrl } from './config/env'
+import { getPreviewUrl, getProductionUrl, isProduction } from './config/env'
 import { currentLocales } from './config/i18n'
-import { isCI, isTest, provider } from 'std-env'
+import { isCI, isTest } from 'std-env'
 
-const workers = process.env.NITRO_PRESET === 'cloudflare-module'
-const edgeDriver = fileURLToPath(new URL('./server/storage/edge.ts', import.meta.url))
-const hasSigningSecret =
-  workers || Boolean(process.env.NUXT_APP_SECRET || process.env.NUXT_IMAGE_PROXY_SECRET)
+const amplify = process.env.NITRO_PRESET === '@aws-amplifygen3/adapter-nuxt/nitro.config'
+const hasSigningSecret = Boolean(process.env.NUXT_APP_SECRET || process.env.NUXT_IMAGE_PROXY_SECRET)
 const isStorybook = process.env.STORYBOOK === 'true' || process.env.VITEST_STORYBOOK === 'true'
 
 export default defineNuxtConfig({
-  ...(workers ? { ignore: ['**/plugins/vercel-analytics.client.ts'] } : {}),
   modules: [
-    ...(isTest || workers ? [] : ['@vercel/speed-insights']),
     '@unocss/nuxt',
     'nuxt-og-image',
-    ...(workers ? [] : ['@vercel/analytics']),
     '@nuxtjs/html-validator',
     '@nuxt/scripts',
     '@nuxt/a11y',
@@ -44,21 +38,18 @@ export default defineNuxtConfig({
   css: ['~/assets/main.css'],
 
   runtimeConfig: {
+    loginDisabled: amplify && !isProduction,
     sessionPassword: '',
     imageProxySecret: '',
-    appSecret: workers ? '' : process.env.NUXT_IMAGE_PROXY_SECRET || '',
+    appSecret: process.env.NUXT_IMAGE_PROXY_SECRET || '',
     github: {
       orgToken: '',
     },
-    oauthJwkOne: workers ? '' : process.env.OAUTH_JWK_ONE || undefined,
+    oauthJwkOne: process.env.OAUTH_JWK_ONE || undefined,
     // Upstash Redis for distributed OAuth token refresh locking in production
     upstash: {
-      redisRestUrl: workers
-        ? ''
-        : process.env.UPSTASH_KV_REST_API_URL || process.env.KV_REST_API_URL || '',
-      redisRestToken: workers
-        ? ''
-        : process.env.UPSTASH_KV_REST_API_TOKEN || process.env.KV_REST_API_TOKEN || '',
+      redisRestUrl: process.env.UPSTASH_KV_REST_API_URL || '',
+      redisRestToken: process.env.UPSTASH_KV_REST_API_TOKEN || '',
     },
     public: {},
   },
@@ -93,7 +84,7 @@ export default defineNuxtConfig({
   },
 
   site: {
-    url: (workers && getPreviewUrl()) || 'https://pypix.dev',
+    url: getPreviewUrl() || getProductionUrl() || 'https://pypix.dev',
     name: 'pypix',
     description: 'A fast, modern browser for the PyPI registry',
   },
@@ -107,65 +98,21 @@ export default defineNuxtConfig({
   routeRules: {
     '/extra/moon-dark.png': { redirect: '/extra/moon-dark.webp' },
     '/extra/moon-light.png': { redirect: '/extra/moon-light.webp' },
-    ...(workers
-      ? {
-          '/api/pypi/search': { redirect: { to: '/search', statusCode: 308 } },
-          '/api/opensearch/suggestions': { redirect: { to: '/search', statusCode: 308 } },
-        }
-      : {}),
+    '/api/pypi/search': { redirect: { to: '/search', statusCode: 308 } },
+    '/api/opensearch/suggestions': { redirect: { to: '/search', statusCode: 308 } },
     // API routes
     '/api/**': { isr: 300 },
-    '/api/pypi/package/**': {
-      isr: { expiration: 86400, passQuery: true, allowQuery: ['version', 'history'] },
-    },
-    '/api/pypi/version/**': {
-      isr: { expiration: 86400, passQuery: true, allowQuery: ['version'] },
-    },
-    '/api/pypi/timeline/**': {
-      isr: {
-        expiration: 86400,
-        passQuery: true,
-        allowQuery: ['offset', 'limit'],
-      },
-    },
-    '/api/pypi/readme/markdown/**': {
-      isr: { expiration: 86400, passQuery: true, allowQuery: ['version'] },
-    },
-    '/api/pypi/readme/**': { isr: { expiration: 86400, passQuery: true, allowQuery: ['version'] } },
-    '/api/pypi/files/**': {
-      isr: { expiration: 86400, passQuery: true, allowQuery: ['filePreference'] },
-    },
-    '/api/pypi/file/**': {
-      isr: { expiration: 86400, passQuery: true, allowQuery: ['filePreference'] },
-    },
-    '/api/registry/badge/**': {
-      isr: {
-        expiration: 60 * 60 /* one hour */,
-        passQuery: true,
-        allowQuery: ['color', 'labelColor', 'label', 'name', 'style', 'value'],
-      },
-    },
-    '/api/registry/image-proxy': {
-      isr: {
-        expiration: 60 * 60 /* one hour */,
-        passQuery: true,
-        allowQuery: ['url', 'sig'],
-      },
-    },
-    '/api/registry/downloads/**': {
-      isr: {
-        expiration: 60 * 60 /* one hour */,
-        passQuery: true,
-        allowQuery: ['mode', 'filterOldVersions', 'filterThreshold', 'packages'],
-      },
-    },
-    '/api/registry/timeline/**': {
-      isr: {
-        expiration: 300,
-        passQuery: true,
-        allowQuery: ['offset', 'limit'],
-      },
-    },
+    '/api/pypi/package/**': { isr: 86400 },
+    '/api/pypi/version/**': { isr: 86400 },
+    '/api/pypi/timeline/**': { isr: 86400 },
+    '/api/pypi/readme/markdown/**': { isr: 86400 },
+    '/api/pypi/readme/**': { isr: 86400 },
+    '/api/pypi/files/**': { isr: 86400 },
+    '/api/pypi/file/**': { isr: 86400 },
+    '/api/registry/badge/**': { isr: 60 * 60 },
+    '/api/registry/image-proxy': { isr: 60 * 60 },
+    '/api/registry/downloads/**': { isr: 60 * 60 },
+    '/api/registry/timeline/**': { isr: 300 },
     '/api/registry/docs/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
     '/api/registry/file/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
     '/api/registry/provenance/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
@@ -175,8 +122,8 @@ export default defineNuxtConfig({
     '/:scope/:pkg/.well-known/skills/**': { isr: 3600 },
     '/_avatar/**': { isr: 3600, proxy: 'https://www.gravatar.com/avatar/**' },
     '/opensearch.xml': { isr: true },
-    '/oauth-client-metadata.json': { prerender: !workers },
-    '/.well-known/jwks.json': { prerender: !workers },
+    '/oauth-client-metadata.json': { prerender: true },
+    '/.well-known/jwks.json': { prerender: true },
     '/.well-known/site.standard.publication': { prerender: true },
     // never cache
     '/api/auth/**': { isr: false, cache: false, headers: { 'Cache-Control': 'private, no-store' } },
@@ -187,28 +134,20 @@ export default defineNuxtConfig({
     },
     '/api/leaderboard/likes': { isr: false, cache: false },
     '/api/atproto/bluesky-comments': {
-      isr: {
-        expiration: 60 * 60 /* one hour */,
-        passQuery: true,
-        allowQuery: ['uri'],
-      },
+      isr: 60 * 60,
       cache: { maxAge: 3600 },
     },
     '/api/atproto/bluesky-author-profiles': {
-      isr: {
-        expiration: 60 * 60 /* one hour */,
-        passQuery: true,
-        allowQuery: ['authors'],
-      },
+      isr: 60 * 60,
       cache: { maxAge: 3600 },
     },
     // pages
-    '/leaderboard/likes': getISRConfig(900),
-    '/package/**': getISRConfig(86400, { fallback: 'html' }),
-    '/package/:name/_payload.json': getISRConfig(86400, { fallback: 'json' }),
-    '/package/:name/v/:version/_payload.json': getISRConfig(86400, { fallback: 'json' }),
-    '/package/:org/:name/_payload.json': getISRConfig(86400, { fallback: 'json' }),
-    '/package/:org/:name/v/:version/_payload.json': getISRConfig(86400, { fallback: 'json' }),
+    '/leaderboard/likes': { isr: 900 },
+    '/package/**': { isr: 86400 },
+    '/package/:name/_payload.json': { isr: 86400 },
+    '/package/:name/v/:version/_payload.json': { isr: 86400 },
+    '/package/:org/:name/_payload.json': { isr: 86400 },
+    '/package/:org/:name/v/:version/_payload.json': { isr: 86400 },
     // infinite cache (versioned - doesn't change)
     '/package-code/**': {
       headers: { 'Cache-Control': 'public, s-maxage=31536000, stale-while-revalidate=31536000' },
@@ -229,16 +168,6 @@ export default defineNuxtConfig({
     '/recharging': { prerender: true },
     '/pds': { isr: 86400 }, // revalidate daily
     '/blog/**': { prerender: true },
-    ...(workers
-      ? {}
-      : {
-          '/_v/script.js': {
-            proxy: 'https://pypix.dev/_vercel/insights/script.js',
-          },
-          '/_v/view': { proxy: 'https://pypix.dev/_vercel/insights/view' },
-          '/_v/event': { proxy: 'https://pypix.dev/_vercel/insights/event' },
-          '/_v/session': { proxy: 'https://pypix.dev/_vercel/insights/session' },
-        }),
     // lunaria status.json
     '/lunaria/status.json': {
       headers: {
@@ -258,22 +187,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-01-31',
 
   nitro: {
-    ...(workers
-      ? {
-          cloudflare: { nodeCompat: true },
-          experimental: { wasm: true },
-          prerender: { routes: ['/package/requests', '/package/pip', '/package/flask'] },
-          minify: true,
-        }
-      : {}),
+    ...(amplify ? { serveStatic: false } : {}),
     devStorage: {
-      ...(workers
-        ? { 'cache': { driver: 'memory' }, 'fetch-cache:repo': { driver: 'memory' } }
-        : {}),
       'cache:nuxt:payload': { driver: 'memory' },
     },
     externals: {
       inline: [
+        'sanitize-html',
+        'htmlparser2',
         'shiki',
         '@shikijs/langs',
         '@shikijs/themes',
@@ -281,7 +202,7 @@ export default defineNuxtConfig({
         '@shikijs/engine-javascript',
         '@shikijs/core',
       ],
-      external: workers ? [] : ['@deno/doc'],
+      external: ['@deno/doc'],
     },
     esbuild: {
       options: {
@@ -290,39 +211,25 @@ export default defineNuxtConfig({
     },
     rollupConfig: {
       output: {
-        paths: workers
-          ? {}
-          : {
-              '@deno/doc': '@jsr/deno__doc',
-            },
+        paths: {
+          '@deno/doc': '@jsr/deno__doc',
+        },
       },
     },
-    // Storage configuration for local development
-    // In production (Vercel), this is overridden by modules/cache.ts
-    storage: workers
-      ? {
-          'cache': {
-            driver: edgeDriver,
-            buildId: crypto.randomUUID(),
-          },
-          'fetch-cache': { driver: 'lru-cache', maxSize: 2 * 1024 * 1024 },
-          'fetch-cache:repo': { driver: edgeDriver, buildId: 'repo-v1' },
-          'atproto': { driver: 'lru-cache', maxSize: 2 * 1024 * 1024 },
-        }
-      : {
-          'fetch-cache': {
-            driver: 'fsLite',
-            base: './.cache/fetch',
-          },
-          'payload-cache': {
-            driver: 'fsLite',
-            base: './.cache/payload',
-          },
-          'atproto': {
-            driver: 'fsLite',
-            base: './.cache/atproto',
-          },
-        },
+    storage: {
+      'fetch-cache': {
+        driver: 'fsLite',
+        base: amplify ? '/tmp/pypix/fetch' : './.cache/fetch',
+      },
+      'payload-cache': {
+        driver: 'fsLite',
+        base: amplify ? '/tmp/pypix/payload' : './.cache/payload',
+      },
+      'atproto': {
+        driver: 'fsLite',
+        base: amplify ? '/tmp/pypix/atproto' : './.cache/atproto',
+      },
+    },
     typescript: {
       tsConfig: {
         include: ['../test/unit/server/**/*.ts'],
@@ -360,7 +267,7 @@ export default defineNuxtConfig({
   },
 
   htmlValidator: {
-    enabled: !isCI || (provider !== 'vercel' && !!process.env.VALIDATE_HTML),
+    enabled: !isCI || !!process.env.VALIDATE_HTML,
     options: {
       rules: { 'meta-refresh': 'off' },
     },
@@ -484,24 +391,3 @@ export default defineNuxtConfig({
     dirs: ['~/composables', '~/composables/*/*.ts'],
   },
 })
-
-interface ISRConfigOptions {
-  fallback?: 'html' | 'json'
-}
-function getISRConfig(expirationSeconds: number, options: ISRConfigOptions = {}) {
-  if (options.fallback) {
-    return {
-      isr: {
-        expiration: expirationSeconds,
-        fallback:
-          options.fallback === 'html' ? 'spa.prerender-fallback.html' : 'payload-fallback.json',
-        initialHeaders: options.fallback === 'json' ? { 'content-type': 'application/json' } : {},
-      } as { expiration: number },
-    }
-  }
-  return {
-    isr: {
-      expiration: expirationSeconds,
-    },
-  }
-}

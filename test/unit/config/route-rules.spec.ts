@@ -7,17 +7,9 @@ describe('routeRules', () => {
   it('prerenders the search shell', () => {
     expect(routeRules?.['/search']).toMatchObject({ prerender: true })
   })
-  it('keeps version, timeline pagination and distribution preferences separate in ISR', () => {
-    for (const [route, keys] of Object.entries({
-      package: ['version', 'history'],
-      version: ['version'],
-      timeline: ['offset', 'limit'],
-      file: ['filePreference'],
-      files: ['filePreference'],
-    })) {
-      expect(routeRules?.['/api/pypi/' + route + '/**']).toMatchObject({
-        isr: { passQuery: true, allowQuery: keys },
-      })
+  it('sets a one-day ISR lifetime on the PyPI endpoints', () => {
+    for (const route of ['package', 'version', 'timeline', 'file', 'files']) {
+      expect(routeRules?.['/api/pypi/' + route + '/**']).toMatchObject({ isr: 86400 })
     }
   })
 })

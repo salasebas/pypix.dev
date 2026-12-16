@@ -38,9 +38,6 @@ Disallow: /api/
 # OpenSearch endpoint
 Allow: /opensearch.xml$
 
-# Vercel internal proxy routes
-Disallow: /_v/
-
 # Block AI training crawlers from scraping package content
 User-agent: GPTBot
 Disallow: /

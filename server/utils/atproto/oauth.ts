@@ -74,7 +74,7 @@ type EventHandlerWithOAuthSession<T extends EventHandlerRequest, D> = (
 ) => Promise<D>
 
 export async function getOAuthClient(event: H3Event): Promise<OAuthClient> {
-  const { stateStore, sessionStore, requestLock } = useOAuthStorage(event.context.cloudflare?.env)
+  const { stateStore, sessionStore, requestLock } = useOAuthStorage()
   const keyset = await loadJWKs(event)
   const pk = keyset?.findPrivateKey({ usage: 'sign' })
   const clientMetadata = getOauthClientMetadata(pk?.alg)

@@ -17,9 +17,6 @@ export default defineNuxtPlugin({
     // Only run on the server during SSR
     if (import.meta.client) return
     if (import.meta.dev || import.meta.prerender) return
-    const context = nuxtApp.ssrContext?.event.context
-    if (context?.cloudflare && context.cachePackagePayload === undefined) return
-
     nuxtApp.hooks.hook('app:rendered', () => {
       const ssrContext = nuxtApp.ssrContext
       if (!ssrContext) return
@@ -27,10 +24,7 @@ export default defineNuxtPlugin({
       // Don't cache error responses or noSSR renders
       if (ssrContext.noSSR || ssrContext.error || ssrContext.payload?.error) return
 
-      if (context?.cloudflare) {
-        context.packageDataError = Object.values(ssrContext.payload._errors ?? {}).some(Boolean)
-        if (!context.cachePackagePayload || context.packageDataError) return
-      }
+      if (Object.values(ssrContext.payload._errors ?? {}).some(Boolean)) return
 
       // Don't cache if payload data is empty
       const payloadData = ssrContext.payload?.data

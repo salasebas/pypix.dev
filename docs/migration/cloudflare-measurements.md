@@ -4,7 +4,7 @@ These December 2026 samples compare commit `7549f97d` with the Workers preview. 
 
 ## Build output
 
-Both builds used Node 24 and the frozen pnpm lockfile. The Vercel build used `NITRO_PRESET=vercel pnpm run build`. The [preview guide](./cloudflare.md) lists the Workers commands.
+Both builds used Node 24 and the frozen pnpm lockfile. The Vercel build used `NITRO_PRESET=vercel pnpm run build`.
 
 | Output                          |     Vercel |    Workers |
 | ------------------------------- | ---------: | ---------: |
