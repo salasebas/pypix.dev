@@ -1,10 +1,3 @@
-import {
-  type createLunaria,
-  type Locale,
-  type LunariaConfig,
-  type LunariaStatus,
-  type StatusEntry,
-} from '@lunariajs/core'
 import { BaseStyles, CustomStyles } from './styles.ts'
 import type { I18nStatus } from '../shared/types/i18n-status.ts'
 
@@ -17,26 +10,7 @@ export function html(
   return String.raw({ raw: strings }, ...treatedValues)
 }
 
-type LunariaInstance = Awaited<ReturnType<typeof createLunaria>>
-
-function collapsePath(path: string) {
-  const basesToHide = ['src/content/docs/en/', 'src/i18n/en/', 'src/content/docs/', 'src/content/']
-
-  for (const base of basesToHide) {
-    const newPath = path.replace(base, '')
-
-    if (newPath === path) continue
-    return newPath
-  }
-
-  return path
-}
-
-export const Page = (
-  config: LunariaConfig,
-  status: I18nStatus,
-  _lunaria: LunariaInstance, // currently not in use
-): string => {
+export const Page = (status: I18nStatus): string => {
   return html`
     <!doctype html>
     <html dir="ltr" lang="en">
@@ -44,7 +18,7 @@ export const Page = (
         ${Meta} ${BaseStyles} ${CustomStyles}
       </head>
       <body>
-        ${Body(config, status)}
+        ${Body(status)}
       </body>
     </html>
   `
@@ -77,36 +51,30 @@ const Meta = html`
   <link rel="icon" href="https://npmx.dev/favicon.svg" type="image/svg+xml" />
 `
 
-const Body = (config: LunariaConfig, status: I18nStatus): string => {
+const Body = (status: I18nStatus): string => {
   return html`
     <main>
       <div class="limit-to-viewport">
         <h1>npmx Translation Status</h1>
-        ${TitleParagraph} ${StatusByLocale(config, status)}
+        ${TitleParagraph} ${StatusByLocale(status)}
       </div>
     </main>
   `
 }
 
-const StatusByLocale = (config: LunariaConfig, status: I18nStatus): string => {
-  const { locales } = config
+const StatusByLocale = (status: I18nStatus): string => {
   return html`
     <h2 id="by-locale">
       <a href="#by-locale">Translation progress by locale</a>
     </h2>
-    ${locales.map(locale => LocaleDetails(status, locale))}
+    ${status.locales.map(LocaleDetails)}
   `
 }
 
-const LocaleDetails = (status: I18nStatus, locale: Locale): string => {
-  const { label, lang } = locale
-  const localeStatus = status.locales.find(s => s.lang === lang)
-
-  if (!localeStatus) {
-    return ''
-  }
-
+const LocaleDetails = (localeStatus: I18nStatus['locales'][number]): string => {
   const {
+    lang,
+    label,
     missingKeys,
     percentComplete,
     totalKeys,
@@ -204,177 +172,3 @@ const TitleParagraph = html`
     to learn about our translation process and how you can get involved.
   </p>
 `
-
-// Components from here are not used at the moment
-// Do not delete as we might use it if we split translations in multiple files for locale
-const _StatusByFile = (
-  config: LunariaConfig,
-  status: LunariaStatus,
-  lunaria: LunariaInstance,
-): string => {
-  const { locales } = config
-  return html`
-    <h2 id="by-file">
-      <a href="#by-file">Translation status by file</a>
-    </h2>
-    <div class="status-by-file-wrapper">
-      <table class="status-by-file">
-        <thead>
-          <tr>
-            ${['File', ...locales.map(({ lang }) => lang)].map(col => html`<th>${col}</th>`)}
-          </tr>
-        </thead>
-        ${TableBody(status, locales, lunaria)}
-      </table>
-    </div>
-    <sup class="capitalize">❌ missing &nbsp; 🔄 outdated &nbsp; ✔ done </sup>
-  `
-}
-
-const TableBody = (status: LunariaStatus, locales: Locale[], lunaria: LunariaInstance): string => {
-  const links = lunaria.gitHostingLinks()
-
-  return html`
-    <tbody>
-      ${status.map(
-        file =>
-          html`
-				<tr>
-					<td>${Link(links.source(file.source.path), collapsePath(file.source.path))}</td>
-						${locales.map(({ lang }) => {
-              return TableContentStatus(file.localizations, lang, lunaria, file.type)
-            })}
-					</td>
-				</tr>`,
-      )}
-    </tbody>
-  `
-}
-
-const TableContentStatus = (
-  localizations: StatusEntry['localizations'],
-  lang: string,
-  lunaria: LunariaInstance,
-  fileType?: string,
-): string => {
-  const localization = localizations.find(localizationItem => localizationItem.lang === lang)!
-  const isMissingKeys = 'missingKeys' in localization && localization.missingKeys.length > 0
-  // For dictionary files, status is determined solely by key completion:
-  // if there are missing keys it's "outdated", if all keys are present it's "up-to-date",
-  // regardless of git history. This prevents variants with merge coverage (e.g. en-US, en-GB)
-  // from showing as outdated when their keys are fully covered by the base locale.
-  const status =
-    fileType === 'dictionary'
-      ? isMissingKeys
-        ? 'outdated'
-        : localization.status === 'missing'
-          ? 'missing'
-          : 'up-to-date'
-      : isMissingKeys
-        ? 'outdated'
-        : localization.status
-  const links = lunaria.gitHostingLinks()
-  const link =
-    status === 'missing' ? links.create(localization.path) : links.source(localization.path)
-  return html`<td>${EmojiFileLink(link, status)}</td>`
-}
-
-const EmojiFileLink = (
-  href: string | null,
-  type: 'missing' | 'outdated' | 'up-to-date',
-): string => {
-  const statusTextOpts = {
-    'missing': 'missing',
-    'outdated': 'outdated',
-    'up-to-date': 'done',
-  } as const
-
-  const statusEmojiOpts = {
-    'missing': '❌',
-    'outdated': '🔄',
-    'up-to-date': '✔',
-  } as const
-
-  return href
-    ? html`<a href="${href}" title="${statusTextOpts[type]}">
-        <span aria-hidden="true">${statusEmojiOpts[type]}</span>
-      </a>`
-    : html`<span title="${statusTextOpts[type]}">
-        <span aria-hidden="true">${statusEmojiOpts[type]}</span>
-      </span>`
-}
-
-const _CreateFileLink = (href: string, text: string): string => {
-  return html`<a class="create-button" href="${href}">${text}</a>`
-}
-
-/**
- * Build an SVG file showing a summary of each language's translation progress.
- */
-const _SvgSummary = (config: LunariaConfig, status: LunariaStatus): string => {
-  const localeHeight = 56 // Each locale’s summary is 56px high.
-  const svgHeight = localeHeight * Math.ceil(config.locales.length / 2)
-  return html`<svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 400 ${svgHeight}"
-    font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"
-  >
-    ${config.locales
-      .map(locale => SvgLocaleSummary(status, locale))
-      .sort((a, b) => b.progress - a.progress)
-      .map(
-        ({ svg }, index) =>
-          html`<g transform="translate(${(index % 2) * 215} ${Math.floor(index / 2) * 56})"
-            >${svg}</g
-          >`,
-      )}
-  </svg>`
-}
-
-function SvgLocaleSummary(
-  status: LunariaStatus,
-  { label, lang }: Locale,
-): { svg: string; progress: number } {
-  const missingFiles = status.filter(
-    file => file.localizations.find(l => l.lang === lang)?.status === 'missing',
-  )
-  const outdatedFiles = status.filter(file => {
-    const localization = file.localizations.find(localizationItem => localizationItem.lang === lang)
-
-    if (!localization || localization.status === 'missing') {
-      return false
-    } else if (file.type === 'dictionary') {
-      return 'missingKeys' in localization ? localization.missingKeys.length > 0 : false
-    } else {
-      return (
-        localization.status === 'outdated' ||
-        ('missingKeys' in localization && localization.missingKeys.length > 0)
-      )
-    }
-  })
-
-  const doneLength = status.length - outdatedFiles.length - missingFiles.length
-  const barWidth = 184
-  const doneFraction = doneLength / status.length
-  const outdatedFraction = outdatedFiles.length / status.length
-  const doneWidth = (doneFraction * barWidth).toFixed(2)
-  const outdatedWidth = ((outdatedFraction + doneFraction) * barWidth).toFixed(2)
-
-  return {
-    progress: doneFraction,
-    svg: html`<text x="0" y="12" font-size="11" font-weight="600" fill="#999"
-        >${label} (${lang})</text
-      >
-      <text x="0" y="26" font-size="9" fill="#999">
-        ${
-          missingFiles.length == 0 && outdatedFiles.length == 0
-            ? '100% complete, amazing job! 🎉'
-            : html`${doneLength} done, ${outdatedFiles.length} outdated, ${missingFiles.length}
-              missing`
-        }
-      </text>
-      <rect x="0" y="34" width="${barWidth}" height="8" fill="#999" opacity="0.25"></rect>
-      <rect x="0" y="34" width="${outdatedWidth}" height="8" fill="#fb923c"></rect>
-      <rect x="0" y="34" width="${doneWidth}" height="8" fill="#c084fc"></rect>`,
-  }
-}

@@ -11,7 +11,6 @@ const config: KnipConfig = {
         '.nuxt/imports.d.ts!',
         '.nuxt/types/nitro-imports.d.ts!',
         'i18n/**/*.ts',
-        'lunaria.config.ts',
         'lunaria/lunaria.ts',
         'pwa-assets.config.ts',
         'modules/*.ts',

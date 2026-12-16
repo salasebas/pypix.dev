@@ -1,0 +1,23 @@
+name: Release PyPix
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-pypix
+
+permissions: {}
+
+jobs:
+  release:
+    name: Prepare or publish GitHub release
+    if: github.ref == 'refs/heads/main' && github.repository == 'salasebas/pypix.dev'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Update the release branch and create tags and releases
+      pull-requests: write # Open and update the version PR
+      issues: write # Manage Release Please labels
+    steps:
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3

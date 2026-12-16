@@ -1,9 +1,7 @@
 import { defineNuxtModule, useNuxt } from 'nuxt/kit'
 import { execSync } from 'node:child_process'
 import { join } from 'node:path'
-import { existsSync, mkdirSync } from 'node:fs'
-import { isCI, isTest } from 'std-env'
-import { getEnv } from '../config/env.ts'
+import { isTest } from 'std-env'
 
 export default defineNuxtModule({
   meta: {
@@ -25,22 +23,10 @@ export default defineNuxtModule({
       return
     }
 
-    if (!isCI || !existsSync(lunariaDistPath)) {
-      mkdirSync(lunariaDistPath, { recursive: true })
-      nuxt.hook('nitro:build:before', async () => {
-        try {
-          execSync('node --experimental-transform-types ./lunaria/lunaria.ts', {
-            cwd: nuxt.options.rootDir,
-          })
-        } catch (e) {
-          // Always throw in local dev.
-          // In CI, only throw if building for production.
-          const { env } = await getEnv(!isCI)
-          if (env === 'dev' || env === 'release') {
-            throw e
-          }
-        }
+    nuxt.hook('nitro:build:before', () => {
+      execSync('node --experimental-transform-types ./lunaria/lunaria.ts', {
+        cwd: nuxt.options.rootDir,
       })
-    }
+    })
   },
 })

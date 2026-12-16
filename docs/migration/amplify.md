@@ -11,9 +11,8 @@ pnpm install --frozen-lockfile
 bash scripts/deploy-amplify-preview.sh
 ```
 
-The script uploads the current contents of tracked files and `amplify.jsonc`.
-Stage new source files before deploying. Lunaria needs Git history, so the script
-generates the translation report locally. Amplify builds the app on Linux.
+The script uploads tracked files. Stage new files before deploying. Amplify builds
+the app and generates the translation report from the locale dictionaries.
 
 The preview uses its own `URL`, `CONTEXT=preview`, and a private
 `NUXT_IMAGE_PROXY_SECRET`. Keep production credentials out of the preview.
