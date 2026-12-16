@@ -3,10 +3,23 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import LicenseDisplay from '~/components/LicenseDisplay.vue'
 
 describe('LicenseDisplay', () => {
+  it('keeps legal prose out of the stats row and opens the original text', async () => {
+    const license =
+      'Copyright (c) 2016 The Python Packaging Authority (PyPA).  Permission is hereby granted, free of charge.'
+    const component = await mountSuspended(LicenseDisplay, { props: { license } })
+    const trigger = component.get('button[aria-haspopup="dialog"]')
+    expect(component.text()).not.toContain('Copyright')
+    await trigger.trigger('click')
+    const dialog = document.querySelector('dialog[open]')
+    expect(dialog?.id).toBe(trigger.attributes('aria-controls'))
+    expect(dialog?.querySelector('p')?.textContent).toBe(license)
+    component.unmount()
+  })
+
   describe('single license', () => {
-    it('renders a valid SPDX license as a link', async () => {
+    it.each(['MIT', 'MIT\n'])('renders a valid SPDX license %j as a link', async license => {
       const component = await mountSuspended(LicenseDisplay, {
-        props: { license: 'MIT' },
+        props: { license },
       })
       const link = component.find('a')
       expect(link.exists()).toBe(true)

@@ -1,6 +1,4 @@
-import type { H3Event } from 'h3'
 import type { SlimPackument, SlimPackumentVersion } from '#shared/types/npm-registry'
-import { CACHE_MAX_AGE_ONE_DAY, PYPI_JSON_API } from '#shared/utils/constants'
 
 import { normalizePypiName, RECENT_VERSIONS_COUNT } from '#shared/utils/pypi'
 
@@ -45,10 +43,6 @@ export interface PypiProjectJson {
   vulnerabilities?: Array<{ id?: string }>
 }
 
-export interface FetchPypiProjectOptions {
-  signal?: AbortSignal
-}
-
 export { normalizePypiName as getPypiProjectCacheKey }
 
 function getReleasePublishedAt(files: PypiProjectFile[]): string {
@@ -66,12 +60,26 @@ export function getReleaseYankedReason(files: PypiProjectFile[] | undefined): st
   return yankedFile.yanked_reason?.trim() || 'Yanked release'
 }
 
+export function compactPypiProject(project: PypiProjectJson) {
+  if (!project.releases) return
+  for (const [version, files] of Object.entries(project.releases)) {
+    if (!files.length || version === project.info.version) continue
+    const reason = getReleaseYankedReason(files)
+    project.releases[version] = [
+      {
+        upload_time: getReleasePublishedAt(files),
+        ...(reason && { yanked: true, yanked_reason: reason }),
+      },
+    ]
+  }
+}
+
 function pickDistributionFile(files: PypiProjectFile[] | undefined): PypiProjectFile | undefined {
   if (!files?.length) return undefined
   return (
-    files.find(file => file.packagetype === 'sdist') ??
-    files.find(file => file.packagetype === 'bdist_wheel') ??
-    files[0]
+    files.find(file => !file.yanked && file.packagetype === 'sdist') ??
+    files.find(file => !file.yanked && file.packagetype === 'bdist_wheel') ??
+    files.find(file => !file.yanked)
   )
 }
 
@@ -118,10 +126,14 @@ export function transformPypiProject(
   project: PypiProjectJson,
   requestedVersion?: string | null,
   history: 'recent' | 'all' = 'recent',
+  release?: PypiProjectJson,
 ): SlimPackument {
-  const info = project.info
-  const releases = project.releases ?? {}
-  const latestVersion = info.version
+  const info = release?.info ?? project.info
+  const latestVersion = project.info.version
+  const releases =
+    release?.urls && requestedVersion
+      ? { ...project.releases, [requestedVersion]: release.urls }
+      : (project.releases ?? {})
   const selectedVersion =
     requestedVersion && requestedVersion !== 'latest' ? requestedVersion : latestVersion
   const sortedReleases = Object.entries(releases)
@@ -213,30 +225,3 @@ export function transformPypiProject(
     versions,
   }
 }
-
-export const fetchPypiProject = defineCachedFunction(
-  async (
-    _event: H3Event,
-    name: string,
-    options: FetchPypiProjectOptions = {},
-  ): Promise<PypiProjectJson> => {
-    const normalizedName = normalizePypiName(name)
-    return await $fetch<PypiProjectJson>(
-      `${PYPI_JSON_API}/${encodeURIComponent(normalizedName)}/json`,
-      {
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'pypix.dev package page',
-        },
-        signal: options.signal,
-      },
-    )
-  },
-  {
-    maxAge: CACHE_MAX_AGE_ONE_DAY,
-    swr: false,
-    name: 'pypi-package',
-    getKey: (_event: H3Event, name: string, _options?: FetchPypiProjectOptions) =>
-      normalizePypiName(name),
-  },
-)

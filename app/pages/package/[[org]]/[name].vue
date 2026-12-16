@@ -62,12 +62,16 @@ const { data: pkg, status: packageStatus, error } = packageRequest
 
 const resolvedVersion = computed(() => resolvePackagePageVersion(pkg.value, requestedVersion.value))
 
-// Fetch README for specific version if requested; otherwise, latest
+const readmeQuery = computed(() =>
+  requestedVersion.value ? { version: requestedVersion.value } : {},
+)
 const { data: readmeData, status: readmeStatus } = useLazyFetch<ReadmeResponse>(
   () => {
     return `/api/pypi/readme/${packageName.value}`
   },
   {
+    query: readmeQuery,
+    retry: 0,
     default: () => ({
       html: '',
       mdExists: false,
@@ -102,6 +106,8 @@ const {
     return `/api/pypi/readme/markdown/${packageName.value}`
   },
   {
+    query: readmeQuery,
+    retry: 0,
     server: false,
     immediate: false,
     default: () => ({}),

@@ -1,15 +1,9 @@
+import { stripHtmlTags } from '#shared/utils/html'
 import type { RepositoryInfo } from '#shared/utils/git-providers'
 import { describe, expect, it, vi, beforeAll } from 'vitest'
 
 // Mock the global Nuxt auto-imports before importing the module
 beforeAll(() => {
-  vi.stubGlobal(
-    'getShikiHighlighter',
-    vi.fn().mockResolvedValue({
-      getLoadedLanguages: () => [],
-      codeToHtml: (code: string) => `<pre><code>${code}</code></pre>`,
-    }),
-  )
   vi.stubGlobal(
     'useRuntimeConfig',
     vi.fn().mockReturnValue({
@@ -557,6 +551,13 @@ describe('Lazy ATX headings (no space after #)', () => {
     expect(result.toc[0]).toMatchObject({ text: 'foo#', depth: 1 })
   })
 
+  it('highlights nested fences alongside another language', async () => {
+    const markdown = '> ~~~py\n> x = 42\n> ~~~\n\n~~~sh\necho ok\n~~~'
+    const { html } = await renderReadmeHtml(markdown, 'test-pkg')
+
+    expect(html.match(/<pre class="shiki/g)).toHaveLength(2)
+  })
+
   it('does not modify lines inside fenced code blocks', async () => {
     const markdown = '```\n#not-a-heading\n```'
     const result = await renderReadmeHtml(markdown, 'test-pkg')
@@ -922,7 +923,8 @@ describe('Issue #1323 — single-pass rendering correctness', () => {
       expect(result.html).toContain('<code>&lt;Text&gt;</code>')
       expect(result.html).toContain('<p>Paragraph before code.</p>')
       expect(result.html).toMatch(/<pre\b[^>]* tabindex="0"/)
-      expect(result.html).toContain('const component = "Text"')
+      expect(result.html).toContain('shiki')
+      expect(stripHtmlTags(result.html)).toContain('const component = "Text"')
       expect(result.html).toContain('<p>Paragraph after code.</p>')
       expect(result.html).toContain('id="user-content-text"')
     })

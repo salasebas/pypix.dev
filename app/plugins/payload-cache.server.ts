@@ -16,8 +16,9 @@ export default defineNuxtPlugin({
   setup(nuxtApp) {
     // Only run on the server during SSR
     if (import.meta.client) return
-    if (import.meta.dev || import.meta.prerender || nuxtApp.ssrContext?.event.context.cloudflare)
-      return
+    if (import.meta.dev || import.meta.prerender) return
+    const context = nuxtApp.ssrContext?.event.context
+    if (context?.cloudflare && context.cachePackagePayload === undefined) return
 
     nuxtApp.hooks.hook('app:rendered', () => {
       const ssrContext = nuxtApp.ssrContext
@@ -26,15 +27,23 @@ export default defineNuxtPlugin({
       // Don't cache error responses or noSSR renders
       if (ssrContext.noSSR || ssrContext.error || ssrContext.payload?.error) return
 
+      if (context?.cloudflare) {
+        context.packageDataError = Object.values(ssrContext.payload._errors ?? {}).some(Boolean)
+        if (!context.cachePackagePayload || context.packageDataError) return
+      }
+
       // Don't cache if payload data is empty
       const payloadData = ssrContext.payload?.data
       if (!payloadData || Object.keys(payloadData).length === 0) return
 
       try {
         // Serialize the payload using devalue (same as Nuxt's renderPayloadResponse)
-        // splitPayload extracts only { data, prerenderedAt } for the external payload
         const payload = {
           data: ssrContext.payload.data,
+          buildId: ssrContext.runtimeConfig.app.buildId,
+          ...(ssrContext.payload.prefetchLinks?.length && {
+            prefetchLinks: ssrContext.payload.prefetchLinks,
+          }),
           prerenderedAt: ssrContext.payload.prerenderedAt,
         }
         const reducers = ssrContext['~payloadReducers'] ?? {}

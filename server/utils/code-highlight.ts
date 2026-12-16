@@ -1,3 +1,4 @@
+import { escapeRawGt, getShikiHighlighter } from './shiki'
 import { isBuiltin } from 'node:module'
 /**
  * Check if a module specifier is an npm package (not a relative/absolute path or Node built-in)
@@ -172,11 +173,8 @@ export async function highlightCode(
   language: string,
   options?: HighlightOptions,
 ): Promise<string> {
-  const shiki = await getShikiHighlighter()
-  const loadedLangs = shiki.getLoadedLanguages()
-
-  // Use Shiki if language is loaded
-  if (loadedLangs.includes(language as never)) {
+  const shiki = await getShikiHighlighter([language])
+  if (shiki) {
     try {
       let html = shiki.codeToHtml(code, {
         lang: language,

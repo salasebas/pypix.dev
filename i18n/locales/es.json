@@ -572,6 +572,7 @@
       "no_types": "Sin tipos TypeScript"
     },
     "license": {
+      "view": "Ver licencia",
       "view_spdx": "Ver texto de licencia en SPDX",
       "none": "Ninguna"
     },

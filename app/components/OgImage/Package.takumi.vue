@@ -44,24 +44,10 @@ const { name, version, variant } = defineProps<{
   variant: 'download-chart' | 'code-tree' | 'function-tree'
 }>()
 
-const {
-  data: resolvedVersion,
-  status: versionStatus,
-  error: versionError,
-} = await useResolvedVersion(name, version)
+const { data: pkg, error } = await usePackage(name, version)
+if (error.value) throw error.value
+if (!pkg.value?.requestedVersion) throw createError({ statusCode: 404 })
 
-if (
-  versionStatus.value === 'error' &&
-  versionError.value?.statusCode &&
-  versionError.value.statusCode >= 400 &&
-  versionError.value.statusCode < 500
-) {
-  throw createError({
-    statusCode: 404,
-  })
-}
-
-const { data: pkg, refresh: refreshPkg } = usePackage(name, () => resolvedVersion.value ?? version)
 const displayVersion = computed(() => pkg.value?.requestedVersion ?? null)
 
 const repositoryUrl = computed(() => {
@@ -123,7 +109,7 @@ interface TreeRow {
 const treeRows = shallowRef<TreeRow[]>([])
 
 async function fetchCodeTree() {
-  const ver = resolvedVersion.value ?? version
+  const ver = displayVersion.value?.version
   if (!ver) return
 
   // Call jsDelivr directly — $fetch to internal API can deadlock in OG image island context
@@ -158,7 +144,7 @@ const symbolRows = shallowRef<SymbolRow[]>([])
 const requestFetch = useRequestFetch()
 
 async function fetchFunctionTree() {
-  const ver = resolvedVersion.value ?? version
+  const ver = displayVersion.value?.version
   if (!ver) return
 
   const resp = await requestFetch<{ toc: string | null }>(
@@ -206,7 +192,7 @@ const fetchLikes = import.meta.test
 
 try {
   await Promise.all([
-    refreshPkg().then(() => refreshRepoMeta()),
+    refreshRepoMeta(),
     variant === 'code-tree'
       ? fetchCodeTree()
       : variant === 'function-tree'
@@ -217,9 +203,7 @@ try {
   ])
 } catch (err) {
   console.warn('[og-image-package] Failed to load data server-side:', err)
-  throw createError({
-    statusCode: 404,
-  })
+  throw err
 }
 
 // Generate sparkline SVG as base64 data URL

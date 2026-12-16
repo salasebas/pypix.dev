@@ -1,23 +1,33 @@
 const catalogUrl = 'https://pypi.org/simple/'
-const catalogLifetime = 7 * 24 * 60 * 60 * 1000
+const catalogCache = 'pypix-names-v1'
+const day = 24 * 60 * 60 * 1000
+const catalogLifetime = 7 * day
+const retryDelay = 5 * 60 * 1000
 
 export async function loadPypiNames() {
   let cache: Cache | undefined
-  let cached: Response | undefined
+  let locks: LockManager | undefined
   try {
-    cache = await caches.open('pypix-names-v1')
-    cached = await cache.match(catalogUrl)
+    cache = await caches.open(catalogCache)
+    locks = globalThis.navigator?.locks
   } catch {
-    // Private browsing and storage policies can disable Cache Storage.
+    // Private browsing and storage policies can disable Cache Storage and Web Locks.
   }
 
+  if (locks) return locks.request(catalogCache, () => readCatalog(cache))
+  return readCatalog(cache)
+}
+
+async function readCatalog(cache?: Cache) {
+  const cached = await cache?.match(catalogUrl).catch(() => undefined)
   const expiresAt = Number(cached?.headers.get('stored-at')) + catalogLifetime
   if (cached && Date.now() < expiresAt) {
     return { names: (await cached.text()).split('\n'), expiresAt }
   }
 
+  let response: Response | undefined
   try {
-    const response = await fetch(catalogUrl, {
+    response = await fetch(catalogUrl, {
       headers: { Accept: 'application/vnd.pypi.simple.v1+json' },
       signal: AbortSignal.timeout(60000),
     })
@@ -34,7 +44,13 @@ export async function loadPypiNames() {
     }
     return { names, expiresAt: storedAt + catalogLifetime }
   } catch (error) {
-    if (cached) return { names: (await cached.text()).split('\n'), expiresAt: Date.now() + 300_000 }
-    throw error
+    const status = response?.status
+    if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) throw error
+    const staleUntil = expiresAt + day
+    if (!cached || Date.now() >= staleUntil) throw error
+    return {
+      names: (await cached.text()).split('\n'),
+      expiresAt: Math.min(Date.now() + retryDelay, staleUntil),
+    }
   }
 }

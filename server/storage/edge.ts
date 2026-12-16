@@ -7,10 +7,17 @@ interface EdgeCache {
 declare const caches: { default: EdgeCache }
 
 export default function edgeStorage({ buildId }: { buildId: string }) {
-  const url = (key: string) => `https://pypix.dev/__cache/${buildId}/${encodeURIComponent(key)}`
+  function url(key: string) {
+    const shared =
+      key.startsWith('pypi-metadata:') || /^nitro:functions:pypi-(?:readme|files?):/.test(key)
+    return `https://pypix.dev/__cache/${shared ? 'pypi-v1' : buildId}/${encodeURIComponent(key)}`
+  }
 
   return {
     name: 'edge',
+    async hasItem(key: string) {
+      return !!(await caches.default.match(url(key)))
+    },
     async getItem(key: string) {
       const response = await caches.default.match(url(key))
       return response ? response.text() : null

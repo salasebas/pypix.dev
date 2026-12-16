@@ -127,8 +127,10 @@ export default defineNuxtConfig({
         allowQuery: ['offset', 'limit'],
       },
     },
-    '/api/pypi/readme/markdown/**': { isr: 86400 },
-    '/api/pypi/readme/**': { isr: 86400 },
+    '/api/pypi/readme/markdown/**': {
+      isr: { expiration: 86400, passQuery: true, allowQuery: ['version'] },
+    },
+    '/api/pypi/readme/**': { isr: { expiration: 86400, passQuery: true, allowQuery: ['version'] } },
     '/api/pypi/files/**': {
       isr: { expiration: 86400, passQuery: true, allowQuery: ['filePreference'] },
     },
