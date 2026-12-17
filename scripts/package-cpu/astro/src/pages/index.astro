@@ -1,0 +1,4 @@
+---
+const { html, payload } = process.env.README_URL ? await (await fetch(process.env.README_URL)).json() : Astro.locals
+---
+<section id="readme"><article class="readme max-w-[70ch] lg:max-w-none px-1" dir="auto" set:html={html}></article><script type="application/json" set:html={payload}></script></section>

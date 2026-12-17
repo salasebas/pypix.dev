@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node", "vite/client"],
+    "module": "NodeNext",
+    "jsx": "react-jsx"
+  },
+  "include": ["entry.tsx", "server.ts"]
+}
