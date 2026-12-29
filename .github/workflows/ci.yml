@@ -21,7 +21,12 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    uses: $/.github/workflows/changes.yml
+
   lint:
+    needs: changes
+    if: ${{ !contains(needs.changes.outputs.skip, 'lint') }}
     name: 🔠 Lint project
     runs-on: ubuntu-24.04-arm
 
@@ -42,6 +47,8 @@ jobs:
         run: vp run lint
 
   types:
+    needs: changes
+    if: ${{ !contains(needs.changes.outputs.skip, 'types') }}
     name: 💪 Type check
     runs-on: ubuntu-24.04-arm
 
@@ -59,6 +66,8 @@ jobs:
         run: vp run test:types
 
   unit:
+    needs: changes
+    if: ${{ !contains(needs.changes.outputs.skip, 'unit') }}
     name: 🧪 Unit tests
     runs-on: ubuntu-24.04-arm
 
@@ -87,6 +96,8 @@ jobs:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   test:
+    needs: changes
+    if: ${{ !contains(needs.changes.outputs.skip, 'test') }}
     name: 🧪 Component tests
     runs-on: ubuntu-24.04-arm
 
@@ -119,6 +130,8 @@ jobs:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   browser:
+    needs: changes
+    if: ${{ !contains(needs.changes.outputs.skip, 'browser') }}
     name: 🖥️ Browser tests
     runs-on: ubuntu-24.04-arm
     container:
@@ -146,6 +159,8 @@ jobs:
         run: vp run test:browser:prebuilt
 
   a11y:
+    needs: changes
+    if: ${{ !contains(needs.changes.outputs.skip, 'a11y') }}
     name: ♿ Accessibility audit
     runs-on: ubuntu-latest # See https://github.com/GoogleChrome/lighthouse/discussions/16834
     strategy:
@@ -172,6 +187,8 @@ jobs:
           LIGHTHOUSE_COLOR_MODE: ${{ matrix.mode }}
 
   knip:
+    needs: changes
+    if: ${{ !contains(needs.changes.outputs.skip, 'knip') }}
     name: 🧹 Unused code check
     runs-on: ubuntu-24.04-arm
 
@@ -189,6 +206,8 @@ jobs:
         run: vp run knip
 
   i18n:
+    needs: changes
+    if: ${{ !contains(needs.changes.outputs.skip, 'i18n') }}
     name: 🌐 i18n validation
     runs-on: ubuntu-24.04-arm
 

@@ -19,7 +19,14 @@ concurrency:
 permissions: {}
 
 jobs:
+  changes:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/changes.yml
+
   zizmor:
+    needs: changes
+    if: ${{ !contains(needs.changes.outputs.skip, 'zizmor') }}
     name: 🌈 GitHub Actions security analysis
     runs-on: ubuntu-24.04-arm
     permissions:
