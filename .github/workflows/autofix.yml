@@ -17,12 +17,7 @@ permissions:
   contents: read
 
 jobs:
-  changes:
-    uses: $/.github/workflows/changes.yml
-
   code:
-    needs: changes
-    if: ${{ !contains(needs.changes.outputs.skip, 'code') }}
     name: 🤖 Autofix code
     runs-on: ubuntu-24.04-arm
 

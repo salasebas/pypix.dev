@@ -22,11 +22,34 @@ permissions:
 
 jobs:
   changes:
-    uses: $/.github/workflows/changes.yml
+    name: Check for documentation-only changes
+    runs-on: ubuntu-slim
+    outputs:
+      docs_only: ${{ steps.diff.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - id: diff
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          git diff --no-renames --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/paths"
+          [[ -s "$RUNNER_TEMP/paths" ]] || exit 0
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              README.md|CONTRIBUTING.md|CODE_OF_CONDUCT.md|GOVERNANCE.md|SECURITY.md|AGENTS.md|CLAUDE.md) ;;
+              docs/migration/*.md|docs/superpowers/*.md|docs/content/*.md) ;;
+              .github/PULL_REQUEST_TEMPLATE.md|.github/copilot-instructions.md|.github/ISSUE_TEMPLATE/*.yml) ;;
+              *) exit 0 ;;
+            esac
+          done < "$RUNNER_TEMP/paths"
+          echo "docs_only=true" >> "$GITHUB_OUTPUT"
 
   lint:
-    needs: changes
-    if: ${{ !contains(needs.changes.outputs.skip, 'lint') }}
     name: 🔠 Lint project
     runs-on: ubuntu-24.04-arm
 
@@ -48,7 +71,7 @@ jobs:
 
   types:
     needs: changes
-    if: ${{ !contains(needs.changes.outputs.skip, 'types') }}
+    if: needs.changes.outputs.docs_only != 'true'
     name: 💪 Type check
     runs-on: ubuntu-24.04-arm
 
@@ -67,7 +90,7 @@ jobs:
 
   unit:
     needs: changes
-    if: ${{ !contains(needs.changes.outputs.skip, 'unit') }}
+    if: needs.changes.outputs.docs_only != 'true'
     name: 🧪 Unit tests
     runs-on: ubuntu-24.04-arm
 
@@ -97,7 +120,7 @@ jobs:
 
   test:
     needs: changes
-    if: ${{ !contains(needs.changes.outputs.skip, 'test') }}
+    if: needs.changes.outputs.docs_only != 'true'
     name: 🧪 Component tests
     runs-on: ubuntu-24.04-arm
 
@@ -131,7 +154,7 @@ jobs:
 
   browser:
     needs: changes
-    if: ${{ !contains(needs.changes.outputs.skip, 'browser') }}
+    if: needs.changes.outputs.docs_only != 'true'
     name: 🖥️ Browser tests
     runs-on: ubuntu-24.04-arm
     container:
@@ -160,7 +183,7 @@ jobs:
 
   a11y:
     needs: changes
-    if: ${{ !contains(needs.changes.outputs.skip, 'a11y') }}
+    if: needs.changes.outputs.docs_only != 'true'
     name: ♿ Accessibility audit
     runs-on: ubuntu-latest # See https://github.com/GoogleChrome/lighthouse/discussions/16834
     strategy:
@@ -188,7 +211,7 @@ jobs:
 
   knip:
     needs: changes
-    if: ${{ !contains(needs.changes.outputs.skip, 'knip') }}
+    if: needs.changes.outputs.docs_only != 'true'
     name: 🧹 Unused code check
     runs-on: ubuntu-24.04-arm
 
@@ -207,7 +230,7 @@ jobs:
 
   i18n:
     needs: changes
-    if: ${{ !contains(needs.changes.outputs.skip, 'i18n') }}
+    if: needs.changes.outputs.docs_only != 'true'
     name: 🌐 i18n validation
     runs-on: ubuntu-24.04-arm
 
