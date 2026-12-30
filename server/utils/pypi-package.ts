@@ -156,15 +156,15 @@ function groupAdvisories(records: PypiProjectJson['vulnerabilities']): PypiRelea
       for (const alias of item.aliases ?? []) groups.set(alias, group)
     }
   }
-  return Array.from(new Set(groups.values()), group => {
+  return [...new Set(groups.values())].flatMap(group => {
     const sources = [...group]
     const active = sources.filter(source => !source.withdrawn)
-    const relevant = active.length ? active : sources
+    if (!active.length) return []
     return {
       ids: [...new Set(sources.flatMap(source => [source.id, ...(source.aliases ?? [])]))],
       summary:
-        relevant.find(source => source.summary)?.summary ??
-        relevant
+        active.find(source => source.summary)?.summary ??
+        active
           .find(source => source.details)
           ?.details?.replace(/^#+ .*\n/, '')
           .split('\n\n')[0] ??
