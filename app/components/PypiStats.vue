@@ -25,7 +25,7 @@ onMounted(() => {
     <div class="flex flex-wrap items-center justify-between gap-x-3">
       <h2 class="text-base font-semibold tracking-tight">{{ t('pypi_stats.title', { name }) }}</h2>
       <LinkBase
-        class="min-h-11 text-xs font-mono"
+        class="min-h-11 text-xs"
         :to="`https://pypistats.org/packages/${encodeURIComponent(name)}`"
       >
         PyPI Stats
