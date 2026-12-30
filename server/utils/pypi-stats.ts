@@ -19,7 +19,7 @@ const SeriesSchema = v.picklist([
   'python_minor',
   'system',
 ] satisfies PypiStatsSeries[])
-const DownloadsSchema = v.pipe(v.number(), v.integer(), v.minValue(0))
+const DownloadsSchema = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 const RecentSchema = v.object({
   last_day: DownloadsSchema,
   last_week: DownloadsSchema,
@@ -27,8 +27,12 @@ const RecentSchema = v.object({
 })
 const DailySchema = v.array(
   v.object({
-    date: v.pipe(v.string(), v.isoDate()),
-    category: v.string(),
+    date: v.pipe(
+      v.string(),
+      v.isoDate(),
+      v.check(date => new Date(date).toISOString().startsWith(date)),
+    ),
+    category: v.pipe(v.string(), v.nonEmpty()),
     downloads: DownloadsSchema,
   }),
 )
@@ -37,7 +41,7 @@ const pending = new Map<string, Promise<PypiStats>>()
 
 export async function fetchPypiStats(name: string, series: string): Promise<PypiStats> {
   const project = normalizePypiName(name)
-  if (!/^[a-z0-9-]+$/.test(project) || !v.is(SeriesSchema, series))
+  if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(project) || !v.is(SeriesSchema, series))
     throw createError({ statusCode: 404, message: 'Invalid PyPI project or download series' })
 
   const key = `${CACHE_PREFIX}${project}:${series}`
@@ -53,9 +57,10 @@ export async function fetchPypiStats(name: string, series: string): Promise<Pypi
 }
 
 async function loadStats(key: string, project: string, series: PypiStatsSeries) {
-  const cached = await readCache<CachedStats>(key)
+  const cache = getCacheAdapter('pypi-stats')
+  const cached = await readCache<CachedStats>(cache, key)
   const isFresh = cached && Date.now() - cached.refreshedAt < FRESH_MS
-  const current = isFresh ? cached : await refreshStats(key, project, series)
+  const current = isFresh ? cached : await refreshStats(cache, key, project, series, !!cached?.data)
   if (current?.data) return current
   if (current) throw createError({ statusCode: 404, message: 'PyPI download stats not found' })
   if (cached?.data) return { ...cached, stale: true }
@@ -63,24 +68,37 @@ async function loadStats(key: string, project: string, series: PypiStatsSeries) 
 }
 
 async function refreshStats(
+  cache: CacheAdapter,
   key: string,
   project: string,
   series: PypiStatsSeries,
+  hasSnapshot: boolean,
 ): Promise<CachedStats | undefined> {
   const retryKey = `${key}:retry`
-  if ((await isPaused(PROVIDER_RETRY_KEY)) || (await isPaused(retryKey))) return
+  if ((await isPaused(cache, PROVIDER_RETRY_KEY)) || (await isPaused(cache, retryKey))) return
+
+  const claimed = await cache.setIfAbsent?.(key + ':refresh', '1', 15).catch(() => true)
+  if (claimed === false) {
+    if (hasSnapshot) return
+    for (const delay of [200, 500, 1000, 2000]) {
+      await new Promise(resolve => setTimeout(resolve, delay))
+      const result = await readCache<CachedStats>(cache, key)
+      if (result) return result
+    }
+    return
+  }
 
   try {
     const response = await fetch(`${PYPISTATS_API}/packages/${project}/${series}`, {
       headers: { 'Accept': 'application/json', 'User-Agent': 'pypix.dev package page' },
       signal: AbortSignal.timeout(10_000),
     })
-    if (response.status === 429 || response.status === 503) {
-      await pause(PROVIDER_RETRY_KEY, getRetryDelay(response))
+    if (!response.ok && response.status !== 404) {
+      if (response.status === 429 || response.headers.has('Retry-After'))
+        await pause(cache, PROVIDER_RETRY_KEY, getRetryDelay(response))
+      await pause(cache, retryKey, RETRY_DELAY_MS)
       return
     }
-    if (!response.ok && response.status !== 404)
-      throw new Error(`PyPI Stats responded with ${response.status}`)
     const stats: CachedStats =
       response.status === 404
         ? { refreshedAt: Date.now(), data: null }
@@ -89,11 +107,11 @@ async function refreshStats(
             refreshedAt: Date.now(),
             stale: false,
           }
-    await writeCache(key, stats, stats.data ? STALE_TTL : CACHE_MAX_AGE_ONE_DAY)
+    await writeCache(cache, key, stats, stats.data ? STALE_TTL : CACHE_MAX_AGE_ONE_DAY)
     return stats
   } catch (error) {
     console.error(`[pypi-stats] Failed to refresh ${project}/${series}:`, error)
-    await pause(retryKey, RETRY_DELAY_MS)
+    await pause(cache, retryKey, RETRY_DELAY_MS)
   }
 }
 
@@ -113,23 +131,22 @@ function getRetryDelay(response: Response) {
   return delay > 0 ? delay : RETRY_DELAY_MS
 }
 
-async function isPaused(key: string) {
-  return ((await readCache<number>(key)) ?? 0) > Date.now()
+async function isPaused(cache: CacheAdapter, key: string) {
+  return ((await readCache<number>(cache, key)) ?? 0) > Date.now()
 }
 
-async function pause(key: string, delay: number) {
-  await writeCache(key, Date.now() + delay, Math.ceil(delay / 1000))
+async function pause(cache: CacheAdapter, key: string, delay: number) {
+  await writeCache(cache, key, Date.now() + delay, Math.ceil(delay / 1000))
 }
 
-async function readCache<T>(key: string) {
-  const shared = await getCacheAdapter('generic')
-    .get<T>(key)
-    .catch(() => undefined)
-  return shared ?? (await new LocalCacheAdapter().get<T>(key))
+async function readCache<T>(cache: CacheAdapter, key: string) {
+  const shared = await cache.get<T>(key).catch(() => undefined)
+  return (
+    shared ??
+    (cache instanceof LocalCacheAdapter ? undefined : await new LocalCacheAdapter().get<T>(key))
+  )
 }
 
-async function writeCache<T>(key: string, value: T, ttl: number) {
-  await getCacheAdapter('generic')
-    .set(key, value, ttl)
-    .catch(() => new LocalCacheAdapter().set(key, value, ttl))
+async function writeCache<T>(cache: CacheAdapter, key: string, value: T, ttl: number) {
+  await cache.set(key, value, ttl).catch(() => new LocalCacheAdapter().set(key, value, ttl))
 }

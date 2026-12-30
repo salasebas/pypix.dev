@@ -36,6 +36,10 @@ export class RedisCacheAdapter implements CacheAdapter {
     }
   }
 
+  async setIfAbsent(key: string, value: string, ttl: number) {
+    return (await this.redis.set(this.formatKey(key), value, { nx: true, ex: ttl })) === 'OK'
+  }
+
   async delete(key: string): Promise<void> {
     const formattedKey = this.formatKey(key)
     await this.redis.del(formattedKey)

@@ -92,6 +92,39 @@ describe('PyPI download stats', () => {
     expect((await fetchPypiStats('flask', 'recent')).data).toEqual(recentData)
   })
 
+  it('reuses a concurrent refresh on another instance', async () => {
+    const cache = Object.assign(new LocalCacheAdapter(), {
+      setIfAbsent: vi.fn().mockResolvedValueOnce(true).mockResolvedValue(false),
+    })
+    vi.stubGlobal('getCacheAdapter', () => cache)
+    vi.resetModules()
+    const other = await import('#server/utils/pypi-stats')
+    const gate = Promise.withResolvers<Response>()
+    upstream.mockReturnValueOnce(gate.promise)
+    const first = fetchPypiStats('httpx', 'recent')
+    await vi.advanceTimersByTimeAsync(0)
+    const second = other.fetchPypiStats('HTTPX', 'recent')
+    await vi.advanceTimersByTimeAsync(0)
+    gate.resolve(recent())
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await second).toEqual(await first)
+    expect(upstream).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps fresh data available and backs off one endpoint after a short throttle', async () => {
+    upstream
+      .mockResolvedValueOnce(recent())
+      .mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'Retry-After': '1' } }))
+      .mockResolvedValueOnce(recent('django'))
+    const first = await fetchPypiStats('httpx', 'recent')
+    await expect(fetchPypiStats('flask', 'recent')).rejects.toMatchObject({ statusCode: 503 })
+    expect(await fetchPypiStats('httpx', 'recent')).toEqual(first)
+    vi.advanceTimersByTime(1000)
+    await expect(fetchPypiStats('flask', 'recent')).rejects.toMatchObject({ statusCode: 503 })
+    expect((await fetchPypiStats('django', 'recent')).data).toEqual(recentData)
+    expect(upstream).toHaveBeenCalledTimes(3)
+  })
+
   it('remembers unknown projects for a day', async () => {
     upstream
       .mockResolvedValueOnce(new Response(null, { status: 404, headers: { 'Retry-After': '1' } }))
