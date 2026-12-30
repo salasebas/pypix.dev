@@ -63,8 +63,6 @@ function escapeHtml(str: string): string {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-// Segments carry pre-highlighted HTML from the server API. Fall back to
-// escaped plain text for unsupported languages.
 const renderedSegments = computed(() =>
   props.line.content.map(seg => ({
     html: seg.html ?? escapeHtml(seg.value),

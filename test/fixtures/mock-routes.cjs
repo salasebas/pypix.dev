@@ -699,11 +699,14 @@ const routes = [
     name: 'PyPI distribution',
     pattern: 'https://files.pythonhosted.org/**',
     match: url => {
-      if (url !== 'https://files.pythonhosted.org/packages/requests-2.32.5.whl') return null
+      const release = url.match(
+        /^https:\/\/files\.pythonhosted\.org\/packages\/(requests-2\.32\.[45])\.whl$/,
+      )?.[1]
+      if (!release) return null
       return {
         status: 200,
         contentType: 'application/zip',
-        body: readFileSync(join(FIXTURES_DIR, 'pypi/requests-2.32.5.zip')),
+        body: readFileSync(join(FIXTURES_DIR, `pypi/${release}.zip`)),
       }
     },
   },

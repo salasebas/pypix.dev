@@ -1,4 +1,5 @@
 import type { RouteLocationRaw } from 'vue-router'
+import { hasProtocol } from 'ufo'
 import { isEditableElement, isKeyWithoutModifiers } from '~/utils/input'
 
 type ShortcutTarget = RouteLocationRaw | null | undefined
@@ -19,7 +20,13 @@ export function initKeyShortcuts() {
         const target = getTarget()
         if (!target) return
         e.preventDefault()
-        navigateTo(target)
+        if (typeof target === 'string' && hasProtocol(target)) {
+          navigateTo(target, {
+            open: { target: '_blank', windowFeatures: { noreferrer: true } },
+          })
+        } else {
+          navigateTo(target)
+        }
         return
       }
     },

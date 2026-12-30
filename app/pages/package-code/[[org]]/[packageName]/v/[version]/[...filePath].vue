@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 
-import { MAX_FILE_SIZE } from '#shared/pypi/archive'
+import {
+  isPypiDistributionKind,
+  MAX_FILE_SIZE,
+  type PypiFilePreference,
+} from '#shared/pypi/archive'
 import { usePypiArchive } from '~/composables/usePypiArchive'
 
 definePageMeta({
@@ -12,6 +16,7 @@ definePageMeta({
     '/package/code/:packageName/v/:version/:filePath(.*)?',
     // '/code/@:org?/:packageName/v/:version/:filePath(.*)?',
   ],
+  key: ({ params }) => JSON.stringify({ ...params, filePath: undefined }),
   scrollMargin: 160,
 })
 
@@ -41,10 +46,12 @@ const packageName = computed(() => parsedRoute.value.packageName)
 const version = computed(() => parsedRoute.value.version)
 const filePathOrig = computed(() => parsedRoute.value.filePath)
 const filePath = computed(() => parsedRoute.value.filePath?.replace(/\/$/, ''))
+const filePreference = computed<PypiFilePreference>(() => {
+  const requested = route.query.filePreference
+  return isPypiDistributionKind(requested) ? requested : settings.value.pypiFilePreference
+})
 const filePreferenceQuery = computed(() =>
-  settings.value.pypiFilePreference === 'all'
-    ? ''
-    : `?filePreference=${settings.value.pypiFilePreference}`,
+  filePreference.value === 'all' ? '' : `?filePreference=${filePreference.value}`,
 )
 
 // Navigation helper - build URL for a path
@@ -74,6 +81,7 @@ const commandPalettePackageContext = computed(() => {
     resolvedVersion: version.value ?? packageData['dist-tags']?.latest ?? null,
     latestVersion: packageData['dist-tags']?.latest ?? null,
     versions: commandPaletteVersions.value ?? Object.keys(packageData.versions ?? {}),
+    documentationUrl: packageData.documentation,
   }
 })
 
@@ -98,17 +106,20 @@ const archive = usePypiArchive(
   computed(() => ({
     name: packageName.value,
     version: version.value,
-    preference: settings.value.pypiFilePreference,
+    preference: filePreference.value,
   })),
 )
 const fileTreeUrl = computed(
   () => `/api/pypi/files/${packageName.value}/v/${version.value}${filePreferenceQuery.value}`,
 )
-const { data: fileTree, status: treeStatus } = useAsyncData(
-  fileTreeUrl,
-  (_, { signal }) => archive.tree(fileTreeUrl.value, signal),
-  { server: false, immediate: !!version.value },
-)
+const {
+  data: fileTree,
+  status: treeStatus,
+  error: treeError,
+} = useAsyncData(fileTreeUrl, (_, { signal }) => archive.tree(fileTreeUrl.value, signal), {
+  server: false,
+  immediate: !!version.value,
+})
 
 // Determine what to show based on the current path
 // Note: This needs fileTree to be loaded first
@@ -201,9 +212,9 @@ useEventListener('popstate', () => (currentHash.value = window.location.hash))
 
 // Also sync when route changes (e.g., navigating to a different file)
 watch(
-  () => route.hash,
-  hash => {
-    currentHash.value = hash
+  () => route.fullPath,
+  () => {
+    currentHash.value = route.hash
   },
 )
 
@@ -246,6 +257,11 @@ function getCurrentCodeUrlWithPath(path?: string): string {
     ...route.params,
     filePath: path,
   })
+}
+
+function getBreadcrumbUrl(path?: string): string {
+  const url = getCurrentCodeUrlWithPath(path)
+  return route.query.filePreference ? url + filePreferenceQuery.value : url
 }
 
 // Line number click handler - update URL hash without scrolling
@@ -292,6 +308,9 @@ const site = useSiteConfig()
 const canonicalUrl = computed(() => `${site.url}${getCodeUrl(route.params)}`)
 
 const markdownViewMode = shallowRef<'preview' | 'code'>('preview')
+watch(filePath, () => {
+  markdownViewMode.value = 'preview'
+})
 
 const bytesFormatter = useBytesFormatter()
 
@@ -442,11 +461,17 @@ onPrehydrate(el => {
     </div>
 
     <!-- Loading state -->
-    <CodePageSkeleton v-else-if="treeStatus === 'pending'" />
+    <CodePageSkeleton v-else-if="treeStatus === 'pending' || treeStatus === 'idle'" />
 
     <!-- Error state -->
     <div v-else-if="treeStatus === 'error'" class="container py-20 text-center" role="alert">
-      <p class="text-fg-muted mb-4">{{ $t('code.failed_to_load_tree') }}</p>
+      <p class="text-fg-muted mb-4">
+        {{
+          treeError?.statusCode === 413
+            ? $t('code.release_too_large')
+            : $t('code.failed_to_load_tree')
+        }}
+      </p>
       <LinkBase variant="button-secondary" :to="packageRoute(packageName, version)">{{
         $t('code.back_to_package')
       }}</LinkBase>
@@ -484,7 +509,7 @@ onPrehydrate(el => {
           :file-content="fileContent"
           v-model:markdown-view-mode="markdownViewMode"
           :selected-lines="selectedLines"
-          :get-code-url-with-path="getCurrentCodeUrlWithPath"
+          :get-code-url-with-path="getBreadcrumbUrl"
           :package-name="packageName"
           :version="version"
           @mobile-tree-drawer-toggle="toggleMobileTreeDrawer()"

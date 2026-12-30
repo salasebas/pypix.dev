@@ -125,20 +125,14 @@ describe('OgImagePackage', () => {
     })
   })
 
-  it.each(['download-chart', 'function-tree'] as const)(
-    'skips npm downloads and documentation for %s',
-    async variant => {
-      setupMocks()
-      const docs = vi.fn(() => ({ toc: null }))
-      registerEndpoint('/api/registry/docs/test-package/v/1.0.0', docs)
-      const component = await mountSuspended(OgImagePackage, {
-        props: { ...baseProps, variant },
-      })
-      expect(fetchNpmDownloadsRange).not.toHaveBeenCalled()
-      expect(docs).not.toHaveBeenCalled()
-      expect(component.find('[data-testid="downloads"]').exists()).toBe(false)
-    },
-  )
+  it('skips npm downloads', async () => {
+    setupMocks()
+    const component = await mountSuspended(OgImagePackage, {
+      props: { ...baseProps, variant: 'download-chart' },
+    })
+    expect(fetchNpmDownloadsRange).not.toHaveBeenCalled()
+    expect(component.find('[data-testid="downloads"]').exists()).toBe(false)
+  })
 
   it('renders nested files from the PyPI distribution without querying npm', async () => {
     setupMocks()

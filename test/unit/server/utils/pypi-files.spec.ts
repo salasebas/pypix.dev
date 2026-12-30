@@ -3,13 +3,14 @@ import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
 import { gzipSync } from 'node:zlib'
 import { createEvent } from 'h3'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { highlightCode } from '#server/utils/code-highlight'
 import { getLanguageFromPath } from '#shared/utils/code-language'
 import { CACHE_MAX_AGE_ONE_YEAR } from '#shared/utils/constants'
 import {
   buildPypiFileTree,
   extractPypiArchiveEntries,
+  openPypiArchives,
   pickPypiInspectableFile,
   readPypiFile,
 } from '#shared/pypi/archive'
@@ -142,6 +143,80 @@ describe('pypi-files utils', () => {
     )
   })
 
+  it('limits the files in a tarball, not its directories and metadata records', async () => {
+    const record = tarFile('PaxHeader', '19 mtime=1700000.5\n')
+    record.write('x', 156, 1, 'ascii')
+    const archive = gzipSync(
+      Buffer.concat([
+        ...Array.from({ length: 3 }, (_, index) => tarHeader(`demo/dir${index}/`, 0, '5')),
+        record,
+        tarFile('demo/a.py', 'a'),
+        record,
+        tarFile('demo/b.py', 'b'),
+        Buffer.alloc(1024),
+      ]),
+    )
+    const open = (entries: number) =>
+      extractPypiArchiveEntries(new Response(Uint8Array.from(archive)), 'demo.tar.gz', {
+        ...limits,
+        entries,
+      })
+
+    expect((await open(2)).map(entry => entry.path)).toEqual(['demo/a.py', 'demo/b.py'])
+    await expect(open(1)).rejects.toMatchObject({ statusCode: 413 })
+  })
+
+  it('reads the full path of a file whose name does not fit the tar header', async () => {
+    const path = `demo/${'nested/'.repeat(20)}module.py`
+    const content = ` path=${path}\n`
+    const length = content.length + String(content.length + 3).length
+    const record = tarFile('PaxHeader', `${length}${content}`)
+    record.write('x', 156, 1, 'ascii')
+    const archive = gzipSync(
+      Buffer.concat([record, tarFile(path.slice(0, 100), 'x = 1\n'), Buffer.alloc(1024)]),
+    )
+    const [entry] = await extractPypiArchiveEntries(
+      new Response(Uint8Array.from(archive)),
+      'demo.tar.gz',
+      limits,
+    )
+
+    expect(entry?.path).toBe(path)
+  })
+
+  it.each([
+    ['bytes after the last record', '19 mtime=1700000.5\n\0'],
+    ['a record longer than the header', '99 path=a\n'],
+    ['a record without a length', ' path=a\n'],
+  ])('rejects an extended header with %s', async (_, content) => {
+    const record = tarFile('PaxHeader', content)
+    record.write('x', 156, 1, 'ascii')
+    const archive = gzipSync(Buffer.concat([record, tarFile('demo/a.py', 'a'), Buffer.alloc(1024)]))
+
+    await expect(
+      extractPypiArchiveEntries(new Response(Uint8Array.from(archive)), 'demo.tar.gz', limits),
+    ).rejects.toMatchObject({ statusCode: 422 })
+  })
+
+  it('gives the same checksum to the same file in a tarball and in a zip', async () => {
+    const zip = readFileSync(
+      new URL('../../../fixtures/pypi/unsupported-sibling.zip', import.meta.url),
+    )
+    const [zipped] = await extractPypiArchiveEntries(
+      new Response(Uint8Array.from(zip)),
+      'demo.whl',
+      limits,
+    )
+    const [packed] = await extractPypiArchiveEntries(
+      new Response(Uint8Array.from(makeTarGz({ 'demo.py': 'print(1)\n'.repeat(100) }))),
+      'demo.tar.gz',
+      limits,
+    )
+
+    expect(zipped?.path).toBe('demo.py')
+    expect(packed?.crc32()).toBe(zipped?.crc32())
+  })
+
   it('cancels an oversized download even without a Content-Length header', async () => {
     let cancelled = false
     const response = new Response(
@@ -184,6 +259,94 @@ describe('pypi-files utils', () => {
   it('does not select a yanked distribution for browsing', () => {
     const file = { filename: 'demo.zip', url: 'https://example.test/demo.zip', yanked: true }
     expect(pickPypiInspectableFile([file])).toBeUndefined()
+  })
+})
+
+describe('openPypiArchives', () => {
+  const wheel = readFileSync(
+    new URL('../../../fixtures/pypi/unsupported-sibling.zip', import.meta.url),
+  )
+  const distribution = (packagetype: 'sdist' | 'bdist_wheel', size: number) => {
+    const filename = packagetype === 'sdist' ? 'demo-1.tar.gz' : 'demo-1.whl'
+    return { packagetype, filename, size, url: `https://files.pythonhosted.org/${filename}` }
+  }
+  const small = [distribution('sdist', 10), distribution('bdist_wheel', 10)]
+  const large = [distribution('sdist', limits.archive + 1), distribution('bdist_wheel', 10)]
+
+  function serve(status = 200) {
+    vi.stubGlobal('fetch', async (url: string) =>
+      status === 200
+        ? new Response(
+            Uint8Array.from(url.endsWith('.whl') ? wheel : makeTarGz({ 'demo-1/source.py': 'x' })),
+          )
+        : new Response(null, { status }),
+    )
+  }
+  const paths = ({ archives }: Awaited<ReturnType<typeof openPypiArchives>>) =>
+    archives.map(entries => entries.map(entry => entry.path))
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('opens the wheel when the source distribution exceeds the limits', async () => {
+    serve()
+    expect(paths(await openPypiArchives([large], 'all', limits))).toEqual([['demo.py', 'other.py']])
+  })
+
+  it('opens the same kind of distribution for both releases', async () => {
+    serve()
+    expect(paths(await openPypiArchives([small, large], 'all', limits))).toEqual([
+      ['demo.py', 'other.py'],
+      ['demo.py', 'other.py'],
+    ])
+  })
+
+  it('skips an oversized wheel when the release has a smaller one', async () => {
+    serve()
+    const wheels = [
+      distribution('bdist_wheel', limits.archive + 1),
+      distribution('bdist_wheel', 10),
+    ]
+    expect(paths(await openPypiArchives([wheels], 'all', limits))).toEqual([
+      ['demo.py', 'other.py'],
+    ])
+  })
+
+  it('reopens a legacy build that was compared because one release has nothing else', async () => {
+    vi.stubGlobal(
+      'fetch',
+      async (url: string) =>
+        new Response(
+          Uint8Array.from(url.endsWith('.zip') ? wheel : makeTarGz({ 'demo-1/source.py': 'x' })),
+        ),
+    )
+    const legacy = {
+      packagetype: 'bdist_dumb',
+      filename: 'demo-1.linux-x86_64.zip',
+      size: 10,
+      url: 'https://files.pythonhosted.org/demo-1.linux-x86_64.zip',
+    }
+    const newer = [...small, legacy]
+    const compared = await openPypiArchives([[legacy], newer], 'all', limits)
+    const reopened = await openPypiArchives([newer], compared.distribution, limits)
+
+    expect(paths(reopened)).toEqual([['demo.py', 'other.py']])
+    expect(pickPypiInspectableFile(newer, compared.distribution)).toBe(legacy)
+  })
+
+  it('fails with 413 when no distribution fits', async () => {
+    serve()
+    await expect(
+      openPypiArchives([[distribution('sdist', limits.archive + 1)]], 'all', limits),
+    ).rejects.toMatchObject({ statusCode: 413 })
+  })
+
+  it('reports a failed download instead of silently opening another distribution', async () => {
+    serve(500)
+    await expect(openPypiArchives([small], 'all', limits)).rejects.toMatchObject({
+      statusCode: 502,
+    })
   })
 })
 

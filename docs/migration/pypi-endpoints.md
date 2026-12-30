@@ -63,8 +63,6 @@ Versions, downloads, timelines, files, and readmes:
 - `server/utils/file-tree.ts`
 - `server/api/registry/file/[...pkg].get.ts`
 - `server/api/registry/files/[...pkg].get.ts`
-- `server/api/registry/compare-file/[...pkg].get.ts`
-- `server/api/registry/compare/[...pkg].get.ts`
 - `server/utils/readme.ts`
 - `server/utils/readme-loaders.ts`
 

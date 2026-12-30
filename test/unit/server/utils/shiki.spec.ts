@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { escapeRawGt, getShikiHighlighter, highlightCodeBlock } from '#server/utils/shiki'
+import { escapeRawGt, getShikiHighlighter, highlightCodeSync } from '#server/utils/shiki'
 
 describe('escapeRawGt', () => {
   it('should encode > in arrow functions', () => {
@@ -76,10 +76,10 @@ describe('getShikiHighlighter', () => {
   })
 })
 
-describe('highlightCodeBlock', () => {
+describe('highlightCodeSync', () => {
   it('should highlight TypeScript code', async () => {
     const code = 'const x = 1'
-    const html = await highlightCodeBlock(code, 'typescript')
+    const html = highlightCodeSync(await getShikiHighlighter(['typescript']), code, 'typescript')
 
     expect(html).toContain('<pre')
     expect(html).toContain('const')
@@ -88,7 +88,7 @@ describe('highlightCodeBlock', () => {
 
   it('should encode > in arrow functions', async () => {
     const code = 'const fn = () => 5'
-    const html = await highlightCodeBlock(code, 'typescript')
+    const html = highlightCodeSync(await getShikiHighlighter(['typescript']), code, 'typescript')
 
     // The > in => should be encoded
     expect(html).toContain('=&gt;')
@@ -97,7 +97,7 @@ describe('highlightCodeBlock', () => {
 
   it('should encode > in generic types', async () => {
     const code = 'const x: Array<string> = []'
-    const html = await highlightCodeBlock(code, 'typescript')
+    const html = highlightCodeSync(await getShikiHighlighter(['typescript']), code, 'typescript')
 
     // Should have encoded >
     expect(html).toContain('&gt;')
@@ -105,7 +105,11 @@ describe('highlightCodeBlock', () => {
 
   it('should fall back to plain code for unknown languages', async () => {
     const code = 'some random code > with special < chars'
-    const html = await highlightCodeBlock(code, 'unknownlang123')
+    const html = highlightCodeSync(
+      await getShikiHighlighter(['unknownlang123']),
+      code,
+      'unknownlang123',
+    )
 
     expect(html).toContain('&gt;')
     expect(html).toContain('&lt;')
@@ -114,7 +118,11 @@ describe('highlightCodeBlock', () => {
 
   it('should escape special characters in fallback', async () => {
     const code = '<script>alert("xss")</script>'
-    const html = await highlightCodeBlock(code, 'unknownlang123')
+    const html = highlightCodeSync(
+      await getShikiHighlighter(['unknownlang123']),
+      code,
+      'unknownlang123',
+    )
 
     expect(html).toContain('&lt;script&gt;')
     expect(html).not.toContain('<script>')

@@ -60,26 +60,3 @@ export const PackageFileQuerySchema = v.object({
   version: VersionSchema,
   filePath: FilePathSchema,
 })
-
-/**
- * Schema for version comparison (from...to range)
- */
-export const PackageCompareQuerySchema = v.object({
-  packageName: PackageNameSchema,
-  fromVersion: VersionSchema,
-  toVersion: VersionSchema,
-})
-
-/**
- * Schema for file diff between versions
- */
-export const PackageFileDiffQuerySchema = v.object({
-  packageName: PackageNameSchema,
-  fromVersion: VersionSchema,
-  toVersion: VersionSchema,
-  filePath: FilePathSchema,
-})
-/** @public */
-export type PackageCompareQuery = v.InferOutput<typeof PackageCompareQuerySchema>
-/** @public */
-export type PackageFileDiffQuery = v.InferOutput<typeof PackageFileDiffQuerySchema>

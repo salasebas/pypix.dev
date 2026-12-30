@@ -280,17 +280,6 @@
       "compare_this_package": "इस पैकेज की तुलना करें"
     },
     "likes": {},
-    "docs": {
-      "contents": "सामग्री",
-      "default_not_available": "इस संस्करण के लिए दस्तावेज़ उपलब्ध नहीं हैं।",
-      "not_available": "दस्तावेज़ उपलब्ध नहीं",
-      "not_available_detail": "हम इस संस्करण के लिए दस्तावेज़ जेनरेट नहीं कर सके।",
-      "page_title": "API Docs - npmx",
-      "page_title_name": "{name} docs - npmx",
-      "page_title_version": "{name} docs - npmx",
-      "og_title": "{name} - Docs",
-      "view_package": "पैकेज देखें"
-    },
     "get_started": {
       "title": "शुरू करें",
       "pm_label": "पैकेज मैनेजर",
@@ -1116,8 +1105,6 @@
     "summary": "सारांश",
     "deps_count": "{count} निर्भरता | {count} निर्भरताएँ",
     "dependencies": "निर्भरताएँ",
-    "dev_dependencies": "डेव निर्भरताएँ",
-    "peer_dependencies": "पीयर निर्भरताएँ",
     "optional_dependencies": "वैकल्पिक निर्भरताएँ",
     "no_dependency_changes": "निर्भरता में कोई परिवर्तन नहीं",
     "file_filter_option": {

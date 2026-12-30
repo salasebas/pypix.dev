@@ -18,12 +18,10 @@ const fileFilter = defineModel<'all' | 'added' | 'removed' | 'modified'>('fileFi
   default: 'all',
 })
 
-const sectionOrder = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
+const sectionOrder = ['dependencies', 'optionalDependencies']
 const { t } = useI18n()
 const sectionMeta = computed<Record<string, { label: string; icon: IconClass }>>(() => ({
   dependencies: { label: t('compare.dependencies'), icon: 'i-lucide:box' },
-  devDependencies: { label: t('compare.dev_dependencies'), icon: 'i-lucide:wrench' },
-  peerDependencies: { label: t('compare.peer_dependencies'), icon: 'i-lucide:users' },
   optionalDependencies: { label: t('compare.optional_dependencies'), icon: 'i-lucide:circle-help' },
 }))
 
@@ -57,13 +55,13 @@ const filteredChanges = computed(() => {
 function getSemverBadgeClass(semverDiff: string | null | undefined): string {
   switch (semverDiff) {
     case 'major':
-      return 'bg-red-500/10 text-red-500'
+      return 'bg-red-500/10 text-red-800 dark:text-red-300'
     case 'minor':
-      return 'bg-yellow-500/10 text-yellow-500'
+      return 'bg-yellow-500/10 text-yellow-800 dark:text-yellow-300'
     case 'patch':
-      return 'bg-green-500/10 text-green-500'
+      return 'bg-green-500/10 text-green-800 dark:text-green-300'
     case 'prerelease':
-      return 'bg-purple-500/10 text-purple-500'
+      return 'bg-purple-500/10 text-purple-800 dark:text-purple-300'
     default:
       return 'bg-bg-muted text-fg-subtle'
   }
@@ -87,11 +85,11 @@ function handleFileSelect(file: FileChange) {
           </span>
           <div class="flex items-center gap-3 font-mono text-3xs">
             <span class="flex items-center gap-1">
-              <span class="text-green-500">+{{ compare.stats.filesAdded }}</span>
+              <span class="text-diff-added">+{{ compare.stats.filesAdded }}</span>
               <span class="text-fg-subtle">/</span>
-              <span class="text-red-500">-{{ compare.stats.filesRemoved }}</span>
+              <span class="text-diff-removed">-{{ compare.stats.filesRemoved }}</span>
               <span class="text-fg-subtle">/</span>
-              <span class="text-yellow-500">~{{ compare.stats.filesModified }}</span>
+              <span class="text-diff-modified">~{{ compare.stats.filesModified }}</span>
             </span>
             <span v-if="compare.dependencyChanges.length > 0" class="text-fg-muted">
               {{
@@ -111,7 +109,9 @@ function handleFileSelect(file: FileChange) {
         class="px-3 py-2 bg-yellow-500/5 border-b border-border"
       >
         <div class="flex items-start gap-2">
-          <span class="i-lucide:triangle-alert w-3.5 h-3.5 text-yellow-500 shrink-0 mt-0.5" />
+          <span
+            class="i-lucide:triangle-alert w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+          />
           <div class="text-3xs text-fg-muted">
             <p v-for="warning in compare.meta.warnings" :key="warning">{{ warning }}</p>
           </div>
@@ -134,16 +134,16 @@ function handleFileSelect(file: FileChange) {
             <div
               v-for="dep in section.changes"
               :key="dep.name"
-              class="flex items-center gap-2 text-xs py-0.5"
+              class="flex flex-wrap items-center gap-2 text-xs py-0.5"
             >
               <span
                 :class="[
                   'w-3 h-3 shrink-0',
                   dep.type === 'added'
-                    ? 'i-lucide:plus text-green-500'
+                    ? 'i-lucide:plus text-diff-added'
                     : dep.type === 'removed'
-                      ? 'i-lucide:minus text-red-500'
-                      : 'i-lucide:arrow-left-right text-yellow-500',
+                      ? 'i-lucide:minus text-diff-removed'
+                      : 'i-lucide:arrow-left-right text-diff-modified',
                 ]"
               />
 
@@ -155,11 +155,11 @@ function handleFileSelect(file: FileChange) {
               </NuxtLink>
 
               <div
-                class="flex items-center gap-1.5 text-fg-muted font-mono text-3xs ms-auto shrink-0"
+                class="flex flex-wrap items-center justify-end gap-1.5 text-fg-muted font-mono text-3xs ms-auto min-w-0 wrap-anywhere"
               >
                 <span
                   v-if="dep.from"
-                  :class="{ 'line-through opacity-50': dep.type === 'updated' }"
+                  :class="{ 'line-through text-fg-subtle': dep.type === 'updated' }"
                 >
                   {{ dep.from }}
                 </span>
@@ -188,7 +188,7 @@ function handleFileSelect(file: FileChange) {
     </div>
 
     <!-- File browser -->
-    <details class="flex-1 flex flex-col open:flex-1 group min-h-0" open>
+    <details class="flex-1 group min-h-0 overflow-y-auto" open>
       <summary
         class="border-b border-border px-3 py-2 shrink-0 cursor-pointer list-none flex items-center justify-between gap-2"
       >
@@ -201,7 +201,7 @@ function handleFileSelect(file: FileChange) {
         />
       </summary>
 
-      <div class="border-b border-border px-3 py-2 shrink-0 space-y-2">
+      <div class="sticky top-0 z-1 bg-bg-subtle border-b border-border px-3 py-2 space-y-2">
         <div class="relative">
           <span
             class="absolute inset-is-2 top-1/2 -translate-y-1/2 i-lucide:search w-3 h-3 text-fg-subtle pointer-events-none"
@@ -238,7 +238,7 @@ function handleFileSelect(file: FileChange) {
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto min-h-0">
+      <div>
         <div v-if="filteredChanges.length === 0" class="p-8 text-center text-xs text-fg-muted">
           {{
             fileSearch.trim()

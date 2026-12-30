@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import type { LocationQueryRaw } from 'vue-router'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
 
 defineProps<{
   tree: PackageFileTree[]
   currentPath: string
   baseUrl: string
-  baseRoute: Pick<RouteNamedMap['code'], 'params'>
+  baseRoute: Pick<RouteNamedMap['code'], 'params'> & { query?: LocationQueryRaw }
 }>()
 
 const isOpen = shallowRef(false)

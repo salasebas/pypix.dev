@@ -87,4 +87,5 @@ export interface CommandPalettePackageContext {
   latestVersion: string | null
   versions: string[]
   tarballUrl?: string | null
+  documentationUrl?: string | null
 }

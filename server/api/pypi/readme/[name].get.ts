@@ -3,7 +3,7 @@ import { hash } from 'ohash'
 import { CACHE_MAX_AGE_ONE_DAY, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
 import { normalizePypiName } from '#shared/utils/pypi'
 import { fetchPypiProject } from '#server/utils/pypi-metadata'
-import { escapeHtml } from '#server/utils/docs/text'
+import { escapeHtml } from '#server/utils/html'
 
 const renderPypiReadme = defineCachedFunction(
   async (_event: H3Event, name: string, _version: string, markdown: string) =>

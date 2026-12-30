@@ -27,7 +27,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -43,7 +43,7 @@ describe('VersionSelector', () => {
           currentVersion: '2.0.0',
           versions: { '2.0.0': {} },
           distTags: { latest: '2.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -57,7 +57,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {}, '2.0.0': {} },
           distTags: { latest: '2.0.0', old: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -73,7 +73,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -90,7 +90,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -108,7 +108,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -130,7 +130,7 @@ describe('VersionSelector', () => {
             latest: '2.0.0',
             old: '1.0.0',
           },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -149,7 +149,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {}, '2.0.0': {}, '3.0.0': {} },
           distTags: { latest: '3.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -172,7 +172,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -189,7 +189,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -211,7 +211,7 @@ describe('VersionSelector', () => {
             latest: '2.0.0',
             old: '1.0.0',
           },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -237,7 +237,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -261,7 +261,7 @@ describe('VersionSelector', () => {
             beta: '2.0.0',
             old: '1.0.0',
           },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -292,7 +292,7 @@ describe('VersionSelector', () => {
             latest: '2.0.0',
             old: '1.0.0',
           },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -340,7 +340,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -364,7 +364,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -393,7 +393,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.2.0',
           versions: { '1.2.0': {} },
           distTags: { latest: '1.2.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -442,7 +442,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {}, '0.9.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -486,7 +486,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.2.0',
           versions: { '1.2.0': {}, '1.1.0': {}, '1.0.0': {}, '0.9.0': {} },
           distTags: { latest: '1.2.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -530,7 +530,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {}, '0.9.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -563,7 +563,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {}, '0.9.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -595,7 +595,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -627,7 +627,7 @@ describe('VersionSelector', () => {
           currentVersion: '0.10.1',
           versions: { '0.10.1': {} },
           distTags: { latest: '0.10.1' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -666,7 +666,7 @@ describe('VersionSelector', () => {
             latest: '1.0.0',
             stable: '1.0.0',
           },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -685,7 +685,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -712,7 +712,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -742,7 +742,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -757,7 +757,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -774,7 +774,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -791,7 +791,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -812,7 +812,7 @@ describe('VersionSelector', () => {
             latest: '2.0.0',
             old: '1.0.0',
           },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -830,7 +830,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -849,7 +849,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -868,7 +868,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -890,7 +890,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -926,7 +926,7 @@ describe('VersionSelector', () => {
             latest: '2.0.0',
             old: '1.0.0',
           },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
       })
 
@@ -966,7 +966,7 @@ describe('VersionSelector', () => {
           currentVersion: '1.0.0',
           versions: { '1.0.0': {} },
           distTags: { latest: '1.0.0' },
-          urlPattern: '/package-docs/test-package/v/{version}',
+          urlPattern: '/package/test-package/v/{version}',
         },
         attachTo: document.body,
       })

@@ -35,15 +35,6 @@ export function useCommandPalettePackageCommands(
       const { org, name } = splitPackageName(resolvedContext.packageName)
       if (!name) return []
 
-      const docsPath: [string, ...string[]] = org
-        ? [org, name, 'v', resolvedContext.resolvedVersion]
-        : [name, 'v', resolvedContext.resolvedVersion]
-      const docsLink = {
-        name: 'docs' as const,
-        params: {
-          path: docsPath,
-        },
-      }
       const codeLink = {
         name: 'code' as const,
         params: {
@@ -67,16 +58,6 @@ export function useCommandPalettePackageCommands(
             t('command_palette.here'),
           ),
           to: packageRoute(resolvedContext.packageName, resolvedContext.resolvedVersion),
-        },
-        {
-          id: 'package-docs',
-          group: 'package',
-          label: t('command_palette.package.docs'),
-          keywords: [resolvedContext.packageName, t('shortcuts.open_docs')],
-          iconClass: 'i-lucide:file-text',
-          active: route.name === 'docs',
-          activeLabel: activeLabel(route.name === 'docs', t('command_palette.here')),
-          to: docsLink,
         },
         {
           id: 'package-code',
@@ -107,6 +88,17 @@ export function useCommandPalettePackageCommands(
           },
         },
       ]
+
+      if (resolvedContext.documentationUrl) {
+        commands.push({
+          id: 'package-docs',
+          group: 'package',
+          label: t('command_palette.package.docs'),
+          keywords: [resolvedContext.packageName, t('shortcuts.open_docs')],
+          iconClass: 'i-lucide:file-text',
+          href: resolvedContext.documentationUrl,
+        })
+      }
 
       if (resolvedContext.tarballUrl) {
         commands.push({

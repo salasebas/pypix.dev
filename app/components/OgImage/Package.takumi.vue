@@ -22,7 +22,7 @@ const REPO_PROVIDER_ICONS: Record<string, string> = {
 const { name, version, variant } = defineProps<{
   name: string
   version: string | null
-  variant: 'download-chart' | 'code-tree' | 'function-tree'
+  variant: 'download-chart' | 'code-tree'
 }>()
 
 const { data: pkg, error } = await usePackage(name, version)

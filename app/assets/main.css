@@ -69,6 +69,11 @@
   --badge-indigo: oklch(0.573 0.262 276.966);
   --badge-purple: oklch(0.495 0.172 295);
   --badge-pink: oklch(0.584 0.189 343);
+
+  /* text and icon colors for changes between versions */
+  --diff-added: oklch(0.723 0.219 149.579);
+  --diff-removed: oklch(0.704 0.191 22.216);
+  --diff-modified: oklch(0.795 0.184 86.047);
 }
 
 :root[data-theme='dark'][data-bg-theme='slate'] {
@@ -141,6 +146,10 @@
   --badge-orange: oklch(0.67 0.185 55);
   --badge-pink: oklch(0.584 0.189 343);
   --badge-cyan: oklch(0.571 0.181 210);
+
+  --diff-added: oklch(0.448 0.119 151.328);
+  --diff-removed: oklch(0.505 0.213 27.518);
+  --diff-modified: oklch(0.476 0.114 61.907);
 }
 
 :root[data-theme='light'][data-bg-theme='slate'] {

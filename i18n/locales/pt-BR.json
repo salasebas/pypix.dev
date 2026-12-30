@@ -387,17 +387,6 @@
       "compare_this_package": "comparar este pacote"
     },
     "likes": {},
-    "docs": {
-      "contents": "Conteúdo",
-      "default_not_available": "Documentação não disponível para esta versão.",
-      "not_available": "Documentação não disponível",
-      "not_available_detail": "Não conseguimos gerar documentação para esta versão.",
-      "page_title": "Documentação API - npmx",
-      "page_title_name": "{name} docs - npmx",
-      "page_title_version": "{name} docs - npmx",
-      "og_title": "{name} - Docs",
-      "view_package": "Visualizar pacote"
-    },
     "get_started": {
       "title": "Comece agora",
       "pm_label": "Gerenciador de pacotes",
@@ -1256,8 +1245,6 @@
     "summary": "Resumo",
     "deps_count": "{count} dependência | {count} dependências",
     "dependencies": "Dependências",
-    "dev_dependencies": "Dependências de desenvolvimento",
-    "peer_dependencies": "Dependências de pares",
     "optional_dependencies": "Dependências opcionais",
     "no_dependency_changes": "Sem alterações de dependência",
     "file_filter_option": {

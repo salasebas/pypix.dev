@@ -5,6 +5,7 @@ import {
   ArchiveError,
   buildPypiFileTree,
   downloadPypiArchive,
+  isPypiDistributionKind,
   pickPypiInspectableFile,
   readPypiFile,
 } from '#shared/pypi/archive'
@@ -24,7 +25,7 @@ export async function resolvePypiArchive(event: H3Event) {
   const files = project.urls
   const file = pickPypiInspectableFile(
     Array.isArray(files) ? files : undefined,
-    preference === 'wheels' || preference === 'sdist' ? preference : 'all',
+    isPypiDistributionKind(preference) ? preference : 'all',
   )
   if (!file?.url || !file.filename || !file.digests?.sha256) {
     throw createError({ statusCode: 404, message: 'No inspectable PyPI distribution found' })

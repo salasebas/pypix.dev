@@ -111,11 +111,11 @@ function isExpanded(path: string): boolean {
 function getChangeIcon(type: 'added' | 'removed' | 'modified') {
   switch (type) {
     case 'added':
-      return 'i-lucide:file-plus text-green-500'
+      return 'i-lucide:file-plus text-diff-added'
     case 'removed':
-      return 'i-lucide:file-minus text-red-500'
+      return 'i-lucide:file-minus text-diff-removed'
     case 'modified':
-      return 'i-lucide:file-diff text-yellow-500'
+      return 'i-lucide:file-diff text-diff-modified'
   }
 }
 

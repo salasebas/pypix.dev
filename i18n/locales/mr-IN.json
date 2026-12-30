@@ -264,17 +264,6 @@
       "compare_this_package": "या पॅकेजची तुलना करा"
     },
     "likes": {},
-    "docs": {
-      "contents": "अनुक्रमणिका",
-      "default_not_available": "या आवृत्तीसाठी दस्तऐवज उपलब्ध नाहीत.",
-      "not_available": "दस्तऐवज उपलब्ध नाहीत",
-      "not_available_detail": "आम्ही या आवृत्तीसाठी दस्तऐवज तयार करू शकलो नाही.",
-      "page_title": "API दस्तऐवज - npmx",
-      "page_title_name": "{name} दस्तऐवज - npmx",
-      "page_title_version": "{name} दस्तऐवज - npmx",
-      "og_title": "{name} - दस्तऐवज",
-      "view_package": "पॅकेज पहा"
-    },
     "get_started": {
       "title": "सुरुवात करा",
       "pm_label": "पॅकेज मॅनेजर",
@@ -1092,8 +1081,6 @@
     "summary": "सारांश",
     "deps_count": "{count} निर्भरता | {count} निर्भरता",
     "dependencies": "निर्भरता",
-    "dev_dependencies": "डेव निर्भरता",
-    "peer_dependencies": "पीअर निर्भरता",
     "optional_dependencies": "पर्यायी निर्भरता",
     "no_dependency_changes": "निर्भरतेत कोणतेही बदल नाहीत",
     "file_filter_option": {

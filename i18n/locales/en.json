@@ -477,17 +477,6 @@
       "top_rank_label": "#{rank}",
       "top_rank_link_label": "View likes leaderboard. This package is ranked #{rank}."
     },
-    "docs": {
-      "contents": "Contents",
-      "default_not_available": "Docs are not available for this version.",
-      "not_available": "Docs not available",
-      "not_available_detail": "Docs are not available for this package version.",
-      "page_title": "API Docs - pypix",
-      "page_title_name": "{name} docs - pypix",
-      "page_title_version": "{name} docs - pypix",
-      "og_title": "{name} - Docs",
-      "view_package": "View package"
-    },
     "get_started": {
       "title": "Get started",
       "pm_label": "Package manager",
@@ -1002,6 +991,7 @@
     "go_to_package": "Go to package",
     "loading_tree": "Loading file tree...",
     "failed_to_load_tree": "Failed to load files for this package version",
+    "release_too_large": "This release is too large to browse here",
     "back_to_package": "Back to package",
     "table": {
       "name": "Name",
@@ -1389,6 +1379,7 @@
     "comparing_versions_label": "Comparing versions...",
     "version_back_to_package": "Back to package",
     "version_error_message": "Failed to compare versions.",
+    "releases_too_large": "These releases are too large to compare here",
     "version_invalid_url_format": {
       "hint": "Invalid comparison URL. Use format: {0}",
       "from_version": "from",
@@ -1398,8 +1389,6 @@
     "summary": "Summary",
     "deps_count": "{count} dep | {count} deps",
     "dependencies": "Dependencies",
-    "dev_dependencies": "Dev Dependencies",
-    "peer_dependencies": "Peer Dependencies",
     "optional_dependencies": "Optional Dependencies",
     "no_dependency_changes": "No dependency changes",
     "file_filter_option": {

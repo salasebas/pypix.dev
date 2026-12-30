@@ -539,12 +539,26 @@ describe('useCommandPaletteCommands', () => {
         filePath: '',
       },
     })
-    expect(flatCommands.value.find(command => command.id === 'package-docs')?.to).toEqual({
-      name: 'docs',
-      params: {
-        path: ['@scope', 'pkg', 'v', '1.0.0'],
+    expect(flatCommands.value.find(command => command.id === 'package-docs')).toBeUndefined()
+
+    wrapper.unmount()
+  })
+
+  it('links to the documentation published by the project', async () => {
+    const { wrapper, flatCommands } = await captureCommandPalette({
+      route: '/package/requests',
+      packageContext: {
+        packageName: 'requests',
+        resolvedVersion: '2.32.5',
+        latestVersion: '2.32.5',
+        versions: ['2.32.5'],
+        documentationUrl: 'https://requests.readthedocs.io/',
       },
     })
+
+    expect(flatCommands.value.find(command => command.id === 'package-docs')?.href).toBe(
+      'https://requests.readthedocs.io/',
+    )
 
     wrapper.unmount()
   })

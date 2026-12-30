@@ -374,17 +374,6 @@
       "compare_this_package": "比较此包"
     },
     "likes": {},
-    "docs": {
-      "contents": "目录",
-      "default_not_available": "此版本没有可用的文档。",
-      "not_available": "文档不可用",
-      "not_available_detail": "我们无法为此版本生成文档。",
-      "page_title": "API 文档 - npmx",
-      "page_title_name": "{name} 文档 - npmx",
-      "page_title_version": "{name} 文档 - npmx",
-      "og_title": "{name} - 文档",
-      "view_package": "查看包"
-    },
     "get_started": {
       "title": "开始使用",
       "pm_label": "包管理器",
@@ -1239,8 +1228,6 @@
     "summary": "摘要",
     "deps_count": "{count} 个依赖",
     "dependencies": "直接依赖项",
-    "dev_dependencies": "开发依赖项",
-    "peer_dependencies": "对等依赖项",
     "optional_dependencies": "可选依赖项",
     "no_dependency_changes": "无依赖项更改",
     "file_filter_option": {

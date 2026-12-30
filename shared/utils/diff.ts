@@ -1,21 +1,14 @@
-import { createTwoFilesPatch } from 'diff'
-import type {
-  DiffLine,
-  DiffLineSegment,
-  DiffHunk,
-  DiffSkipBlock,
-  FileDiff,
-} from '#shared/types/compare'
+import { structuredPatch, type StructuredPatchHunk } from 'diff'
+import type { DiffLine, DiffLineSegment, DiffHunk, DiffSkipBlock } from '#shared/types/compare'
 
-/** Options for parsing diffs */
-export interface ParseOptions {
+export interface DiffOptions {
   maxDiffDistance: number
   maxChangeRatio: number
   mergeModifiedLines: boolean
   inlineMaxCharEdits: number
 }
 
-const defaultOptions: ParseOptions = {
+const defaultOptions: DiffOptions = {
   maxDiffDistance: 30,
   maxChangeRatio: 0.45,
   mergeModifiedLines: true,
@@ -28,7 +21,6 @@ interface RawChange {
   lineNumber?: number
   oldLineNumber?: number
   newLineNumber?: number
-  isNormal?: boolean
 }
 
 function calculateChangeRatio(a: string, b: string): number {
@@ -52,7 +44,7 @@ function isSimilarEnough(a: string, b: string, maxChangeRatio: number): boolean 
 function buildInlineDiffSegments(
   oldContent: string,
   newContent: string,
-  _options: ParseOptions,
+  _options: DiffOptions,
 ): DiffLineSegment[] {
   const oldWords = oldContent.split(/(\s+)/)
   const newWords = newContent.split(/(\s+)/)
@@ -135,7 +127,7 @@ function changeToLine(change: RawChange): DiffLine {
   }
 }
 
-function mergeAdjacentLines(changes: RawChange[], options: ParseOptions): DiffLine[] {
+function mergeAdjacentLines(changes: RawChange[], options: DiffOptions): DiffLine[] {
   const out: DiffLine[] = []
 
   for (let i = 0; i < changes.length; i++) {
@@ -163,161 +155,22 @@ function mergeAdjacentLines(changes: RawChange[], options: ParseOptions): DiffLi
   return out
 }
 
-export function parseUnifiedDiff(
-  diffText: string,
-  options: Partial<ParseOptions> = {},
-): FileDiff[] {
-  const opts = { ...defaultOptions, ...options }
-  const files: FileDiff[] = []
-
-  const lines = diffText.split('\n')
-  let currentFile: FileDiff | null = null
-  let currentHunk: {
-    changes: RawChange[]
-    oldStart: number
-    oldLines: number
-    newStart: number
-    newLines: number
-    content: string
-  } | null = null
-  let oldLine = 0
-  let newLine = 0
-
-  // Track old path from --- line to detect /dev/null (new/deleted files)
-  let lastOldPath = ''
-
-  for (const line of lines) {
-    if (line.startsWith('---')) {
-      if (currentHunk && currentFile) {
-        const hunk = processHunk(currentHunk, opts)
-        currentFile.hunks.push(hunk)
-      }
-      currentHunk = null
-      const oldMatch = line.match(/^--- (?:a\/)?(.*)/)
-      lastOldPath = oldMatch?.[1]?.trimEnd() ?? ''
-      continue
+function toChanges({ lines, oldStart, newStart }: StructuredPatchHunk): RawChange[] {
+  let oldLine = oldStart
+  let newLine = newStart
+  return lines.flatMap((line): RawChange[] => {
+    const content = line.slice(1)
+    switch (line[0]) {
+      case '+':
+        return [{ type: 'insert', content, lineNumber: newLine, newLineNumber: newLine++ }]
+      case '-':
+        return [{ type: 'delete', content, lineNumber: oldLine, oldLineNumber: oldLine++ }]
+      case ' ':
+        return [{ type: 'normal', content, oldLineNumber: oldLine++, newLineNumber: newLine++ }]
+      default:
+        return []
     }
-
-    if (line.startsWith('+++')) {
-      const match = line.match(/^\+\+\+ (?:b\/)?(.*)/)
-      const path = match?.[1]?.trimEnd() ?? ''
-
-      if (currentFile && currentHunk) {
-        const hunk = processHunk(currentHunk, opts)
-        currentFile.hunks.push(hunk)
-        files.push(currentFile)
-      } else if (currentFile) {
-        files.push(currentFile)
-      }
-
-      // Determine file type from --- / +++ paths:
-      // /dev/null in the old path means a new file; in the new path means deleted
-      let fileType: FileDiff['type'] = 'modify'
-      if (lastOldPath === '/dev/null') fileType = 'add'
-      else if (path === '/dev/null') fileType = 'delete'
-
-      currentFile = {
-        oldPath: lastOldPath === '/dev/null' ? path : lastOldPath || path,
-        newPath: path,
-        type: fileType,
-        hunks: [],
-      }
-      currentHunk = null
-      lastOldPath = ''
-      continue
-    }
-
-    const hunkMatch = line.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)/)
-    if (hunkMatch) {
-      if (currentHunk && currentFile) {
-        const hunk = processHunk(currentHunk, opts)
-        currentFile.hunks.push(hunk)
-      }
-
-      oldLine = parseInt(hunkMatch[1]!, 10)
-      newLine = parseInt(hunkMatch[3]!, 10)
-
-      currentHunk = {
-        changes: [],
-        oldStart: oldLine,
-        oldLines: parseInt(hunkMatch[2] ?? '1', 10),
-        newStart: newLine,
-        newLines: parseInt(hunkMatch[4] ?? '1', 10),
-        content: line,
-      }
-      continue
-    }
-
-    if (line.startsWith('diff ') || line.startsWith('index ') || line.startsWith('\\')) {
-      continue
-    }
-
-    if (currentHunk) {
-      if (line.startsWith('+')) {
-        currentHunk.changes.push({
-          type: 'insert',
-          content: line.slice(1),
-          lineNumber: newLine,
-          newLineNumber: newLine,
-        })
-        newLine++
-      } else if (line.startsWith('-')) {
-        currentHunk.changes.push({
-          type: 'delete',
-          content: line.slice(1),
-          lineNumber: oldLine,
-          oldLineNumber: oldLine,
-        })
-        oldLine++
-      } else if (line.startsWith(' ') || line === '') {
-        currentHunk.changes.push({
-          type: 'normal',
-          content: line.slice(1) || '',
-          oldLineNumber: oldLine,
-          newLineNumber: newLine,
-          isNormal: true,
-        })
-        oldLine++
-        newLine++
-      }
-    }
-  }
-
-  if (currentHunk && currentFile) {
-    const hunk = processHunk(currentHunk, opts)
-    currentFile.hunks.push(hunk)
-  }
-  if (currentFile) {
-    files.push(currentFile)
-  }
-
-  return files
-}
-
-function processHunk(
-  raw: {
-    changes: RawChange[]
-    oldStart: number
-    oldLines: number
-    newStart: number
-    newLines: number
-    content: string
-  },
-  options: ParseOptions,
-): DiffHunk {
-  const lines = options.mergeModifiedLines
-    ? mergeAdjacentLines(raw.changes, options)
-    : raw.changes.map(changeToLine)
-
-  return {
-    type: 'hunk',
-    content: raw.content,
-    oldStart: raw.oldStart,
-    oldLines: raw.oldLines,
-    newStart: raw.newStart,
-    newLines: raw.newLines,
-    lines,
-  }
+  })
 }
 
 export function insertSkipBlocks(hunks: DiffHunk[]): (DiffHunk | DiffSkipBlock)[] {
@@ -345,21 +198,23 @@ export function insertSkipBlocks(hunks: DiffHunk[]): (DiffHunk | DiffSkipBlock)[
 export function createDiff(
   oldContent: string,
   newContent: string,
-  filePath: string,
-  options: Partial<ParseOptions> = {},
-): FileDiff | null {
-  const diffText = createTwoFilesPatch(
-    `a/${filePath}`,
-    `b/${filePath}`,
-    oldContent,
-    newContent,
-    '',
-    '',
-    { context: 3 },
-  )
-
-  const files = parseUnifiedDiff(diffText, options)
-  return files[0] ?? null
+  options: Partial<DiffOptions> = {},
+): DiffHunk[] {
+  const diffOptions = { ...defaultOptions, ...options }
+  return structuredPatch('', '', oldContent, newContent, '', '', { context: 3 }).hunks.map(hunk => {
+    const { oldStart, oldLines, newStart, newLines } = hunk
+    const changes = toChanges(hunk)
+    return {
+      type: 'hunk',
+      oldStart,
+      oldLines,
+      newStart,
+      newLines,
+      lines: diffOptions.mergeModifiedLines
+        ? mergeAdjacentLines(changes, diffOptions)
+        : changes.map(changeToLine),
+    }
+  })
 }
 
 export function countDiffStats(hunks: (DiffHunk | DiffSkipBlock)[]): {
