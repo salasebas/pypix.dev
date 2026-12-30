@@ -112,9 +112,9 @@ export default defineNitroPlugin(nitroApp => {
   // render:response — Cache payloads after rendering
   // -------------------------------------------------------------------------
   nitroApp.hooks.hook('render:response', (response, ctx) => {
-    const payload = ctx.event.context._cachedPayloadResponse
+    const payload = ctx.event.context.cachedPayloadResponse
     if (!payload || response.statusCode !== 200) return
-    delete ctx.event.context._cachedPayloadResponse
+    delete ctx.event.context.cachedPayloadResponse
     const route = getCacheRoute(ctx.event)
     if (!route || hasCachePolicy(ctx.event, response.headers)) return
 
@@ -163,7 +163,7 @@ export default defineNitroPlugin(nitroApp => {
 // Extend the H3EventContext type
 declare module 'h3' {
   interface H3EventContext {
-    _cachedPayloadResponse?: {
+    cachedPayloadResponse?: {
       body: string
       statusCode: number
       headers: Record<string, string>

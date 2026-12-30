@@ -55,7 +55,7 @@ async function request(url: string, body: string, options: RequestOptions = {}) 
     if (payload) req.url = url.replace('/_payload.json', '')
     if (!options.failedData) {
       event.context = {
-        _cachedPayloadResponse: {
+        cachedPayloadResponse: {
           body,
           statusCode: 200,
           headers: { 'content-type': 'application/json' },
