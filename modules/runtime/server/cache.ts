@@ -27,8 +27,6 @@ const FIXTURE_PATHS = {
   pypiSimple: 'pypi',
   pypiIndex: 'pypi:index',
   user: 'users',
-  esmHeaders: 'esm-sh:headers',
-  esmTypes: 'esm-sh:types',
   githubContributors: 'github:contributors.json',
   githubContributorsStats: 'github:contributors-stats.json',
   jsdelivr: 'jsdelivr',
@@ -238,9 +236,6 @@ function getMockForUrl(url: string): MockResult | null {
       return { data: { downloads, start: startDate, end: endDate, package: packageName } }
     }
   }
-
-  // esm.sh is handled specially via $fetch.raw override, not here
-  // Return null to indicate no mock available at the cachedFetch level
 
   return null
 }
@@ -809,88 +804,6 @@ async function fetchFromFixtures<T>(
   return { data, isStale: false, cachedAt: Date.now() }
 }
 
-/**
- * Handle native fetch for esm.sh URLs.
- */
-async function handleEsmShFetch(
-  urlStr: string,
-  init: RequestInit | undefined,
-  storage: ReturnType<typeof useStorage>,
-): Promise<Response> {
-  const method = init?.method?.toUpperCase() || 'GET'
-  const urlObj = new URL(urlStr)
-  const pathname = urlObj.pathname.slice(1) // Remove leading /
-
-  // HEAD request - return headers with x-typescript-types if fixture exists
-  if (method === 'HEAD') {
-    // Extract package@version from pathname
-    let pkgVersion = pathname
-    const slashIndex = pkgVersion.indexOf(
-      '/',
-      pkgVersion.includes('@') ? pkgVersion.lastIndexOf('@') + 1 : 0,
-    )
-    if (slashIndex !== -1) {
-      pkgVersion = pkgVersion.slice(0, slashIndex)
-    }
-
-    const fixturePath = `${FIXTURE_PATHS.esmHeaders}:${pkgVersion.replace(/\//g, ':')}.json`
-    const headerData = await storage.getItem<{ 'x-typescript-types': string }>(fixturePath)
-
-    if (headerData) {
-      if (VERBOSE) process.stdout.write(`[test-fixtures] fetch HEAD esm.sh: ${pkgVersion}\n`)
-      return new Response(null, {
-        status: 200,
-        headers: {
-          'x-typescript-types': headerData['x-typescript-types'],
-          'content-type': 'application/javascript',
-        },
-      })
-    }
-
-    // No fixture - return 200 without x-typescript-types header (types not available)
-    if (VERBOSE)
-      process.stdout.write(`[test-fixtures] fetch HEAD esm.sh (no fixture): ${pkgVersion}\n`)
-    return new Response(null, {
-      status: 200,
-      headers: { 'content-type': 'application/javascript' },
-    })
-  }
-
-  // GET request - return .d.ts content if fixture exists
-  if (method === 'GET' && pathname.endsWith('.d.ts')) {
-    const fixturePath = `${FIXTURE_PATHS.esmTypes}:${pathname.replace(/\//g, ':')}`
-    const content = await storage.getItem<string>(fixturePath)
-
-    if (content) {
-      if (VERBOSE) process.stdout.write(`[test-fixtures] fetch GET esm.sh: ${pathname}\n`)
-      return new Response(content, {
-        status: 200,
-        headers: { 'content-type': 'application/typescript' },
-      })
-    }
-
-    // Return a minimal stub .d.ts file instead of 404
-    // This allows docs tests to work without real type definition fixtures
-    if (VERBOSE)
-      process.stdout.write(`[test-fixtures] fetch GET esm.sh (stub types): ${pathname}\n`)
-    const stubTypes = `// Stub types for ${pathname}
-export declare function stubFunction(): void;
-export declare const stubConstant: string;
-export type StubType = string | number;
-export interface StubInterface {
-  value: string;
-}
-`
-    return new Response(stubTypes, {
-      status: 200,
-      headers: { 'content-type': 'application/typescript' },
-    })
-  }
-
-  // Other esm.sh requests - return empty response
-  return new Response(null, { status: 200 })
-}
-
 export default defineNitroPlugin(nitroApp => {
   const storage = useStorage('fixtures')
 
@@ -901,7 +814,7 @@ export default defineNitroPlugin(nitroApp => {
   const originalFetch = globalThis.fetch
   const original$fetch = globalThis.$fetch
 
-  // Override native fetch for esm.sh requests and to inject test fixture responses
+  // Override native fetch to inject test fixture responses
   globalThis.fetch = async (input: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
     const urlStr =
       typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
@@ -913,10 +826,6 @@ export default defineNitroPlugin(nitroApp => {
       urlStr.includes('fonts')
     ) {
       return await originalFetch(input, init)
-    }
-
-    if (urlStr.startsWith('https://esm.sh/')) {
-      return await handleEsmShFetch(urlStr, init, storage)
     }
 
     try {

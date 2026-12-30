@@ -32,6 +32,49 @@ test.describe('PyPI URL Compatibility', () => {
     expect(authRequests).toEqual([])
   })
 
+  test('compares the files PyPI published for two releases', async ({ page, goto }) => {
+    let workers = 0
+    page.on('worker', () => workers++)
+    await goto('/diff/requests/v/2.32.4...2.32.5', { waitUntil: 'hydration' })
+    await page.getByRole('button', { name: '__init__.py' }).click()
+
+    const changes = page.locator('.diff-table')
+    await expect(changes).toContainText('2.32.4')
+    await expect(changes).toContainText('2.32.5')
+    await page.getByRole('button', { name: 'METADATA' }).click()
+    await expect(changes).toContainText('Version: 2.32')
+    expect(workers).toBe(1)
+  })
+
+  test('opens a compared file from the distribution it was read from', async ({ page, goto }) => {
+    await goto('/diff/requests/v/2.32.5...2.32.4?file=requests-2.32.4.dist-info/METADATA', {
+      waitUntil: 'hydration',
+    })
+    const href = await page.getByRole('link', { name: 'View file' }).getAttribute('href')
+    await goto(href!, { waitUntil: 'hydration' })
+
+    await expect(page.getByText('Version: 2.32.4', { exact: true })).toBeVisible()
+  })
+
+  test('keeps the downloaded release while browsing its files', async ({ page, goto }) => {
+    let workers = 0
+    page.on('worker', () => workers++)
+    await goto('/package-code/requests/v/2.32.5', { waitUntil: 'hydration' })
+    const listing = page.getByRole('table')
+    await listing.getByRole('link', { name: /^requests(?!-)/ }).click()
+    await listing.getByRole('link', { name: '__init__.py' }).click()
+
+    await expect(page.getByText('__version__ = "2.32.5"')).toBeVisible()
+    expect(workers).toBe(1)
+
+    await page.locator('#L1').click()
+    await expect(page.locator('.line.highlighted')).toHaveCount(1)
+    await page.getByRole('button', { name: 'requests-2.32.5.dist-info' }).click()
+    await page.getByRole('main').getByRole('link', { name: 'METADATA' }).click()
+    await expect(page.getByText('Version: 2.32.5', { exact: true })).toBeVisible()
+    await expect(page.locator('.line.highlighted')).toHaveCount(0)
+  })
+
   test.describe('Package Pages', () => {
     test('/package/requests -> package page', async ({ page, goto }) => {
       await goto('/package/requests', { waitUntil: 'domcontentloaded' })
@@ -64,6 +107,53 @@ test.describe('PyPI URL Compatibility', () => {
         const response = await goto(path, { waitUntil: 'domcontentloaded' })
         expect(response?.status()).toBe(404)
         await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible()
+      })
+    }
+  })
+
+  test.describe('Documentation links', () => {
+    test('opens the documentation published for the selected release', async ({ page, goto }) => {
+      await goto('/package/requests/v/2.32.5', { waitUntil: 'hydration' })
+
+      const docs = page
+        .getByRole('navigation', { name: 'Package' })
+        .getByRole('link', { name: 'docs' })
+      await expect(docs).toHaveAttribute('href', 'https://requests.readthedocs.io/')
+    })
+
+    test('keeps the package header when the compared release does not exist', async ({
+      page,
+      goto,
+    }) => {
+      await goto('/diff/requests/v/99999.0.0...2.32.5', { waitUntil: 'hydration' })
+
+      await expect(page.getByRole('heading', { level: 1, name: 'requests' })).toBeVisible()
+      const navigation = page.getByRole('navigation', { name: 'Package' })
+      await expect(navigation.getByRole('link', { name: 'code' })).toBeVisible()
+      await expect(navigation.getByRole('link', { name: 'docs' })).toHaveCount(0)
+    })
+
+    for (const [path, location] of [
+      ['/package-docs/Django/v/6.1.4', '/package/django/v/6.1.4'],
+      ['/package-docs/Django', '/package/django'],
+      ['/docs/requests/v/2.32.5?tab=api', '/package/requests/v/2.32.5?tab=api'],
+      ['/package/docs/requests', '/package/requests'],
+    ] as const) {
+      test(`${path} → ${location}`, async ({ request }) => {
+        const response = await request.get(path, { maxRedirects: 0 })
+        expect(response.status()).toBe(301)
+        expect(response.headers().location).toBe(location)
+      })
+    }
+
+    for (const path of [
+      '/package/docs/versions',
+      '/package/docs/v/0.1.0',
+      '/package/docs/_payload.json',
+    ]) {
+      test(`${path} stays on the docs project`, async ({ request }) => {
+        const response = await request.get(path, { maxRedirects: 0 })
+        expect(response.status()).not.toBe(301)
       })
     }
   })

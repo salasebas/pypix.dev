@@ -256,10 +256,6 @@
       "compare": "müqayisə"
     },
     "likes": {},
-    "docs": {
-      "not_available": "Sənədlər mövcud deyil",
-      "not_available_detail": "Bu versiya üçün sənədlər yaradıla bilmədi."
-    },
     "get_started": {
       "title": "Başla",
       "pm_label": "Paket meneceri",
@@ -1043,8 +1039,6 @@
     "summary": "Xülasə",
     "deps_count": "{count} asılılıq",
     "dependencies": "Asılılıqlar",
-    "dev_dependencies": "Dev Asılılıqlar",
-    "peer_dependencies": "Peer Asılılıqlar",
     "optional_dependencies": "Əlavə Asılılıqlar",
     "no_dependency_changes": "Asılılıq dəyişikliyi yoxdur",
     "file_filter_option": {

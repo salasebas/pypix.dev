@@ -289,17 +289,6 @@
       "compare_this_package": "so sánh gói này"
     },
     "likes": {},
-    "docs": {
-      "contents": "Mục lục",
-      "default_not_available": "Tài liệu không khả dụng cho phiên bản này.",
-      "not_available": "Không có tài liệu",
-      "not_available_detail": "Không thể tạo tài liệu cho phiên bản này.",
-      "page_title": "Tài liệu API - npmx",
-      "page_title_name": "{name} docs - npmx",
-      "page_title_version": "{name} docs - npmx",
-      "og_title": "{name} - Tài liệu",
-      "view_package": "Xem gói"
-    },
     "get_started": {
       "title": "Bắt đầu",
       "pm_label": "Trình quản lý gói",
@@ -1131,8 +1120,6 @@
     "summary": "Tóm tắt",
     "deps_count": "{count} dep | {count} dep",
     "dependencies": "Dependencies",
-    "dev_dependencies": "Dev Dependencies",
-    "peer_dependencies": "Peer Dependencies",
     "optional_dependencies": "Optional Dependencies",
     "no_dependency_changes": "Không có thay đổi về dependency",
     "file_filter_option": {

@@ -381,17 +381,6 @@
       "top_rank_label": "n°{rank}",
       "top_rank_link_label": "Voir le classement des likes. Ce paquet est classé n°{rank}."
     },
-    "docs": {
-      "contents": "Sommaire",
-      "default_not_available": "La documentation n'est pas disponible pour cette version.",
-      "not_available": "Documentation non disponible",
-      "not_available_detail": "Nous n'avons pas pu générer la documentation pour cette version.",
-      "page_title": "Documentation API - npmx",
-      "page_title_name": "Documentation {name} - npmx",
-      "page_title_version": "Documentation {name} - npmx",
-      "og_title": "{name} - Documentation",
-      "view_package": "Voir le paquet"
-    },
     "get_started": {
       "title": "Commencer",
       "pm_label": "Gestionnaire de paquets",
@@ -1257,8 +1246,6 @@
     "summary": "Résumé",
     "deps_count": "{count} dépendances",
     "dependencies": "Dépendances",
-    "dev_dependencies": "Dépendances de développement",
-    "peer_dependencies": "Dépendances de type peer",
     "optional_dependencies": "Dépendances optionnelles",
     "no_dependency_changes": "Aucun changement de dépendance",
     "file_filter_option": {

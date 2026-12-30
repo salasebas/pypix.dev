@@ -1,9 +1,11 @@
+import type { PypiDistributionKind } from '../pypi/archive'
+
 /** A change in a dependency between versions */
 export interface DependencyChange {
   /** Package name */
   name: string
   /** Which dependency section it belongs to */
-  section: 'dependencies' | 'devDependencies' | 'peerDependencies' | 'optionalDependencies'
+  section: 'dependencies' | 'optionalDependencies'
   /** Version in the "from" version (null if newly added) */
   from: string | null
   /** Version in the "to" version (null if removed) */
@@ -26,7 +28,7 @@ export interface FileChange {
   newSize?: number
 }
 
-/** Comparison summary response from the API */
+/** Comparison summary */
 export interface CompareResponse {
   /** Package name */
   package: string
@@ -34,11 +36,8 @@ export interface CompareResponse {
   from: string
   /** Target version */
   to: string
-  /** package.json content for both versions */
-  packageJson: {
-    from: Record<string, unknown> | null
-    to: Record<string, unknown> | null
-  }
+  /** Kind of distribution both versions were read from */
+  distribution: PypiDistributionKind
   /** File changes between versions */
   files: {
     added: FileChange[]
@@ -61,8 +60,6 @@ export interface CompareResponse {
     truncated?: boolean
     /** Any warnings during comparison */
     warnings?: string[]
-    /** Time taken to compute (ms) */
-    computeTime?: number
   }
 }
 
@@ -70,7 +67,7 @@ export interface CompareResponse {
 export interface DiffLineSegment {
   value: string
   type: 'insert' | 'delete' | 'normal'
-  /** Pre-rendered syntax-highlighted HTML (set by ViewerPanel after diff computation) */
+  /** Pre-rendered syntax-highlighted HTML (absent for unsupported languages) */
   html?: string
 }
 
@@ -91,8 +88,6 @@ export interface DiffLine {
 /** A hunk in the diff */
 export interface DiffHunk {
   type: 'hunk'
-  /** Original hunk header content */
-  content: string
   /** Old file start line */
   oldStart: number
   /** Number of lines in old file */
@@ -114,19 +109,7 @@ export interface DiffSkipBlock {
   content: string
 }
 
-/** Parsed file diff */
-export interface FileDiff {
-  /** Old file path */
-  oldPath: string
-  /** New file path */
-  newPath: string
-  /** File change type */
-  type: 'add' | 'delete' | 'modify'
-  /** Hunks in the diff */
-  hunks: (DiffHunk | DiffSkipBlock)[]
-}
-
-/** Per-file diff response from the API */
+/** Per-file diff */
 export interface FileDiffResponse {
   /** Package name */
   package: string
@@ -145,11 +128,6 @@ export interface FileDiffResponse {
     additions: number
     deletions: number
   }
-  /** Metadata */
-  meta: {
-    /** Whether diff was truncated */
-    truncated?: boolean
-    /** Time taken to compute (ms) */
-    computeTime?: number
-  }
+  /** Whether either version is binary, so there are no lines to show */
+  binary?: boolean
 }

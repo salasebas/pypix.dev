@@ -207,10 +207,6 @@
       "compare": "confronta"
     },
     "likes": {},
-    "docs": {
-      "not_available": "Documenti non disponibili",
-      "not_available_detail": "Non abbiamo potuto generare i documenti per questa versione."
-    },
     "get_started": {
       "title": "Inizia",
       "pm_label": "Gestore di pacchetti",

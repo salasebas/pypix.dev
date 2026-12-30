@@ -120,15 +120,6 @@
       "main": "الرئيسي",
       "compare_this_package": "مقارنة هذه الحزمة"
     },
-    "docs": {
-      "contents": "المحتويات",
-      "default_not_available": "التوثيق الافتراضي غير متاح",
-      "page_title": "توثيق API — npmx",
-      "page_title_name": "توثيق {name} — npmx",
-      "page_title_version": "توثيق {name} — npmx",
-      "og_title": "توثيق {name}",
-      "view_package": "عرض الحزمة"
-    },
     "card": {
       "select": "تحديد",
       "select_maximum": "وصلت للحد الأقصى من التحديدات"
@@ -275,8 +266,6 @@
     "summary": "الملخص",
     "deps_count": "{count} تبعيات | تبعية واحدة | تبعيتان | {count} تبعيات | {count} تبعية | {count} تبعيات",
     "dependencies": "التبعيات",
-    "dev_dependencies": "تبعيات التطوير",
-    "peer_dependencies": "التبعيات المشتركة",
     "optional_dependencies": "التبعيات الاختيارية",
     "no_dependency_changes": "لا توجد تغييرات في التبعيات",
     "file_filter_option": {

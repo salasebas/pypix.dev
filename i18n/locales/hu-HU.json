@@ -220,10 +220,6 @@
       "compare": "összehasonlítás"
     },
     "likes": {},
-    "docs": {
-      "not_available": "Dokumentáció nem elérhető",
-      "not_available_detail": "Nem sikerült legenerálni a dokumentációt ehhez a verzióhoz."
-    },
     "get_started": {
       "title": "Kezdő lépések",
       "pm_label": "Csomagkezelő",
@@ -1004,8 +1000,6 @@
     "summary": "Összegzés",
     "deps_count": "{count} függ",
     "dependencies": "Függőségek",
-    "dev_dependencies": "Dev függőségek",
-    "peer_dependencies": "Peer függőségek",
     "optional_dependencies": "Opcionális függőségek",
     "no_dependency_changes": "Nincs függőség módosítás",
     "file_filter_option": {

@@ -289,17 +289,6 @@
       "compare_this_package": "порівняти цей пакет"
     },
     "likes": {},
-    "docs": {
-      "contents": "Зміст",
-      "default_not_available": "Документація недоступна для цієї версії.",
-      "not_available": "Документація недоступна",
-      "not_available_detail": "Ми не змогли згенерувати документацію для цієї версії.",
-      "page_title": "API Документація - npmx",
-      "page_title_name": "Документація {name} - npmx",
-      "page_title_version": "Документація {name} - npmx",
-      "og_title": "{name} - Документація",
-      "view_package": "Переглянути пакет"
-    },
     "get_started": {
       "title": "Розпочніть роботу",
       "pm_label": "Менеджер пакетів",
@@ -1129,8 +1118,6 @@
     "summary": "Підсумок",
     "deps_count": "{count} залежн.",
     "dependencies": "Залежності",
-    "dev_dependencies": "Dev-залежності",
-    "peer_dependencies": "Peer-залежності",
     "optional_dependencies": "Опціональні залежності",
     "no_dependency_changes": "Змін у залежностях немає",
     "file_filter_option": {

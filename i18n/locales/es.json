@@ -372,17 +372,6 @@
       "compare_this_package": "comparar este paquete"
     },
     "likes": {},
-    "docs": {
-      "contents": "Contenido",
-      "default_not_available": "La documentación no está disponible para esta versión.",
-      "not_available": "Documentación no disponible",
-      "not_available_detail": "No pudimos generar documentación para esta versión.",
-      "page_title": "Documentación de la API - npmx",
-      "page_title_name": "Documentación de {name} - npmx",
-      "page_title_version": "Documentación de {name} - npmx",
-      "og_title": "{name} - Documentación",
-      "view_package": "Ver paquete"
-    },
     "get_started": {
       "title": "Empezar",
       "pm_label": "Gestor de paquetes",
@@ -883,6 +872,7 @@
     "go_to_package": "Ir al paquete",
     "loading_tree": "Cargando árbol de archivos...",
     "failed_to_load_tree": "Error al cargar archivos para esta versión del paquete",
+    "release_too_large": "Esta versión es demasiado grande para explorarla aquí",
     "back_to_package": "Volver al paquete",
     "table": {
       "name": "Nombre",
@@ -1231,6 +1221,7 @@
     "comparing_versions_label": "Comparando versiones...",
     "version_back_to_package": "Volver al paquete",
     "version_error_message": "Error al comparar versiones.",
+    "releases_too_large": "Estas versiones son demasiado grandes para compararlas aquí",
     "version_invalid_url_format": {
       "hint": "URL de comparación inválida. Usa el formato: {0}",
       "from_version": "desde",
@@ -1240,8 +1231,6 @@
     "summary": "Resumen",
     "deps_count": "{count} dependencias",
     "dependencies": "Dependencias",
-    "dev_dependencies": "Dependencias de desarrollo",
-    "peer_dependencies": "Dependencias de pares",
     "optional_dependencies": "Dependencias opcionales",
     "no_dependency_changes": "Sin cambios en las dependencias",
     "file_filter_option": {

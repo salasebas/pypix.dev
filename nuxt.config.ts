@@ -103,7 +103,6 @@ export default defineNuxtConfig({
     '/api/registry/image-proxy': { isr: 60 * 60 },
     '/api/registry/downloads/**': { isr: 60 * 60 },
     '/api/registry/timeline/**': { isr: 300 },
-    '/api/registry/docs/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
     '/api/registry/file/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
     '/api/registry/provenance/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
     '/api/registry/files/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
@@ -137,9 +136,6 @@ export default defineNuxtConfig({
     '/package/:org/:name/v/:version/_payload.json': { isr: 86400 },
     // infinite cache (versioned - doesn't change)
     '/package-code/**': {
-      headers: { 'Cache-Control': 'public, s-maxage=31536000, stale-while-revalidate=31536000' },
-    },
-    '/package-docs/**': {
       headers: { 'Cache-Control': 'public, s-maxage=31536000, stale-while-revalidate=31536000' },
     },
     // static pages
@@ -189,18 +185,10 @@ export default defineNuxtConfig({
         '@shikijs/engine-javascript',
         '@shikijs/core',
       ],
-      external: ['@deno/doc'],
     },
     esbuild: {
       options: {
         target: 'es2024',
-      },
-    },
-    rollupConfig: {
-      output: {
-        paths: {
-          '@deno/doc': '@jsr/deno__doc',
-        },
       },
     },
     storage: {
@@ -358,6 +346,15 @@ export default defineNuxtConfig({
         'module-replacements',
         'vue-data-ui/utils',
         'vue-data-ui/vue-ui-pattern-seed',
+        '@shikijs/langs/json',
+        '@shikijs/langs/python',
+        '@shikijs/langs/toml',
+        '@shikijs/themes/github-dark',
+        '@shikijs/themes/github-light',
+        'diff',
+        'shiki/core',
+        'shiki/engine/javascript',
+        'valibot',
       ],
     },
   },

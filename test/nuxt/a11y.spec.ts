@@ -1067,7 +1067,7 @@ describe('component accessibility audits', () => {
           latestVersion: { version: '3.5.0', tags: [] },
           provenanceData: null,
           provenanceStatus: 'idle',
-          page: 'docs',
+          page: 'main',
           versionUrlPattern: '/package/vue/v/{version}',
         },
       })
@@ -1088,7 +1088,7 @@ describe('component accessibility audits', () => {
           latestVersion: { version: '3.5.0', tags: [] },
           provenanceData: null,
           provenanceStatus: 'idle',
-          page: 'docs',
+          page: 'main',
           versionUrlPattern: '/package/vue/v/{version}',
         },
       })
@@ -3691,7 +3691,6 @@ describe('component accessibility audits', () => {
   describe('DiffHunk', () => {
     const mockHunk = {
       type: 'hunk' as const,
-      content: '@@ -1,5 +1,6 @@',
       oldStart: 1,
       oldLines: 5,
       newStart: 1,
@@ -3783,7 +3782,6 @@ describe('component accessibility audits', () => {
     const mockHunks = [
       {
         type: 'hunk' as const,
-        content: '@@ -1,3 +1,4 @@',
         oldStart: 1,
         oldLines: 3,
         newStart: 1,
@@ -3846,7 +3844,6 @@ describe('component accessibility audits', () => {
         { type: 'skip' as const, count: 20, content: '20 lines hidden' },
         {
           type: 'hunk' as const,
-          content: '@@ -25,3 +26,3 @@',
           oldStart: 25,
           oldLines: 3,
           newStart: 26,
@@ -3903,7 +3900,7 @@ describe('component accessibility audits', () => {
       package: 'test-package',
       from: '1.0.0',
       to: '2.0.0',
-      packageJson: { from: {}, to: {} },
+      distribution: 'sdist' as const,
       files: {
         added: [{ path: 'new.ts', type: 'added' as const, newSize: 100 }],
         removed: [{ path: 'old.ts', type: 'removed' as const, oldSize: 50 }],
@@ -4027,7 +4024,7 @@ describe('component accessibility audits', () => {
       package: 'test-package',
       from: '1.0.0',
       to: '2.0.0',
-      packageJson: { from: {}, to: {} },
+      distribution: 'sdist' as const,
       files: {
         added: [{ path: 'new.ts', type: 'added' as const, newSize: 100 }],
         removed: [],
@@ -4090,8 +4087,7 @@ describe('component accessibility audits', () => {
       newSize: 600,
     }
 
-    // Note: DiffViewerPanel fetches content from CDN, so we test the initial/loading states
-    // Full diff rendering tests would require mocking fetch
+    const loadDiff = () => new Promise<never>(() => {})
 
     it('should have no accessibility violations in loading state', async () => {
       const component = await mountSuspended(DiffViewerPanel, {
@@ -4099,6 +4095,8 @@ describe('component accessibility audits', () => {
           packageName: 'test-package',
           fromVersion: '1.0.0',
           toVersion: '2.0.0',
+          distribution: 'sdist',
+          loadDiff,
           file: mockFile,
         },
       })
@@ -4117,6 +4115,8 @@ describe('component accessibility audits', () => {
           packageName: 'test-package',
           fromVersion: '1.0.0',
           toVersion: '2.0.0',
+          distribution: 'sdist',
+          loadDiff,
           file: addedFile,
         },
       })
@@ -4135,6 +4135,8 @@ describe('component accessibility audits', () => {
           packageName: 'test-package',
           fromVersion: '1.0.0',
           toVersion: '2.0.0',
+          distribution: 'sdist',
+          loadDiff,
           file: removedFile,
         },
       })

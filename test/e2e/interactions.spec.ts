@@ -370,14 +370,21 @@ test.describe('Keyboard Shortcuts disabled', () => {
     await expect(page.locator('input[type="search"]')).not.toBeFocused()
   })
 
-  test('"d" (package) does not navigate to docs when shortcuts are disabled', async ({
-    page,
-    goto,
-  }) => {
+  test('"d" (package) does not open docs when shortcuts are disabled', async ({ page, goto }) => {
+    await page.addInitScript(() => {
+      window.open = url => {
+        document.documentElement.dataset.opened = `${url}`
+        return null
+      }
+    })
     await goto('/package/requests', { waitUntil: 'hydration' })
+    await expect(
+      page.getByRole('navigation', { name: 'Package' }).getByRole('link', { name: 'docs' }),
+    ).toBeVisible()
 
     await page.keyboard.press('d')
 
+    await expect(page.locator('html')).not.toHaveAttribute('data-opened')
     await expect(page).toHaveURL(/\/package\/requests$/)
   })
 })

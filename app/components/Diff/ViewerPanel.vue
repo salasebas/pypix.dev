@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
+import type { PypiDistributionKind } from '#shared/pypi/archive'
+import type { DiffOptions } from '#shared/utils/diff'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 
 const bytesFormatter = useBytesFormatter()
@@ -9,6 +11,8 @@ const props = defineProps<{
   fromVersion: string
   toVersion: string
   file: FileChange
+  distribution: PypiDistributionKind
+  loadDiff: (path: string, options: DiffOptions, signal: AbortSignal) => Promise<FileDiffResponse>
 }>()
 
 const mergeModifiedLines = ref(true)
@@ -22,7 +26,6 @@ onClickOutside(optionsDropdownRef, () => {
   showOptions.value = false
 })
 
-// Maximum file size we'll try to load (250KB) - must match server
 const MAX_FILE_SIZE = 250 * 1024
 const isFilesTooLarge = computed(() => {
   const newSize = props.file?.newSize
@@ -33,27 +36,20 @@ const isFilesTooLarge = computed(() => {
   )
 })
 
-const apiUrl = computed(() =>
-  isFilesTooLarge.value
-    ? null
-    : `/api/registry/compare-file/${props.packageName}/v/${props.fromVersion}...${props.toVersion}/${props.file.path}`,
-)
-
-const apiQuery = computed(() => ({
-  mergeModifiedLines: String(mergeModifiedLines.value),
-  maxChangeRatio: String(maxChangeRatio.value),
-  maxDiffDistance: String(maxDiffDistance.value),
-  inlineMaxCharEdits: String(inlineMaxCharEdits.value),
+const diffOptions = computed<DiffOptions>(() => ({
+  mergeModifiedLines: mergeModifiedLines.value,
+  maxChangeRatio: maxChangeRatio.value,
+  maxDiffDistance: maxDiffDistance.value,
+  inlineMaxCharEdits: inlineMaxCharEdits.value,
 }))
 
-const {
-  data: diff,
-  status,
-  error: loadError,
-} = useFetch<FileDiffResponse>(() => apiUrl.value!, {
-  query: apiQuery,
-  timeout: 15000,
-})
+const { data: diff, status } = useAsyncData(
+  () =>
+    `pypi-diff:${props.packageName}:${props.fromVersion}...${props.toVersion}:${props.file.path}:${Object.values(diffOptions.value).join(':')}`,
+  async (_, { signal }) =>
+    isFilesTooLarge.value ? null : props.loadDiff(props.file.path, diffOptions.value, signal),
+  { server: false },
+)
 
 function calcPercent(value: number, min: number, max: number): number {
   if (max === min) return 0
@@ -85,7 +81,7 @@ const charEditPercent = computed(() => calcPercent(inlineMaxCharEdits.value, 0, 
 
 // Build code browser URL
 function getCodeUrl(version: string): string {
-  return `/package-code/${props.packageName}/v/${version}/${props.file.path}`
+  return `/package-code/${props.packageName}/v/${version}/${props.file.path}?filePreference=${props.distribution}`
 }
 
 const { announce } = useCommandPalette()
@@ -138,9 +134,9 @@ useCommandPaletteContextCommands(
   <div class="h-full flex flex-col bg-bg">
     <!-- Header -->
     <div
-      class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-bg-subtle border-b border-border shrink-0"
+      class="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-bg-subtle border-b border-border shrink-0"
     >
-      <div class="flex items-center gap-3 min-w-0 flex-1">
+      <div class="flex items-center gap-3 min-w-0 grow basis-80">
         <!-- File icon based on type -->
         <span
           :class="[
@@ -183,7 +179,7 @@ useCommandPaletteContextCommands(
 
       <div class="flex items-center gap-2 shrink-0">
         <!-- Options dropdown -->
-        <div ref="optionsDropdownRef" class="relative">
+        <div ref="optionsDropdownRef" class="sm:relative">
           <button
             type="button"
             class="px-2 py-1 text-xs text-fg-muted hover:text-fg bg-bg-muted border border-border rounded transition-colors flex items-center gap-1.5"
@@ -209,7 +205,7 @@ useCommandPaletteContextCommands(
           >
             <div
               v-if="showOptions"
-              class="absolute inset-ie-0 top-full mt-2 z-20 p-4 bg-bg-elevated border border-border rounded-xl shadow-2xl overflow-auto"
+              class="absolute inset-ie-3 sm:inset-ie-0 top-full mt-2 z-20 p-4 bg-bg-elevated border border-border rounded-xl shadow-2xl overflow-auto"
               :style="{
                 width: mergeModifiedLines
                   ? 'min(420px, calc(100vw - 24px))'
@@ -364,7 +360,7 @@ useCommandPaletteContextCommands(
         </p>
       </div>
       <!-- Loading state -->
-      <div v-else-if="status === 'pending'" class="py-12 text-center">
+      <div v-else-if="status === 'pending' || status === 'idle'" class="py-12 text-center">
         <div class="i-svg-spinners-ring-resize w-6 h-6 mx-auto text-fg-muted" />
         <p class="mt-2 text-sm text-fg-muted">{{ $t('compare.loading_diff') }}</p>
       </div>
@@ -373,7 +369,7 @@ useCommandPaletteContextCommands(
       <div v-else-if="status === 'error'" class="py-8 text-center">
         <span class="i-lucide:triangle-alert w-8 h-8 mx-auto text-fg-subtle mb-2 block" />
         <p class="text-fg-muted text-sm mb-2">
-          {{ loadError?.message || $t('compare.loading_diff_error') }}
+          {{ $t('compare.loading_diff_error') }}
         </p>
         <div class="flex items-center justify-center gap-2">
           <NuxtLink
@@ -384,6 +380,10 @@ useCommandPaletteContextCommands(
             {{ $t('compare.view_in_code_browser') }}
           </NuxtLink>
         </div>
+      </div>
+
+      <div v-else-if="diff?.binary" class="py-8 text-center text-fg-muted text-sm">
+        {{ $t('code.binary_file') }}
       </div>
 
       <!-- No changes -->

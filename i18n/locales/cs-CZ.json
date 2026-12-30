@@ -374,17 +374,6 @@
       "compare_this_package": "porovnat tento balíček"
     },
     "likes": {},
-    "docs": {
-      "contents": "Obsah",
-      "default_not_available": "Dokumentace této verze není k dispozici.",
-      "not_available": "Dokumentace není k dispozici",
-      "not_available_detail": "Nepodařilo se nám vygenerovat dokumentaci pro tuto verzi.",
-      "page_title": "API dokumentace - npmx",
-      "page_title_name": "Dokumentace {name} - npmx",
-      "page_title_version": "Dokumentace {name} - npmx",
-      "og_title": "{name} - Dokumentace",
-      "view_package": "Zobrazit balíček"
-    },
     "get_started": {
       "title": "Začínáme",
       "pm_label": "Správce balíčků",
@@ -1223,8 +1212,6 @@
     "summary": "Souhrn",
     "deps_count": "{count} závislostí",
     "dependencies": "Závislosti",
-    "dev_dependencies": "Vývojové závislosti",
-    "peer_dependencies": "Vzájemné závislosti",
     "optional_dependencies": "Volitelné závislosti",
     "no_dependency_changes": "Žádné změny závislostí",
     "file_filter_option": {

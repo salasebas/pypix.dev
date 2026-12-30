@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RouteLocationRaw } from 'vue-router'
+import type { LocationQueryRaw, RouteLocationRaw } from 'vue-router'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
 import { ADDITIONAL_ICONS, getFileIcon } from '~/utils/file-icons'
 
@@ -7,7 +7,7 @@ const props = defineProps<{
   tree: PackageFileTree[]
   currentPath: string
   baseUrl: string
-  baseRoute: Pick<RouteNamedMap['code'], 'params'>
+  baseRoute: Pick<RouteNamedMap['code'], 'params'> & { query?: LocationQueryRaw }
   depth?: number
 }>()
 
@@ -30,6 +30,7 @@ function getFileRoute(nodePath: string): RouteLocationRaw {
       version: props.baseRoute.params.version,
       filePath: nodePath ?? '',
     },
+    query: props.baseRoute.query,
   }
 }
 

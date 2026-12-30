@@ -18,12 +18,10 @@ const fileFilter = defineModel<'all' | 'added' | 'removed' | 'modified'>('fileFi
   default: 'all',
 })
 
-const sectionOrder = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
+const sectionOrder = ['dependencies', 'optionalDependencies']
 const { t } = useI18n()
 const sectionMeta = computed<Record<string, { label: string; icon: IconClass }>>(() => ({
   dependencies: { label: t('compare.dependencies'), icon: 'i-lucide:box' },
-  devDependencies: { label: t('compare.dev_dependencies'), icon: 'i-lucide:wrench' },
-  peerDependencies: { label: t('compare.peer_dependencies'), icon: 'i-lucide:users' },
   optionalDependencies: { label: t('compare.optional_dependencies'), icon: 'i-lucide:circle-help' },
 }))
 
@@ -134,7 +132,7 @@ function handleFileSelect(file: FileChange) {
             <div
               v-for="dep in section.changes"
               :key="dep.name"
-              class="flex items-center gap-2 text-xs py-0.5"
+              class="flex flex-wrap items-center gap-2 text-xs py-0.5"
             >
               <span
                 :class="[
@@ -155,7 +153,7 @@ function handleFileSelect(file: FileChange) {
               </NuxtLink>
 
               <div
-                class="flex items-center gap-1.5 text-fg-muted font-mono text-3xs ms-auto shrink-0"
+                class="flex flex-wrap items-center justify-end gap-1.5 text-fg-muted font-mono text-3xs ms-auto min-w-0 wrap-anywhere"
               >
                 <span
                   v-if="dep.from"
@@ -188,7 +186,7 @@ function handleFileSelect(file: FileChange) {
     </div>
 
     <!-- File browser -->
-    <details class="flex-1 flex flex-col open:flex-1 group min-h-0" open>
+    <details class="flex-1 group min-h-0 overflow-y-auto" open>
       <summary
         class="border-b border-border px-3 py-2 shrink-0 cursor-pointer list-none flex items-center justify-between gap-2"
       >
@@ -201,7 +199,7 @@ function handleFileSelect(file: FileChange) {
         />
       </summary>
 
-      <div class="border-b border-border px-3 py-2 shrink-0 space-y-2">
+      <div class="sticky top-0 z-1 bg-bg-subtle border-b border-border px-3 py-2 space-y-2">
         <div class="relative">
           <span
             class="absolute inset-is-2 top-1/2 -translate-y-1/2 i-lucide:search w-3 h-3 text-fg-subtle pointer-events-none"
@@ -238,7 +236,7 @@ function handleFileSelect(file: FileChange) {
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto min-h-0">
+      <div>
         <div v-if="filteredChanges.length === 0" class="p-8 text-center text-xs text-fg-muted">
           {{
             fileSearch.trim()

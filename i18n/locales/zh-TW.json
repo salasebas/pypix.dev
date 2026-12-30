@@ -372,17 +372,6 @@
       "compare_this_package": "比較這個套件"
     },
     "likes": {},
-    "docs": {
-      "contents": "目錄",
-      "default_not_available": "此版本沒有可用的文件。",
-      "not_available": "文件不可用",
-      "not_available_detail": "我們無法為此版本產生文件。",
-      "page_title": "API 文件 - npmx",
-      "page_title_name": "{name} 文件 - npmx",
-      "page_title_version": "{name} 文件 - npmx",
-      "og_title": "{name} - 文件",
-      "view_package": "檢視套件"
-    },
     "get_started": {
       "title": "開始使用",
       "pm_label": "套件管理器",
@@ -1228,8 +1217,6 @@
     "summary": "摘要",
     "deps_count": "{count} 個相依套件",
     "dependencies": "相依套件",
-    "dev_dependencies": "開發相依套件",
-    "peer_dependencies": "peer 相依套件",
     "optional_dependencies": "選用相依套件",
     "no_dependency_changes": "相依套件沒有變更",
     "file_filter_option": {

@@ -26,11 +26,9 @@ Disallow: /compare
 # Auth flows
 Disallow: /auth/
 
-# Code explorer & generated API docs
+# Code explorer
 Disallow: /package-code/
 Disallow: /code/
-Disallow: /package-docs/
-Disallow: /docs/
 
 # Internal API
 Disallow: /api/

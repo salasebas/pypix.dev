@@ -10,7 +10,7 @@ import { convertToEmoji } from '#shared/utils/emoji'
 import { toProxiedImageUrl } from '#server/utils/image-proxy'
 
 import { getShikiHighlighter, highlightCodeSync } from './shiki'
-import { escapeHtml } from './docs/text'
+import { escapeHtml } from './html'
 
 /**
  * Playground provider configuration

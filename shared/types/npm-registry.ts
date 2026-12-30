@@ -88,6 +88,7 @@ export interface SlimPackument {
   'author'?: NpmPerson
   'license'?: string
   'homepage'?: string
+  'documentation'?: string
   'keywords'?: string[]
   'repository'?: { type?: string; url?: string; directory?: string }
   'bugs'?: { url?: string; email?: string }

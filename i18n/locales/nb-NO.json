@@ -392,17 +392,6 @@
       "top_rank_label": "#{rank}",
       "top_rank_link_label": "Vis likes-rangeringen. Denne pakken er rangert som #{rank}."
     },
-    "docs": {
-      "contents": "Innhold",
-      "default_not_available": "Dokumentasjon er ikke tilgjengelig for denne versjonen.",
-      "not_available": "Dokumentasjon ikke tilgjengelig",
-      "not_available_detail": "Vi kunne ikke generere dokumentasjon for denne versjonen.",
-      "page_title": "API-dokumentasjon - npmx",
-      "page_title_name": "{name}-dokumentasjon - npmx",
-      "page_title_version": "{name}-dokumentasjon - npmx",
-      "og_title": "{name} - Dokumentasjon",
-      "view_package": "Vis pakke"
-    },
     "get_started": {
       "title": "Kom i gang",
       "pm_label": "Pakkebehandler",
@@ -1268,8 +1257,6 @@
     "summary": "Sammendrag",
     "deps_count": "{count} avh. | {count} avh.",
     "dependencies": "Avhengigheter",
-    "dev_dependencies": "Utviklingsavhengigheter",
-    "peer_dependencies": "Peer-avhengigheter",
     "optional_dependencies": "Valgfrie avhengigheter",
     "no_dependency_changes": "Ingen avhengighetsendringer",
     "file_filter_option": {

@@ -289,17 +289,6 @@
       "compare_this_package": "uporedite ovaj paket"
     },
     "likes": {},
-    "docs": {
-      "contents": "Sadržaj",
-      "default_not_available": "Dokumentacija nije dostupna za ovu verziju.",
-      "not_available": "Dokumentacija nije dostupna",
-      "not_available_detail": "Nismo uspeli da generišemo dokumentaciju za ovu verziju.",
-      "page_title": "API dokumentacija - npmx",
-      "page_title_name": "{name} dokumentacija - npmx",
-      "page_title_version": "{name} dokumentacija - npmx",
-      "og_title": "{name} - Dokumentacija",
-      "view_package": "Pogledajte paket"
-    },
     "get_started": {
       "title": "Početak",
       "pm_label": "Upravljač paketima",
@@ -1129,8 +1118,6 @@
     "summary": "Sažetak",
     "deps_count": "{count} zavisnost | {count} zavisnosti | {count} zavisnosti",
     "dependencies": "Zavisnosti",
-    "dev_dependencies": "Razvojne zavisnosti",
-    "peer_dependencies": "Peer zavisnosti",
     "optional_dependencies": "Opcione zavisnosti",
     "no_dependency_changes": "Nema promena u zavisnostima",
     "file_filter_option": {

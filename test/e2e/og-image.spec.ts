@@ -8,7 +8,7 @@ import { expect, test } from './test-utils'
  * Each entry tests a different visual edge case to catch layout/overflow regressions:
  * - Home page (Splash.takumi)
  * - Static pages (Page.takumi)
- * - Packages (Package.takumi with download-chart, code-tree, function-tree variants)
+ * - Packages (Package.takumi with download-chart and code-tree variants)
  */
 const TEST_CASES = [
   // Default OG image template

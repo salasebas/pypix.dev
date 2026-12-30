@@ -376,17 +376,6 @@
       "compare_this_package": "сравнить этот пакет"
     },
     "likes": {},
-    "docs": {
-      "contents": "Содержание",
-      "default_not_available": "Для этой версии документация недоступна.",
-      "not_available": "Документация недоступна",
-      "not_available_detail": "Мы не смогли сгенерировать документацию для этой версии.",
-      "page_title": "Документация API — npmx",
-      "page_title_name": "документация {name} — npmx",
-      "page_title_version": "документация {name} — npmx",
-      "og_title": "{name} — документация",
-      "view_package": "К пакету"
-    },
     "get_started": {
       "title": "Начало работы",
       "pm_label": "Пакетный менеджер",
@@ -1245,8 +1234,6 @@
     "summary": "Сводка",
     "deps_count": "зависимостей: {count}",
     "dependencies": "Зависимости",
-    "dev_dependencies": "Dev-зависимости",
-    "peer_dependencies": "Peer-зависимости",
     "optional_dependencies": "Опциональные зависимости",
     "no_dependency_changes": "Изменений в зависимостях нет",
     "file_filter_option": {

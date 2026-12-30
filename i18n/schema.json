@@ -1435,39 +1435,6 @@
           },
           "additionalProperties": false
         },
-        "docs": {
-          "type": "object",
-          "properties": {
-            "contents": {
-              "type": "string"
-            },
-            "default_not_available": {
-              "type": "string"
-            },
-            "not_available": {
-              "type": "string"
-            },
-            "not_available_detail": {
-              "type": "string"
-            },
-            "page_title": {
-              "type": "string"
-            },
-            "page_title_name": {
-              "type": "string"
-            },
-            "page_title_version": {
-              "type": "string"
-            },
-            "og_title": {
-              "type": "string"
-            },
-            "view_package": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        },
         "get_started": {
           "type": "object",
           "properties": {
@@ -3010,6 +2977,9 @@
         "failed_to_load_tree": {
           "type": "string"
         },
+        "release_too_large": {
+          "type": "string"
+        },
         "back_to_package": {
           "type": "string"
         },
@@ -4171,6 +4141,9 @@
         "version_error_message": {
           "type": "string"
         },
+        "releases_too_large": {
+          "type": "string"
+        },
         "version_invalid_url_format": {
           "type": "object",
           "properties": {
@@ -4196,12 +4169,6 @@
           "type": "string"
         },
         "dependencies": {
-          "type": "string"
-        },
-        "dev_dependencies": {
-          "type": "string"
-        },
-        "peer_dependencies": {
           "type": "string"
         },
         "optional_dependencies": {

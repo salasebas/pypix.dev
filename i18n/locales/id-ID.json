@@ -289,17 +289,6 @@
       "compare_this_package": "Bandingkan paket ini"
     },
     "likes": {},
-    "docs": {
-      "contents": "Daftar Isi",
-      "default_not_available": "Dokumentasi tidak tersedia untuk versi ini.",
-      "not_available": "Dokumentasi tidak tersedia",
-      "not_available_detail": "Kami tidak dapat membuat dokumentasi untuk versi ini.",
-      "page_title": "Dokumentasi API - npmx",
-      "page_title_name": "Dokumentasi {name} - npmx",
-      "page_title_version": "Dokumentasi {name} - npmx",
-      "og_title": "{name} - Dokumentasi",
-      "view_package": "Lihat paket"
-    },
     "get_started": {
       "title": "Memulai",
       "pm_label": "Manajer paket",
@@ -1133,8 +1122,6 @@
     "summary": "Ringkasan",
     "deps_count": "{count} ketergantungan",
     "dependencies": "Ketergantungan",
-    "dev_dependencies": "Dev Dependencies",
-    "peer_dependencies": "Peer Dependencies",
     "optional_dependencies": "Optional Dependencies",
     "no_dependency_changes": "Tidak ada perubahan ketergantungan",
     "file_filter_option": {

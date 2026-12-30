@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
+import { usePypiComparison } from '~/composables/usePypiArchive'
 
 definePageMeta({
   name: 'diff',
   path: '/diff/:org?/:packageName/v/:versionRange',
   alias: ['/diff/:packageName/v/:versionRange'],
+  key: route => route.path,
 })
 
 const route = useRoute('diff')
@@ -27,7 +29,11 @@ const fromVersion = computed(() => versionRange.value?.from ?? '')
 const toVersion = computed(() => versionRange.value?.to ?? '')
 
 const router = useRouter()
-const { data: pkg } = usePackage(packageName)
+const { data: project } = usePackage(packageName)
+const { data: fromRelease } = usePackage(packageName, fromVersion)
+const pkg = computed(
+  () => project.value && { ...project.value, documentation: fromRelease.value?.documentation },
+)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 
@@ -40,6 +46,7 @@ const commandPalettePackageContext = computed(() => {
     resolvedVersion: fromVersion.value || packageData['dist-tags']?.latest || null,
     latestVersion: packageData['dist-tags']?.latest ?? null,
     versions: commandPaletteVersions.value ?? Object.keys(packageData.versions ?? {}),
+    documentationUrl: packageData.documentation,
   }
 })
 
@@ -48,12 +55,22 @@ useCommandPalettePackageContext(commandPalettePackageContext, {
 })
 useCommandPalettePackageCommands(commandPalettePackageContext)
 
-const { data: compare, status: compareStatus } = useFetch<CompareResponse>(
-  () => `/api/registry/compare/${packageName.value}/v/${fromVersion.value}...${toVersion.value}`,
-  {
-    immediate: !!versionRange.value,
-    timeout: 15000,
-  },
+const { settings } = useSettings()
+const comparisonQuery = computed(() => ({
+  name: packageName.value,
+  from: fromVersion.value,
+  to: toVersion.value,
+  preference: settings.value.pypiFilePreference,
+}))
+const comparison = usePypiComparison(comparisonQuery)
+const {
+  data: compare,
+  status: compareStatus,
+  error: compareError,
+} = useAsyncData(
+  () => `pypi-comparison:${Object.values(comparisonQuery.value).join(':')}`,
+  async (_, { signal }) => (versionRange.value ? comparison.releases(signal) : null),
+  { server: false },
 )
 
 const manualSelection = ref<FileChange | null>(null)
@@ -69,9 +86,6 @@ const allChanges = computed(() => {
   ].sort((a, b) => a.path.localeCompare(b.path))
 })
 
-// Derive selected file: manual selection takes priority, then ?file= query param.
-// Using a computed ensures the query-param file is resolved during SSR without
-// needing a watcher (which may not re-run before SSR rendering completes).
 const selectedFile = computed<FileChange | null>({
   get: () => {
     if (manualSelection.value) return manualSelection.value
@@ -133,9 +147,9 @@ useCommandPaletteVersionCommands(commandPalettePackageContext, fromVersionUrlPat
 useSeoMeta({
   title: () => {
     if (fromVersion.value && toVersion.value) {
-      return `Compare ${packageName.value} ${fromVersion.value}...${toVersion.value} - npmx`
+      return `Compare ${packageName.value} ${fromVersion.value}...${toVersion.value} - pypix`
     }
-    return `Compare - ${packageName.value} - npmx`
+    return `Compare - ${packageName.value} - pypix`
   },
   description: () =>
     `Compare changes between ${packageName.value} versions ${fromVersion.value} and ${toVersion.value}`,
@@ -168,21 +182,33 @@ useSeoMeta({
     </div>
 
     <!-- Loading state -->
-    <div v-else-if="compareStatus === 'pending'" class="container py-20 text-center">
+    <div
+      v-else-if="compareStatus === 'pending' || compareStatus === 'idle'"
+      class="container py-20 text-center"
+    >
       <div class="i-svg-spinners-ring-resize w-8 h-8 mx-auto text-fg-muted" />
       <p class="mt-4 text-fg-muted">{{ $t('compare.comparing_versions_label') }}</p>
     </div>
 
     <!-- Error state -->
     <div v-else-if="compareStatus === 'error'" class="container py-20 text-center" role="alert">
-      <p class="text-fg-muted mb-4">{{ $t('compare.version_error_message') }}</p>
+      <p class="text-fg-muted mb-4">
+        {{
+          compareError?.statusCode === 413
+            ? $t('compare.releases_too_large')
+            : $t('compare.version_error_message')
+        }}
+      </p>
       <LinkBase variant="button-secondary" :to="packageRoute(packageName)">{{
         $t('compare.version_back_to_package')
       }}</LinkBase>
     </div>
 
     <!-- Comparison content -->
-    <div v-else-if="compare" class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+    <div
+      v-else-if="compare"
+      class="flex-1 md:flex-none md:h-[calc(100dvh-10.5rem)] flex flex-col md:flex-row min-h-0 overflow-hidden"
+    >
       <!-- Desktop sidebar -->
       <aside
         class="hidden md:flex w-80 border-ie border-border bg-bg-subtle flex-col shrink-0 min-h-0"
@@ -247,6 +273,8 @@ useSeoMeta({
             :from-version="fromVersion"
             :to-version="toVersion"
             :file="selectedFile"
+            :distribution="compare.distribution"
+            :load-diff="comparison.file"
           />
           <div v-else class="h-full flex items-center justify-center text-center p-8">
             <div>

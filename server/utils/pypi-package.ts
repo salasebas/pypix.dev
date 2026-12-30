@@ -1,4 +1,5 @@
 import type { PypiRelease } from '#shared/types/pypi-release'
+import { getPypiRequirements } from '#shared/pypi/requirements'
 import { getSafeHttpUrl } from '#shared/utils/url'
 import type { SlimPackument, SlimPackumentVersion } from '#shared/types/npm-registry'
 
@@ -141,60 +142,6 @@ function createPerson(
   }
 }
 
-function matchesWithoutExtra(left: string, operator: string, right: string): boolean {
-  if (left !== 'extra' && right !== 'extra') return true
-  const value = left === 'extra' ? right : left
-  if (!value.startsWith('"') && !value.startsWith("'")) return true
-  const literal = value.slice(1, -1)
-  if (operator === '==') return literal === ''
-  if (operator === '!=') return literal !== ''
-  if (operator === 'in') return left === 'extra' || literal === ''
-  if (operator.startsWith('not')) return left !== 'extra' && literal !== ''
-  return true
-}
-
-function requiresExtra(raw: string): boolean {
-  const specifier = raw.replace(/@\s*\S+/, '')
-  const separator = specifier.indexOf(';')
-  if (separator < 0) return false
-  const marker = specifier.slice(separator + 1)
-  const tokens = marker.match(/"[^"]*"|'[^']*'|not\s+in|\w+|[!<>=~]+|[()]/g) ?? []
-  const parents: { alternative: boolean; conjunction: boolean }[] = []
-  let alternative = false
-  let conjunction = true
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]
-    if (token === '(') {
-      parents.push({ alternative, conjunction })
-      alternative = false
-      conjunction = true
-    } else if (token === ')') {
-      const parent = parents.pop()
-      if (!parent) return false
-      conjunction = parent.conjunction && (alternative || conjunction)
-      alternative = parent.alternative
-    } else if (token === 'or') {
-      alternative ||= conjunction
-      conjunction = true
-    } else if (token !== 'and') {
-      const operator = tokens[++i]
-      const right = tokens[++i]
-      if (!token || !operator || !right) return false
-      conjunction &&= matchesWithoutExtra(token, operator, right)
-    }
-  }
-  return !parents.length && !alternative && !conjunction
-}
-
-export function getPypiRequirements(info: PypiProjectJson['info']): PypiRelease['requirements'] {
-  return (
-    info.requires_dist?.map(raw => {
-      const name = raw.trimStart().match(/^[a-z0-9](?:[\w.-]*[a-z0-9])?/i)?.[0] ?? null
-      return { name, raw, optional: requiresExtra(raw) }
-    }) ?? null
-  )
-}
-
 function groupAdvisories(records: PypiProjectJson['vulnerabilities']): PypiRelease['advisories'] {
   if (!records) return null
   const groups = new Map<string, Set<(typeof records)[number]>>()
@@ -249,7 +196,7 @@ function releaseMetadata(
   return {
     distributionSize: file?.size,
     distributionFilename: file?.filename,
-    requirements: getPypiRequirements(info),
+    requirements: getPypiRequirements(info.requires_dist),
     extras: info.provides_extra ?? [],
     urls,
     classifiers: info.classifiers ?? [],
@@ -324,6 +271,7 @@ export function transformPypiProject(
     getProjectUrl(pypi?.urls, ['Repository', 'Source', 'Source Code', 'Code']),
   )
   const homepage = getProjectUrl(pypi?.urls, ['Homepage', 'Home'])
+  const documentation = getProjectUrl(pypi?.urls, ['Documentation', 'Docs'])
   const bugsUrl = getProjectUrl(pypi?.urls, ['Issues', 'Tracker', 'Bug Tracker'])
   const keywords = normalizeKeywords(info.keywords)
 
@@ -362,6 +310,7 @@ export function transformPypiProject(
     'maintainers': maintainer ? [maintainer] : undefined,
     'license': info.license_expression || info.license || undefined,
     homepage,
+    documentation,
     keywords,
     'repository': repositoryUrl ? { type: 'git', url: repositoryUrl } : undefined,
     'bugs': bugsUrl ? { url: bugsUrl } : undefined,

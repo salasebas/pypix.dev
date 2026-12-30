@@ -40,9 +40,7 @@ const REQUIRED_PACKAGES = [
   '@nuxt/kit', // scoped package tests, version test (3.20.0)
   '@types/node', // scoped package tests
   '@tanstack/react-query', // OG image test (scoped with long name)
-  // Docs page tests
-  'ufo', // docs test with version 1.6.3
-  'is-odd', // docs test (3.0.1), install copy test, "no create" test, hyphen-in-name test
+  'is-odd', // install copy test, "no create" test, hyphen-in-name test
   // Edge case: package name with dots
   'lodash.merge',
   // Create-command feature (checks if create-* package exists)
@@ -66,15 +64,6 @@ const REQUIRED_ORGS = ['nuxt'] as const
  * Use users with few packages to keep fixtures small.
  */
 const REQUIRED_USERS = ['qwerzl'] as const
-
-/**
- * Packages that need esm.sh TypeScript types fixtures for docs tests.
- * Format: { package: version }
- */
-const REQUIRED_ESM_TYPES: Record<string, string> = {
-  'ufo': '1.6.3',
-  'is-odd': '3.0.1',
-}
 
 // ============================================================================
 // Utility Functions
@@ -324,62 +313,6 @@ async function generateUserFixture(username: string): Promise<void> {
   }
 }
 
-async function generateEsmTypesFixture(packageName: string, version: string): Promise<void> {
-  console.log(`  Fetching esm.sh types: ${packageName}@${version}`)
-
-  const baseUrl = `https://esm.sh/${packageName}@${version}`
-
-  try {
-    // First, get the types URL from the header
-    const headResponse = await fetch(baseUrl, { method: 'HEAD' })
-
-    if (!headResponse.ok) {
-      console.log(
-        `    esm.sh HEAD request failed for ${packageName}@${version}: HTTP ${headResponse.status}`,
-      )
-      return
-    }
-
-    const typesUrl = headResponse.headers.get('x-typescript-types')
-
-    if (!typesUrl) {
-      console.log(`    No types available for ${packageName}@${version}`)
-      return
-    }
-
-    // Fetch the actual types content
-    const typesResponse = await fetch(typesUrl)
-    if (!typesResponse.ok) {
-      throw new Error(`HTTP ${typesResponse.status}: ${typesUrl}`)
-    }
-    const typesContent = await typesResponse.text()
-
-    // Extract the path portion from the types URL for the fixture path
-    // e.g., https://esm.sh/ufo@1.6.3/dist/index.d.ts -> ufo@1.6.3/dist/index.d.ts
-    const typesPath = typesUrl.replace('https://esm.sh/', '')
-
-    // Save the types header info
-    const headerFixturePath = join(
-      FIXTURES_DIR,
-      'esm-sh',
-      'headers',
-      `${packageName}@${version}.json`,
-    )
-    writeFixture(headerFixturePath, {
-      'x-typescript-types': typesUrl,
-    })
-
-    // Save the actual types content
-    const typesFixturePath = join(FIXTURES_DIR, 'esm-sh', 'types', typesPath)
-    ensureDir(dirname(typesFixturePath))
-    writeFileSync(typesFixturePath, typesContent)
-    console.log(`  Written: ${typesFixturePath}`)
-  } catch (error) {
-    console.error(`  Failed to fetch esm.sh types for ${packageName}@${version}:`, error)
-    // Types are optional for some packages, don't throw
-  }
-}
-
 // ============================================================================
 // Main
 // ============================================================================
@@ -425,12 +358,6 @@ async function main(): Promise<void> {
     console.log('\nUsers:')
     for (const user of REQUIRED_USERS) {
       await generateUserFixture(user)
-    }
-
-    // Generate esm.sh types fixtures
-    console.log('\nesm.sh Types:')
-    for (const [pkg, version] of Object.entries(REQUIRED_ESM_TYPES)) {
-      await generateEsmTypesFixture(pkg, version)
     }
   }
 

@@ -201,10 +201,6 @@
       "compare": "مقارنة"
     },
     "likes": {},
-    "docs": {
-      "not_available": "التوثيق غير متوفر",
-      "not_available_detail": "لم نتمكن من إنشاء التوثيق لهذا الإصدار."
-    },
     "get_started": {
       "title": "البدء",
       "pm_label": "مدير الحزم",

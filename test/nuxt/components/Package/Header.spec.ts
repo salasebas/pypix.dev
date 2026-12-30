@@ -1,8 +1,70 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import PackageHeader from '~/components/Package/Header.vue'
 
+const packageWithDocs = {
+  'name': 'requests',
+  'dist-tags': {},
+  'versions': {},
+  'documentation': 'https://requests.readthedocs.io/',
+}
+
+function mountHeader(pkg: Omit<typeof packageWithDocs, 'documentation'>) {
+  return mountSuspended(PackageHeader, {
+    props: {
+      pkg,
+      resolvedVersion: '2.32.5',
+      page: 'main',
+      versionUrlPattern: '/package/requests/v/{version}',
+    },
+  })
+}
+
 describe('PackageHeader', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('links docs to the documentation published by the project', async () => {
+    const wrapper = await mountHeader(packageWithDocs)
+
+    const docs = wrapper.find('nav a[aria-keyshortcuts="d"]')
+    expect(docs.text()).toContain('docs')
+    expect(docs.attributes('href')).toBe('https://requests.readthedocs.io/')
+    expect(docs.attributes('target')).toBe('_blank')
+    wrapper.unmount()
+  })
+
+  it('hides docs when the project publishes no documentation link', async () => {
+    const { documentation: _, ...packageWithoutDocs } = packageWithDocs
+    const wrapper = await mountHeader(packageWithoutDocs)
+
+    expect(wrapper.find('nav').text()).toContain('code')
+    expect(wrapper.find('nav').text()).not.toContain('docs')
+    wrapper.unmount()
+  })
+
+  it('opens the published documentation in a new tab with the d shortcut', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const shortcuts = await mountSuspended({
+      setup() {
+        initKeyShortcuts()
+        return () => null
+      },
+    })
+    const wrapper = await mountHeader(packageWithDocs)
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'd' }))
+
+    expect(open).toHaveBeenCalledExactlyOnceWith(
+      'https://requests.readthedocs.io/',
+      '_blank',
+      expect.stringContaining('noreferrer'),
+    )
+    wrapper.unmount()
+    shortcuts.unmount()
+  })
+
   it('keeps package identity and navigation visible while package metadata is loading', async () => {
     const component = await mountSuspended(PackageHeader, {
       props: {
@@ -13,14 +75,13 @@ describe('PackageHeader', () => {
         latestVersion: null,
         provenanceData: null,
         provenanceStatus: 'idle',
-        page: 'docs',
-        versionUrlPattern: '/package-docs/zod/v/{version}',
+        page: 'main',
+        versionUrlPattern: '/package/zod/v/{version}',
       },
     })
 
     expect(component.find('h1').text()).toContain('zod')
     expect(component.find('nav').text()).toContain('main')
-    expect(component.find('nav').text()).toContain('docs')
     expect(component.find('nav').text()).toContain('code')
   })
 
@@ -35,7 +96,7 @@ describe('PackageHeader', () => {
         provenanceData: null,
         provenanceStatus: 'idle',
         page: 'main',
-        versionUrlPattern: '/package-docs/requests/v/{version}',
+        versionUrlPattern: '/package/requests/v/{version}',
       },
     })
 

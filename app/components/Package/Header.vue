@@ -4,14 +4,14 @@ import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 import { SCROLL_TO_TOP_THRESHOLD } from '~/composables/useScrollToTop'
 
 const props = defineProps<{
-  pkg?: Pick<SlimPackument, 'name' | 'versions' | 'dist-tags'> | null
+  pkg?: Pick<SlimPackument, 'name' | 'versions' | 'dist-tags' | 'documentation'> | null
   packageName?: string | null
   resolvedVersion?: string | null
   displayVersion?: PackumentVersion | null
   latestVersion?: SlimVersion | null
   provenanceData?: ProvenanceDetails | null
   provenanceStatus?: string | null
-  page: 'main' | 'docs' | 'code' | 'diff' | 'timeline'
+  page: 'main' | 'code' | 'diff' | 'timeline'
   versionUrlPattern: string
 }>()
 
@@ -119,20 +119,6 @@ useCommandPaletteContextCommands(
   }),
 )
 
-// Docs URL: use our generated API docs
-const docsLink = computed(() => {
-  if (!packageName.value || !props.resolvedVersion) return null
-  const path = packageName.value.split('/').filter(Boolean)
-  path.push('v', props.resolvedVersion)
-
-  return {
-    name: 'docs' as const,
-    params: {
-      path: path as [string, ...string[]],
-    },
-  }
-})
-
 const codeLink = computed((): RouteLocationRaw | null => {
   if (!packageName.value || props.resolvedVersion == null) {
     return null
@@ -184,7 +170,7 @@ const timelineLink = computed((): RouteLocationRaw | null => {
 useShortcuts({
   '.': () => codeLink.value,
   'm': () => mainLink.value,
-  'd': () => docsLink.value,
+  'd': () => props.pkg?.documentation,
   'c': () =>
     packageName.value && { name: 'compare' as const, query: { packages: comparisonPackage.value } },
   'f': () => diffLink.value,
@@ -323,11 +309,10 @@ useShortcuts({
           {{ $t('package.links.main') }}
         </LinkBase>
         <LinkBase
-          v-if="docsLink"
-          :to="docsLink"
+          v-if="pkg?.documentation"
+          :to="pkg.documentation"
           aria-keyshortcuts="d"
-          class="decoration-none border-b-2 p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
-          :class="page === 'docs' ? 'border-accent text-accent!' : 'border-transparent'"
+          class="decoration-none border-b-2 border-transparent p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
         >
           {{ $t('package.links.docs') }}
         </LinkBase>

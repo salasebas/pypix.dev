@@ -266,10 +266,6 @@
       "compare": "porównaj"
     },
     "likes": {},
-    "docs": {
-      "not_available": "Dokumentacja niedostępna",
-      "not_available_detail": "Nie mogliśmy wygenerować dokumentacji dla tej wersji."
-    },
     "get_started": {
       "title": "Zacznij",
       "pm_label": "Menedżer pakietów",
@@ -1059,8 +1055,6 @@
     "summary": "Podsumowanie",
     "deps_count": "{count} zależności",
     "dependencies": "Zależności",
-    "dev_dependencies": "Zależności deweloperskie",
-    "peer_dependencies": "Zależności równorzędne",
     "optional_dependencies": "Zależności opcjonalne",
     "no_dependency_changes": "Brak zmian zależności",
     "file_filter_option": {

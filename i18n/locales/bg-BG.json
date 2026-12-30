@@ -220,10 +220,6 @@
       "compare": "сравнение"
     },
     "likes": {},
-    "docs": {
-      "not_available": "Документацията не е налична",
-      "not_available_detail": "Не успяхме да генерираме документация за тази версия."
-    },
     "get_started": {
       "title": "Първи стъпки",
       "pm_label": "Мениджър на пакети",
@@ -1004,8 +1000,6 @@
     "summary": "Резюме",
     "deps_count": "{count} зависимости",
     "dependencies": "Зависимости",
-    "dev_dependencies": "Dev зависимости",
-    "peer_dependencies": "Peer зависимости",
     "optional_dependencies": "Опционални зависимости",
     "no_dependency_changes": "Няма промени в зависимостите",
     "file_filter_option": {

@@ -256,10 +256,6 @@
       "compare": "karşılaştır"
     },
     "likes": {},
-    "docs": {
-      "not_available": "Belgeler mevcut değil",
-      "not_available_detail": "Bu sürüm için belgeler oluşturulamadı."
-    },
     "get_started": {
       "title": "Başla",
       "pm_label": "Paket yöneticisi",
@@ -1042,8 +1038,6 @@
     "summary": "Özet",
     "deps_count": "{count} bağımlılık",
     "dependencies": "Bağımlılıklar",
-    "dev_dependencies": "Dev bağımlılıkları",
-    "peer_dependencies": "Peer bağımlılıkları",
     "optional_dependencies": "İsteğe bağlı bağımlılıklar",
     "no_dependency_changes": "Bağımlılık değişikliği yok",
     "file_filter_option": {

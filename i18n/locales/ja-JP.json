@@ -266,10 +266,6 @@
       "compare": "比較"
     },
     "likes": {},
-    "docs": {
-      "not_available": "ドキュメントは利用できません",
-      "not_available_detail": "このバージョンのドキュメントを生成できませんでした。"
-    },
     "get_started": {
       "title": "はじめに",
       "pm_label": "パッケージマネージャー",
@@ -1059,8 +1055,6 @@
     "summary": "要約",
     "deps_count": "依存関係 {count} 件",
     "dependencies": "依存関係",
-    "dev_dependencies": "dev依存関係",
-    "peer_dependencies": "ピア依存関係",
     "optional_dependencies": "オプション依存関係",
     "no_dependency_changes": "依存関係の変更なし",
     "file_filter_option": {

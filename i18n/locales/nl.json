@@ -373,17 +373,6 @@
       "compare_this_package": "Vergelijk dit pakket"
     },
     "likes": {},
-    "docs": {
-      "contents": "Inhoud",
-      "default_not_available": "Documentatie is niet beschikbaar voor deze versie",
-      "not_available": "Geen documentatie beschikbaar",
-      "not_available_detail": "We kunnen geen documentatie genereren van deze versie",
-      "page_title": "API Documentatie - npmx",
-      "page_title_name": "{name} documentatie - npmx",
-      "page_title_version": "{name} documentatie - npmx",
-      "og_title": "{name} - Documentatie",
-      "view_package": "Bekijk pakket"
-    },
     "get_started": {
       "title": "Aan de slag",
       "pm_label": "Pakketbeheerder",
@@ -1221,8 +1210,6 @@
     "summary": "samenvatting",
     "deps_count": "{count} dep | {count} deps",
     "dependencies": "Dependencies",
-    "dev_dependencies": "Dev Dependencies",
-    "peer_dependencies": "Peer Dependencies",
     "optional_dependencies": "Optionele Dependencies",
     "no_dependency_changes": "Geen dependency veranderingen",
     "file_filter_option": {

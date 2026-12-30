@@ -118,17 +118,4 @@ export function highlightCodeSync(
   return `<pre><code class="language-${language}">${escaped}</code></pre>\n`
 }
 
-/**
- * Highlight a code block with syntax highlighting (async convenience wrapper).
- * Initializes the highlighter if needed, then delegates to highlightCodeSync.
- *
- * @param code - The code to highlight
- * @param language - The language identifier (e.g., 'typescript', 'bash')
- * @returns HTML string with syntax highlighting
- */
-export async function highlightCodeBlock(code: string, language: string): Promise<string> {
-  const shiki = await getShikiHighlighter([language])
-  return highlightCodeSync(shiki, code, language)
-}
-
 export { escapeRawGt }

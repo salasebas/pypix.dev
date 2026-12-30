@@ -30,6 +30,33 @@ describe('transformPypiProject', () => {
     expect(result.time['2.32.5']).toBe('2025-08-18T20:46:00.542304Z')
   })
 
+  it.each([
+    [
+      'the selected release',
+      { Documentation: 'https://docs.example.org/2/' },
+      'https://docs.example.org/2/',
+    ],
+    [
+      'a lowercase label',
+      { documentation: 'https://docs.example.org/' },
+      'https://docs.example.org/',
+    ],
+    ['the short label', { Docs: 'https://docs.example.org/' }, 'https://docs.example.org/'],
+    ['no label', { Homepage: 'https://example.org/' }, undefined],
+    ['an unsafe scheme', { Documentation: 'javascript:void(0)' }, undefined],
+  ] as const)('exposes the documentation link from %s', (_, project_urls, expected) => {
+    const project = {
+      info: {
+        name: 'demo',
+        version: '3',
+        project_urls: { Documentation: 'https://docs.example.org/latest/' },
+      },
+    }
+    const release = { info: { name: 'demo', version: '2', project_urls }, urls: [{}] }
+
+    expect(transformPypiProject(project, '2', 'recent', release).documentation).toBe(expected)
+  })
+
   it('preserves nested extras and conditional constraints from FastAPI', () => {
     const result = transformPypiProject(fastapi)
     expect(result.pypi?.extras).toEqual(['standard', 'all'])

@@ -373,17 +373,6 @@
       "compare_this_package": "Dieses Paket vergleichen"
     },
     "likes": {},
-    "docs": {
-      "contents": "inhalt",
-      "default_not_available": "Dokumentation für diese Version ist nicht verfügbar.",
-      "not_available": "Dokumentation nicht verfügbar",
-      "not_available_detail": "Für diese Version konnte keine Dokumentation generiert werden.",
-      "page_title": "API-Dokumentation - npmx",
-      "page_title_name": "{name} Dokumentation - npmx",
-      "page_title_version": "{name} Dokumentation - npmx",
-      "og_title": "{name} - Dokumentation",
-      "view_package": "Paket anzeigen"
-    },
     "get_started": {
       "title": "Erste Schritte",
       "pm_label": "Paketmanager",
@@ -1221,8 +1210,6 @@
     "summary": "Zusammenfassung",
     "deps_count": "{count} Abh.",
     "dependencies": "Abhängigkeiten",
-    "dev_dependencies": "Dev-Abhängigkeiten",
-    "peer_dependencies": "Peer-Abhängigkeiten",
     "optional_dependencies": "Optionale Abhängigkeiten",
     "no_dependency_changes": "Keine Änderungen an Abhängigkeiten",
     "file_filter_option": {
