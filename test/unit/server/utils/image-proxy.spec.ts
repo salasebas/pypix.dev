@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer, get } from 'node:http'
 import { setImmediate } from 'node:timers/promises'
-import { createApp, defineEventHandler, toNodeListener } from 'h3'
+import { createApp, defineEventHandler, toNodeListener, toWebHandler } from 'h3'
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import { lookup } from 'node:dns/promises'
 
@@ -294,6 +294,57 @@ describe('Image Proxy Utils', () => {
       const result = toProxiedImageUrl('//img.shields.io/badge/test', TEST_SECRET)
       expect(result).toBe('https://img.shields.io/badge/test')
     })
+  })
+})
+
+async function requestImage(bytes: Uint8Array, contentType?: string) {
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes.slice(0, 3))
+      controller.enqueue(bytes.slice(3))
+      controller.close()
+    },
+  })
+  const headers = new Headers()
+  if (contentType) headers.set('content-type', contentType)
+  vi.stubGlobal('fetch', async () => new Response(body, { headers }))
+  vi.stubGlobal('defineEventHandler', defineEventHandler)
+  vi.stubGlobal('useRuntimeConfig', () => ({ imageProxySecret: TEST_SECRET }))
+  try {
+    const { default: proxy } = await import('#server/api/registry/image-proxy/index.get')
+    const serve = toWebHandler(createApp().use(proxy))
+    const path = toProxiedImageUrl('https://93.184.215.14/icon.png', TEST_SECRET)
+    return await serve(new Request(new URL(path, 'https://pypix.dev')))
+  } finally {
+    vi.unstubAllGlobals()
+  }
+}
+
+describe('image proxy responses', () => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'base64',
+  )
+
+  it.each([undefined, 'application/octet-stream', 'Image/PNG; charset=binary'])(
+    'serves the original PNG bytes with upstream type %s',
+    async type => {
+      const response = await requestImage(png, type)
+      expect(response.status).toBe(200)
+      expect(response.headers.get('content-type')).toBe('image/png')
+      expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+      expect(Buffer.from(await response.arrayBuffer())).toEqual(png)
+    },
+  )
+
+  it('rejects markup with a PNG extension and no content type', async () => {
+    const response = await requestImage(Buffer.from('<script>bad()</script>'))
+    expect(response.status).toBe(400)
+  })
+
+  it('respects an explicit non-image content type', async () => {
+    const response = await requestImage(png, 'text/plain')
+    expect(response.status).toBe(400)
   })
 })
 
