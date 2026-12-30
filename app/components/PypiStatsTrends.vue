@@ -106,17 +106,21 @@ function categoryName(value: string) {
         t('common.retry')
       }}</ButtonBase>
     </div>
-    <p v-else-if="!history" role="status">{{ t('common.loading') }}…</p>
     <template v-else>
-      <p v-if="!selected || !points" role="status">{{ t('pypi_stats.empty') }}</p>
+      <p v-if="history && !selected" role="status">{{ t('pypi_stats.empty') }}</p>
       <template v-else>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="summary flex flex-wrap items-baseline gap-x-2" aria-live="polite">
+          <h3
+            v-if="selected"
+            class="summary flex flex-wrap items-baseline gap-x-2"
+            aria-live="polite"
+          >
             <span class="font-medium tracking-tight">{{ categoryName(selected.category) }}</span>
             <span class="text-fg-muted text-sm">{{
               t('pypi_stats.total', { count: n(selected.total) }, selected.total)
             }}</span>
           </h3>
+          <p v-else class="summary text-fg-muted" role="status">{{ t('common.loading') }}…</p>
           <div class="segments" role="group" :aria-label="t('pypi_stats.display')">
             <button type="button" :aria-pressed="!showDaily" @click="showDaily = false">
               <span class="i-lucide:chart-no-axes-column w-4 h-4" aria-hidden="true" />
@@ -128,7 +132,8 @@ function categoryName(value: string) {
             </button>
           </div>
         </div>
-        <div v-if="showDaily" class="canvas flex flex-col">
+        <div v-if="!selected || !points" aria-hidden="true" class="canvas bg-bg-subtle" />
+        <div v-else-if="showDaily" class="canvas flex flex-col">
           <div aria-hidden="true" class="head flex justify-between">
             <span>{{ t('pypi_stats.date') }}</span>
             <span>{{ t('pypi_stats.downloads') }}</span>
@@ -170,7 +175,7 @@ function categoryName(value: string) {
           :points
           :peak="selected.peak"
         />
-        <p v-if="selected.reported < days" role="status" class="text-xs text-fg-muted">
+        <p v-if="selected && selected.reported < days" role="status" class="text-xs text-fg-muted">
           {{ t('pypi_stats.partial', { count: n(selected.reported), days: n(days) }) }}
         </p>
         <div v-if="view !== 'overall'" class="breakdown">
@@ -180,7 +185,11 @@ function categoryName(value: string) {
             <span class="coverage-short">{{ t('pypi_stats.coverage_short') }}</span>
             <span>{{ t('pypi_stats.downloads') }}</span>
           </div>
+          <div v-if="!selected" aria-hidden="true">
+            <div v-for="i in 5" :key="i" class="h-11 border-b border-border-subtle" />
+          </div>
           <PypiStatsScroll
+            v-else
             :key="view"
             role="group"
             :aria-label="views[view].label"
@@ -214,7 +223,8 @@ function categoryName(value: string) {
           </PypiStatsScroll>
         </div>
       </template>
-      <PypiStatsRefresh class="text-xs text-fg-muted" :stats="history" />
+      <PypiStatsRefresh v-if="history" class="text-xs text-fg-muted" :stats="history" />
+      <div v-else aria-hidden="true" class="h-4" />
     </template>
   </div>
 </template>
