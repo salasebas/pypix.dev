@@ -28,8 +28,18 @@ const views = computed(() => ({
 }))
 const view = shallowRef<Series>('overall')
 const days = shallowRef<(typeof statsPeriods)[number]>(30)
+const periodOptions = computed(() =>
+  statsPeriods.map(value => ({ value, label: t('pypi_stats.days', { days: n(value) }) })),
+)
+const display = shallowRef<'chart' | 'table'>('chart')
+const displayOptions = computed(
+  () =>
+    [
+      { value: 'chart', label: t('pypi_stats.chart'), icon: 'i-lucide:chart-no-axes-column' },
+      { value: 'table', label: t('pypi_stats.table'), icon: 'i-lucide:table' },
+    ] as const,
+)
 const category = shallowRef<string>()
-const showDaily = shallowRef(false)
 const request = computed(() => requests[view.value])
 
 function selectSeries(series: Series) {
@@ -84,17 +94,12 @@ function categoryName(value: string) {
           {{ option.short }}
         </button>
       </div>
-      <div class="segments text-xs" role="group" :aria-label="t('pypi_stats.period')">
-        <button
-          v-for="period in statsPeriods"
-          :key="period"
-          type="button"
-          :aria-pressed="days === period"
-          @click="days = period"
-        >
-          {{ t('pypi_stats.days', { days: n(period) }) }}
-        </button>
-      </div>
+      <SegmentedControl
+        v-model="days"
+        :label="t('pypi_stats.period')"
+        :options="periodOptions"
+        compact
+      />
     </div>
     <div
       v-if="request.status.value === 'error'"
@@ -121,19 +126,14 @@ function categoryName(value: string) {
             }}</span>
           </h3>
           <p v-else class="summary text-fg-muted" role="status">{{ t('common.loading') }}…</p>
-          <div class="segments" role="group" :aria-label="t('pypi_stats.display')">
-            <button type="button" :aria-pressed="!showDaily" @click="showDaily = false">
-              <span class="i-lucide:chart-no-axes-column w-4 h-4" aria-hidden="true" />
-              {{ t('pypi_stats.chart') }}
-            </button>
-            <button type="button" :aria-pressed="showDaily" @click="showDaily = true">
-              <span class="i-lucide:table w-4 h-4" aria-hidden="true" />
-              {{ t('pypi_stats.table') }}
-            </button>
-          </div>
+          <SegmentedControl
+            v-model="display"
+            :label="t('pypi_stats.display')"
+            :options="displayOptions"
+          />
         </div>
         <div v-if="!selected || !points" aria-hidden="true" class="canvas bg-bg-subtle" />
-        <div v-else-if="showDaily" class="canvas flex flex-col">
+        <div v-else-if="display === 'table'" class="canvas flex flex-col">
           <div aria-hidden="true" class="head flex justify-between">
             <span>{{ t('pypi_stats.date') }}</span>
             <span>{{ t('pypi_stats.downloads') }}</span>
@@ -261,36 +261,6 @@ button {
   border-color: currentColor;
 }
 
-.segments {
-  display: flex;
-  gap: 0.1875rem;
-  padding: 0.1875rem;
-  border: 1px solid var(--border);
-  border-radius: 0.4375rem;
-}
-
-.segments button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  min-block-size: 1.875rem;
-  padding-inline: 0.5625rem;
-  border-radius: 0.25rem;
-  color: var(--fg-muted);
-}
-
-.filters .segments button {
-  padding-inline: 0.375rem;
-  white-space: nowrap;
-}
-
-.segments [aria-pressed='true'] {
-  color: var(--fg);
-  background: var(--bg-elevated);
-}
-
-.segments [aria-pressed='true'] span,
 .row[aria-pressed='true'] .name {
   color: var(--accent);
 }
@@ -355,26 +325,18 @@ th {
   outline-offset: -3px !important;
 }
 
-button:active {
+.row:active {
   background: var(--bg-muted);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tabs button:hover,
-  .segments button:hover {
+  .tabs button:hover {
     color: var(--accent);
   }
 
   .row[aria-pressed='false']:hover,
   tbody tr:hover {
     background: var(--bg-subtle);
-  }
-}
-
-@media (pointer: coarse) {
-  .segments button {
-    min-block-size: 2.75rem;
-    min-inline-size: 2.75rem;
   }
 }
 
@@ -392,7 +354,6 @@ button:active {
   }
 
   .tabs button,
-  .segments,
   table,
   .row {
     font-size: clamp(0.75rem, 4cqi, 0.8125rem);
