@@ -1,6 +1,10 @@
 import { expect, test } from './test-utils'
 
-test('a slow download count does not block the selected release or load charts', async ({
+function yesterday() {
+  return new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
+}
+
+test('a slow summary leaves the selected release and overall chart usable', async ({
   page,
   goto,
   hydrationErrors,
@@ -10,6 +14,16 @@ test('a slow download count does not block the selected release or load charts',
   await page.route('**/api/pypi/stats/**', async route => {
     const path = new URL(route.request().url()).pathname
     requests.push(path)
+    if (path === '/api/pypi/stats/requests/overall') {
+      return route.fulfill({
+        json: {
+          series: 'overall',
+          refreshedAt: Date.now(),
+          stale: false,
+          data: [{ category: 'without_mirrors', date: yesterday(), downloads: 42 }],
+        },
+      })
+    }
     if (path !== '/api/pypi/stats/requests/recent') return route.fulfill({ status: 503 })
     await recent.promise
     await route.fulfill({
@@ -23,65 +37,115 @@ test('a slow download count does not block the selected release or load charts',
   })
 
   await goto('/package/requests/v/2.32.5', { waitUntil: 'hydration' })
-  await expect.poll(() => requests).toEqual(['/api/pypi/stats/requests/recent'])
+  await expect(page.locator('#downloads').getByRole('slider')).toBeVisible()
   const versions = page.getByRole('button', { name: /^2\.32\.5/ })
   await versions.click()
   await expect(page.getByRole('listbox')).toBeVisible()
   await page.keyboard.press('Escape')
   recent.resolve()
   await expect(page.getByText('50,088,073', { exact: true })).toBeVisible()
-  expect(requests).toEqual(['/api/pypi/stats/requests/recent'])
+  expect(requests.toSorted()).toEqual([
+    '/api/pypi/stats/requests/overall',
+    '/api/pypi/stats/requests/recent',
+  ])
   expect(hydrationErrors).toEqual([])
 })
 
-test('daily counts keep gaps distinct from zero when another breakdown fails', async ({
+test('chart and table distinguish missing days from zero and exclude mirrors', async ({
   page,
   goto,
 }) => {
-  const series: string[] = []
-  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
   await page.route('**/api/pypi/stats/**', async route => {
-    const name = new URL(route.request().url()).pathname.split('/').at(-1) ?? ''
-    series.push(name)
-    if (name !== 'overall') return route.fulfill({ status: 503 })
+    if (!route.request().url().endsWith('/overall')) return route.fulfill({ status: 503 })
     await route.fulfill({
       json: {
         series: 'overall',
         refreshedAt: Date.now() - 86_400_000,
         stale: true,
         data: [
-          { category: 'without_mirrors', date: yesterday, downloads: 0 },
-          { category: 'with_mirrors', date: yesterday, downloads: 17 },
+          { category: 'without_mirrors', date: yesterday(), downloads: 0 },
+          { category: 'with_mirrors', date: yesterday(), downloads: 17 },
         ],
       },
     })
   })
   await goto('/package/requests', { waitUntil: 'hydration' })
   const downloads = page.locator('#downloads')
-  await downloads.locator('summary').press('Enter')
-  await downloads.getByRole('combobox', { name: 'Period' }).selectOption('7')
+  await downloads.getByRole('button', { name: '7 days', exact: true }).click()
   await expect(downloads).toContainText('Showing cached data')
   await expect(downloads).toContainText('Data available for 1 of 7 days')
+  const slider = downloads.getByRole('slider')
+  await slider.press('Home')
+  await expect(slider).toHaveAttribute('aria-valuetext', /Missing data/)
+  await slider.press('End')
+  await expect(slider).toHaveAttribute('aria-valuetext', /\b0\b/)
   await downloads.getByRole('button', { name: 'Daily counts' }).press('Enter')
+  await expect(slider).toBeHidden()
   const table = downloads.getByRole('table')
   await expect(table.getByText('Missing data')).toHaveCount(6)
   await expect(table.getByText('0', { exact: true })).toBeVisible()
-  await downloads.getByRole('checkbox', { name: 'Include known mirrors' }).check()
-  await expect(table.getByText('17', { exact: true })).toBeVisible()
-  expect(series.toSorted()).toEqual(['overall', 'python_major', 'python_minor', 'recent', 'system'])
+  await expect(table.getByText('17', { exact: true })).toHaveCount(0)
+  await downloads.getByRole('button', { name: 'Chart', exact: true }).click()
+  await expect(table).toBeHidden()
+  await expect(slider).toBeVisible()
 })
 
-test('opening trends before hydration still loads the selected breakdown', async ({ page }) => {
-  const scripts = Promise.withResolvers<void>()
-  await page.route('**/_nuxt/**', async route => {
-    if (route.request().resourceType() === 'script') await scripts.promise
-    await route.continue()
+test('breakdowns load on demand and keep late responses separate', async ({ page, goto }) => {
+  const calls: string[] = []
+  const python = Promise.withResolvers<void>()
+  await page.route('**/api/pypi/stats/**', async route => {
+    const series = new URL(route.request().url()).pathname.split('/').at(-1)
+    if (series !== 'system' && series !== 'python_minor') return route.fulfill({ status: 503 })
+    calls.push(series)
+    if (series === 'python_minor') await python.promise
+    const data =
+      series === 'system'
+        ? [{ category: 'Linux', date: yesterday(), downloads: 631 }]
+        : [
+            { category: '3.12', date: yesterday(), downloads: 129 },
+            { category: '3.10', date: yesterday(), downloads: 83 },
+          ]
+    await route.fulfill({ json: { series, refreshedAt: Date.now(), stale: false, data } })
   })
-  await page.route('**/api/pypi/stats/**', route => route.fulfill({ status: 503 }))
-  await page.goto('/package/requests', { waitUntil: 'commit' })
+
+  await goto('/package/requests', { waitUntil: 'hydration' })
   const downloads = page.locator('#downloads')
-  await downloads.locator('summary').click()
-  await expect(downloads.locator('details')).toHaveJSProperty('open', true)
-  scripts.resolve()
-  await expect(downloads.getByRole('combobox', { name: 'Breakdown' })).toBeVisible()
+  const minor = downloads.getByRole('button', { name: 'Python minor', exact: true })
+  await minor.click()
+  await expect.poll(() => calls).toEqual(['python_minor'])
+  await downloads.getByRole('button', { name: 'OS', exact: true }).click()
+  await expect(downloads).toContainText('631 downloads')
+  const response = page.waitForResponse('**/api/pypi/stats/requests/python_minor')
+  python.resolve()
+  await response
+  await expect(downloads).toContainText('631 downloads')
+  await minor.click()
+  await downloads.getByRole('button', { name: /Python 3\.10/ }).click()
+  await expect(downloads).toContainText('83 downloads')
+  await downloads.getByRole('button', { name: 'Daily counts' }).click()
+  await expect(downloads.getByRole('table').getByText('83', { exact: true })).toBeVisible()
+  expect(calls).toEqual(['python_minor', 'system'])
+})
+
+test('retrying a failed trend keeps the project summary available', async ({ page, goto }) => {
+  const calls: string[] = []
+  await page.route('**/api/pypi/stats/**', route => {
+    const series = new URL(route.request().url()).pathname.split('/').at(-1) ?? ''
+    calls.push(series)
+    if (series === 'overall' && calls.filter(name => name === series).length === 1) {
+      return route.fulfill({ status: 503 })
+    }
+    const data =
+      series === 'recent'
+        ? { last_day: 321, last_week: 4321, last_month: 54321 }
+        : [{ category: 'without_mirrors', date: yesterday(), downloads: 321 }]
+    return route.fulfill({ json: { series, refreshedAt: Date.now(), stale: false, data } })
+  })
+  await goto('/package/requests', { waitUntil: 'hydration' })
+  const downloads = page.locator('#downloads')
+  await expect(downloads).toContainText('54,321')
+  await downloads.getByRole('button', { name: /retry/i }).click()
+  await expect(downloads.getByRole('slider')).toBeVisible()
+  await expect(downloads).toContainText('54,321')
+  expect(calls.toSorted()).toEqual(['overall', 'overall', 'recent'])
 })

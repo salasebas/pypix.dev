@@ -64,9 +64,6 @@
         "days": {
           "type": "string"
         },
-        "days_short": {
-          "type": "string"
-        },
         "other": {
           "type": "string"
         },

@@ -77,23 +77,22 @@ function categoryName(value: string) {
           v-for="(option, key) in views"
           :key="key"
           type="button"
-          :aria-label="option.label"
+          :title="option.label"
           :aria-pressed="view === key"
           @click="selectSeries(key)"
         >
           {{ option.short }}
         </button>
       </div>
-      <div class="segments font-mono text-xs" role="group" :aria-label="t('pypi_stats.period')">
+      <div class="segments text-xs" role="group" :aria-label="t('pypi_stats.period')">
         <button
           v-for="period in statsPeriods"
           :key="period"
           type="button"
-          :aria-label="t('pypi_stats.days', { days: n(period) })"
           :aria-pressed="days === period"
           @click="days = period"
         >
-          {{ t('pypi_stats.days_short', { days: n(period) }) }}
+          {{ t('pypi_stats.days', { days: n(period) }) }}
         </button>
       </div>
     </div>
@@ -269,6 +268,11 @@ button {
   padding-inline: 0.5625rem;
   border-radius: 0.25rem;
   color: var(--fg-muted);
+}
+
+.filters .segments button {
+  padding-inline: 0.375rem;
+  white-space: nowrap;
 }
 
 .segments [aria-pressed='true'] {

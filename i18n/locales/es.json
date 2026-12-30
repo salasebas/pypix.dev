@@ -20,7 +20,6 @@
     "view": "Desglose",
     "period": "Periodo",
     "days": "{days} días",
-    "days_short": "{days}d",
     "other": "Otro",
     "empty": "No hay datos para este periodo.",
     "total": "{count} descarga | {count} descargas",

@@ -20,7 +20,6 @@
     "view": "Breakdown",
     "period": "Period",
     "days": "{days} days",
-    "days_short": "{days}d",
     "other": "Other",
     "empty": "No data for this period.",
     "total": "{count} download | {count} downloads",
