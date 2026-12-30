@@ -59,7 +59,7 @@ defineExpose({ focus })
             name="q"
             :placeholder="$t('search.placeholder')"
             no-correct
-            class="w-full min-w-25 sm:min-h-[2.25rem] ps-7 pe-8"
+            class="w-full min-w-25 sm:min-h-[2.25rem] sm:py-1.5! ps-7 pe-8"
             @focus="isSearchFocused = true"
             @blur="isSearchFocused = false"
             size="sm"
