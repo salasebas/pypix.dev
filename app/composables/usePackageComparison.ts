@@ -145,9 +145,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
     const versionData = pkgData.requestedVersion ?? pkgData.versions[selected]
     const engines = versionData && 'engines' in versionData ? versionData.engines : undefined
 
-    const active = pkgData.pypi?.advisories?.filter(group =>
-      group.sources.some(source => !source.withdrawn),
-    )
+    const advisories = pkgData.pypi?.advisories
     return {
       package: {
         name: pkgData.name,
@@ -159,7 +157,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
         ? pkgData.pypi?.distributionSize
         : undefined,
       directDeps: pkgData.pypi?.requirements?.filter(item => !item.optional).length ?? null,
-      vulnerabilities: active && { count: active.length },
+      vulnerabilities: advisories ? { count: advisories.length } : undefined,
       metadata: {
         license: pkgData.license,
         lastUpdated: pkgData.time?.[selected],
