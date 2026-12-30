@@ -300,6 +300,7 @@ import PackageLikeCard from '~/components/Package/LikeCard.vue'
 import SizeIncrease from '~/components/Package/SizeIncrease.vue'
 import SizeDecrease from '~/components/Package/SizeDecrease.vue'
 import Likes from '~/components/Package/Likes.vue'
+import SegmentedControl from '~/components/SegmentedControl.vue'
 import LikesLeaderboardPage from '~/pages/leaderboard/likes.vue'
 import type { VueUiXyDatasetItem } from 'vue-data-ui'
 
@@ -811,6 +812,28 @@ describe('component accessibility audits', () => {
 
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('SegmentedControl', () => {
+    it('names the group and exposes the selected period as pressed', async () => {
+      const component = await mountSuspended(SegmentedControl, {
+        props: {
+          label: 'Period',
+          modelValue: 30,
+          compact: true,
+          options: [
+            { value: 7, label: '7 days' },
+            { value: 30, label: '30 days' },
+          ],
+        },
+      })
+
+      expect(component.attributes('role')).toBe('group')
+      expect(component.attributes('aria-label')).toBe('Period')
+      expect(component.get('button[aria-pressed="false"]').text()).toBe('7 days')
+      expect(component.get('button[aria-pressed="true"]').text()).toBe('30 days')
+      expect((await runAxe(component)).violations).toEqual([])
     })
   })
 
