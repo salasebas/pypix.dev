@@ -1,0 +1,17 @@
+{
+  "info": {
+    "name": "requests",
+    "version": "2.33.0"
+  },
+  "urls": [
+    {
+      "filename": "requests-2.33.0-py3-none-any.whl",
+      "packagetype": "bdist_wheel"
+    },
+    {
+      "filename": "requests-2.33.0.tar.gz",
+      "packagetype": "sdist"
+    }
+  ],
+  "vulnerabilities": []
+}

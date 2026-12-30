@@ -104,18 +104,37 @@ describe('transformPypiProject', () => {
     expect(empty.pypi?.advisories).toEqual([])
   })
 
-  it('merges transitive aliases and excludes fixes from withdrawn records', () => {
+  it('omits an advisory when all its sources have been withdrawn', () => {
+    const release = {
+      ...requests,
+      vulnerabilities: requests.vulnerabilities.map(({ id, aliases }) => ({
+        id,
+        aliases,
+        withdrawn: '2026-12-01T00:00:00Z',
+      })),
+    }
+    expect(transformPypiProject(release).pypi?.advisories).toEqual([])
+  })
+
+  it('merges transitive aliases and uses only active sources for summaries and fixes', () => {
     const result = transformPypiProject({
       info: { name: 'demo', version: '1' },
       urls: [{}],
       vulnerabilities: [
-        { id: 'A', fixed_in: ['2'] },
-        { id: 'B', withdrawn: '2025-01-01', fixed_in: ['3'] },
-        { id: 'C', aliases: ['A', 'B'] },
+        { id: 'A', summary: 'Current', fixed_in: ['2'] },
+        { id: 'B', summary: 'Retracted', withdrawn: '2025-01-01', fixed_in: ['3'] },
+        { id: 'C', aliases: ['B', 'A'] },
       ],
     })
-    expect(result.pypi?.advisories).toHaveLength(1)
-    expect(result.pypi?.advisories?.[0]?.fixedIn).toEqual(['2'])
+    expect(result.pypi?.advisories).toMatchObject([
+      {
+        summary: 'Current',
+        fixedIn: ['2'],
+        sources: expect.arrayContaining([
+          expect.objectContaining({ id: 'B', withdrawn: '2025-01-01' }),
+        ]),
+      },
+    ])
   })
 
   it('keeps mixed yanks available and dates them by first upload after compaction', () => {
