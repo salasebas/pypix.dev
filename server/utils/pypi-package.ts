@@ -111,18 +111,13 @@ function normalizeProjectLabel(label: string) {
   return label.replace(/[\p{ASCII}&&[\s\p{Punctuation}\p{Symbol}]]/gv, '').toLowerCase()
 }
 
-function getProjectUrl(
-  urls: Record<string, string> | undefined,
-  names: string[],
-): string | undefined {
-  if (!urls) return undefined
-  const entries = Object.entries(urls)
-  for (const name of names) {
-    const label = normalizeProjectLabel(name)
-    const found = entries.find(([key]) => normalizeProjectLabel(key) === label)
-    if (found?.[1]) return found[1]
+function* matchingProjectUrls(urls: Record<string, string> | undefined, names: string[]) {
+  const entries = Object.entries(urls ?? {})
+  for (const label of names.map(normalizeProjectLabel)) {
+    for (const [key, url] of entries) {
+      if (normalizeProjectLabel(key) === label) yield url
+    }
   }
-  return undefined
 }
 
 function normalizeRepositoryUrl(url: string | undefined): string | undefined {
@@ -185,28 +180,25 @@ function groupAdvisories(records: PypiProjectJson['vulnerabilities']): PypiRelea
   })
 }
 
-function projectUrls(info: PypiProjectJson['info']) {
-  const urls: Record<string, string> = Object.fromEntries(
+function projectUrls(info: PypiProjectJson['info']): Record<string, string> {
+  return Object.fromEntries(
     Object.entries(info.project_urls ?? {}).flatMap(([label, value]) => {
       const url = getSafeHttpUrl(value?.replace(/^git\+/, ''))
       return url ? [[label, url] as const] : []
     }),
   )
-  const homepage = getSafeHttpUrl(info.home_page)
-  if (homepage && !Object.values(urls).includes(homepage)) urls.Homepage ??= homepage
-  return urls
 }
 
-function getRepositoryUrl(urls?: Record<string, string>) {
-  return getProjectUrl(urls, ['Repository', 'Source', 'Source Code', 'Code', 'GitHub'])
-}
+const repositoryLabels = ['Repository', 'Source', 'Source Code', 'Code', 'GitHub']
+const homepageLabels = ['Homepage', 'Home']
 
 export function getPypiRepositoryInfo(info: PypiProjectJson['info']) {
-  const urls = projectUrls(info)
-  return (
-    parseRepositoryInfo(getRepositoryUrl(urls)) ??
-    parseRepositoryInfo(getProjectUrl(urls, ['Homepage', 'Home', 'Project']))
-  )
+  const labels = [...repositoryLabels, ...homepageLabels, 'Project']
+  for (const url of matchingProjectUrls(projectUrls(info), labels)) {
+    const repository = parseRepositoryInfo(url)
+    if (repository) return repository
+  }
+  return parseRepositoryInfo(getSafeHttpUrl(info.home_page) ?? undefined)
 }
 
 function releaseMetadata(
@@ -215,12 +207,15 @@ function releaseMetadata(
   file?: PypiProjectFile,
 ): PypiRelease {
   const { info } = release
+  const urls = projectUrls(info)
+  const homepage = getSafeHttpUrl(info.home_page)
+  if (homepage && !Object.values(urls).includes(homepage)) urls.Homepage ??= homepage
   return {
     distributionSize: file?.size,
     distributionFilename: file?.filename,
     requirements: getPypiRequirements(info.requires_dist),
     extras: info.provides_extra ?? [],
-    urls: projectUrls(info),
+    urls,
     classifiers: info.classifiers ?? [],
     platforms: normalizeKeywords(info.platform) ?? [],
     licenseFiles: info.license_files ?? [],
@@ -289,10 +284,11 @@ export function transformPypiProject(
       ? releaseMetadata(selected, project.ownership ?? null, selectedFile)
       : undefined
   const maintainer = createPerson(info.maintainer, info.maintainer_email)
-  const repositoryUrl = normalizeRepositoryUrl(getRepositoryUrl(pypi?.urls))
-  const homepage = getProjectUrl(pypi?.urls, ['Homepage', 'Home'])
-  const documentation = getProjectUrl(pypi?.urls, ['Documentation', 'Docs'])
-  const bugsUrl = getProjectUrl(pypi?.urls, ['Issues', 'Tracker', 'Bug Tracker'])
+  const [repository] = matchingProjectUrls(pypi?.urls, repositoryLabels)
+  const repositoryUrl = normalizeRepositoryUrl(repository)
+  const [homepage] = matchingProjectUrls(pypi?.urls, homepageLabels)
+  const [documentation] = matchingProjectUrls(pypi?.urls, ['Documentation', 'Docs'])
+  const [bugsUrl] = matchingProjectUrls(pypi?.urls, ['Issues', 'Tracker', 'Bug Tracker'])
   const keywords = normalizeKeywords(info.keywords)
 
   let requestedVersionData: SlimPackumentVersion | null = null

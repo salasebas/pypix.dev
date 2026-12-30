@@ -150,6 +150,7 @@ describe('PyPI release descriptions', () => {
     },
     {
       version: '1.4',
+      projectHomepage: 'https://example.org/',
       homepage: 'https://github.com/acme/demo/tree/v1/python',
       blobBaseUrl: 'https://github.com/acme/demo/blob/v1',
       description_content_type: 'text/markdown',
@@ -172,6 +173,7 @@ describe('PyPI release descriptions', () => {
     },
     {
       version: '1.6',
+      repository: 'https://example.org/repositories/demo',
       source: 'https://bitbucket.org/acme/demo/src/v1/python/',
       homepage: 'https://github.com/acme/old',
       blobBaseUrl: 'https://bitbucket.org/acme/demo/src/v1',
@@ -226,7 +228,11 @@ describe('PyPI release descriptions', () => {
           version,
           description: release.description,
           description_content_type: release.description_content_type,
-          project_urls: { Source: release.source },
+          project_urls: {
+            Repository: release.repository,
+            Source: release.source,
+            Homepage: release.projectHomepage,
+          },
           home_page: release.homepage,
         },
         urls: [],
