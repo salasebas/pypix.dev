@@ -194,7 +194,7 @@ function categoryName(value: string) {
           <thead>
             <tr>
               <th scope="col" class="text-start">{{ views[view] }}</th>
-              <th scope="col" class="text-end">{{ t('pypi_stats.coverage') }}</th>
+              <th scope="col" class="text-end px-2">{{ t('pypi_stats.coverage') }}</th>
               <th scope="col" class="text-end">{{ t('pypi_stats.downloads') }}</th>
             </tr>
           </thead>
@@ -211,8 +211,10 @@ function categoryName(value: string) {
                   {{ categoryName(row.category) }}
                 </label>
               </th>
-              <td class="text-end text-fg-muted">{{ $n(row.reported) }}/{{ $n(days) }}</td>
-              <td class="text-end">{{ $n(row.total) }}</td>
+              <td class="text-end px-2 text-fg-muted whitespace-nowrap">
+                {{ $n(row.reported) }}/{{ $n(days) }}
+              </td>
+              <td class="text-end whitespace-nowrap">{{ $n(row.total) }}</td>
             </tr>
           </tbody>
         </table>

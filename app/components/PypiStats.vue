@@ -4,6 +4,7 @@ import type { PypiStats } from '#shared/types/pypi-stats'
 const props = defineProps<{ name: string }>()
 const { t } = useI18n()
 const opened = shallowRef(false)
+const trends = useTemplateRef<HTMLDetailsElement>('trends')
 const periods = computed(() => ({
   last_day: t('pypi_stats.day'),
   last_week: t('pypi_stats.week'),
@@ -13,7 +14,10 @@ const { data, status, execute } = useFetch<PypiStats>(
   `/api/pypi/stats/${encodeURIComponent(props.name)}/recent`,
   { server: false, immediate: false, retry: 0 },
 )
-onMounted(() => execute())
+onMounted(() => {
+  opened.value = !!trends.value?.open
+  execute()
+})
 </script>
 
 <template>
@@ -57,7 +61,7 @@ onMounted(() => execute())
       </template>
     </div>
     <p class="text-xs text-fg-muted text-pretty">{{ t('pypi_stats.note') }}</p>
-    <details @toggle.once="opened = true">
+    <details ref="trends" @toggle.once="opened = true">
       <summary class="cursor-pointer min-h-11 py-3 text-fg-muted active:text-accent">
         {{ t('pypi_stats.trends') }}
       </summary>

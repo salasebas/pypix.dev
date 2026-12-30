@@ -70,3 +70,18 @@ test('daily counts keep gaps distinct from zero when another breakdown fails', a
   await expect(table.getByText('17', { exact: true })).toBeVisible()
   expect(series.toSorted()).toEqual(['overall', 'python_major', 'python_minor', 'recent', 'system'])
 })
+
+test('opening trends before hydration still loads the selected breakdown', async ({ page }) => {
+  const scripts = Promise.withResolvers<void>()
+  await page.route('**/_nuxt/**', async route => {
+    if (route.request().resourceType() === 'script') await scripts.promise
+    await route.continue()
+  })
+  await page.route('**/api/pypi/stats/**', route => route.fulfill({ status: 503 }))
+  await page.goto('/package/requests', { waitUntil: 'commit' })
+  const downloads = page.locator('#downloads')
+  await downloads.locator('summary').click()
+  await expect(downloads.locator('details')).toHaveJSProperty('open', true)
+  scripts.resolve()
+  await expect(downloads.getByRole('combobox', { name: 'Breakdown' })).toBeVisible()
+})
