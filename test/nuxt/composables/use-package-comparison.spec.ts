@@ -9,7 +9,7 @@ import type { PackageComparisonData } from '~/composables/usePackageComparison'
  * This is required because the composable uses useI18n which must be
  * called inside a Vue component's setup function.
  */
-async function usePackageComparisonInComponent(packageNames: string[]) {
+async function usePackageComparisonInComponent(packageNames: MaybeRefOrGetter<string[]>) {
   // Create refs to capture the composable's return values
   const capturedPackagesData = ref<(PackageComparisonData | null)[]>([]) as Ref<
     (PackageComparisonData | null)[]
@@ -374,6 +374,100 @@ describe('usePackageComparison', () => {
       expect(getFacetValues('dependencies').map(value => value?.raw)).toEqual([4, 0, null])
       expect(getFacetValues('engines').map(value => value?.raw)).toEqual(['>=3.9', '>=3.10', null])
       expect(packagesData.value[0]?.release?.requirements).toHaveLength(6)
+    })
+
+    it('keeps an unchanged column when an earlier request finishes late', async () => {
+      const waiting = Promise.withResolvers<void>()
+      const initial = ref(['requests@2.32.4', 'requests@2.32.5'])
+      vi.stubGlobal('$fetch', async (url: string, options?: { query?: { version?: string } }) => {
+        if (!url.startsWith('/api/pypi/package/')) return null
+        const version = options?.query?.version
+        if (version === '2.32.4') await waiting.promise
+        if (version === '2.32.5') return transformPypiProject(requests)
+        return null
+      })
+      const { packagesData, status } = await usePackageComparisonInComponent(initial)
+      await vi.waitFor(() => expect(packagesData.value[1]?.package.version).toBe('2.32.5'))
+      expect(status.value).toBe('pending')
+      initial.value = ['requests@missing', 'requests@2.32.5']
+      await vi.waitFor(() => expect(status.value).toBe('success'))
+      waiting.resolve()
+      await nextTick()
+      expect(packagesData.value.map(data => data?.package.version)).toEqual([undefined, '2.32.5'])
+    })
+
+    it('uses the selected release for extras, license and active advisory groups', async () => {
+      vi.stubGlobal('$fetch', async (url: string, options?: { query?: { version?: string } }) => {
+        if (!url.startsWith('/api/pypi/package/')) return null
+        if (options?.query?.version === '2.32.5') {
+          return transformPypiProject({
+            ...requests,
+            vulnerabilities: [
+              ...requests.vulnerabilities,
+              { id: 'withdrawn', withdrawn: '2025-01-01' },
+            ],
+          })
+        }
+        return transformPypiProject({
+          info: { name: 'requests', version: '2.32.4' },
+          urls: [{ filename: 'requests-2.32.4.tar.gz', packagetype: 'sdist', size: 100 }],
+          vulnerabilities: options?.query?.version ? [] : null,
+        })
+      })
+      const { status, packagesData, getFacetValues } = await usePackageComparisonInComponent([
+        'requests@2.32.5',
+        'requests@2.32.4',
+        'requests',
+        'requests@missing',
+      ])
+      await vi.waitFor(() => expect(status.value).toBe('success'))
+      expect(packagesData.value[3]).toBeNull()
+      expect(getFacetValues('extras').map(value => value?.display)).toEqual([
+        'security, socks, use-chardet-on-py3',
+        'None',
+        'None',
+        undefined,
+      ])
+      expect(getFacetValues('license')[0]?.display).toBe('Apache-2.0')
+      expect(getFacetValues('vulnerabilities').map(value => value?.raw)).toEqual([
+        1,
+        0,
+        null,
+        undefined,
+      ])
+      expect(
+        getFacetValues('packageSize')
+          .slice(0, 2)
+          .map(value => value?.raw),
+      ).toEqual([134517, 100])
+    })
+
+    it('omits incompatible sizes from charts and restores them when the selection changes', async () => {
+      const names = ref(['requests@2.32.5', 'httpx@0.28.1'])
+      vi.stubGlobal('$fetch', async (url: string) => {
+        if (!url.startsWith('/api/pypi/package/')) return null
+        if (url.endsWith('/requests')) return transformPypiProject(requests)
+        const name = url.endsWith('/httpx') ? 'httpx' : 'other'
+        const tag = name === 'httpx' ? 'py3-none-any' : 'cp311-cp311-win_amd64'
+        return transformPypiProject({
+          info: { name, version: '0.28.1' },
+          urls: [
+            { filename: name + '-0.28.1-' + tag + '.whl', packagetype: 'bdist_wheel', size: 300 },
+          ],
+        })
+      })
+      const { status, packagesData, getFacetValues } = await usePackageComparisonInComponent(names)
+      await vi.waitFor(() => expect(status.value).toBe('success'))
+      expect(getFacetValues('packageSize').map(value => value?.display)).toEqual([
+        'Not comparable',
+        'Not comparable',
+      ])
+      names.value = ['other', 'httpx@0.28.1']
+      await vi.waitFor(() => expect(packagesData.value[0]?.package.name).toBe('other'))
+      expect(packagesData.value.map(data => data?.packageSize)).toEqual([null, null])
+      names.value = ['httpx@0.28.1']
+      await nextTick()
+      expect(getFacetValues('packageSize')[0]?.raw).toBe(300)
     })
 
     it('uses Python requirements from PyPI package metadata for the engines facet', async () => {

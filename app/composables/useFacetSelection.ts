@@ -77,6 +77,12 @@ export function useFacetSelection(queryParam = 'facets') {
         chartable: false,
         chartable_scatter: false,
       },
+      extras: {
+        label: t('compare.facets.items.extras.label'),
+        description: t('compare.facets.items.extras.description'),
+        chartable: false,
+        chartable_scatter: false,
+      },
       engines: {
         label: t(`compare.facets.items.engines.label`),
         description: t(`compare.facets.items.engines.description`),
@@ -86,7 +92,7 @@ export function useFacetSelection(queryParam = 'facets') {
       vulnerabilities: {
         label: t(`compare.facets.items.vulnerabilities.label`),
         description: t(`compare.facets.items.vulnerabilities.description`),
-        chartable: false,
+        chartable: true,
         chartable_scatter: true,
         formatter: v => compactNumberFormatter.value.format(v),
       },

@@ -101,7 +101,7 @@ function isCellLoading(index: number): boolean {
     <div
       v-for="(value, index) in values"
       :key="index"
-      class="comparison-cell relative flex items-center justify-center px-4 py-3 border-b border-border"
+      class="comparison-cell [overflow-wrap:anywhere] relative flex items-center justify-center px-4 py-3 border-b border-border"
     >
       <!-- Background bar for numeric values -->
       <div

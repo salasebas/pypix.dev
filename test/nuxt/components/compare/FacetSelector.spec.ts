@@ -21,6 +21,7 @@ const facetLabels: Record<ComparisonFacet, { label: string; description: string 
   },
   moduleFormat: { label: 'Module Format', description: 'ESM/CJS support' },
   types: { label: 'Types', description: 'TypeScript type definitions' },
+  extras: { label: 'Extras', description: 'Optional dependency groups' },
   engines: { label: 'Engines', description: 'Node.js version requirements' },
   vulnerabilities: { label: 'Vulnerabilities', description: 'Known security vulnerabilities' },
   lastUpdated: { label: 'Published', description: 'When this version was published' },

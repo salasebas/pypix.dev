@@ -20,6 +20,52 @@ describe('PackageSelector', () => {
   })
 
   describe('selected packages display', () => {
+    it('changes only the chosen release and labels prereleases, yanks and unavailable pins', async () => {
+      const component = await mountSuspended(PackageSelector, {
+        props: {
+          modelValue: ['requests@2.32.5', 'requests@missing'],
+          unavailable: ['requests@missing'],
+          histories: new Map([
+            [
+              'requests',
+              {
+                '2.32.5': { version: '2.32.5', tags: [] },
+                '3.0rc1': { version: '3.0rc1', tags: [] },
+                '2.32.0': { version: '2.32.0', tags: [], deprecated: 'Broken build' },
+              },
+            ],
+          ]),
+        },
+      })
+      const second = component.get('select[aria-label="Version for requests, column 2"]')
+      expect(second.text()).toContain('3.0rc1 · Prerelease')
+      expect(second.text()).toContain('2.32.0 · Yanked')
+      expect(second.text()).toContain('missing · Unavailable')
+      await second.setValue('3.0rc1')
+      expect(component.emitted('update:modelValue')?.[0]?.[0]).toEqual([
+        'requests@2.32.5',
+        'requests@3.0rc1',
+      ])
+    })
+
+    it('adds a second release by keyboard while keeping the baseline last', async () => {
+      const component = await mountSuspended(PackageSelector, {
+        props: {
+          modelValue: ['requests', '__no_dependency__'],
+          histories: new Map([['requests', { '2.32.4': { version: '2.32.4', tags: [] } }]]),
+        },
+      })
+      const input = component.get('input')
+      await input.setValue('requests')
+      await input.trigger('keydown', { key: 'ArrowDown' })
+      await input.trigger('keydown', { key: 'Enter' })
+      expect(component.emitted('update:modelValue')?.[0]?.[0]).toEqual([
+        'requests',
+        'requests@2.32.4',
+        '__no_dependency__',
+      ])
+    })
+
     it('renders selected packages as chips', async () => {
       const packages = ref(['lodash', 'underscore'])
       const component = await mountSuspended(PackageSelector, {

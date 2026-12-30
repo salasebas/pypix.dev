@@ -1,13 +1,20 @@
 <script setup lang="ts">
+import type { SlimPackument } from '#shared/types/npm-registry'
 import { normalizePypiSearchTerm } from '~/workers/pypi-index'
 import { refDebounced } from '@vueuse/core'
-import { NO_DEPENDENCY_ID, comparisonRelease } from '~/composables/usePackageComparison'
+import {
+  NO_DEPENDENCY_ID,
+  comparisonRelease,
+  isComparisonSpec,
+} from '~/composables/useComparisonSelection'
 
 const packages = defineModel<string[]>({ required: true })
 
 const props = defineProps<{
   /** Maximum number of packages allowed */
   max?: number
+  histories?: ReadonlyMap<string, SlimPackument['versions']>
+  unavailable?: string[]
 }>()
 
 const maxPackages = computed(() => props.max ?? MAX_PACKAGE_SELECTION)
@@ -23,13 +30,50 @@ const PAGE_JUMP = 5
 
 const pinned = computed(() => {
   const spec = inputValue.value.trim()
-  return /^[a-z0-9][\w.-]*@[a-z0-9][\w.!+-]*$/i.test(spec) ? spec : ''
+  return spec.includes('@') && isComparisonSpec(spec) ? spec : ''
 })
 
-function selectedRoute(spec: string) {
-  const { name, version } = comparisonRelease(spec)
-  return packageRoute(name, version)
+const { t } = useI18n()
+
+function releaseOptions(name: string, selectedVersion?: string) {
+  const history = props.histories?.get(name) ?? {}
+  const versions = Object.keys(history)
+  if (selectedVersion && !Object.hasOwn(history, selectedVersion)) versions.unshift(selectedVersion)
+  return versions.map(version => {
+    const prerelease = /\d[._-]?(?:[abc]|alpha|beta|rc|pre|preview|dev)(?:[._-]?\d|$)/i.test(
+      version.split('+')[0] ?? '',
+    )
+    const spec = name + '@' + version
+    const label = [
+      version,
+      prerelease && t('compare.selector.prerelease'),
+      history[version]?.deprecated && t('pypi_distributions.yanked'),
+      props.unavailable?.includes(spec) && t('compare.selector.unavailable'),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    return { version, label, spec }
+  })
 }
+
+const selected = computed(() =>
+  packages.value.map(spec => {
+    const { name, version } = comparisonRelease(spec)
+    return { spec, name, version, options: releaseOptions(name, version) }
+  }),
+)
+
+function changeVersion(index: number, name: string, version?: string) {
+  const spec = version ? name + '@' + version : name
+  if (!packages.value.includes(spec)) packages.value = packages.value.with(index, spec)
+}
+
+const repeatProject = computed(() => {
+  const term = normalizePypiSearchTerm(inputValue.value.replace(/@$/, ''))
+  return selected.value.find(
+    item => normalizePypiSearchTerm(item.name) === term && item.options.length,
+  )
+})
 
 const debouncedInput = refDebounced(inputValue, 350)
 const {
@@ -37,7 +81,10 @@ const {
   status,
   retry,
 } = useSearch(
-  () => (!pinned.value && debouncedInput.value === inputValue.value ? inputValue.value : ''),
+  () =>
+    !pinned.value && !repeatProject.value && debouncedInput.value === inputValue.value
+      ? inputValue.value
+      : '',
   15,
 )
 
@@ -73,7 +120,15 @@ const filteredResults = computed(() => {
       ? []
       : [{ name: pinned.value, description: undefined }]
   }
-  if (!searchData.value?.objects) return []
+  if (repeatProject.value) {
+    return repeatProject.value.options
+      .filter(option => !packages.value.includes(option.spec))
+      .map(option => ({
+        name: option.spec,
+        description: option.label === option.version ? undefined : option.label,
+      }))
+  }
+  if (debouncedInput.value !== inputValue.value || !searchData.value?.objects) return []
   return searchData.value.objects
     .map(o => ({
       name: o.package.name,
@@ -94,11 +149,12 @@ const navigableItems = computed(() => {
   return items
 })
 
+const showResults = computed(
+  () => isInputFocused.value && (navigableItems.value.length > 0 || isSearching.value),
+)
 const resultIndexOffset = computed(() => (showNoDependencyOption.value ? 1 : 0))
 
 const numberFormatter = useNumberFormatter()
-
-const keyboardShortcuts = useKeyboardShortcuts()
 
 function addPackage(name: string) {
   if (packages.value.length >= maxPackages.value) return
@@ -132,9 +188,7 @@ watchEffect(() => {
 })
 
 function handleKeydown(e: KeyboardEvent) {
-  if (!keyboardShortcuts.value) {
-    return
-  }
+  if (e.isComposing) return
 
   const items = navigableItems.value
   const count = items.length
@@ -191,6 +245,8 @@ function handleKeydown(e: KeyboardEvent) {
       // Fallback: exact match or easter egg (preserves existing behavior)
       if (pinned.value) {
         addPackage(pinned.value)
+      } else if (repeatProject.value) {
+        if (count) highlightedIndex.value = 0
       } else if (showNoDependencyOption.value) {
         addPackage(NO_DEPENDENCY_ID)
       } else {
@@ -238,7 +294,11 @@ onClickOutside(containerRef, () => {
   <div class="space-y-3">
     <!-- Selected packages -->
     <div v-if="packages.length > 0" class="flex flex-wrap gap-2">
-      <TagStatic v-for="pkg in packages" :key="pkg">
+      <TagStatic
+        v-for="({ spec: pkg, name, version, options }, index) in selected"
+        :key="index"
+        class="max-w-full"
+      >
         <!-- No dependency display -->
         <template v-if="pkg === NO_DEPENDENCY_ID">
           <span class="text-sm text-accent italic flex items-center gap-1.5">
@@ -246,9 +306,33 @@ onClickOutside(containerRef, () => {
             {{ $t('compare.no_dependency.label') }}
           </span>
         </template>
-        <LinkBase v-else :to="selectedRoute(pkg)" class="text-sm">
-          {{ pkg }}
-        </LinkBase>
+        <template v-else>
+          <LinkBase
+            :to="packageRoute(name, version)"
+            class="min-w-0 text-sm [overflow-wrap:anywhere]"
+          >
+            {{ name }}
+          </LinkBase>
+          <SelectBase
+            :model-value="version ?? ''"
+            :aria-label="$t('compare.selector.version', { package: name, column: index + 1 })"
+            size="sm"
+            class="min-w-0 max-w-48 max-sm:min-h-11 active:border-accent"
+            @update:model-value="changeVersion(index, name, $event)"
+          >
+            <option value="" :disabled="!!version && packages.includes(name)">
+              {{ $t('compare.selector.latest') }}
+            </option>
+            <option
+              v-for="option in options"
+              :key="option.version"
+              :value="option.version"
+              :disabled="pkg !== option.spec && packages.includes(option.spec)"
+            >
+              {{ option.label }}
+            </option>
+          </SelectBase>
+        </template>
         <ButtonBase
           size="sm"
           :aria-label="
@@ -256,6 +340,7 @@ onClickOutside(containerRef, () => {
               package: pkg === NO_DEPENDENCY_ID ? $t('compare.no_dependency.label') : pkg,
             })
           "
+          class="shrink-0 max-sm:min-h-11 max-sm:min-w-11"
           @click="removePackage(pkg)"
           classicon="i-lucide:x"
         />
@@ -284,7 +369,14 @@ onClickOutside(containerRef, () => {
           "
           no-correct
           class="w-full min-w-25 ps-7"
+          role="combobox"
           aria-autocomplete="list"
+          :aria-expanded="showResults"
+          :aria-controls="showResults ? 'package-results' : undefined"
+          :aria-activedescendant="
+            showResults && highlightedIndex >= 0 ? 'package-result-' + highlightedIndex : undefined
+          "
+          @blur="isInputFocused = false"
           ref="inputRef"
           @focus="isInputFocused = true"
           @keydown="handleKeydown"
@@ -300,13 +392,21 @@ onClickOutside(containerRef, () => {
         leave-to-class="opacity-0"
       >
         <div
-          v-if="isInputFocused && (navigableItems.length > 0 || isSearching)"
+          v-if="showResults"
+          id="package-results"
+          role="listbox"
+          :aria-label="$t('compare.selector.search_label')"
+          @mousedown.prevent
           ref="listRef"
           class="absolute top-full inset-x-0 mt-1 px-0.5 bg-bg-elevated border border-border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto"
         >
           <!-- No dependency option (easter egg with James) -->
           <ButtonBase
             v-if="showNoDependencyOption"
+            id="package-result-0"
+            role="option"
+            tabindex="-1"
+            :aria-selected="highlightedIndex === 0"
             data-navigable
             class="block w-full text-start !border-transparent"
             :class="highlightedIndex === 0 ? '!bg-accent/15' : ''"
@@ -325,6 +425,8 @@ onClickOutside(containerRef, () => {
 
           <div
             v-if="isSearching && navigableItems.length === 0"
+            role="option"
+            aria-disabled="true"
             class="px-4 py-3 text-sm text-fg-muted"
           >
             {{ $t('compare.selector.searching') }}
@@ -332,6 +434,10 @@ onClickOutside(containerRef, () => {
           <ButtonBase
             v-for="(result, index) in filteredResults"
             :key="result.name"
+            :id="'package-result-' + (index + resultIndexOffset)"
+            role="option"
+            tabindex="-1"
+            :aria-selected="highlightedIndex === index + resultIndexOffset"
             data-navigable
             class="block w-full text-start my-0.5 !border-transparent"
             :class="highlightedIndex === index + resultIndexOffset ? '!bg-accent/15' : ''"
