@@ -24,6 +24,7 @@ export interface RepositoryInfo extends RepoRef {
   rawBaseUrl: string
   /** Blob/rendered file URL base (e.g., https://github.com/owner/repo/blob/HEAD) */
   blobBaseUrl: string
+  treeBaseUrl?: string
   /** Subdirectory within repo where package lives (e.g., packages/ai) */
   directory?: string
 }
@@ -48,8 +49,6 @@ interface ProviderConfig {
   getRawBaseUrl(ref: RepoRef, branch?: string): string
   /** Get blob/rendered URL base for markdown files */
   getBlobBaseUrl(ref: RepoRef, branch?: string): string
-  /** Convert file URLs to blob URLs (for images) */
-  fileToRaw?(url: string): string
   /** Convert blob URLs to raw URLs (for images) */
   blobToRaw?(url: string): string
 }
@@ -71,8 +70,8 @@ const providers: ProviderConfig[] = [
       `https://raw.githubusercontent.com/${ref.owner}/${ref.repo}/${branch}`,
     getBlobBaseUrl: (ref, branch = 'HEAD') =>
       `https://github.com/${ref.owner}/${ref.repo}/blob/${branch}`,
-    fileToRaw: url => url.replace('/tree/', '/raw/'),
-    blobToRaw: url => url.replace('/blob/', '/raw/'),
+    blobToRaw: url =>
+      url.replace(/^(https?:\/\/[^/]+)?(\/[^/]+\/[^/]+)\/(?:blob|tree)\//, '$1$2/raw/'),
   },
   {
     id: 'gitlab',
@@ -354,16 +353,43 @@ export function parseRepositoryInfo(
 
   if (!url) return undefined
 
-  const ref = parseRepoUrl(url)
+  const parsed = URL.parse(url.replace(/^git\+/, ''))
+  const isGitLab = parsed && getProviderConfig('gitlab')?.matchHost(parsed.hostname)
+  const [root, gitlabPath] = isGitLab ? parsed.pathname.split('/-/', 2) : []
+  const ref = parseRepoUrl(parsed && root ? `https://${parsed.hostname}${root}` : url)
   if (!ref) return undefined
 
-  const provider = providers.find(p => p.id === ref.provider)
+  const provider = getProviderConfig(ref.provider)
   if (!provider) return undefined
 
+  const path = isGitLab ? gitlabPath?.split('/') : parsed?.pathname.split('/').slice(3)
+  const [view, name, ...subdirectory] = path ?? []
+  const isTree =
+    (view === 'tree' && ['github', 'gitlab', 'gitee'].includes(ref.provider)) ||
+    (view === 'src' && ref.provider === 'bitbucket')
+  const revision = isTree ? name : undefined
+  let blobBaseUrl = provider.getBlobBaseUrl(ref, revision)
+  let rawBaseUrl = provider.getRawBaseUrl(ref, revision)
+  if (revision) directory ??= subdirectory.join('/')
+  if (
+    parsed &&
+    view === 'src' &&
+    ['codeberg', 'gitea', 'forgejo'].includes(ref.provider) &&
+    name &&
+    ['branch', 'tag', 'commit'].includes(name) &&
+    subdirectory[0]
+  ) {
+    const base = `https://${parsed.hostname}/${ref.owner}/${ref.repo}`
+    const target = `${name}/${subdirectory[0]}`
+    rawBaseUrl = `${base}/raw/${target}`
+    blobBaseUrl = `${base}/src/${target}`
+    directory ??= subdirectory.slice(1).join('/')
+  }
   return {
     ...ref,
-    rawBaseUrl: provider.getRawBaseUrl(ref),
-    blobBaseUrl: provider.getBlobBaseUrl(ref),
+    rawBaseUrl,
+    blobBaseUrl,
+    treeBaseUrl: blobBaseUrl.replace(/\/blob\/([^/]+)$/, '/tree/$1'),
     directory: directory ? withoutTrailingSlash(directory) : undefined,
   }
 }
@@ -373,15 +399,7 @@ export function getProviderConfig(providerId: ProviderId): ProviderConfig | unde
 }
 
 export function convertBlobOrFileToRawUrl(url: string, providerId: ProviderId): string {
-  const provider = providers.find(p => p.id === providerId)
-  let rawUrl = url
-  if (provider?.fileToRaw) {
-    rawUrl = provider.fileToRaw(url)
-  }
-  if (provider?.blobToRaw) {
-    rawUrl = provider.blobToRaw(rawUrl)
-  }
-  return rawUrl
+  return getProviderConfig(providerId)?.blobToRaw?.(url) ?? url
 }
 
 export function isKnownGitProvider(url: string): boolean {

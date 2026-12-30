@@ -1,6 +1,7 @@
 import type { PypiRelease } from '#shared/types/pypi-release'
 import { getPypiRequirements } from '#shared/pypi/requirements'
 import { getSafeHttpUrl } from '#shared/utils/url'
+import { parseRepositoryInfo } from '#shared/utils/git-providers'
 import type { SlimPackument, SlimPackumentVersion } from '#shared/types/npm-registry'
 
 import { normalizePypiName, RECENT_VERSIONS_COUNT } from '#shared/utils/pypi'
@@ -106,17 +107,17 @@ function normalizeKeywords(keywords: string | string[] | null | undefined): stri
   return normalized.length ? normalized : undefined
 }
 
-function getProjectUrl(
-  urls: Record<string, string> | undefined,
-  names: string[],
-): string | undefined {
-  if (!urls) return undefined
-  const entries = Object.entries(urls)
-  for (const name of names) {
-    const found = entries.find(([key]) => key.toLowerCase() === name.toLowerCase())
-    if (found?.[1]) return found[1]
+function normalizeProjectLabel(label: string) {
+  return label.replace(/[\p{ASCII}&&[\s\p{Punctuation}\p{Symbol}]]/gv, '').toLowerCase()
+}
+
+function* matchingProjectUrls(urls: Record<string, string> | undefined, names: string[]) {
+  const entries = Object.entries(urls ?? {})
+  for (const label of names.map(normalizeProjectLabel)) {
+    for (const [key, url] of entries) {
+      if (normalizeProjectLabel(key) === label) yield url
+    }
   }
-  return undefined
 }
 
 function normalizeRepositoryUrl(url: string | undefined): string | undefined {
@@ -179,18 +180,34 @@ function groupAdvisories(records: PypiProjectJson['vulnerabilities']): PypiRelea
   })
 }
 
+function projectUrls(info: PypiProjectJson['info']): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(info.project_urls ?? {}).flatMap(([label, value]) => {
+      const url = getSafeHttpUrl(value?.replace(/^git\+/, ''))
+      return url ? [[label, url] as const] : []
+    }),
+  )
+}
+
+const repositoryLabels = ['Repository', 'Source', 'Source Code', 'Code', 'GitHub']
+const homepageLabels = ['Homepage', 'Home']
+
+export function getPypiRepositoryInfo(info: PypiProjectJson['info']) {
+  const labels = [...repositoryLabels, ...homepageLabels, 'Project']
+  for (const url of matchingProjectUrls(projectUrls(info), labels)) {
+    const repository = parseRepositoryInfo(url)
+    if (repository) return repository
+  }
+  return parseRepositoryInfo(getSafeHttpUrl(info.home_page) ?? undefined)
+}
+
 function releaseMetadata(
   release: PypiProjectJson,
   ownership: PypiRelease['ownership'],
   file?: PypiProjectFile,
 ): PypiRelease {
   const { info } = release
-  const urls: Record<string, string> = Object.fromEntries(
-    Object.entries(info.project_urls ?? {}).flatMap(([label, value]) => {
-      const url = getSafeHttpUrl(value?.replace(/^git\+/, ''))
-      return url ? [[label, url] as const] : []
-    }),
-  )
+  const urls = projectUrls(info)
   const homepage = getSafeHttpUrl(info.home_page)
   if (homepage && !Object.values(urls).includes(homepage)) urls.Homepage ??= homepage
   return {
@@ -267,12 +284,11 @@ export function transformPypiProject(
       ? releaseMetadata(selected, project.ownership ?? null, selectedFile)
       : undefined
   const maintainer = createPerson(info.maintainer, info.maintainer_email)
-  const repositoryUrl = normalizeRepositoryUrl(
-    getProjectUrl(pypi?.urls, ['Repository', 'Source', 'Source Code', 'Code']),
-  )
-  const homepage = getProjectUrl(pypi?.urls, ['Homepage', 'Home'])
-  const documentation = getProjectUrl(pypi?.urls, ['Documentation', 'Docs'])
-  const bugsUrl = getProjectUrl(pypi?.urls, ['Issues', 'Tracker', 'Bug Tracker'])
+  const [repository] = matchingProjectUrls(pypi?.urls, repositoryLabels)
+  const repositoryUrl = normalizeRepositoryUrl(repository)
+  const [homepage] = matchingProjectUrls(pypi?.urls, homepageLabels)
+  const [documentation] = matchingProjectUrls(pypi?.urls, ['Documentation', 'Docs'])
+  const [bugsUrl] = matchingProjectUrls(pypi?.urls, ['Issues', 'Tracker', 'Bug Tracker'])
   const keywords = normalizeKeywords(info.keywords)
 
   let requestedVersionData: SlimPackumentVersion | null = null

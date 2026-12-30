@@ -11,6 +11,7 @@ import {
 } from '#shared/pypi/archive'
 import { normalizePypiName } from '#shared/utils/pypi'
 import type { ReadmeResponse } from '#shared/types/readme'
+import { getPypiRepositoryInfo } from './pypi-package'
 
 const limits = { archive: 2 * 1024 * 1024, tar: 8 * 1024 * 1024, entries: 2_000 }
 
@@ -34,6 +35,7 @@ export async function resolvePypiArchive(event: H3Event) {
     name,
     version,
     signal,
+    repoInfo: getPypiRepositoryInfo(project.info),
     file: { url: file.url, filename: file.filename, size: file.size },
     digest: file.digests.sha256,
   }
@@ -83,7 +85,15 @@ export const getPypiPackageFileContent = defineCachedFunction(
     const html = binary ? '' : await highlightCode(content, language)
     let markdownHtml: ReadmeResponse | undefined
     if (!binary && language === 'markdown') {
-      markdownHtml = await renderReadmeHtml(content, name).catch(() => undefined)
+      const { repoInfo } = request
+      const directory = [repoInfo?.directory, ...path.split('/').slice(0, -1)]
+        .filter(Boolean)
+        .join('/')
+      markdownHtml = await renderReadmeHtml(
+        content,
+        undefined,
+        repoInfo && { ...repoInfo, directory },
+      ).catch(() => undefined)
     }
     return {
       package: name,
@@ -101,8 +111,8 @@ export const getPypiPackageFileContent = defineCachedFunction(
     maxAge: CACHE_MAX_AGE_ONE_YEAR,
     name: 'pypi-file',
     swr: false,
-    getKey: (_event: H3Event, { name, version, digest }: ArchiveRequest, path: string) =>
-      hash([name, version, digest, path, useRuntimeConfig(_event).imageProxySecret]),
+    getKey: (_event: H3Event, { name, version, digest, repoInfo }: ArchiveRequest, path: string) =>
+      hash([name, version, digest, path, repoInfo, useRuntimeConfig(_event).imageProxySecret]),
   },
 )
 

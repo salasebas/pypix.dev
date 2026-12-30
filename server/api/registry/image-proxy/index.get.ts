@@ -20,6 +20,34 @@ const MAX_REDIRECTS = 5
 /** HTTP status codes that indicate a redirect */
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 
+const IMAGE_HEADER_SIZE = 14
+
+function matchImageType(header: string) {
+  if (header.startsWith('\x89PNG\r\n\x1a\n')) return 'image/png'
+  if (header.startsWith('GIF87a') || header.startsWith('GIF89a')) return 'image/gif'
+  if (header.startsWith('\xff\xd8\xff')) return 'image/jpeg'
+  if (header.startsWith('RIFF') && header.startsWith('WEBPVP', 8)) return 'image/webp'
+}
+
+async function readImageHeader(body: ReadableStream<Uint8Array>) {
+  const reader = body.getReader()
+  const chunks: Uint8Array[] = []
+  let length = 0
+  try {
+    while (length < IMAGE_HEADER_SIZE) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value.byteLength) continue
+      chunks.push(value)
+      length += value.byteLength
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  const header = Buffer.concat(chunks, Math.min(length, IMAGE_HEADER_SIZE)).toString('latin1')
+  return { contentType: matchImageType(header), chunks, length }
+}
+
 /**
  * Image proxy endpoint to prevent privacy leaks from README images.
  *
@@ -155,17 +183,6 @@ export default defineEventHandler(async event => {
       })
     }
 
-    const contentType = response.headers.get('content-type') || 'application/octet-stream'
-
-    // Allow raster/vector image content types (we don't inject external content into DOM, so SVG is allowed too)
-    if (!contentType.startsWith('image/')) {
-      await response.body?.cancel()
-      throw createError({
-        statusCode: 400,
-        message: 'URL does not point to an allowed image type.',
-      })
-    }
-
     // Check Content-Length header if present (may be absent or dishonest)
     const contentLength = response.headers.get('content-length')
     if (contentLength && Number.parseInt(contentLength, 10) > MAX_SIZE) {
@@ -183,6 +200,23 @@ export default defineEventHandler(async event => {
       })
     }
 
+    const declared = response.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase()
+    const { contentType, chunks, length } =
+      !declared || declared === 'application/octet-stream'
+        ? await readImageHeader(response.body)
+        : { contentType: declared, chunks: [], length: 0 }
+    if (!contentType?.startsWith('image/')) {
+      await response.body.cancel()
+      throw createError({
+        statusCode: 400,
+        message: 'URL does not point to an allowed image type.',
+      })
+    }
+    if (length > MAX_SIZE) {
+      await response.body.cancel()
+      throw createError({ statusCode: 413, message: 'Image too large.' })
+    }
+
     // Do not forward upstream Content-Length since we may truncate the stream
     // at MAX_SIZE, which would cause a mismatch with the declared length.
     setResponseHeaders(event, {
@@ -193,9 +227,12 @@ export default defineEventHandler(async event => {
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
     })
 
-    let bytesRead = 0
+    let bytesRead = length
     const limited = response.body.pipeThrough(
       new TransformStream<Uint8Array, Uint8Array>({
+        start(controller) {
+          for (const chunk of chunks) controller.enqueue(chunk)
+        },
         transform(chunk, controller) {
           bytesRead += chunk.byteLength
           if (bytesRead > MAX_SIZE) throw new Error('Image too large')

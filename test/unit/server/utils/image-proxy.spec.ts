@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer, get } from 'node:http'
 import { setImmediate } from 'node:timers/promises'
-import { createApp, defineEventHandler, toNodeListener } from 'h3'
+import { createApp, defineEventHandler, toNodeListener, toWebHandler } from 'h3'
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import { lookup } from 'node:dns/promises'
 
@@ -297,10 +297,86 @@ describe('Image Proxy Utils', () => {
   })
 })
 
-it('pauses upstream image reads when the Node response cannot drain', async () => {
+async function requestImage(bytes: Uint8Array, contentType?: string) {
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes.slice(0, 3))
+      controller.enqueue(bytes.slice(3))
+      controller.close()
+    },
+  })
+  const headers = new Headers()
+  if (contentType) headers.set('content-type', contentType)
+  vi.stubGlobal('fetch', async () => new Response(body, { headers }))
+  vi.stubGlobal('defineEventHandler', defineEventHandler)
+  vi.stubGlobal('useRuntimeConfig', () => ({ imageProxySecret: TEST_SECRET }))
+  try {
+    const { default: proxy } = await import('#server/api/registry/image-proxy/index.get')
+    const serve = toWebHandler(createApp().use(proxy))
+    const path = toProxiedImageUrl('https://93.184.215.14/icon.png', TEST_SECRET)
+    return await serve(new Request(new URL(path, 'https://pypix.dev')))
+  } finally {
+    vi.unstubAllGlobals()
+  }
+}
+
+describe('image proxy responses', () => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'base64',
+  )
+
+  it.each([undefined, 'application/octet-stream', 'Image/PNG; charset=binary'])(
+    'serves the original PNG bytes with upstream type %s',
+    async type => {
+      const response = await requestImage(png, type)
+      expect(response.status).toBe(200)
+      expect(response.headers.get('content-type')).toBe('image/png')
+      expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+      expect(Buffer.from(await response.arrayBuffer())).toEqual(png)
+    },
+  )
+
+  it('rejects markup with a PNG extension and no content type', async () => {
+    const response = await requestImage(Buffer.from('<script>bad()</script>'))
+    expect(response.status).toBe(400)
+  })
+
+  it.each([
+    ['GIF87a', 'image/gif'],
+    ['GIF89a', 'image/gif'],
+    ['\xff\xd8\xff\xe0', 'image/jpeg'],
+    ['RIFF\x01\x02\x03\x04WEBPVP8 ', 'image/webp'],
+  ])('recognizes %s across chunks regardless of extension', async (header, type) => {
+    const bytes = Buffer.from(header, 'latin1')
+    const response = await requestImage(bytes, 'Application/Octet-Stream; charset=binary')
+    expect(response.headers.get('content-type')).toBe(type)
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes)
+  })
+
+  it.each(['GIF89', 'RIFF1234WEBP', '<svg/>'])('rejects an unverified %s header', async header => {
+    const response = await requestImage(Buffer.from(header), 'application/octet-stream')
+    expect(response.status).toBe(400)
+  })
+
+  it('respects an explicit non-image content type', async () => {
+    const response = await requestImage(png, 'text/plain')
+    expect(response.status).toBe(400)
+  })
+
+  it('counts the chunks read for type detection against the stream limit', async () => {
+    const bytes = new Uint8Array(10 * 1024 * 1024 + 1)
+    bytes.set(png)
+    expect((await requestImage(bytes)).status).toBe(413)
+  })
+})
+
+const responseTypes = ['image/png', 'application/octet-stream']
+it.each(responseTypes)('respects %s backpressure', async contentType => {
   const url = 'https://93.184.215.14/icon.png'
   const chunks = 128
   const chunk = new Uint8Array(64 * 1024)
+  chunk.set(Buffer.from('89504e470d0a1a0a', 'hex'))
   let reads = 0
   const upstream = new ReadableStream({
     pull(controller) {
@@ -310,7 +386,7 @@ it('pauses upstream image reads when the Node response cannot drain', async () =
   })
   vi.stubGlobal(
     'fetch',
-    async () => new Response(upstream, { headers: { 'Content-Type': 'image/png' } }),
+    async () => new Response(upstream, { headers: { 'Content-Type': contentType } }),
   )
   vi.stubGlobal('defineEventHandler', defineEventHandler)
   vi.stubGlobal('useRuntimeConfig', () => ({ imageProxySecret: TEST_SECRET }))
