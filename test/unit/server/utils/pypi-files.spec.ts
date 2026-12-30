@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs'
 import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
 import { gzipSync } from 'node:zlib'
-import { createEvent } from 'h3'
+import { createEvent, getQuery, getRouterParam } from 'h3'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { highlightCode } from '#server/utils/code-highlight'
+import { renderReadmeHtml } from '#server/utils/readme'
+import { getRequestAbortSignal } from '#server/utils/request-abort'
 import { getLanguageFromPath } from '#shared/utils/code-language'
 import { CACHE_MAX_AGE_ONE_YEAR } from '#shared/utils/constants'
 import {
@@ -374,6 +376,7 @@ it('downloads a distribution once for the tree and two source files', async ({
   const distribution = {
     name: 'demo',
     version: '1',
+    repoInfo: undefined,
     digest: 'original',
     file: {
       url: 'https://files.pythonhosted.org/demo.tar.gz',
@@ -405,4 +408,52 @@ it('downloads a distribution once for the tree and two source files', async ({
     'a.py',
   )
   expect(result.content).toBe('x = 3\n')
+})
+
+it('resolves archive Markdown relative to the file inside the release directory', async ({
+  onTestFinished,
+}) => {
+  onTestFinished(() => {
+    vi.unstubAllGlobals()
+  })
+  const archive = makeTarGz({ 'demo-1/docs/index.md': '[Help](help.md) [Root](/README.md)' })
+  vi.stubGlobal('fetch', () => new Response(Uint8Array.from(archive)))
+  vi.stubGlobal('defineCachedFunction', (fn: unknown) => fn)
+  vi.stubGlobal('CACHE_MAX_AGE_ONE_YEAR', CACHE_MAX_AGE_ONE_YEAR)
+  vi.stubGlobal('getLanguageFromPath', getLanguageFromPath)
+  vi.stubGlobal('highlightCode', highlightCode)
+  vi.stubGlobal('renderReadmeHtml', renderReadmeHtml)
+  vi.stubGlobal('getQuery', getQuery)
+  vi.stubGlobal('getRouterParam', getRouterParam)
+  vi.stubGlobal('getRequestAbortSignal', getRequestAbortSignal)
+  vi.stubGlobal('fetchPypiProject', async () => ({
+    info: {
+      name: 'demo',
+      version: '1',
+      project_urls: { Code: 'https://gitlab.com/team/sub/demo/-/tree/release/python' },
+    },
+    urls: [
+      {
+        url: 'https://files.pythonhosted.org/demo-1.tar.gz',
+        filename: 'demo-1.tar.gz',
+        packagetype: 'sdist',
+        digests: { sha256: 'markdown' },
+        size: archive.length,
+      },
+    ],
+  }))
+  const { getPypiPackageFileContent, resolvePypiArchive } = await import('#server/utils/pypi-files')
+  const event = newEvent()
+  event.context.params = { name: 'demo', version: '1' }
+  const result = await getPypiPackageFileContent(
+    event,
+    await resolvePypiArchive(event),
+    'docs/index.md',
+  )
+  expect(result.markdownHtml?.html).toContain(
+    'href="https://gitlab.com/team/sub/demo/-/blob/release/python/docs/help.md"',
+  )
+  expect(result.markdownHtml?.html).toContain(
+    'href="https://gitlab.com/team/sub/demo/-/blob/release/README.md"',
+  )
 })

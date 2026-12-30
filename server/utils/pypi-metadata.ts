@@ -1,8 +1,8 @@
-import { createError } from 'h3'
+import { createError, getQuery, getRouterParam, type H3Event } from 'h3'
 import { hash } from 'ohash'
 import { CACHE_MAX_AGE_ONE_DAY, PYPI_JSON_API } from '#shared/utils/constants'
 import { normalizePypiName } from '#shared/utils/pypi'
-import { compactPypiProject, type PypiProjectJson } from './pypi-package'
+import { compactPypiProject, getPypiRepositoryInfo, type PypiProjectJson } from './pypi-package'
 
 interface Metadata {
   project?: PypiProjectJson
@@ -12,6 +12,19 @@ interface Metadata {
 }
 
 const pending = new Map<string, Promise<PypiProjectJson>>()
+
+export async function resolvePypiReadmeSource(event: H3Event) {
+  const { version } = getQuery(event)
+  const name = getRouterParam(event, 'name') ?? ''
+  const { info } = await fetchPypiProject(name, typeof version === 'string' ? version : null)
+  return {
+    packageName: info.name,
+    version: info.version,
+    contentType: info.description_content_type ?? null,
+    markdown: info.description,
+    repoInfo: getPypiRepositoryInfo(info),
+  }
+}
 
 export async function fetchPypiProject(name: string, version?: string | null) {
   const project = normalizePypiName(name)

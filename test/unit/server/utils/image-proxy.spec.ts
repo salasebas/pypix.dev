@@ -342,16 +342,41 @@ describe('image proxy responses', () => {
     expect(response.status).toBe(400)
   })
 
+  it.each([
+    ['GIF87a', 'image/gif'],
+    ['GIF89a', 'image/gif'],
+    ['\xff\xd8\xff\xe0', 'image/jpeg'],
+    ['RIFF\x01\x02\x03\x04WEBPVP8 ', 'image/webp'],
+  ])('recognizes %s across chunks regardless of extension', async (header, type) => {
+    const bytes = Buffer.from(header, 'latin1')
+    const response = await requestImage(bytes, 'Application/Octet-Stream; charset=binary')
+    expect(response.headers.get('content-type')).toBe(type)
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes)
+  })
+
+  it.each(['GIF89', 'RIFF1234WEBP', '<svg/>'])('rejects an unverified %s header', async header => {
+    const response = await requestImage(Buffer.from(header), 'application/octet-stream')
+    expect(response.status).toBe(400)
+  })
+
   it('respects an explicit non-image content type', async () => {
     const response = await requestImage(png, 'text/plain')
     expect(response.status).toBe(400)
   })
+
+  it('counts the chunks read for type detection against the stream limit', async () => {
+    const bytes = new Uint8Array(10 * 1024 * 1024 + 1)
+    bytes.set(png)
+    expect((await requestImage(bytes)).status).toBe(413)
+  })
 })
 
-it('pauses upstream image reads when the Node response cannot drain', async () => {
+const responseTypes = ['image/png', 'application/octet-stream']
+it.each(responseTypes)('respects %s backpressure', async contentType => {
   const url = 'https://93.184.215.14/icon.png'
   const chunks = 128
   const chunk = new Uint8Array(64 * 1024)
+  chunk.set(Buffer.from('89504e470d0a1a0a', 'hex'))
   let reads = 0
   const upstream = new ReadableStream({
     pull(controller) {
@@ -361,7 +386,7 @@ it('pauses upstream image reads when the Node response cannot drain', async () =
   })
   vi.stubGlobal(
     'fetch',
-    async () => new Response(upstream, { headers: { 'Content-Type': 'image/png' } }),
+    async () => new Response(upstream, { headers: { 'Content-Type': contentType } }),
   )
   vi.stubGlobal('defineEventHandler', defineEventHandler)
   vi.stubGlobal('useRuntimeConfig', () => ({ imageProxySecret: TEST_SECRET }))

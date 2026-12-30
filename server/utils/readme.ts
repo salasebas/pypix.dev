@@ -4,10 +4,14 @@ import matter from 'gray-matter'
 import { marked } from 'marked'
 import sanitizeHtml from 'sanitize-html'
 import { hasProtocol } from 'ufo'
-import { convertBlobOrFileToRawUrl, type RepositoryInfo } from '#shared/utils/git-providers'
+import {
+  convertBlobOrFileToRawUrl,
+  getProviderConfig,
+  type RepositoryInfo,
+} from '#shared/utils/git-providers'
 import { decodeHtmlEntities, stripHtmlTags } from '#shared/utils/html'
 import { convertToEmoji } from '#shared/utils/emoji'
-import { toProxiedImageUrl } from '#server/utils/image-proxy'
+import { isAllowedImageUrl, toProxiedImageUrl } from '#server/utils/image-proxy'
 
 import { getShikiHighlighter, highlightCodeSync } from './shiki'
 import { escapeHtml } from './html'
@@ -122,6 +126,7 @@ const PLAYGROUND_PROVIDERS: PlaygroundProvider[] = [
 function matchPlaygroundProvider(url: string): PlaygroundProvider | null {
   try {
     const parsed = new URL(url)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null
     const hostname = parsed.hostname.toLowerCase()
 
     for (const provider of PLAYGROUND_PROVIDERS) {
@@ -152,6 +157,9 @@ const ALLOWED_TAGS = [
   'p',
   'br',
   'hr',
+  'dl',
+  'dt',
+  'dd',
   'ul',
   'ol',
   'li',
@@ -182,6 +190,8 @@ const ALLOWED_TAGS = [
   'mark',
   'button',
 ]
+
+const LITERAL_TAGS = new Set(['pre', 'code', 'kbd'])
 
 const ALLOWED_ATTR: Record<string, string[]> = {
   '*': ['id'], // Allow id on all tags
@@ -306,16 +316,6 @@ function decodeHashFragment(value: string): string {
   }
 }
 
-function normalizePreservedAnchorAttrs(attrs: string): string {
-  const cleanedAttrs = attrs
-    .replace(/\s+href\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/\s+rel\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/\s+target\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .trim()
-
-  return cleanedAttrs ? ` ${cleanedAttrs}` : ''
-}
-
 const isNpmJsUrlThatCanBeRedirected = (url: URL) => {
   if (!npmJsHosts.has(url.host)) {
     return false
@@ -331,13 +331,13 @@ const isNpmJsUrlThatCanBeRedirected = (url: URL) => {
   return true
 }
 
-/**
- * Resolve a relative URL to an absolute URL.
- * If repository info is available, resolve to provider's raw file URLs.
- * For markdown files (.md), use blob URLs so they render properly.
- * Otherwise, fall back to jsdelivr CDN (except for .md files which are left unchanged).
- */
-function resolveUrl(url: string, packageName: string, repoInfo?: RepositoryInfo): string {
+function resolveUrl(
+  url: string,
+  kind: 'link' | 'image',
+  npmPackageName?: string,
+  repoInfo?: RepositoryInfo,
+): string {
+  url = url.trim()
   if (!url) return url
   if (url.startsWith('#')) {
     // Prefix anchor links to match heading IDs (avoids collision with page IDs)
@@ -354,92 +354,31 @@ function resolveUrl(url: string, packageName: string, repoInfo?: RepositoryInfo)
     const normalizedFragment = slugify(decodeHashFragment(fragment))
     return toUserContentHash(normalizedFragment || fragment)
   }
-  // Absolute paths (e.g. /package/foo from a previous npmjs redirect) are already resolved
-  if (url.startsWith('/')) return url
   if (hasProtocol(url, { acceptRelative: true })) {
-    try {
-      const parsed = new URL(url, 'https://example.com')
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        // Redirect npmjs urls to ourself
-        if (isNpmJsUrlThatCanBeRedirected(parsed)) {
-          return parsed.pathname + parsed.search + parsed.hash
-        }
-        return url
-      }
-    } catch {
-      // Invalid URL, fall through to resolve as relative
+    const parsed = URL.parse(url)
+    if (
+      parsed &&
+      ['http:', 'https:'].includes(parsed.protocol) &&
+      isNpmJsUrlThatCanBeRedirected(parsed)
+    ) {
+      return parsed.pathname + parsed.search + parsed.hash
     }
-    // return protocol-relative URLs (//example.com) as-is
-    if (url.startsWith('//')) {
-      return url
-    }
-    // for non-HTTP protocols (javascript:, data:, etc.), don't return, treat as relative
-  }
-
-  // Check if this is a markdown file link
-  const isMarkdownFile = /\.md$/i.test(url.split('?')[0]?.split('#')[0] ?? '')
-
-  // Use provider's URL base when repository info is available
-  // This handles assets that exist in the repo but not in the npm tarball
-  if (repoInfo?.rawBaseUrl) {
-    // Normalize the relative path (remove leading ./)
-    let relativePath = url.replace(/^\.\//, '')
-
-    // If package is in a subdirectory, resolve relative paths from there
-    // e.g., for packages/ai with ./assets/hero.gif → packages/ai/assets/hero.gif
-    // but for ../../.github/assets/banner.jpg → resolve relative to subdirectory
-    if (repoInfo.directory) {
-      // Split directory into parts for relative path resolution
-      const dirParts = repoInfo.directory.split('/').filter(Boolean)
-
-      // Handle ../ navigation
-      while (relativePath.startsWith('../')) {
-        relativePath = relativePath.slice(3)
-        dirParts.pop()
-      }
-
-      // Reconstruct the path
-      if (dirParts.length > 0) {
-        relativePath = `${dirParts.join('/')}/${relativePath}`
-      }
-    }
-
-    // For markdown files, use blob URL so they render on the provider's site
-    // For other files, use raw URL for direct access
-    const baseUrl = isMarkdownFile ? repoInfo.blobBaseUrl : repoInfo.rawBaseUrl
-    return `${baseUrl}/${relativePath}`
-  }
-
-  // For markdown files without repo info, leave unchanged (like npm does)
-  // This avoids 404s from jsdelivr which doesn't render markdown
-  if (isMarkdownFile) {
     return url
   }
 
-  // Fallback: relative URLs → jsdelivr CDN (may 404 if asset not in npm tarball)
-  return `https://cdn.jsdelivr.net/npm/${packageName}/${url.replace(/^\.\//, '')}`
-}
-
-// Convert blob/src URLs to raw URLs for images across all providers
-// e.g. https://github.com/nuxt/nuxt/blob/main/.github/assets/banner.svg
-//   → https://github.com/nuxt/nuxt/raw/main/.github/assets/banner.svg
-//
-// External images are proxied through /api/registry/image-proxy to prevent
-// third-party servers from collecting visitor IP addresses and User-Agent data.
-// Proxy URLs are HMAC-signed to prevent open proxy abuse.
-// See: https://github.com/npmx-dev/npmx.dev/issues/1138
-function resolveImageUrl(url: string, packageName: string, repoInfo?: RepositoryInfo): string {
-  // Skip already-proxied URLs (from a previous resolveImageUrl call in the
-  // marked renderer — sanitizeHtml transformTags may call this again)
-  if (url.startsWith('/api/registry/image-proxy')) {
-    return url
+  const isMarkdownFile = /\.md$/i.test(url.split(/[?#]/, 1)[0] ?? '')
+  if (repoInfo) {
+    const directory = repoInfo.directory ? `${repoInfo.directory}/` : ''
+    const path = URL.parse(url, `https://repository.invalid/${directory}`)
+    if (!path) return ''
+    let base = repoInfo.rawBaseUrl
+    if (kind === 'link' && isMarkdownFile) base = repoInfo.blobBaseUrl
+    if (kind === 'link' && path.pathname.endsWith('/'))
+      base = repoInfo.treeBaseUrl ?? repoInfo.blobBaseUrl
+    return base + path.pathname + path.search + path.hash
   }
-  const resolved = resolveUrl(url, packageName, repoInfo)
-  const rawUrl = repoInfo?.provider
-    ? convertBlobOrFileToRawUrl(resolved, repoInfo.provider)
-    : resolved
-  const { imageProxySecret } = useRuntimeConfig()
-  return toProxiedImageUrl(rawUrl, imageProxySecret)
+  if (!npmPackageName || isMarkdownFile || url.startsWith('/')) return url
+  return `https://cdn.jsdelivr.net/npm/${npmPackageName}/${url.replace(/^\.\//, '')}`
 }
 
 // Helper to prefix id attributes with 'user-content-'
@@ -508,7 +447,7 @@ function renderFrontmatterTable(data: Record<string, unknown>): string {
 
 export async function renderReadmeHtml(
   content: string,
-  packageName: string,
+  npmPackageName?: string,
   repoInfo?: RepositoryInfo,
 ): Promise<ReadmeResponse> {
   if (!content) return { html: '', playgroundLinks: [], toc: [] }
@@ -569,7 +508,7 @@ export async function renderReadmeHtml(
 
     // The browser doesn't support anchors within anchors and automatically extracts them from each other,
     // causing a hydration error. To prevent this from happening in such cases, we use the anchor separately
-    if (htmlAnchorRe.test(displayHtml)) {
+    if (/<a\b/i.test(displayHtml)) {
       return `<h${semanticLevel} id="${id}" data-level="${depth}"${preservedAttrs}>${displayHtml}<a href="#${id}"></a></h${semanticLevel}>\n`
     }
 
@@ -592,21 +531,14 @@ export async function renderReadmeHtml(
   // Intercept HTML headings so they get id, TOC entry, and correct semantic level.
   // Also intercept raw HTML <a> tags so playground links are collected in the same pass.
   const htmlHeadingRe = /<h([1-6])(\s[^>]*)?>([\s\S]*?)<\/h\1>/gi
-  const htmlAnchorRe = /<a(\s[^>]*?)href=(["'])([^"']*)\2([^>]*)>([\s\S]*?)<\/a>/gi
   renderer.html = function ({ text }: Tokens.HTML) {
-    let result = text.replace(htmlHeadingRe, (_, level, _attrs, inner) => {
+    const result = text.replace(htmlHeadingRe, (_, level, _attrs, inner) => {
       const depth = parseInt(level)
       const plainText = getHeadingPlainText(inner)
       const slugSource = getHeadingSlugSource(inner)
       return processHeading(depth, inner, plainText, slugSource).trimEnd()
     })
-    // Process raw HTML <a> tags for playground link collection and URL resolution
-    result = result.replace(htmlAnchorRe, (_full, beforeHref, _quote, href, afterHref, inner) => {
-      const label = decodeHtmlEntities(stripHtmlTags(inner).trim())
-      const { resolvedHref, extraAttrs } = processLink(href, label)
-      const preservedAttrs = normalizePreservedAnchorAttrs(`${beforeHref ?? ''}${afterHref ?? ''}`)
-      return `<a${preservedAttrs} href="${resolvedHref}"${extraAttrs}>${inner}</a>`
-    })
+    collectAnchorLinks(result)
     return result
   }
 
@@ -623,58 +555,51 @@ ${html}
 </div>`
   }
 
-  // Resolve image URLs (with GitHub blob → raw conversion)
-  renderer.image = ({ href, title, text }: Tokens.Image) => {
-    const resolvedHref = resolveImageUrl(href, packageName, repoInfo)
-    const titleAttr = title ? ` title="${escapeHtml(title)}"` : ''
-    const altAttr = text ? ` alt="${escapeHtml(text)}"` : ''
-    return `<img src="${resolvedHref}"${altAttr}${titleAttr}>`
+  function collectPlaygroundLink(url: string, label?: string) {
+    const provider = matchPlaygroundProvider(url)
+    if (!provider || seenUrls.has(url)) return
+    seenUrls.add(url)
+    collectedLinks.push({
+      url,
+      provider: provider.id,
+      providerName: provider.name,
+      label: decodeHtmlEntities(label || provider.name),
+    })
   }
 
-  // Helper: resolve a link href, collect playground links, and build <a> attributes.
-  // Used by both the markdown renderer.link and the HTML <a> interceptor so that
-  // all link processing happens in a single pass during marked rendering.
-  function processLink(href: string, label: string): { resolvedHref: string; extraAttrs: string } {
-    const resolvedHref = resolveUrl(href, packageName, repoInfo)
-
-    // Collect playground links
-    const provider = matchPlaygroundProvider(resolvedHref)
-    if (provider && !seenUrls.has(resolvedHref)) {
-      seenUrls.add(resolvedHref)
-      collectedLinks.push({
-        url: resolvedHref,
-        provider: provider.id,
-        providerName: provider.name,
-        label: decodeHtmlEntities(label || provider.name),
-      })
+  function collectAnchorLinks(html: string, fallback?: string) {
+    const anchors = /<a\b[^>]*?\shref=(["'])([^"']*)\1[^>]*>([\s\S]*?)<\/a>/gi
+    for (const [, , href, inner] of html.matchAll(anchors)) {
+      if (href)
+        collectPlaygroundLink(
+          decodeHtmlEntities(href),
+          stripHtmlTags(inner ?? '').trim() || fallback,
+        )
     }
-
-    // Security attributes for external links
-    let extraAttrs =
-      resolvedHref && hasProtocol(resolvedHref, { acceptRelative: true })
-        ? ' rel="nofollow noreferrer noopener" target="_blank"'
-        : ''
-
-    return { resolvedHref, extraAttrs }
   }
 
-  // Resolve link URLs, add security attributes, and collect playground links
-  // — all in a single pass during marked rendering (no deferred processing)
-  renderer.link = function ({ href, title, tokens }: Tokens.Link) {
-    const text = this.parser.parseInline(tokens)
-    const titleAttr = title ? ` title="${title}"` : ''
-    let plainText = stripHtmlTags(text).trim()
+  const renderLink = renderer.link.bind(renderer)
+  renderer.link = function (token: Tokens.Link) {
+    const { href, title, tokens } = token
+    if (!href) return this.parser.parseInline(tokens)
+    const link = renderLink(token)
+    const alt = tokens.length === 1 && tokens[0]?.type === 'image' ? tokens[0].text : ''
+    collectAnchorLinks(link, alt || title || undefined)
+    return link
+  }
 
-    // If plain text is empty, check if we have an image with alt text
-    if (!plainText && tokens.length === 1 && tokens[0]?.type === 'image') {
-      plainText = tokens[0].text
+  function resolveImageUrl(url: string) {
+    const resolved = resolveUrl(url, 'image', npmPackageName, repoInfo)
+    const image = URL.parse(resolved.startsWith('//') ? `https:${resolved}` : resolved)
+    if (!image || !isAllowedImageUrl(image.href)) return ''
+    if (
+      repoInfo &&
+      getProviderConfig(repoInfo.provider)?.matchHost(image.hostname) &&
+      hasProtocol(url, { acceptRelative: true })
+    ) {
+      image.pathname = convertBlobOrFileToRawUrl(image.pathname, repoInfo.provider)
     }
-
-    const { resolvedHref, extraAttrs } = processLink(href, plainText || title || '')
-
-    if (!resolvedHref) return text
-
-    return `<a href="${resolvedHref}"${titleAttr}${extraAttrs}>${text}</a>`
+    return toProxiedImageUrl(image.href, useRuntimeConfig().imageProxySecret)
   }
 
   // GitHub-style callouts: > [!NOTE], > [!TIP], etc.
@@ -699,19 +624,26 @@ ${html}
     return `<${tag}${scopeAttr}>${text}</${tag}>\n`
   }
 
-  // Strip trailing whitespace (tabs/spaces) from code block closing fences.
-  // While marky-markdown handles these gracefully, marked fails to recognize
-  // the end of a code block if the closing fences are followed by unexpected whitespaces.
-  const normalizedContent = markdownBody.replace(/^( {0,3}(?:`{3,}|~{3,}))\s*$/gm, '$1')
-  const tokens = marked.lexer(normalizedContent)
+  const tokens = marked.lexer(markdownBody)
   const languages = new Set<string>()
   marked.walkTokens(tokens, token => {
-    if (token.type === 'code' && token.lang) languages.add(token.lang)
+    if (token.type === 'code' && token.lang) {
+      token.lang = /^[\w.+#-]+(?=\s|$)/.exec(token.lang)?.[0] ?? 'text'
+      languages.add(token.lang)
+    }
   })
   const shiki = await getShikiHighlighter(languages)
   const rawHtml = frontmatterHtml + marked.parser(tokens, { renderer })
 
+  let codeDepth = 0
   const sanitized = sanitizeHtml(rawHtml, {
+    onOpenTag(name) {
+      if (LITERAL_TAGS.has(name)) codeDepth++
+    },
+    onCloseTag(name) {
+      if (LITERAL_TAGS.has(name)) codeDepth--
+    },
+    textFilter: text => (codeDepth ? text : convertToEmoji(text)),
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: ALLOWED_ATTR,
     allowedSchemes: ['http', 'https', 'mailto'],
@@ -754,63 +686,33 @@ ${html}
         return { tagName: 'h6', attribs: { ...attribs, 'data-level': '6' } }
       },
       img: (tagName, attribs) => {
-        if (attribs.src) {
-          attribs.src = resolveImageUrl(attribs.src, packageName, repoInfo)
-        }
-        return { tagName, attribs }
+        const src = resolveImageUrl(attribs.src ?? '')
+        if (!src) return { tagName: 'span', attribs: {}, text: attribs.alt }
+        return { tagName, attribs: { ...attribs, src } }
       },
       source: (tagName, attribs) => {
-        if (attribs.src) {
-          attribs.src = resolveImageUrl(attribs.src, packageName, repoInfo)
-        }
+        if (attribs.src) attribs.src = resolveImageUrl(attribs.src)
         if (attribs.srcset) {
-          attribs.srcset = attribs.srcset
-            .split(',')
-            .map(entry => {
-              const parts = entry.trim().split(/\s+/)
-              const url = parts[0]
-              if (!url) return entry.trim()
-              const descriptor = parts[1]
-              const resolvedUrl = resolveImageUrl(url, packageName, repoInfo)
-              return descriptor ? `${resolvedUrl} ${descriptor}` : resolvedUrl
-            })
-            .join(', ')
+          const candidates: string[] = []
+          for (const [, url, descriptor] of attribs.srcset.matchAll(
+            /([^\s,]\S*)(?:(?<!,)\s+([^,]*))?/g,
+          )) {
+            const src = url && resolveImageUrl(url.replace(/,+$/, ''))
+            if (src) candidates.push(descriptor ? `${src} ${descriptor}` : src)
+          }
+          attribs.srcset = candidates.join(', ')
         }
         return { tagName, attribs }
       },
-      // Markdown links are fully processed in renderer.link (single-pass).
-      // However, inline HTML <a> tags inside paragraphs are NOT seen by
-      // renderer.html (marked parses them as paragraph tokens, not html tokens).
-      // So we still need to collect playground links here for those cases.
-      // The seenUrls set ensures no duplicates across both paths.
       a: (tagName, attribs) => {
-        if (!attribs.href) {
-          return { tagName, attribs }
-        }
-
-        const resolvedHref = resolveUrl(attribs.href, packageName, repoInfo)
-
-        // Collect playground links from inline HTML <a> tags that weren't
-        // caught by renderer.link or renderer.html
-        const provider = matchPlaygroundProvider(resolvedHref)
-        if (provider && !seenUrls.has(resolvedHref)) {
-          seenUrls.add(resolvedHref)
-          collectedLinks.push({
-            url: resolvedHref,
-            provider: provider.id,
-            providerName: provider.name,
-            // sanitize-html transformTags doesn't provide element text content,
-            // so we fall back to the provider name for the label
-            label: provider.name,
-          })
-        }
-
-        // Add security attributes for external links (idempotent)
-        if (resolvedHref && hasProtocol(resolvedHref, { acceptRelative: true })) {
+        if (!attribs.href) return { tagName, attribs }
+        const href = resolveUrl(attribs.href, 'link', npmPackageName, repoInfo)
+        collectPlaygroundLink(href)
+        if (hasProtocol(href, { acceptRelative: true })) {
           attribs.rel = 'nofollow noreferrer noopener'
           attribs.target = '_blank'
         }
-        attribs.href = resolvedHref
+        attribs.href = href
         return { tagName, attribs }
       },
       th: (tagName, attribs) => {
@@ -828,10 +730,8 @@ ${html}
     },
   })
 
-  const validHtml = removeNestedAnchors(sanitized)
-
   return {
-    html: convertToEmoji(validHtml),
+    html: removeNestedAnchors(sanitized),
     mdExists: Boolean(content),
     playgroundLinks: collectedLinks,
     toc,

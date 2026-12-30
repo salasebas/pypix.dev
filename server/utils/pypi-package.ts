@@ -1,6 +1,7 @@
 import type { PypiRelease } from '#shared/types/pypi-release'
 import { getPypiRequirements } from '#shared/pypi/requirements'
 import { getSafeHttpUrl } from '#shared/utils/url'
+import { parseRepositoryInfo } from '#shared/utils/git-providers'
 import type { SlimPackument, SlimPackumentVersion } from '#shared/types/npm-registry'
 
 import { normalizePypiName, RECENT_VERSIONS_COUNT } from '#shared/utils/pypi'
@@ -106,6 +107,10 @@ function normalizeKeywords(keywords: string | string[] | null | undefined): stri
   return normalized.length ? normalized : undefined
 }
 
+function normalizeProjectLabel(label: string) {
+  return label.replace(/[\p{ASCII}&&[\s\p{Punctuation}\p{Symbol}]]/gv, '').toLowerCase()
+}
+
 function getProjectUrl(
   urls: Record<string, string> | undefined,
   names: string[],
@@ -113,7 +118,8 @@ function getProjectUrl(
   if (!urls) return undefined
   const entries = Object.entries(urls)
   for (const name of names) {
-    const found = entries.find(([key]) => key.toLowerCase() === name.toLowerCase())
+    const label = normalizeProjectLabel(name)
+    const found = entries.find(([key]) => normalizeProjectLabel(key) === label)
     if (found?.[1]) return found[1]
   }
   return undefined
@@ -179,12 +185,7 @@ function groupAdvisories(records: PypiProjectJson['vulnerabilities']): PypiRelea
   })
 }
 
-function releaseMetadata(
-  release: PypiProjectJson,
-  ownership: PypiRelease['ownership'],
-  file?: PypiProjectFile,
-): PypiRelease {
-  const { info } = release
+function projectUrls(info: PypiProjectJson['info']) {
   const urls: Record<string, string> = Object.fromEntries(
     Object.entries(info.project_urls ?? {}).flatMap(([label, value]) => {
       const url = getSafeHttpUrl(value?.replace(/^git\+/, ''))
@@ -193,12 +194,33 @@ function releaseMetadata(
   )
   const homepage = getSafeHttpUrl(info.home_page)
   if (homepage && !Object.values(urls).includes(homepage)) urls.Homepage ??= homepage
+  return urls
+}
+
+function getRepositoryUrl(urls?: Record<string, string>) {
+  return getProjectUrl(urls, ['Repository', 'Source', 'Source Code', 'Code', 'GitHub'])
+}
+
+export function getPypiRepositoryInfo(info: PypiProjectJson['info']) {
+  const urls = projectUrls(info)
+  return (
+    parseRepositoryInfo(getRepositoryUrl(urls)) ??
+    parseRepositoryInfo(getProjectUrl(urls, ['Homepage', 'Home', 'Project']))
+  )
+}
+
+function releaseMetadata(
+  release: PypiProjectJson,
+  ownership: PypiRelease['ownership'],
+  file?: PypiProjectFile,
+): PypiRelease {
+  const { info } = release
   return {
     distributionSize: file?.size,
     distributionFilename: file?.filename,
     requirements: getPypiRequirements(info.requires_dist),
     extras: info.provides_extra ?? [],
-    urls,
+    urls: projectUrls(info),
     classifiers: info.classifiers ?? [],
     platforms: normalizeKeywords(info.platform) ?? [],
     licenseFiles: info.license_files ?? [],
@@ -267,9 +289,7 @@ export function transformPypiProject(
       ? releaseMetadata(selected, project.ownership ?? null, selectedFile)
       : undefined
   const maintainer = createPerson(info.maintainer, info.maintainer_email)
-  const repositoryUrl = normalizeRepositoryUrl(
-    getProjectUrl(pypi?.urls, ['Repository', 'Source', 'Source Code', 'Code']),
-  )
+  const repositoryUrl = normalizeRepositoryUrl(getRepositoryUrl(pypi?.urls))
   const homepage = getProjectUrl(pypi?.urls, ['Homepage', 'Home'])
   const documentation = getProjectUrl(pypi?.urls, ['Documentation', 'Docs'])
   const bugsUrl = getProjectUrl(pypi?.urls, ['Issues', 'Tracker', 'Bug Tracker'])
