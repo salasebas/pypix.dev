@@ -266,12 +266,11 @@ export function useFacetSelection(queryParam = 'facets') {
     return facetCategories[category]
   }
 
-  // All facets with their info and i18n labels, grouped by category
   const facetsByCategory = computed(() => {
     const result: Record<string, FacetInfoWithLabels[]> = {}
     for (const category of CATEGORY_ORDER) {
       result[category] = FACETS_BY_CATEGORY[category]
-        .filter(id => id !== 'moduleFormat' && id !== 'types')
+        .filter(id => !FACET_INFO[id].unsupported)
         .map(buildFacetInfo)
     }
     return result

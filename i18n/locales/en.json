@@ -1283,7 +1283,6 @@
       "selected_all_category_facets": "Selected all {category} facets",
       "deselected_all_category_facets": "Deselected all {category} facets",
       "coming_soon": "Coming soon",
-      "not_supported": "Not supported",
       "select_all": "Select all facets",
       "deselect_all": "Deselect all facets",
       "binary_only_tooltip": "This package exposes binaries and no exports",

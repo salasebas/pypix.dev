@@ -3853,9 +3853,6 @@
             "coming_soon": {
               "type": "string"
             },
-            "not_supported": {
-              "type": "string"
-            },
             "select_all": {
               "type": "string"
             },
