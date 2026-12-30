@@ -1,0 +1,179 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LocalCacheAdapter } from '#server/utils/cache/local'
+import { fetchPypiStats } from '#server/utils/pypi-stats'
+
+const DAY = 86_400_000
+const recentData = { last_day: 35712121, last_month: 978362916, last_week: 229705247 }
+const recent = (name = 'httpx', data: unknown = recentData) =>
+  Response.json(
+    { data, package: name, type: 'recent_downloads' },
+    { headers: { 'Retry-After': '1' } },
+  )
+
+describe('PyPI download stats', () => {
+  const upstream = vi.fn<typeof fetch>()
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-12-30T14:06:14Z') })
+    const entries = new Map<string, unknown>()
+    vi.stubGlobal('useStorage', () => ({
+      getItem: async (key: string) => entries.get(key) ?? null,
+      setItem: async (key: string, value: unknown) => entries.set(key, value),
+      removeItem: async (key: string) => entries.delete(key),
+    }))
+    vi.stubGlobal('LocalCacheAdapter', LocalCacheAdapter)
+    vi.stubGlobal('getCacheAdapter', () => new LocalCacheAdapter())
+    vi.stubGlobal('fetch', upstream.mockReset())
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it.each([
+    {
+      name: 'both mirror categories',
+      series: 'overall',
+      data: [
+        { category: 'with_mirrors', date: '2026-07-02', downloads: 27589889 },
+        { category: 'with_mirrors', date: '2026-07-03', downloads: 23230772 },
+        { category: 'without_mirrors', date: '2026-07-02', downloads: 27521990 },
+      ],
+    },
+    {
+      name: 'missing days and unknown versions',
+      series: 'python_major',
+      data: [
+        { category: '2', date: '2026-07-07', downloads: 1 },
+        { category: '2', date: '2026-07-13', downloads: 1 },
+        { category: 'null', date: '2026-07-07', downloads: 541213 },
+      ],
+    },
+    {
+      name: 'zero downloads',
+      series: 'system',
+      data: [{ category: 'Darwin', date: '2026-07-02', downloads: 0 }],
+    },
+  ])('returns $name as the provider reported them', async ({ series, data }) => {
+    upstream.mockResolvedValueOnce(
+      Response.json({ data, package: 'httpx', type: `${series}_downloads` }),
+    )
+    expect(await fetchPypiStats('httpx', series)).toEqual({
+      series,
+      data,
+      refreshedAt: Date.now(),
+      stale: false,
+    })
+    expect(upstream.mock.calls[0]?.[0]).toBe(`https://pypistats.org/api/packages/httpx/${series}`)
+  })
+
+  it('shares one lookup between concurrent aliases and visitors for a day', async () => {
+    upstream.mockImplementation(async () => recent('my-demo'))
+    const [first, second] = await Promise.all([
+      fetchPypiStats('My_Demo', 'recent'),
+      fetchPypiStats('my.demo', 'recent'),
+    ])
+    expect(first.data).toEqual(recentData)
+    expect(second).toEqual(first)
+    vi.advanceTimersByTime(DAY - 1)
+    expect(await fetchPypiStats('my-demo', 'recent')).toEqual(first)
+    expect(upstream).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(1)
+    expect((await fetchPypiStats('my-demo', 'recent')).refreshedAt).toBe(Date.now())
+    expect(upstream).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not pause other lookups for the Retry-After sent with successful responses', async () => {
+    upstream.mockResolvedValueOnce(recent()).mockResolvedValueOnce(recent('flask'))
+    await fetchPypiStats('httpx', 'recent')
+    expect((await fetchPypiStats('flask', 'recent')).data).toEqual(recentData)
+  })
+
+  it('remembers unknown projects for a day', async () => {
+    upstream
+      .mockResolvedValueOnce(new Response(null, { status: 404, headers: { 'Retry-After': '1' } }))
+      .mockResolvedValueOnce(recent())
+    await expect(fetchPypiStats('httpx', 'recent')).rejects.toMatchObject({ statusCode: 404 })
+    vi.advanceTimersByTime(DAY - 1)
+    await expect(fetchPypiStats('httpx', 'recent')).rejects.toMatchObject({ statusCode: 404 })
+    expect(upstream).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(1)
+    expect((await fetchPypiStats('httpx', 'recent')).data).toEqual(recentData)
+  })
+
+  it.each([
+    ['../httpx', 'recent'],
+    ['', 'recent'],
+    ['httpx', 'python_patch'],
+  ])('rejects %j with series %j without a lookup', async (name, series) => {
+    await expect(fetchPypiStats(name, series)).rejects.toMatchObject({ statusCode: 404 })
+    expect(upstream).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [429, '120', 120_000],
+    [429, 'Wed, 30 Dec 2026 14:08:14 GMT', 120_000],
+    [429, undefined, 60_000],
+    [503, '300', 300_000],
+  ])('pauses every project after a %i with Retry-After %s', async (status, retryAfter, delay) => {
+    upstream
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status,
+          headers: retryAfter ? { 'Retry-After': retryAfter } : {},
+        }),
+      )
+      .mockResolvedValueOnce(recent())
+    await expect(fetchPypiStats('flask', 'overall')).rejects.toMatchObject({ statusCode: 503 })
+    vi.advanceTimersByTime(delay - 1)
+    await expect(fetchPypiStats('httpx', 'recent')).rejects.toMatchObject({ statusCode: 503 })
+    expect(upstream).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(1)
+    expect((await fetchPypiStats('httpx', 'recent')).data).toEqual(recentData)
+  })
+
+  it('serves dated stale data during an outage and stops after seven days', async () => {
+    upstream.mockResolvedValueOnce(recent()).mockRejectedValue(new TypeError('fetch failed'))
+    const { refreshedAt } = await fetchPypiStats('httpx', 'recent')
+    vi.advanceTimersByTime(DAY)
+    const stale = { series: 'recent', data: recentData, refreshedAt, stale: true }
+    expect(await fetchPypiStats('httpx', 'recent')).toEqual(stale)
+    expect(await fetchPypiStats('httpx', 'recent')).toEqual(stale)
+    expect(upstream).toHaveBeenCalledTimes(2)
+    vi.advanceTimersByTime(6 * DAY)
+    expect(await fetchPypiStats('httpx', 'recent')).toEqual(stale)
+    vi.advanceTimersByTime(1)
+    await expect(fetchPypiStats('httpx', 'recent')).rejects.toMatchObject({ statusCode: 503 })
+  })
+
+  it.each([
+    ['another project', () => recent('flask')],
+    ['negative counts', () => recent('httpx', { ...recentData, last_day: -1 })],
+    ['missing counts', () => recent('httpx', { last_day: 1 })],
+    ['a server error', () => new Response(null, { status: 500 })],
+    ['an HTML page', () => new Response('<html>')],
+  ])('retries %s after a minute without blocking other projects', async (_, response) => {
+    upstream
+      .mockResolvedValueOnce(response())
+      .mockResolvedValueOnce(recent('requests'))
+      .mockResolvedValueOnce(recent())
+    await expect(fetchPypiStats('httpx', 'recent')).rejects.toMatchObject({ statusCode: 503 })
+    await expect(fetchPypiStats('httpx', 'recent')).rejects.toMatchObject({ statusCode: 503 })
+    expect(upstream).toHaveBeenCalledTimes(1)
+    expect((await fetchPypiStats('requests', 'recent')).data).toEqual(recentData)
+    vi.advanceTimersByTime(60_000)
+    expect((await fetchPypiStats('httpx', 'recent')).data).toEqual(recentData)
+  })
+
+  it('keeps caching locally when the shared cache is down', async () => {
+    const unavailable = vi.fn().mockRejectedValue(new Error('Upstash unavailable'))
+    vi.stubGlobal('getCacheAdapter', () => ({ get: unavailable, set: unavailable }))
+    upstream.mockResolvedValueOnce(recent())
+    const first = await fetchPypiStats('httpx', 'recent')
+    expect(await fetchPypiStats('httpx', 'recent')).toEqual(first)
+    expect(upstream).toHaveBeenCalledTimes(1)
+  })
+})
