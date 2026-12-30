@@ -56,6 +56,20 @@ test.describe('PyPI URL Compatibility', () => {
     await expect(page.getByText('Version: 2.32.4', { exact: true })).toBeVisible()
   })
 
+  test('keeps the requested distribution when switching versions', async ({ page, goto }) => {
+    await goto('/package-code/requests/v/2.32.5/requests/__init__.py?filePreference=wheels', {
+      waitUntil: 'hydration',
+    })
+    await page.getByRole('button', { name: '2.32.5 latest' }).click()
+    await page.getByRole('listbox').getByRole('button', { name: 'Expand' }).click()
+    await page.getByRole('option', { name: '2.32.4' }).click()
+
+    await expect(page).toHaveURL(
+      /\/package-code\/requests\/v\/2\.32\.4\/requests\/__init__\.py\?filePreference=wheels$/,
+    )
+    await expect(page.getByText('__version__ = "2.32.4"')).toBeVisible()
+  })
+
   test('keeps the downloaded release while browsing its files', async ({ page, goto }) => {
     let workers = 0
     page.on('worker', () => workers++)

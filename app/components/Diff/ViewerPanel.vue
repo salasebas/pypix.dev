@@ -3,6 +3,7 @@ import { onClickOutside } from '@vueuse/core'
 import type { PypiDistributionKind } from '#shared/pypi/archive'
 import type { DiffOptions } from '#shared/utils/diff'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
+import { getCodeUrl } from '~/utils/router'
 
 const bytesFormatter = useBytesFormatter()
 
@@ -79,10 +80,14 @@ const changeRatioPercent = computed(() => calcPercent(maxChangeRatio.value, 0, 1
 const diffDistancePercent = computed(() => calcPercent(maxDiffDistance.value, 1, 60))
 const charEditPercent = computed(() => calcPercent(inlineMaxCharEdits.value, 0, 10))
 
-// Build code browser URL
-function getCodeUrl(version: string): string {
-  return `/package-code/${props.packageName}/v/${version}/${props.file.path}?filePreference=${props.distribution}`
-}
+const fileUrl = computed(() =>
+  getCodeUrl({
+    packageName: props.packageName,
+    version: props.toVersion,
+    filePath: props.file.path,
+    filePreference: props.distribution,
+  }),
+)
 
 const { announce } = useCommandPalette()
 
@@ -339,7 +344,7 @@ useCommandPaletteContextCommands(
         <!-- View in code browser -->
         <NuxtLink
           v-if="file.type !== 'removed'"
-          :to="getCodeUrl(toVersion)"
+          :to="fileUrl"
           class="px-2 py-1 text-xs text-fg-muted hover:text-fg bg-bg-muted border border-border rounded transition-colors"
           target="_blank"
         >
@@ -377,7 +382,7 @@ useCommandPaletteContextCommands(
         <div class="flex items-center justify-center gap-2">
           <NuxtLink
             v-if="file.type !== 'removed'"
-            :to="getCodeUrl(toVersion)"
+            :to="fileUrl"
             class="text-xs text-fg-muted hover:text-fg underline"
           >
             {{ $t('compare.view_in_code_browser') }}

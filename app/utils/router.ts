@@ -1,4 +1,5 @@
 import type { RouteLocationRaw } from 'vue-router'
+import type { PypiFilePreference } from '#shared/pypi/archive'
 import { splitPackageName } from '~/utils/package-name'
 
 export function packageRoute(
@@ -58,4 +59,23 @@ export function diffRoute(
       versionRange: `${fromVersion}...${toVersion}`,
     },
   }
+}
+
+export function encodeFilePath(path: string): string {
+  return encodeURI(path).replace(/[?#]/g, encodeURIComponent)
+}
+
+export function getCodeUrl(args: {
+  org?: string
+  packageName: string
+  version: string
+  filePath?: string
+  filePreference?: PypiFilePreference
+}): string {
+  const packagePath = args.org ? `${args.org}/${args.packageName}` : args.packageName
+  const base = `/package-code/${packagePath}/v/${args.version}`
+  const url = args.filePath ? `${base}/${encodeFilePath(args.filePath)}` : base
+  return args.filePreference && args.filePreference !== 'all'
+    ? `${url}?filePreference=${args.filePreference}`
+    : url
 }
