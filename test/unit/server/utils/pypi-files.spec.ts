@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
 import { gzipSync } from 'node:zlib'
-import { createEvent, getQuery, getRouterParam } from 'h3'
+import { createEvent, getRequestURL, getRouterParam } from 'h3'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { highlightCode } from '#server/utils/code-highlight'
 import { renderReadmeHtml } from '#server/utils/readme'
@@ -423,7 +423,7 @@ it('resolves archive Markdown relative to the file inside the release directory'
   vi.stubGlobal('getLanguageFromPath', getLanguageFromPath)
   vi.stubGlobal('highlightCode', highlightCode)
   vi.stubGlobal('renderReadmeHtml', renderReadmeHtml)
-  vi.stubGlobal('getQuery', getQuery)
+  vi.stubGlobal('getRequestURL', getRequestURL)
   vi.stubGlobal('getRouterParam', getRouterParam)
   vi.stubGlobal('getRequestAbortSignal', getRequestAbortSignal)
   vi.stubGlobal('fetchPypiProject', async () => ({
