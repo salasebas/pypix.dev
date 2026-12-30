@@ -829,6 +829,13 @@ export default defineNitroPlugin(nitroApp => {
     }
 
     try {
+      const wheel = urlStr.match(
+        /^https:\/\/files\.pythonhosted\.org\/packages\/(requests-2\.32\.[45])\.whl$/,
+      )?.[1]
+      if (wheel) {
+        const archive = await storage.getItemRaw<Uint8Array<ArrayBuffer>>(`pypi:${wheel}.zip`)
+        return archive ? new Response(archive) : new Response(null, { status: 404 })
+      }
       const res = await fetchFromFixtures(urlStr, storage)
       if (res.data) {
         return new Response(JSON.stringify(res.data), {
