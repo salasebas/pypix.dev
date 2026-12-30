@@ -322,27 +322,35 @@ onClickOutside(containerRef, () => {
           {{ name }}
         </LinkBase>
         <span class="flex min-w-0 max-w-full items-center gap-2">
-          <SelectBase
+          <span
             v-if="pkg !== NO_DEPENDENCY_ID"
-            :model-value="version ?? ''"
-            :aria-label="$t('compare.selector.version', { package: name, column: index + 1 })"
-            size="sm"
-            class="min-w-0 max-sm:min-h-11 active:border-accent"
+            class="relative flex min-w-0 items-center"
             :class="annotated ? 'max-w-72' : 'max-w-40'"
-            @update:model-value="changeVersion(index, name, $event)"
           >
-            <option value="" :disabled="!!version && packages.includes(name)">
-              {{ $t('compare.selector.latest') }}
-            </option>
-            <option
-              v-for="option in options"
-              :key="option.version"
-              :value="option.version"
-              :disabled="pkg !== option.spec && packages.includes(option.spec)"
+            <SelectBase
+              :model-value="version ?? ''"
+              :aria-label="$t('compare.selector.version', { package: name, column: index + 1 })"
+              size="none"
+              class="min-w-0 appearance-none rounded-md text-xs text-ellipsis ps-2.5 pe-6 py-1.75 max-sm:min-h-11 active:border-accent"
+              @update:model-value="changeVersion(index, name, $event)"
             >
-              {{ option.label }}
-            </option>
-          </SelectBase>
+              <option value="" :disabled="!!version && packages.includes(name)">
+                {{ $t('compare.selector.latest') }}
+              </option>
+              <option
+                v-for="option in options"
+                :key="option.version"
+                :value="option.version"
+                :disabled="pkg !== option.spec && packages.includes(option.spec)"
+              >
+                {{ option.label }}
+              </option>
+            </SelectBase>
+            <span
+              aria-hidden="true"
+              class="i-lucide:chevron-down absolute inset-ie-2 size-3.5 pointer-events-none"
+            />
+          </span>
           <ButtonBase
             size="sm"
             :aria-label="
