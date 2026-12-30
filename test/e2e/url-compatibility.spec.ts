@@ -56,6 +56,28 @@ test.describe('PyPI URL Compatibility', () => {
     await expect(page.getByText('Version: 2.32.4', { exact: true })).toBeVisible()
   })
 
+  for (const file of [
+    'foo %d bar/placeholder',
+    'src/what?.txt',
+    '?first.txt',
+    'tests/img_#1.txt',
+  ]) {
+    test(`opens ${file} in a new tab using the server fallback`, async ({ page, goto }) => {
+      await goto(`/diff/requests/v/2.32.5...2.32.4?file=${encodeURIComponent(file)}`, {
+        waitUntil: 'hydration',
+      })
+      await page.context().addInitScript(() => {
+        Object.defineProperty(window, 'DecompressionStream', { value: undefined })
+      })
+      const opened = page.waitForEvent('popup')
+      await page.getByRole('link', { name: 'View file' }).click()
+      const tab = await opened
+
+      await expect(tab).toHaveTitle(`${file} - requests 2.32.4 - pypix`)
+      await expect(tab.getByText(`Wheel file: ${file}`, { exact: true })).toBeVisible()
+    })
+  }
+
   test('keeps the requested distribution when switching versions', async ({ page, goto }) => {
     await goto('/package-code/requests/v/2.32.5/requests/__init__.py?filePreference=wheels', {
       waitUntil: 'hydration',
