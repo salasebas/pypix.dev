@@ -10,6 +10,9 @@
   },
   "type": "module",
   "scripts": {
+    "bench": "node bench/visits.mjs",
+    "bench:build:worker": "NODE_ENV=production node bench/build-worker.mjs",
+    "bench:report": "node bench/report.mjs",
     "build": "nuxt build",
     "build:test": "TEST=1 vp run build",
     "dev": "nuxt dev",

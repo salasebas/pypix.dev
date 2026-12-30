@@ -24,7 +24,8 @@ export default defineNuxtPlugin({
       // Don't cache error responses or noSSR renders
       if (ssrContext.noSSR || ssrContext.error || ssrContext.payload?.error) return
 
-      if (Object.values(ssrContext.payload._errors ?? {}).some(Boolean)) return
+      const { _errors: errors } = ssrContext.payload
+      if (Object.values(errors ?? {}).some(Boolean)) return
 
       // Don't cache if payload data is empty
       const payloadData = ssrContext.payload?.data
@@ -47,7 +48,7 @@ export default defineNuxtPlugin({
         // The Nitro payload-cache plugin will pick this up in render:response
         const event = ssrContext.event
         if (event) {
-          event.context._cachedPayloadResponse = {
+          event.context.cachedPayloadResponse = {
             body,
             statusCode: 200,
             headers: {
