@@ -10,6 +10,9 @@ const recent = (name = 'httpx', data: unknown = recentData) =>
     { headers: { 'Retry-After': '1' } },
   )
 
+const throttle = (seconds: string) =>
+  new Response(null, { status: 429, headers: { 'Retry-After': seconds } })
+
 describe('PyPI download stats', () => {
   const upstream = vi.fn<typeof fetch>()
 
@@ -208,5 +211,42 @@ describe('PyPI download stats', () => {
     const first = await fetchPypiStats('httpx', 'recent')
     expect(await fetchPypiStats('httpx', 'recent')).toEqual(first)
     expect(upstream).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the longer provider pause when parallel series are throttled', async () => {
+    upstream.mockResolvedValueOnce(throttle('300')).mockResolvedValueOnce(throttle('1'))
+    const responses = await Promise.allSettled([
+      fetchPypiStats('httpx', 'overall'),
+      fetchPypiStats('httpx', 'system'),
+    ])
+    expect(responses.map(result => result.status)).toEqual(['rejected', 'rejected'])
+    vi.advanceTimersByTime(61_000)
+    await expect(fetchPypiStats('httpx', 'recent')).rejects.toMatchObject({ statusCode: 503 })
+    expect(upstream).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps a newer local snapshot when shared storage comes back', async () => {
+    const shared = new Map<string, unknown>()
+    const cache = {
+      get: async (key: string) => shared.get(key),
+      set: async (key: string, value: unknown) => shared.set(key, value),
+    }
+    vi.stubGlobal('getCacheAdapter', () => cache)
+    upstream.mockResolvedValueOnce(recent()).mockResolvedValueOnce(
+      recent('httpx', {
+        ...recentData,
+        last_day: 123,
+      }),
+    )
+    await fetchPypiStats('httpx', 'recent')
+    vi.advanceTimersByTime(DAY)
+    const unavailable = vi.fn().mockRejectedValue(new Error('Offline'))
+    vi.stubGlobal('getCacheAdapter', () => ({ get: unavailable, set: unavailable }))
+    const refreshed = await fetchPypiStats('httpx', 'recent')
+    expect(refreshed.data).toMatchObject({ last_day: 123 })
+    vi.advanceTimersByTime(16_000)
+    vi.stubGlobal('getCacheAdapter', () => cache)
+    expect(await fetchPypiStats('httpx', 'recent')).toEqual(refreshed)
+    expect(upstream).toHaveBeenCalledTimes(2)
   })
 })

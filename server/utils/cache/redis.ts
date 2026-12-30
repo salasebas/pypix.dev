@@ -40,6 +40,16 @@ export class RedisCacheAdapter implements CacheAdapter {
     return (await this.redis.set(this.formatKey(key), value, { nx: true, ex: ttl })) === 'OK'
   }
 
+  async extendDeadline(key: string, deadline: number) {
+    await this.redis.eval(
+      `if tonumber(redis.call("GET", KEYS[1]) or "0") < tonumber(ARGV[1]) then
+         redis.call("SET", KEYS[1], ARGV[1], "PXAT", ARGV[1])
+       end`,
+      [this.formatKey(key)],
+      [deadline],
+    )
+  }
+
   async delete(key: string): Promise<void> {
     const formattedKey = this.formatKey(key)
     await this.redis.del(formattedKey)

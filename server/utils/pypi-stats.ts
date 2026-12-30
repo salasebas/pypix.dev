@@ -135,16 +135,40 @@ async function isPaused(cache: CacheAdapter, key: string) {
   return ((await readCache<number>(cache, key)) ?? 0) > Date.now()
 }
 
+let localPause = Promise.resolve()
+
 async function pause(cache: CacheAdapter, key: string, delay: number) {
-  await writeCache(cache, key, Date.now() + delay, Math.ceil(delay / 1000))
+  const deadline = Date.now() + delay
+  if (key !== PROVIDER_RETRY_KEY) return writeCache(cache, key, deadline, Math.ceil(delay / 1000))
+
+  if (cache.extendDeadline) {
+    const saved = await cache.extendDeadline(key, deadline).then(
+      () => true,
+      () => false,
+    )
+    if (saved) return
+  }
+  const local = new LocalCacheAdapter()
+  localPause = localPause
+    .then(async () => {
+      if (((await local.get<number>(key)) ?? 0) < deadline)
+        await local.set(key, deadline, Math.ceil(delay / 1000))
+    })
+    .catch(() => {})
+  await localPause
 }
 
-async function readCache<T>(cache: CacheAdapter, key: string) {
+function timestamp(value: CachedStats | number) {
+  return typeof value === 'number' ? value : value.refreshedAt
+}
+
+async function readCache<T extends CachedStats | number>(cache: CacheAdapter, key: string) {
   const shared = await cache.get<T>(key).catch(() => undefined)
-  return (
-    shared ??
-    (cache instanceof LocalCacheAdapter ? undefined : await new LocalCacheAdapter().get<T>(key))
-  )
+  if (cache instanceof LocalCacheAdapter) return shared
+  const local = await new LocalCacheAdapter().get<T>(key)
+  if (shared === undefined || (local !== undefined && timestamp(local) > timestamp(shared)))
+    return local
+  return shared
 }
 
 async function writeCache<T>(cache: CacheAdapter, key: string, value: T, ttl: number) {
