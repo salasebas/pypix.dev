@@ -1240,10 +1240,14 @@
       "bar_chart_nav_hint": "Use ↑ ↓",
       "line_chart_nav_hint": "Use ← →"
     },
-    "release_hint": "Add a package or a release such as {example}.",
+    "release_hint": "Add a release such as {example}, or type a selected package name to see other versions.",
     "release_error": "Could not load {release}. Check the name and version.",
     "requirements": "Release requirements",
     "selector": {
+      "version": "Version for {package}, column {column}",
+      "latest": "Latest",
+      "prerelease": "Prerelease",
+      "unavailable": "Unavailable",
       "search_label": "Search for packages",
       "search_first": "Search for a package...",
       "search_add": "Add another package...",
@@ -1279,7 +1283,6 @@
       "selected_all_category_facets": "Selected all {category} facets",
       "deselected_all_category_facets": "Deselected all {category} facets",
       "coming_soon": "Coming soon",
-      "not_supported": "Not supported",
       "select_all": "Select all facets",
       "deselect_all": "Deselect all facets",
       "binary_only_tooltip": "This package exposes binaries and no exports",
@@ -1292,7 +1295,7 @@
       "items": {
         "packageSize": {
           "label": "Distribution Size",
-          "description": "Size of the selected PyPI distribution file"
+          "description": "Size of matching source archives or wheels"
         },
         "installSize": {
           "label": "Install Size",
@@ -1322,6 +1325,10 @@
           "label": "Deprecated?",
           "description": "Whether the package is deprecated"
         },
+        "extras": {
+          "label": "Extras",
+          "description": "Optional dependency groups declared by this release"
+        },
         "engines": {
           "label": "Requires Python",
           "description": "Python version requirement from PyPI metadata"
@@ -1339,8 +1346,8 @@
           "description": "Package license"
         },
         "vulnerabilities": {
-          "label": "Vulnerabilities",
-          "description": "Known security vulnerabilities"
+          "label": "Advisories",
+          "description": "Active PyPI advisories for this release, grouped by alias"
         },
         "githubStars": {
           "label": "GitHub Stars",
@@ -1362,7 +1369,7 @@
         "not_deprecated": "No",
         "types_included": "Included",
         "types_none": "None",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}H)",
+        "incompatible": "Not comparable",
         "up_to_you": "Up to you!"
       },
       "trends": {

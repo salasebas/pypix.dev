@@ -1092,7 +1092,6 @@
         "not_deprecated": "Ні",
         "types_included": "Включені",
         "types_none": "Відсутні",
-        "vulnerabilities_summary": "{count} ({critical}К/{high}В)",
         "up_to_you": "Вирішувати вам!"
       },
       "trends": {

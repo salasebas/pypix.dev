@@ -3736,6 +3736,18 @@
         "selector": {
           "type": "object",
           "properties": {
+            "version": {
+              "type": "string"
+            },
+            "latest": {
+              "type": "string"
+            },
+            "prerelease": {
+              "type": "string"
+            },
+            "unavailable": {
+              "type": "string"
+            },
             "search_label": {
               "type": "string"
             },
@@ -3839,9 +3851,6 @@
               "type": "string"
             },
             "coming_soon": {
-              "type": "string"
-            },
-            "not_supported": {
               "type": "string"
             },
             "select_all": {
@@ -3959,6 +3968,18 @@
                   "additionalProperties": false
                 },
                 "deprecated": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "extras": {
                   "type": "object",
                   "properties": {
                     "label": {
@@ -4090,7 +4111,7 @@
                 "types_none": {
                   "type": "string"
                 },
-                "vulnerabilities_summary": {
+                "incompatible": {
                   "type": "string"
                 },
                 "up_to_you": {

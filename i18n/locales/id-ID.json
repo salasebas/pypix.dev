@@ -1096,7 +1096,6 @@
         "not_deprecated": "Tidak",
         "types_included": "Tersedia",
         "types_none": "Tidak Ada",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}H)",
         "up_to_you": "Terserah Anda!"
       },
       "trends": {

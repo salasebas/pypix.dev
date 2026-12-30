@@ -1021,7 +1021,6 @@
         "not_deprecated": "Aktif",
         "types_included": "Dahil",
         "types_none": "Yok",
-        "vulnerabilities_summary": "{critical} kritik, {high} yüksek, {moderate} orta, {low} düşük",
         "up_to_you": "Size kalmış"
       },
       "trends": {

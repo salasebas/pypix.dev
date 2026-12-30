@@ -983,7 +983,6 @@
         "not_deprecated": "Не",
         "types_included": "Включени",
         "types_none": "Няма",
-        "vulnerabilities_summary": "{count} ({critical}К/{high}В)",
         "up_to_you": "Зависи от вас!"
       },
       "trends": {

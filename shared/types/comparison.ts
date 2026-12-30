@@ -9,6 +9,7 @@ export type ComparisonFacet =
   | 'installSize'
   | 'moduleFormat'
   | 'types'
+  | 'extras'
   | 'engines'
   | 'vulnerabilities'
   | 'lastUpdated'
@@ -74,6 +75,7 @@ export const FACET_INFO: Record<ComparisonFacet, Omit<FacetInfo, 'id'>> = {
     category: 'health',
   },
   // Compatibility
+  extras: { category: 'compatibility' },
   engines: {
     category: 'compatibility',
   },
@@ -91,7 +93,6 @@ export const FACET_INFO: Record<ComparisonFacet, Omit<FacetInfo, 'id'>> = {
   },
   vulnerabilities: {
     category: 'security',
-    unsupported: true,
   },
 }
 

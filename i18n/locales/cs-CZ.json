@@ -1186,7 +1186,6 @@
         "not_deprecated": "Ne",
         "types_included": "Zahrnuté",
         "types_none": "Žádné",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}H)",
         "up_to_you": "To je na vás!"
       },
       "trends": {

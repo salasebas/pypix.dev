@@ -1,7 +1,5 @@
-import type { SlimPackument } from '#shared/types/npm-registry'
-
-/** Special identifier for the "What Would James Do?" comparison column */
-export const NO_DEPENDENCY_ID = '__no_dependency__'
+import type { SlimPackument, SlimVersion } from '#shared/types/npm-registry'
+import { NO_DEPENDENCY_ID, comparisonRelease } from './useComparisonSelection'
 
 /**
  * Special display values for the "no dependency" column.
@@ -14,19 +12,14 @@ export const NoDependencyDisplay = {
   UP_TO_YOU: '__display_up_to_you__',
 } as const
 
-export function comparisonRelease(spec: string) {
-  const [name = '', version] = spec.split('@')
-  return { name, version }
-}
-
 export interface PackageComparisonData {
   release?: SlimPackument['pypi']
   package: ComparisonPackage
   downloads?: number
   /** Total likes from atproto */
   totalLikes?: number
-  /** Compressed size of the selected distribution file */
-  packageSize?: number
+  /** Compressed bytes, null for incompatible files, undefined when unknown. */
+  packageSize?: number | null
   /** Number of direct dependencies */
   directDeps: number | null
   /** Install size data (fetched lazily) */
@@ -39,7 +32,7 @@ export interface PackageComparisonData {
   analysis?: PackageAnalysisResponse
   vulnerabilities?: {
     count: number
-    severity: { critical: number; high: number; moderate: number; low: number }
+    severity?: { critical: number; high: number; moderate: number; low: number }
   }
   metadata?: {
     license?: string
@@ -65,10 +58,14 @@ export interface PackageComparisonData {
   isNoDependency?: boolean
 }
 
-/**
- * Composable for fetching and comparing multiple packages.
- *
- */
+function distributionFormat(filename?: string) {
+  if (!filename) return
+  return (
+    filename.match(/-([\w.]+-[\w.]+-[\w.]+)\.whl$/i)?.[1] ??
+    filename.match(/\.(tar\.gz|tar\.bz2|tar\.xz|zip)$/i)?.[1]
+  )
+}
+
 export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
   const { t } = useI18n()
   const numberFormatter = useNumberFormatter()
@@ -76,147 +73,127 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
   const bytesFormatter = useBytesFormatter()
   const packages = computed(() => toValue(packageNames))
 
-  // Cache of fetched data by package name (source of truth)
-  const cache = shallowRef(new Map<string, PackageComparisonData>())
+  const cache = shallowReactive(new Map<string, PackageComparisonData | null>())
+  const histories = shallowReactive(new Map<string, SlimVersion[]>())
+  const pending = shallowReactive(new Set<string>())
+  const status = computed(() => {
+    if (!packages.value.length || import.meta.server) return 'idle'
+    return packages.value.some(spec => pending.has(spec)) ? 'pending' : 'success'
+  })
 
-  // Derived array in current package order
-  const packagesData = computed(() => packages.value.map(name => cache.value.get(name) ?? null))
-
-  const status = shallowRef<'idle' | 'pending' | 'success' | 'error'>('idle')
-  const error = shallowRef<Error | null>(null)
-
-  // Track which packages are currently being fetched
-  const loadingPackages = shallowRef(new Set<string>())
-
-  // Track install size loading separately (it's slower)
-  const installSizeLoading = shallowRef(false)
-
-  // Fetch function - only fetches packages not already in cache
-  async function fetchPackages(names: string[]) {
-    if (names.length === 0) {
-      status.value = 'idle'
-      return
-    }
-
-    // Handle "no dependency" column - add to cache immediately
-    if (names.includes(NO_DEPENDENCY_ID) && !cache.value.has(NO_DEPENDENCY_ID)) {
-      const newCache = new Map(cache.value)
-      newCache.set(NO_DEPENDENCY_ID, createNoDependencyData())
-      cache.value = newCache
-    }
-
-    // Only fetch packages not already cached (excluding "no dep" which has no remote data)
-    const namesToFetch = names.filter(name => name !== NO_DEPENDENCY_ID && !cache.value.has(name))
-
-    if (namesToFetch.length === 0) {
-      status.value = 'success'
-      return
-    }
-
-    status.value = 'pending'
-    error.value = null
-
-    // Mark packages as loading
-    loadingPackages.value = new Set(namesToFetch)
-
-    try {
-      // First pass: fetch PyPI package metadata and optional pypix/repository signals.
-      const results = await Promise.all(
-        namesToFetch.map(async (spec): Promise<PackageComparisonData | null> => {
-          try {
-            const { name, version } = comparisonRelease(spec)
-            const pkgData = await $fetch<SlimPackument>(
-              `/api/pypi/package/${encodeURIComponent(name)}`,
-              { query: { version }, retry: 0 },
-            )
-            const selected = pkgData.requestedVersion?.version ?? pkgData['dist-tags']?.latest
-            if (!selected || (version && version !== pkgData.requestedVersion?.version)) return null
-
-            // Fetch optional local/social and repository data in parallel. Failures are not fatal.
-            const repoInfo = parseRepositoryInfo(pkgData.repository)
-            const isGitHub = repoInfo?.provider === 'github'
-            const [likes, ghStars, ghIssues] = await Promise.all([
-              $fetch<PackageLikes>(`/api/social/likes/${encodePackageName(name)}`).catch(
-                () => null,
-              ),
-              isGitHub
-                ? $fetch<{ repo: { stars: number } }>(
-                    `https://ungh.cc/repos/${repoInfo.owner}/${repoInfo.repo}`,
-                  )
-                    .then(res => (typeof res?.repo?.stars === 'number' ? res.repo.stars : null))
-                    .catch(() => null)
-                : Promise.resolve(null),
-              isGitHub
-                ? $fetch<{ issues: number | null }>(
-                    `/api/github/issues/${repoInfo.owner}/${repoInfo.repo}`,
-                  )
-                    .then(res => (typeof res?.issues === 'number' ? res.issues : null))
-                    .catch(() => null)
-                : Promise.resolve(null),
-            ])
-            const versionData = pkgData.requestedVersion ?? pkgData.versions[selected]
-            const engines =
-              versionData && 'engines' in versionData ? versionData.engines : undefined
-
-            return {
-              package: {
-                name: pkgData.name,
-                version: selected,
-                description: pkgData.description,
-              },
-              downloads: undefined,
-              release: pkgData.pypi,
-              packageSize: pkgData.pypi?.distributionSize,
-              directDeps: pkgData.pypi?.requirements?.filter(item => !item.optional).length ?? null,
-              installSize: undefined,
-              analysis: undefined,
-              vulnerabilities: undefined,
-              metadata: {
-                license: pkgData.license,
-                // Use version-specific publish time, NOT time.modified (which can be
-                // updated by metadata changes like maintainer additions)
-                lastUpdated: pkgData.time?.[selected],
-                createdAt: pkgData.time?.created,
-                engines,
-                deprecated: undefined,
-                github: {
-                  stars: ghStars ?? undefined,
-                  issues: ghIssues ?? undefined,
-                },
-              },
-              isBinaryOnly: false,
-              totalLikes: likes?.totalLikes,
-            }
-          } catch {
-            return null
-          }
-        }),
-      )
-
-      // Add results to cache
-      const newCache = new Map(cache.value)
-      for (const [i, name] of namesToFetch.entries()) {
-        const data = results[i]
-        if (data) {
-          newCache.set(name, data)
+  const packagesData = computed(() => {
+    const columns = packages.value.map(spec => cache.get(spec) ?? null)
+    const formats = new Set(
+      columns.flatMap(data =>
+        data?.packageSize != null && !data.isNoDependency
+          ? [distributionFormat(data.release?.distributionFilename)]
+          : [],
+      ),
+    )
+    if (formats.size > 1) {
+      for (const [index, data] of columns.entries()) {
+        if (data?.packageSize != null && !data.isNoDependency) {
+          columns[index] = { ...data, packageSize: null }
         }
       }
-      cache.value = newCache
-      loadingPackages.value = new Set()
-      status.value = 'success'
-    } catch (e) {
-      loadingPackages.value = new Set()
-      error.value = e as Error
-      status.value = 'error'
+    }
+    return columns
+  })
+
+  async function fetchRelease(spec: string): Promise<PackageComparisonData | null> {
+    const { name, version } = comparisonRelease(spec)
+    const url = `/api/pypi/package/${encodeURIComponent(name)}`
+    const pkgData = await $fetch<SlimPackument>(url, {
+      query: { version, history: histories.has(name) ? undefined : 'all' },
+      retry: 0,
+    }).catch(() => null)
+    if (!histories.has(name)) {
+      let project = pkgData
+      if (!project && version) {
+        project = await $fetch<SlimPackument>(url, { query: { history: 'all' }, retry: 0 }).catch(
+          () => null,
+        )
+      }
+      if (project) {
+        const releases = Object.values(project.versions).sort((a, b) =>
+          (project.time[b.version] ?? '').localeCompare(project.time[a.version] ?? ''),
+        )
+        histories.set(name, releases)
+      }
+    }
+    if (!pkgData) return null
+    const selected = pkgData.requestedVersion?.version ?? pkgData['dist-tags']?.latest
+    if (!selected || (version && version !== pkgData.requestedVersion?.version)) return null
+
+    const repoInfo = parseRepositoryInfo(pkgData.repository)
+    const isGitHub = repoInfo?.provider === 'github'
+    const [likes, ghStars, ghIssues] = await Promise.all([
+      $fetch<PackageLikes>(`/api/social/likes/${encodePackageName(name)}`).catch(() => null),
+      isGitHub
+        ? $fetch<{ repo: { stars: number } }>(
+            `https://ungh.cc/repos/${repoInfo.owner}/${repoInfo.repo}`,
+          )
+            .then(res => (typeof res?.repo?.stars === 'number' ? res.repo.stars : null))
+            .catch(() => null)
+        : Promise.resolve(null),
+      isGitHub
+        ? $fetch<{ issues: number | null }>(`/api/github/issues/${repoInfo.owner}/${repoInfo.repo}`)
+            .then(res => (typeof res?.issues === 'number' ? res.issues : null))
+            .catch(() => null)
+        : Promise.resolve(null),
+    ])
+    const versionData = pkgData.requestedVersion ?? pkgData.versions[selected]
+    const engines = versionData && 'engines' in versionData ? versionData.engines : undefined
+
+    const advisories = pkgData.pypi?.advisories
+    return {
+      package: {
+        name: pkgData.name,
+        version: selected,
+        description: pkgData.description,
+      },
+      release: pkgData.pypi,
+      packageSize: distributionFormat(pkgData.pypi?.distributionFilename)
+        ? pkgData.pypi?.distributionSize
+        : undefined,
+      directDeps: pkgData.pypi?.requirements?.filter(item => !item.optional).length ?? null,
+      vulnerabilities: advisories ? { count: advisories.length } : undefined,
+      metadata: {
+        license: pkgData.license,
+        lastUpdated: pkgData.time?.[selected],
+        createdAt: pkgData.time?.created,
+        engines,
+        github: {
+          stars: ghStars ?? undefined,
+          issues: ghIssues ?? undefined,
+        },
+      },
+      totalLikes: likes?.totalLikes,
     }
   }
 
-  // Watch for package changes and refetch (client-side only)
+  async function loadColumn(spec: string) {
+    if (cache.has(spec) || pending.has(spec)) return
+    if (spec === NO_DEPENDENCY_ID) {
+      cache.set(spec, createNoDependencyData())
+      return
+    }
+    pending.add(spec)
+    try {
+      cache.set(spec, await fetchRelease(spec))
+    } finally {
+      pending.delete(spec)
+    }
+  }
+
   if (import.meta.client) {
     watch(
       packages,
-      newPackages => {
-        fetchPackages(newPackages)
+      (specs, previous) => {
+        for (const spec of previous ?? []) {
+          if (!specs.includes(spec) && cache.get(spec) === null) cache.delete(spec)
+        }
+        for (const spec of specs) void loadColumn(spec)
       },
       { immediate: true },
     )
@@ -240,25 +217,17 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
     })
   }
 
-  // Check if a facet depends on slow-loading data
-  function isFacetLoading(facet: ComparisonFacet): boolean {
-    if (!installSizeLoading.value) return false
-    // These facets depend on install-size API
-    return facet === 'installSize' || facet === 'totalDependencies'
-  }
-
   // Check if a specific column (package) is loading
   function isColumnLoading(index: number): boolean {
     const name = packages.value[index]
-    return name ? loadingPackages.value.has(name) : false
+    return name ? pending.has(name) : false
   }
 
   return {
     packagesData,
-    status: readonly(status),
-    error: readonly(error),
+    histories,
+    status,
     getFacetValues,
-    isFacetLoading,
     isColumnLoading,
   }
 }
@@ -347,7 +316,18 @@ function computeFacetValue(
     }
     case 'packageSize': {
       // A size of zero is valid
-      if (data.packageSize == null) return null
+      if (data.packageSize == null) {
+        return {
+          raw: null,
+          display: t(
+            data.packageSize === null
+              ? 'compare.facets.values.incompatible'
+              : 'compare.facets.values.unknown',
+          ),
+          tooltip: data.release?.distributionFilename,
+          status: 'muted',
+        }
+      }
       return {
         raw: data.packageSize,
         display: formatBytes(data.packageSize),
@@ -439,29 +419,25 @@ function computeFacetValue(
         status: 'neutral',
       }
     }
+    case 'extras': {
+      if (isNoDependency) return { raw: null, display: '–' }
+      const { extras, requirements } = data.release ?? {}
+      if (
+        !extras ||
+        (!extras.length && (!requirements || requirements.some(item => item.optional)))
+      )
+        return { raw: null, display: t('compare.facets.values.unknown'), status: 'muted' }
+      return { raw: extras, display: extras.join(', ') || t('compare.facets.values.none') }
+    }
     case 'vulnerabilities': {
-      if (!data.vulnerabilities) {
-        if (isNoDependency)
-          return {
-            raw: 'up-to-you',
-            display: t('compare.facets.values.up_to_you'),
-            status: 'good',
-          }
-        return null
-      }
-      const count = data.vulnerabilities.count
-      const sev = data.vulnerabilities.severity
+      if (isNoDependency) return { raw: 0, display: '–' }
+      const count = data.vulnerabilities?.count
+      if (count == null)
+        return { raw: null, display: t('compare.facets.values.unknown'), status: 'muted' }
       return {
         raw: count,
-        display:
-          count === 0
-            ? t('compare.facets.values.none')
-            : t('compare.facets.values.vulnerabilities_summary', {
-                count,
-                critical: sev.critical,
-                high: sev.high,
-              }),
-        status: count === 0 ? 'good' : sev.critical > 0 || sev.high > 0 ? 'bad' : 'warning',
+        display: formatNumber(count),
+        status: count === 0 ? 'neutral' : 'warning',
       }
     }
     case 'lastUpdated': {

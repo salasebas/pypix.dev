@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { NO_DEPENDENCY_ID, comparisonRelease } from '~/composables/usePackageComparison'
-import { useRouteQuery } from '@vueuse/router'
+import {
+  NO_DEPENDENCY_ID,
+  comparisonRelease,
+  useComparisonSelection,
+} from '~/composables/useComparisonSelection'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
@@ -13,30 +16,14 @@ definePageMeta({
 const { locale } = useI18n()
 const { copied, copy } = useClipboard({ copiedDuring: 2000 })
 
-// Sync packages with URL query param (stable ref - doesn't change on other query changes)
-const packagesParam = useRouteQuery<string>('packages', '', { mode: 'replace' })
-
-// Parse package names from comma-separated string
-const packages = computed({
-  get() {
-    if (!packagesParam.value) return []
-    return packagesParam.value
-      .split(',')
-      .map(p => p.trim())
-      .filter(p => p.length > 0)
-      .slice(0, MAX_PACKAGE_SELECTION)
-  },
-  set(value) {
-    packagesParam.value = value.length > 0 ? value.join(',') : ''
-  },
-})
+const packages = useComparisonSelection()
 
 // Facet selection and info
 const { selectedFacets, selectAll, deselectAll, isAllSelected, isNoneSelected } =
   useFacetSelection()
 
 // Fetch comparison data
-const { packagesData, status, getFacetValues, isFacetLoading, isColumnLoading } =
+const { packagesData, histories, status, getFacetValues, isColumnLoading } =
   usePackageComparison(packages)
 
 // Fetch module replacement suggestions
@@ -76,6 +63,12 @@ function addNoDep() {
 // Get loading state for each column
 const columnLoading = computed(() => packages.value.map((_, i) => isColumnLoading(i)))
 
+const unavailable = computed(() =>
+  packages.value.filter(
+    (_, index) => status.value !== 'idle' && !isColumnLoading(index) && !packagesData.value[index],
+  ),
+)
+
 // Makes sense to compare if there's 2 or more packages
 const canCompare = computed(() => packages.value.length >= 2)
 
@@ -93,16 +86,18 @@ const gridHeaders = computed(() =>
   gridColumns.value.map(col => (col.version ? `${col.name}@${col.version}` : col.name)),
 )
 
+const tableHeaders = computed(() =>
+  showNoDependency.value
+    ? [...gridHeaders.value, $t('compare.no_dependency.label')]
+    : gridHeaders.value,
+)
+
 /*
  * Convert the comparison grid data to a Markdown table.
  */
 async function exportComparisonDataAsMarkdown() {
   const mdData: Array<Array<string>> = []
-  const headers = [
-    '',
-    ...gridHeaders.value,
-    ...(showNoDependency.value ? [$t('compare.no_dependency.label')] : []),
-  ]
+  const headers = ['', ...tableHeaders.value]
   mdData.push(headers)
   const maxLengths = headers.map(item => item.length)
 
@@ -118,7 +113,7 @@ async function exportComparisonDataAsMarkdown() {
               month: 'short',
               day: 'numeric',
             })
-          : item?.display || '',
+          : item?.display || '–',
       ),
     ])
     mdData?.[index + 1]?.forEach((item, itemIndex) => {
@@ -131,7 +126,12 @@ async function exportComparisonDataAsMarkdown() {
   const markdown = mdData.reduce((result, row, index) => {
     // replacing pipe `|` with `ǀ` (U+01C0 Latin Letter Dental Click) to avoid breaking tables
     result += `| ${row
-      .map((el, ind) => el.padEnd(maxLengths[ind] || 0, ' ').replace(/\|/g, 'ǀ'))
+      .map((el, ind) =>
+        el
+          .padEnd(maxLengths[ind] || 0, ' ')
+          .replace(/\|/g, 'ǀ')
+          .replace(/[\r\n]+/g, ' '),
+      )
       .join(' | ')} |`
     if (index === 0) {
       result += `\n|`
@@ -285,7 +285,19 @@ useSeoMeta({
         <h2 id="packages-heading" class="text-xs text-fg-subtle uppercase tracking-wider mb-3">
           {{ $t('compare.packages.section_packages') }}
         </h2>
-        <ComparePackageSelector v-model="packages" :max="MAX_PACKAGE_SELECTION" />
+        <ComparePackageSelector
+          v-model="packages"
+          :max="MAX_PACKAGE_SELECTION"
+          :histories="histories"
+        />
+        <p
+          v-for="spec in unavailable"
+          :key="spec"
+          role="alert"
+          class="text-fg-muted [overflow-wrap:anywhere]"
+        >
+          {{ $t('compare.release_error', { release: spec }) }}
+        </p>
 
         <!-- "No dep" replacement suggestions (native, simple) -->
         <div v-if="noDepSuggestions.length > 0" class="mt-3 space-y-2">
@@ -364,13 +376,6 @@ useSeoMeta({
           {{ $t('compare.packages.section_comparison') }}
         </h2>
 
-        <template v-if="status === 'success'">
-          <template v-for="(pkg, index) in packages" :key="pkg">
-            <p v-if="!packagesData[index]" role="alert" class="text-fg-muted">
-              {{ $t('compare.release_error', { release: pkg }) }}
-            </p>
-          </template>
-        </template>
         <div
           v-if="
             (status === 'pending' || status === 'idle') &&
@@ -416,10 +421,9 @@ useSeoMeta({
                     :label="facet.label"
                     :description="facet.description"
                     :values="getFacetValues(facet.id)"
-                    :facet-loading="isFacetLoading(facet.id)"
                     :column-loading="columnLoading"
                     :bar="facet.id !== 'lastUpdated'"
-                    :headers="gridHeaders"
+                    :headers="tableHeaders"
                   />
                 </CompareComparisonGrid>
               </div>
@@ -432,10 +436,9 @@ useSeoMeta({
                   :label="facet.label"
                   :description="facet.description"
                   :values="getFacetValues(facet.id)"
-                  :facet-loading="isFacetLoading(facet.id)"
                   :column-loading="columnLoading"
                   :bar="facet.id !== 'lastUpdated'"
-                  :headers="gridHeaders"
+                  :headers="tableHeaders"
                 />
               </div>
               <details v-if="packagesData.some(data => data?.release)" class="py-4">
@@ -464,12 +467,21 @@ useSeoMeta({
                   :key="facet.id"
                   class="my-6"
                 >
+                  <p
+                    v-if="
+                      facet.id === 'packageSize' &&
+                      packagesData.some(data => data?.packageSize === null)
+                    "
+                    class="font-mono text-sm text-fg-muted"
+                  >
+                    {{ facet.label }} · {{ $t('compare.facets.values.incompatible') }}
+                  </p>
                   <FacetBarChart
+                    v-else
                     :values="getFacetValues(facet.id)"
-                    :packages="packages.filter(p => p !== NO_DEPENDENCY_ID)"
+                    :packages="gridHeaders"
                     :label="facet.label"
                     :description="facet.description"
-                    :facet-loading="isFacetLoading(facet.id)"
                   />
                 </div>
               </div>
@@ -479,8 +491,8 @@ useSeoMeta({
               <div>
                 <FacetScatterChart
                   v-if="packages.length"
-                  :packages-data="packagesData"
-                  :packages="packages.filter(p => p !== NO_DEPENDENCY_ID)"
+                  :packages-data="packagesData.slice(0, gridHeaders.length)"
+                  :packages="gridHeaders"
                 />
               </div>
             </TabPanel>
@@ -494,13 +506,10 @@ useSeoMeta({
               {{ $t('compare.facets.trends.title') }}
             </h2>
 
-            <CompareLineChart :packages="packages.filter(p => p !== NO_DEPENDENCY_ID)" />
+            <CompareLineChart :packages="gridHeaders" />
           </template>
         </div>
-
-        <div v-else-if="status === 'error'" class="text-center py-12" role="alert">
-          <p class="text-fg-muted">{{ $t('compare.packages.error') }}</p>
-        </div>
+        <p v-else class="text-center py-12 text-fg-muted">{{ $t('compare.packages.error') }}</p>
       </section>
 
       <!-- Empty state -->
@@ -522,3 +531,81 @@ useSeoMeta({
     </div>
   </main>
 </template>
+
+<style scoped>
+#comparison-panel-charts :deep(.facet-bar) {
+  container-type: inline-size;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options-drawer) {
+  flex-direction: row;
+  gap: 0.375rem;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+#comparison-panel-charts :deep(.facet-bar .vue-ui-user-options-drawer:popover-open) {
+  transform: translate(calc(50% - 50cqi), -6px);
+}
+
+#comparison-panel-charts :deep(.facet-bar .vue-ui-user-options:has(:popover-open)::before) {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 26px;
+  right: calc(10cqi - 1px);
+  width: calc(80cqi + 2px);
+  height: 38px;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+#comparison-panel-charts :deep(.vue-ui-scatter .vue-ui-user-options-drawer:popover-open) {
+  transform: translate(-2.5rem, -36px);
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options > [role='button']),
+#comparison-panel-charts :deep(.vue-ui-user-options-button) {
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options > [role='button']) {
+  height: 32px !important;
+  margin-top: 2px;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options-button) {
+  width: 3.25rem;
+  height: 2rem;
+  background: var(--bg-elevated);
+  border-color: var(--border-hover);
+  color: var(--fg);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options :is([role='button'], button):focus-visible) {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 1px;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options:has(:popover-open) > [role='button']),
+#comparison-panel-charts :deep(.vue-ui-user-options :is([role='button'], button):hover) {
+  background: color-mix(in oklch, var(--fg) 12%, var(--bg)) !important;
+  color: var(--fg);
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options :is([role='button'], button):active) {
+  background: color-mix(in oklch, var(--accent) 24%, var(--bg)) !important;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options-button .button-info-right) {
+  inset: auto auto calc(100% + 2.25rem) 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+}
+</style>

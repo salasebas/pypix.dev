@@ -1037,7 +1037,6 @@
         "not_deprecated": "いいえ",
         "types_included": "同梱",
         "types_none": "なし",
-        "vulnerabilities_summary": "{count} 件 ({critical}C/{high}H)",
         "up_to_you": "あなた次第！"
       },
       "trends": {

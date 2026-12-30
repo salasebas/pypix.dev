@@ -896,7 +896,6 @@
         "not_deprecated": "இல்லை",
         "types_included": "சேர்க்கப்பட்டுள்ளது",
         "types_none": "இல்லை",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}H)",
         "up_to_you": "உங்கள் விருப்பம்!"
       },
       "trends": {

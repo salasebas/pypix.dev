@@ -1191,7 +1191,6 @@
         "not_deprecated": "否",
         "types_included": "包含",
         "types_none": "無",
-        "vulnerabilities_summary": "{count}（{critical} 嚴重/{high} 高）",
         "up_to_you": "你來做主！"
       },
       "trends": {

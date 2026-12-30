@@ -7,6 +7,7 @@ import {
 } from 'vue-data-ui/vue-ui-horizontal-bar'
 import { VueUiPatternSeed } from 'vue-data-ui/vue-ui-pattern-seed'
 import { getFrameworkColor, isListedFramework } from '~/utils/frameworks'
+import { comparisonRelease } from '~/composables/useComparisonSelection'
 import { createPatternDef } from 'vue-data-ui/utils'
 import { drawSmallNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
 
@@ -92,10 +93,11 @@ const dataset = computed<VueUiHorizontalBarDatasetItem[]>(() => {
   return props.packages.flatMap((name, index) => {
     const rawValue = props.values[index]?.raw
     if (typeof rawValue !== 'number') return []
+    const project = comparisonRelease(name).name
     return {
       name: insertLineBreaks(applyEllipsis(name)),
       value: rawValue,
-      color: isListedFramework(name) ? getFrameworkColor(name) : undefined,
+      color: isListedFramework(project) ? getFrameworkColor(project) : undefined,
       formattedValue: props.values[index]?.display,
     }
   })
@@ -127,6 +129,7 @@ const config = computed<VueUiHorizontalBarConfig>(() => {
       },
     },
     userOptions: {
+      useCursorPointer: true,
       buttons: {
         tooltip: false,
         pdf: false,
@@ -141,6 +144,8 @@ const config = computed<VueUiHorizontalBarConfig>(() => {
         img: $t('package.trends.download_file', { fileType: 'PNG' }),
         svg: $t('package.trends.download_file', { fileType: 'SVG' }),
         altCopy: $t('package.trends.copy_alt.button_label'),
+        open: $t('package.trends.open_options'),
+        close: $t('package.trends.close_options'),
       },
       callbacks: {
         img: args => {
@@ -323,28 +328,27 @@ const config = computed<VueUiHorizontalBarConfig>(() => {
         </template>
 
         <template #menuIcon="{ isOpen }">
-          <span v-if="isOpen" class="i-lucide:x w-6 h-6" aria-hidden="true" />
-          <span v-else class="i-lucide:ellipsis-vertical w-6 h-6" aria-hidden="true" />
+          <span v-if="isOpen" class="i-lucide:x size-5" aria-hidden="true" />
+          <span v-else class="i-lucide:ellipsis-vertical size-5" aria-hidden="true" />
         </template>
 
         <template #optionCsv>
-          <span class="text-fg-subtle font-mono pointer-events-none">CSV</span>
+          <span class="font-mono pointer-events-none">CSV</span>
         </template>
 
         <template #optionImg>
-          <span class="text-fg-subtle font-mono pointer-events-none">PNG</span>
+          <span class="font-mono pointer-events-none">PNG</span>
         </template>
 
         <template #optionSvg>
-          <span class="text-fg-subtle font-mono pointer-events-none">SVG</span>
+          <span class="font-mono pointer-events-none">SVG</span>
         </template>
 
         <template #optionAltCopy>
+          <span class="sr-only">{{ $t('package.trends.copy_alt.button_label') }}</span>
           <span
-            class="w-6 h-6"
-            :class="
-              copied ? 'i-lucide:check text-accent' : 'i-lucide:person-standing text-fg-subtle'
-            "
+            class="size-5"
+            :class="copied ? 'i-lucide:check text-accent' : 'i-lucide:person-standing'"
             style="pointer-events: none"
             aria-hidden="true"
           />
@@ -364,11 +368,6 @@ const config = computed<VueUiHorizontalBarConfig>(() => {
   outline: 1px solid var(--accent) !important;
   border-radius: 0.1rem;
   outline-offset: 3px !important;
-}
-:deep(.vue-ui-user-options-button:focus-visible),
-:deep(.vue-ui-user-options :first-child:focus-visible) {
-  outline: 0.1rem solid var(--accent) !important;
-  border-radius: 0.25rem;
 }
 </style>
 

@@ -1219,7 +1219,6 @@
         "not_deprecated": "Não",
         "types_included": "Incluído",
         "types_none": "Nenhum",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}A)",
         "up_to_you": "Você decide!"
       },
       "trends": {

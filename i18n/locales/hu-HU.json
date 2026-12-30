@@ -983,7 +983,6 @@
         "not_deprecated": "Nem",
         "types_included": "Mellékelve",
         "types_none": "Nincs",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}M)",
         "up_to_you": "Rád van bízva!"
       },
       "trends": {

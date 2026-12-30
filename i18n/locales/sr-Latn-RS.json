@@ -1092,7 +1092,6 @@
         "not_deprecated": "Ne",
         "types_included": "Uključeni",
         "types_none": "Nema",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}H)",
         "up_to_you": "Na vama je!"
       },
       "trends": {

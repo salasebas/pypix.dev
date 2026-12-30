@@ -136,6 +136,7 @@ const config = computed<VueUiScatterConfig>(() => {
   return {
     theme: isDarkMode.value ? 'dark' : '',
     userOptions: {
+      useCursorPointer: true,
       buttons: {
         tooltip: false,
         pdf: false,
@@ -149,6 +150,7 @@ const config = computed<VueUiScatterConfig>(() => {
         img: $t('package.trends.download_file', { fileType: 'PNG' }),
         svg: $t('package.trends.download_file', { fileType: 'SVG' }),
         annotator: $t('package.trends.toggle_annotator'),
+        altCopy: $t('package.trends.copy_alt.button_label'),
         open: $t('package.trends.open_options'),
         close: $t('package.trends.close_options'),
       },
@@ -380,46 +382,43 @@ onMounted(async () => {
 
             <!-- Custom legend -->
             <template #legend="{ legend }">
-              <div
-                id="compare-scatter-legend-inner"
-                :role="isMobile ? 'group' : undefined"
-                :aria-labelledby="isMobile ? 'scatter-chart-legend-packages' : undefined"
-              ></div>
-              <Teleport
-                v-if="readyTeleport"
-                :to="isMobile ? '#compare-scatter-legend-inner' : '#compare-scatter-legend'"
-              >
-                <ul
-                  :class="
-                    isMobile
-                      ? 'flex flex-row flex-wrap gap-x-6 justify-center gap-y-2 px-6 sm:px-10 text-xs'
-                      : 'text-sm leading-6'
-                  "
+              <Teleport v-if="readyTeleport" to="#compare-scatter-legend" :disabled="isMobile">
+                <div
+                  :role="isMobile ? 'group' : undefined"
+                  :aria-labelledby="isMobile ? 'scatter-chart-legend-packages' : undefined"
                 >
-                  <li v-for="legendItem in legend" :key="legendItem.id">
-                    <button
-                      :aria-pressed="legendItem.isSegregated"
-                      :aria-label="legendItem.name"
-                      type="button"
-                      class="flex gap-1.5 place-items-center"
-                      :class="legendItem.isSegregated ? 'line-through' : 'hover:underline'"
-                      @click="toggleLegendItem(legendItem)"
-                      @mouseenter="legendItem.onEnter()"
-                      @mouseleave="legendItem.onLeave()"
-                      @focus="legendItem.onEnter()"
-                      @blur="legendItem.onLeave()"
-                    >
-                      <div class="h-3 w-3" aria-hidden="true">
-                        <svg viewBox="0 0 2 2" class="w-full">
-                          <circle cx="1" cy="1" r="1" :fill="legendItem.color" />
-                        </svg>
-                      </div>
-                      <span class="text-fg">
-                        {{ legendItem.name }}
-                      </span>
-                    </button>
-                  </li>
-                </ul>
+                  <ul
+                    :class="
+                      isMobile
+                        ? 'flex flex-row flex-wrap gap-x-6 justify-center gap-y-2 px-6 sm:px-10 text-xs'
+                        : 'text-sm leading-6'
+                    "
+                  >
+                    <li v-for="legendItem in legend" :key="legendItem.id">
+                      <button
+                        :aria-pressed="legendItem.isSegregated"
+                        :aria-label="legendItem.name"
+                        type="button"
+                        class="flex gap-1.5 place-items-center"
+                        :class="legendItem.isSegregated ? 'line-through' : 'hover:underline'"
+                        @click="toggleLegendItem(legendItem)"
+                        @mouseenter="legendItem.onEnter()"
+                        @mouseleave="legendItem.onLeave()"
+                        @focus="legendItem.onEnter()"
+                        @blur="legendItem.onLeave()"
+                      >
+                        <div class="h-3 w-3" aria-hidden="true">
+                          <svg viewBox="0 0 2 2" class="w-full">
+                            <circle cx="1" cy="1" r="1" :fill="legendItem.color" />
+                          </svg>
+                        </div>
+                        <span class="text-fg">
+                          {{ legendItem.name }}
+                        </span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
               </Teleport>
             </template>
 
@@ -468,14 +467,14 @@ onMounted(async () => {
             </template>
 
             <template #menuIcon="{ isOpen }">
-              <span v-if="isOpen" class="i-lucide:x w-6 h-6" aria-hidden="true" />
-              <span v-else class="i-lucide:ellipsis-vertical w-6 h-6" aria-hidden="true" />
+              <span v-if="isOpen" class="i-lucide:x size-5" aria-hidden="true" />
+              <span v-else class="i-lucide:ellipsis-vertical size-5" aria-hidden="true" />
             </template>
             <template #optionImg>
-              <span class="text-fg-subtle font-mono pointer-events-none">PNG</span>
+              <span class="font-mono pointer-events-none">PNG</span>
             </template>
             <template #optionSvg>
-              <span class="text-fg-subtle font-mono pointer-events-none">SVG</span>
+              <span class="font-mono pointer-events-none">SVG</span>
             </template>
             <template #annotator-action-close>
               <span
@@ -531,25 +530,25 @@ onMounted(async () => {
               />
             </template>
             <template #optionAnnotator="{ isAnnotator }">
+              <span class="sr-only">{{ $t('package.trends.toggle_annotator') }}</span>
               <span
                 v-if="isAnnotator"
-                class="i-lucide:pen-off w-6 h-6 text-fg-subtle"
+                class="i-lucide:pen-off size-5"
                 style="pointer-events: none"
                 aria-hidden="true"
               />
               <span
                 v-else
-                class="i-lucide:pen w-6 h-6 text-fg-subtle"
+                class="i-lucide:pen size-5"
                 style="pointer-events: none"
                 aria-hidden="true"
               />
             </template>
             <template #optionAltCopy>
+              <span class="sr-only">{{ $t('package.trends.copy_alt.button_label') }}</span>
               <span
-                class="w-6 h-6"
-                :class="
-                  copied ? 'i-lucide:check text-accent' : 'i-lucide:person-standing text-fg-subtle'
-                "
+                class="size-5"
+                :class="copied ? 'i-lucide:check text-accent' : 'i-lucide:person-standing'"
                 style="pointer-events: none"
                 aria-hidden="true"
               />
@@ -574,12 +573,6 @@ onMounted(async () => {
   outline: 1px solid var(--accent) !important;
   border-radius: 0.1rem;
   outline-offset: 0;
-}
-
-:deep(.vue-ui-user-options-button:focus-visible),
-:deep(.vue-ui-user-options :first-child:focus-visible) {
-  outline: 0.1rem solid var(--accent) !important;
-  border-radius: 0.25rem;
 }
 
 :deep(.vue-ui-scatter-scale-group),

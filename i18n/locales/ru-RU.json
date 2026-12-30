@@ -1208,7 +1208,6 @@
         "not_deprecated": "Нет",
         "types_included": "Включены",
         "types_none": "Нет",
-        "vulnerabilities_summary": "{count} ({critical}Кр/{high}Выс)",
         "up_to_you": "На ваше усмотрение!"
       },
       "trends": {

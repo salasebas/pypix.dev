@@ -1079,7 +1079,7 @@
     "pr": "Abrir pull request #{prNumber} en GitHub"
   },
   "compare": {
-    "release_hint": "Añade un paquete o una versión como {example}.",
+    "release_hint": "Añade una versión como {example} o escribe el nombre de un paquete seleccionado para ver otras versiones.",
     "release_error": "No se pudo cargar {release}. Revisa el nombre y la versión.",
     "requirements": "Requisitos de la versión",
     "packages": {
@@ -1104,6 +1104,10 @@
       "line_chart_nav_hint": "Usa ← →"
     },
     "selector": {
+      "version": "Versión de {package}, columna {column}",
+      "latest": "Última",
+      "prerelease": "Preliminar",
+      "unavailable": "No disponible",
       "search_label": "Buscar paquetes",
       "search_first": "Buscar un paquete...",
       "search_add": "Añadir otro paquete...",
@@ -1143,7 +1147,7 @@
       "items": {
         "packageSize": {
           "label": "Tamaño de la distribución",
-          "description": "Tamaño del archivo de distribución seleccionado en PyPI"
+          "description": "Tamaño de archivos fuente o wheels equivalentes"
         },
         "installSize": {
           "label": "Tamaño de Instalación",
@@ -1173,6 +1177,10 @@
           "label": "¿Obsoleto?",
           "description": "Si el paquete está obsoleto"
         },
+        "extras": {
+          "label": "Extras",
+          "description": "Grupos de dependencias opcionales declarados por esta versión"
+        },
         "engines": {
           "label": "Python requerido",
           "description": "Versiones de Python admitidas según los metadatos de PyPI"
@@ -1190,8 +1198,8 @@
           "description": "Licencia del paquete"
         },
         "vulnerabilities": {
-          "label": "Vulnerabilidades",
-          "description": "Vulnerabilidades de seguridad conocidas"
+          "label": "Avisos de seguridad",
+          "description": "Avisos activos de PyPI agrupados por alias"
         },
         "githubStars": {},
         "githubIssues": {},
@@ -1204,7 +1212,7 @@
         "not_deprecated": "No",
         "types_included": "Incluido",
         "types_none": "Ninguno",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}H)",
+        "incompatible": "No comparable",
         "up_to_you": "¡Depende de ti!"
       },
       "trends": {
