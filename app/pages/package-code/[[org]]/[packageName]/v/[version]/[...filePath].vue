@@ -7,6 +7,7 @@ import {
   type PypiFilePreference,
 } from '#shared/pypi/archive'
 import { usePypiArchive } from '~/composables/usePypiArchive'
+import { encodeFilePath, getCodeUrl } from '~/utils/router'
 
 definePageMeta({
   name: 'code',
@@ -50,22 +51,12 @@ const filePreference = computed<PypiFilePreference>(() => {
   const requested = route.query.filePreference
   return isPypiDistributionKind(requested) ? requested : settings.value.pypiFilePreference
 })
+const linkedFilePreference = computed(() =>
+  route.query.filePreference ? filePreference.value : undefined,
+)
 const filePreferenceQuery = computed(() =>
   filePreference.value === 'all' ? '' : `?filePreference=${filePreference.value}`,
 )
-
-// Navigation helper - build URL for a path
-function getCodeUrl(args: {
-  org?: string
-  packageName: string
-  version: string
-  filePath?: string
-}): string {
-  const base = args.org
-    ? `/package-code/${args.org}/${args.packageName}/v/${args.version}`
-    : `/package-code/${args.packageName}/v/${args.version}`
-  return args.filePath ? `${base}/${args.filePath}` : base
-}
 
 // Fetch package data for version list
 const { data: pkg } = usePackage(packageName, version)
@@ -97,6 +88,7 @@ const versionUrlPattern = computed(() =>
     packageName: route.params.packageName,
     version: '{version}',
     filePath: filePath.value,
+    filePreference: linkedFilePreference.value,
   }),
 )
 
@@ -174,7 +166,7 @@ const fileContentUrl = computed<string | null>(() => {
   if (!filePath.value || !fileTree.value || isFileTooLarge.value || !isViewingFile.value) {
     return null
   }
-  return `/api/pypi/file/${packageName.value}/v/${version.value}/${filePath.value.split('/').map(encodeURIComponent).join('/')}${filePreferenceQuery.value}`
+  return `/api/pypi/file/${packageName.value}/v/${version.value}/${encodeFilePath(filePath.value)}${filePreferenceQuery.value}`
 })
 
 const { data: fileContent, status: fileStatus } = useAsyncData(
@@ -260,8 +252,11 @@ function getCurrentCodeUrlWithPath(path?: string): string {
 }
 
 function getBreadcrumbUrl(path?: string): string {
-  const url = getCurrentCodeUrlWithPath(path)
-  return route.query.filePreference ? url + filePreferenceQuery.value : url
+  return getCodeUrl({
+    ...route.params,
+    filePath: path,
+    filePreference: linkedFilePreference.value,
+  })
 }
 
 // Line number click handler - update URL hash without scrolling
