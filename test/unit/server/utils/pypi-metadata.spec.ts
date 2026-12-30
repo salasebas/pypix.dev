@@ -1,6 +1,12 @@
+import { IncomingMessage, ServerResponse } from 'node:http'
+import { Socket } from 'node:net'
+import { createEvent, defineEventHandler, getQuery, getRouterParam } from 'h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { handleApiError } from '#server/utils/error-handler'
 import { fetchPypiProject } from '#server/utils/pypi-metadata'
 import { transformPypiProject } from '#server/utils/pypi-package'
+import requests from '../../../fixtures/pypi/requests-2.32.5.json'
+import fixedRequests from '../../../fixtures/pypi/requests-2.33.0.json'
 
 const project = {
   info: { name: 'my-demo', version: '2', summary: 'Latest' },
@@ -46,6 +52,40 @@ describe('PyPI metadata', () => {
     vi.advanceTimersByTime(1)
     expect((await fetchPypiProject('my-demo')).info.version).toBe('2')
     expect(upstream.mock.calls[1]?.[1]?.headers).toMatchObject({ 'If-None-Match': '"v1"' })
+  })
+
+  it('keeps advisories tied to the selected release across a fix and a failed refresh', async () => {
+    vi.stubGlobal('defineEventHandler', defineEventHandler)
+    vi.stubGlobal('getQuery', getQuery)
+    vi.stubGlobal('getRouterParam', getRouterParam)
+    vi.stubGlobal('handleApiError', handleApiError)
+    const handler = (await import('#server/api/pypi/package/[name].get')).default
+    const overview = (version: string) => {
+      const request = new IncomingMessage(new Socket())
+      request.url = `/api/pypi/package/requests?view=overview&version=${version}`
+      const event = createEvent(request, new ServerResponse(request))
+      event.context.params = { name: 'requests' }
+      return handler(event)
+    }
+
+    upstream.mockImplementation(async url => {
+      switch (String(url)) {
+        case 'https://pypi.org/pypi/requests/json':
+          return Response.json({ ...fixedRequests, releases: {} })
+        case 'https://pypi.org/pypi/requests/2.32.5/json':
+          return Response.json(requests)
+        case 'https://pypi.org/pypi/requests/2.33.0/json':
+          return Response.json(fixedRequests)
+        default:
+          throw new Error(`Unexpected URL: ${url}`)
+      }
+    })
+
+    expect(await overview('2.32.5')).toMatchObject({ releaseCounts: { advisories: 1 } })
+    expect(await overview('2.33.0')).toMatchObject({ releaseCounts: { advisories: 0 } })
+    vi.advanceTimersByTime(300_000)
+    upstream.mockResolvedValueOnce(new Response(null, { status: 503 }))
+    await expect(overview('2.32.5')).rejects.toMatchObject({ statusCode: 503 })
   })
 
   it('keeps the project latest tag while a selected release changes files or disappears', async () => {
