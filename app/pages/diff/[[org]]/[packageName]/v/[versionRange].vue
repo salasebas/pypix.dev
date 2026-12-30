@@ -244,11 +244,11 @@ useSeoMeta({
         >
           <div class="flex items-center gap-2 text-2xs font-mono text-fg-muted">
             <span class="flex items-center gap-1">
-              <span class="text-green-500">+{{ compare.stats.filesAdded }}</span>
+              <span class="text-diff-added">+{{ compare.stats.filesAdded }}</span>
               <span class="text-fg-subtle">/</span>
-              <span class="text-red-500">-{{ compare.stats.filesRemoved }}</span>
+              <span class="text-diff-removed">-{{ compare.stats.filesRemoved }}</span>
               <span class="text-fg-subtle">/</span>
-              <span class="text-yellow-500">~{{ compare.stats.filesModified }}</span>
+              <span class="text-diff-modified">~{{ compare.stats.filesModified }}</span>
             </span>
             <span class="text-fg-subtle">•</span>
             <span>{{

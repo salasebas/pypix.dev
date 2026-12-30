@@ -55,13 +55,13 @@ const filteredChanges = computed(() => {
 function getSemverBadgeClass(semverDiff: string | null | undefined): string {
   switch (semverDiff) {
     case 'major':
-      return 'bg-red-500/10 text-red-500'
+      return 'bg-red-500/10 text-red-800 dark:text-red-300'
     case 'minor':
-      return 'bg-yellow-500/10 text-yellow-500'
+      return 'bg-yellow-500/10 text-yellow-800 dark:text-yellow-300'
     case 'patch':
-      return 'bg-green-500/10 text-green-500'
+      return 'bg-green-500/10 text-green-800 dark:text-green-300'
     case 'prerelease':
-      return 'bg-purple-500/10 text-purple-500'
+      return 'bg-purple-500/10 text-purple-800 dark:text-purple-300'
     default:
       return 'bg-bg-muted text-fg-subtle'
   }
@@ -85,11 +85,11 @@ function handleFileSelect(file: FileChange) {
           </span>
           <div class="flex items-center gap-3 font-mono text-3xs">
             <span class="flex items-center gap-1">
-              <span class="text-green-500">+{{ compare.stats.filesAdded }}</span>
+              <span class="text-diff-added">+{{ compare.stats.filesAdded }}</span>
               <span class="text-fg-subtle">/</span>
-              <span class="text-red-500">-{{ compare.stats.filesRemoved }}</span>
+              <span class="text-diff-removed">-{{ compare.stats.filesRemoved }}</span>
               <span class="text-fg-subtle">/</span>
-              <span class="text-yellow-500">~{{ compare.stats.filesModified }}</span>
+              <span class="text-diff-modified">~{{ compare.stats.filesModified }}</span>
             </span>
             <span v-if="compare.dependencyChanges.length > 0" class="text-fg-muted">
               {{
@@ -109,7 +109,9 @@ function handleFileSelect(file: FileChange) {
         class="px-3 py-2 bg-yellow-500/5 border-b border-border"
       >
         <div class="flex items-start gap-2">
-          <span class="i-lucide:triangle-alert w-3.5 h-3.5 text-yellow-500 shrink-0 mt-0.5" />
+          <span
+            class="i-lucide:triangle-alert w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+          />
           <div class="text-3xs text-fg-muted">
             <p v-for="warning in compare.meta.warnings" :key="warning">{{ warning }}</p>
           </div>
@@ -138,10 +140,10 @@ function handleFileSelect(file: FileChange) {
                 :class="[
                   'w-3 h-3 shrink-0',
                   dep.type === 'added'
-                    ? 'i-lucide:plus text-green-500'
+                    ? 'i-lucide:plus text-diff-added'
                     : dep.type === 'removed'
-                      ? 'i-lucide:minus text-red-500'
-                      : 'i-lucide:arrow-left-right text-yellow-500',
+                      ? 'i-lucide:minus text-diff-removed'
+                      : 'i-lucide:arrow-left-right text-diff-modified',
                 ]"
               />
 
@@ -157,7 +159,7 @@ function handleFileSelect(file: FileChange) {
               >
                 <span
                   v-if="dep.from"
-                  :class="{ 'line-through opacity-50': dep.type === 'updated' }"
+                  :class="{ 'line-through text-fg-subtle': dep.type === 'updated' }"
                 >
                   {{ dep.from }}
                 </span>

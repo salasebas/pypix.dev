@@ -142,10 +142,10 @@ useCommandPaletteContextCommands(
           :class="[
             'w-4 h-4 shrink-0',
             file.type === 'added'
-              ? 'i-lucide:plus text-green-500'
+              ? 'i-lucide:plus text-diff-added'
               : file.type === 'removed'
-                ? 'i-lucide:minus text-red-500'
-                : 'i-lucide:pen text-yellow-500',
+                ? 'i-lucide:minus text-diff-removed'
+                : 'i-lucide:pen text-diff-modified',
           ]"
         />
 
@@ -154,10 +154,13 @@ useCommandPaletteContextCommands(
 
         <!-- Stats -->
         <template v-if="diff?.stats">
-          <span v-if="diff.stats.additions > 0" class="text-xs text-green-500 font-mono shrink-0">
+          <span v-if="diff.stats.additions > 0" class="text-xs text-diff-added font-mono shrink-0">
             +{{ diff.stats.additions }}
           </span>
-          <span v-if="diff.stats.deletions > 0" class="text-xs text-red-500 font-mono shrink-0">
+          <span
+            v-if="diff.stats.deletions > 0"
+            class="text-xs text-diff-removed font-mono shrink-0"
+          >
             -{{ diff.stats.deletions }}
           </span>
         </template>
