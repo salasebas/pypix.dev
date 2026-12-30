@@ -32,6 +32,7 @@ const config: KnipConfig = {
       ignoreDependencies: [
         '@aws-amplifygen3/adapter-nuxt',
         '@iconify-json/*',
+        'miniflare',
         'puppeteer',
         'vite-plugin-pwa',
         '@vueuse/shared',

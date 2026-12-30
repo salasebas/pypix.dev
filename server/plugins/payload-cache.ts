@@ -1,4 +1,4 @@
-import type { H3Event } from 'h3'
+import { getRequestURL, type H3Event } from 'h3'
 
 /**
  * Runtime payload cache for ISR-enabled routes.
@@ -14,7 +14,7 @@ import type { H3Event } from 'h3'
  * same route was already rendered as HTML (or as a payload) recently.
  */
 
-const PAYLOAD_URL_RE = /^[^?]*\/_payload\.json(?:\?.*)?$/
+const PAYLOAD_SUFFIX = '/_payload.json'
 const PAYLOAD_CACHE_STORAGE_KEY = 'payload-cache'
 
 interface CachedPayload {
@@ -25,21 +25,32 @@ interface CachedPayload {
   buildId: string
 }
 
-/**
- * Get the route path from a _payload.json URL.
- * e.g. "/package/vue/v/3.4.0/_payload.json?abc123" → "/package/vue/v/3.4.0"
- */
-function getRouteFromPayloadUrl(url: string): string {
-  const withoutQuery = url.replace(/\?.*$/, '')
-  return withoutQuery.substring(0, withoutQuery.lastIndexOf('/')) || '/'
+function getCacheRoute(event: H3Event) {
+  if (event.method !== 'GET' || event.node.res.statusCode !== 200) return
+  if (event.headers.has('cookie') || event.headers.has('authorization')) return
+  const rules = getRouteRules(event)
+  if (!rules.isr && !rules.cache) return
+
+  const { pathname, searchParams } = getRequestURL(event)
+  const isPayload = pathname.endsWith(PAYLOAD_SUFFIX)
+  if (isPayload) searchParams.delete('_b')
+  if (pathname.startsWith('/package/') && searchParams.size) return
+
+  const path = isPayload ? pathname.slice(0, -PAYLOAD_SUFFIX.length) : pathname.replace(/\/$/, '')
+  return { path: path || '/', isPayload }
 }
 
-/**
- * Check if a route has ISR or cache rules enabled.
- */
-function isISRRoute(event: H3Event): boolean {
-  const rules = getRouteRules(event)
-  return !!(rules.isr || rules.cache)
+function hasCachePolicy(event: H3Event, headers: Record<string, string> = {}) {
+  const response = new Headers(headers)
+  return ['cache-control', 'expires', 'pragma', 'set-cookie', 'vary'].some(
+    name => event.node.res.hasHeader(name) || response.has(name),
+  )
+}
+
+function setBrowserCacheHeaders(event: H3Event, path: string) {
+  if (!path.startsWith('/package/')) return
+  event.node.res.setHeader('cache-control', 'private, max-age=30')
+  event.node.res.setHeader('vary', 'Cookie')
 }
 
 export default defineNitroPlugin(nitroApp => {
@@ -60,18 +71,17 @@ export default defineNitroPlugin(nitroApp => {
   // render:before — Serve cached payloads, skip full SSR render
   // -------------------------------------------------------------------------
   nitroApp.hooks.hook('render:before', async ctx => {
-    // Only intercept _payload.json requests
-    if (!PAYLOAD_URL_RE.test(ctx.event.path) || !isISRRoute(ctx.event)) return
-
-    const routePath = getRouteFromPayloadUrl(ctx.event.path)
+    const route = getCacheRoute(ctx.event)
+    if (!route?.isPayload) return
+    const routePath = route.path
     const cacheKey = getCacheKey(routePath)
 
     try {
       const cached = await storage.getItem<CachedPayload>(cacheKey)
       if (!cached) return
 
-      // Verify build ID matches (extra safety beyond cache key)
-      if (cached.buildId !== buildId) return
+      if (cached.buildId !== buildId || cached.statusCode !== 200) return
+      if (hasCachePolicy(ctx.event, cached.headers)) return
 
       const age = (Date.now() - cached.cachedAt) / 1000
       if (age > (routePath.startsWith('/package/') ? CACHE_MAX_AGE_ONE_DAY : 600)) return
@@ -82,6 +92,7 @@ export default defineNitroPlugin(nitroApp => {
       }
 
       // Set the response — this completely skips the Nuxt render function
+      setBrowserCacheHeaders(ctx.event, routePath)
       ctx.response = {
         body: cached.body,
         statusCode: cached.statusCode,
@@ -101,35 +112,19 @@ export default defineNitroPlugin(nitroApp => {
   // render:response — Cache payloads after rendering
   // -------------------------------------------------------------------------
   nitroApp.hooks.hook('render:response', (response, ctx) => {
-    // Don't cache error or unknown responses
-    if (response.statusCode !== 200 || !isISRRoute(ctx.event)) return
+    const payload = ctx.event.context._cachedPayloadResponse
+    if (!payload || response.statusCode !== 200) return
+    delete ctx.event.context._cachedPayloadResponse
+    const route = getCacheRoute(ctx.event)
+    if (!route || hasCachePolicy(ctx.event, response.headers)) return
 
-    const isPayloadRequest = PAYLOAD_URL_RE.test(ctx.event.path)
-    const isHtmlResponse = response.headers?.['content-type']?.includes('text/html')
-
-    if (isPayloadRequest) {
-      // This was a _payload.json render — cache the response body directly
-      if (typeof response.body !== 'string') return
-      const routePath = getRouteFromPayloadUrl(ctx.event.path)
-      cachePayload(ctx.event, routePath, {
-        body: response.body,
-        statusCode: response.statusCode ?? 200,
-        headers: {
-          'content-type': 'application/json;charset=utf-8',
-          'x-powered-by': 'Nuxt',
-        },
-      })
-    } else if (isHtmlResponse) {
-      // This was an HTML render for an ISR route — check if the Nuxt plugin
-      // stashed a serialized payload on the event context
-      const cachedPayload = ctx.event.context._cachedPayloadResponse
-      if (cachedPayload) {
-        const pathWithoutQuery = ctx.event.path.replace(/\?.*$/, '')
-        const routePath = pathWithoutQuery === '/' ? '/' : pathWithoutQuery.replace(/\/$/, '')
-        cachePayload(ctx.event, routePath, cachedPayload)
-        // Clean up the stashed payload
-        delete ctx.event.context._cachedPayloadResponse
-      }
+    const contentType = response.headers?.['content-type']
+    if (route.isPayload) {
+      if (!contentType?.includes('application/json') || typeof response.body !== 'string') return
+      setBrowserCacheHeaders(ctx.event, route.path)
+      cachePayload(ctx.event, route.path, { ...payload, body: response.body })
+    } else if (contentType?.includes('text/html')) {
+      cachePayload(ctx.event, route.path, payload)
     }
   })
 

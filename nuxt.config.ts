@@ -161,6 +161,7 @@ export default defineNuxtConfig({
 
   experimental: {
     defaults: { nuxtLink: { prefetchOn: { visibility: false, interaction: true } } },
+    payloadExtraction: 'client',
     entryImportMap: false,
     typescriptPlugin: true,
     viteEnvironmentApi: !isStorybook,
