@@ -1147,7 +1147,7 @@
       "items": {
         "packageSize": {
           "label": "Tamaño de la distribución",
-          "description": "Tamaño de descarga de archivos fuente del mismo formato o de wheels con las mismas etiquetas de compatibilidad"
+          "description": "Tamaño de archivos fuente o wheels equivalentes"
         },
         "installSize": {
           "label": "Tamaño de Instalación",
@@ -1199,7 +1199,7 @@
         },
         "vulnerabilities": {
           "label": "Avisos de seguridad",
-          "description": "Avisos activos de PyPI para esta versión, agrupados por alias"
+          "description": "Avisos activos de PyPI agrupados por alias"
         },
         "githubStars": {},
         "githubIssues": {},

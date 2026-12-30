@@ -194,10 +194,8 @@ watchEffect(() => {
   if (match) addPackage(match.name)
 })
 
-const keyboardShortcuts = useKeyboardShortcuts()
-
 function handleKeydown(e: KeyboardEvent) {
-  if (!keyboardShortcuts.value || e.isComposing) return
+  if (e.isComposing) return
 
   const items = navigableItems.value
   const count = items.length

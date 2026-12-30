@@ -7,6 +7,7 @@ import {
 } from 'vue-data-ui/vue-ui-horizontal-bar'
 import { VueUiPatternSeed } from 'vue-data-ui/vue-ui-pattern-seed'
 import { getFrameworkColor, isListedFramework } from '~/utils/frameworks'
+import { comparisonRelease } from '~/composables/useComparisonSelection'
 import { createPatternDef } from 'vue-data-ui/utils'
 import { drawSmallNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
 
@@ -92,10 +93,11 @@ const dataset = computed<VueUiHorizontalBarDatasetItem[]>(() => {
   return props.packages.flatMap((name, index) => {
     const rawValue = props.values[index]?.raw
     if (typeof rawValue !== 'number') return []
+    const project = comparisonRelease(name).name
     return {
       name: insertLineBreaks(applyEllipsis(name)),
       value: rawValue,
-      color: isListedFramework(name) ? getFrameworkColor(name) : undefined,
+      color: isListedFramework(project) ? getFrameworkColor(project) : undefined,
       formattedValue: props.values[index]?.display,
     }
   })

@@ -1296,7 +1296,7 @@
       "items": {
         "packageSize": {
           "label": "Distribution Size",
-          "description": "Download size for matching source archive formats or wheel compatibility tags"
+          "description": "Size of matching source archives or wheels"
         },
         "installSize": {
           "label": "Install Size",

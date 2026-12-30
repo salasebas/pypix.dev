@@ -442,6 +442,28 @@ describe('usePackageComparison', () => {
       ).toEqual([134517, 100])
     })
 
+    it('distinguishes missing extra names from a release without optional dependencies', async () => {
+      vi.stubGlobal('$fetch', async (url: string, options?: { query?: { version?: string } }) => {
+        if (!url.startsWith('/api/pypi/package/')) return null
+        const version = options?.query?.version ?? ''
+        return transformPypiProject({
+          ...requests,
+          info: {
+            ...requests.info,
+            version,
+            provides_extra: null,
+            requires_dist: version === '2.32.5' ? requests.info.requires_dist : ['certifi'],
+          },
+        })
+      })
+      const { status, getFacetValues } = await usePackageComparisonInComponent([
+        'requests@2.32.5',
+        'requests@2.32.4',
+      ])
+      await vi.waitFor(() => expect(status.value).toBe('success'))
+      expect(getFacetValues('extras').map(value => value?.display)).toEqual(['Unknown', 'None'])
+    })
+
     it('omits incompatible sizes from charts and restores them when the selection changes', async () => {
       const names = ref(['requests@2.32.5', 'httpx@0.28.1'])
       vi.stubGlobal('$fetch', async (url: string) => {

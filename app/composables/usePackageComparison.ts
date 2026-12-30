@@ -423,8 +423,11 @@ function computeFacetValue(
     }
     case 'extras': {
       if (isNoDependency) return { raw: null, display: '–' }
-      const extras = data.release?.extras
-      if (!extras || (!extras.length && data.release?.requirements == null))
+      const { extras, requirements } = data.release ?? {}
+      if (
+        !extras ||
+        (!extras.length && (!requirements || requirements.some(item => item.optional)))
+      )
         return { raw: null, display: t('compare.facets.values.unknown'), status: 'muted' }
       return { raw: extras, display: extras.join(', ') || t('compare.facets.values.none') }
     }

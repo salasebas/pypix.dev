@@ -380,46 +380,43 @@ onMounted(async () => {
 
             <!-- Custom legend -->
             <template #legend="{ legend }">
-              <div
-                id="compare-scatter-legend-inner"
-                :role="isMobile ? 'group' : undefined"
-                :aria-labelledby="isMobile ? 'scatter-chart-legend-packages' : undefined"
-              ></div>
-              <Teleport
-                v-if="readyTeleport"
-                :to="isMobile ? '#compare-scatter-legend-inner' : '#compare-scatter-legend'"
-              >
-                <ul
-                  :class="
-                    isMobile
-                      ? 'flex flex-row flex-wrap gap-x-6 justify-center gap-y-2 px-6 sm:px-10 text-xs'
-                      : 'text-sm leading-6'
-                  "
+              <Teleport v-if="readyTeleport" to="#compare-scatter-legend" :disabled="isMobile">
+                <div
+                  :role="isMobile ? 'group' : undefined"
+                  :aria-labelledby="isMobile ? 'scatter-chart-legend-packages' : undefined"
                 >
-                  <li v-for="legendItem in legend" :key="legendItem.id">
-                    <button
-                      :aria-pressed="legendItem.isSegregated"
-                      :aria-label="legendItem.name"
-                      type="button"
-                      class="flex gap-1.5 place-items-center"
-                      :class="legendItem.isSegregated ? 'line-through' : 'hover:underline'"
-                      @click="toggleLegendItem(legendItem)"
-                      @mouseenter="legendItem.onEnter()"
-                      @mouseleave="legendItem.onLeave()"
-                      @focus="legendItem.onEnter()"
-                      @blur="legendItem.onLeave()"
-                    >
-                      <div class="h-3 w-3" aria-hidden="true">
-                        <svg viewBox="0 0 2 2" class="w-full">
-                          <circle cx="1" cy="1" r="1" :fill="legendItem.color" />
-                        </svg>
-                      </div>
-                      <span class="text-fg">
-                        {{ legendItem.name }}
-                      </span>
-                    </button>
-                  </li>
-                </ul>
+                  <ul
+                    :class="
+                      isMobile
+                        ? 'flex flex-row flex-wrap gap-x-6 justify-center gap-y-2 px-6 sm:px-10 text-xs'
+                        : 'text-sm leading-6'
+                    "
+                  >
+                    <li v-for="legendItem in legend" :key="legendItem.id">
+                      <button
+                        :aria-pressed="legendItem.isSegregated"
+                        :aria-label="legendItem.name"
+                        type="button"
+                        class="flex gap-1.5 place-items-center"
+                        :class="legendItem.isSegregated ? 'line-through' : 'hover:underline'"
+                        @click="toggleLegendItem(legendItem)"
+                        @mouseenter="legendItem.onEnter()"
+                        @mouseleave="legendItem.onLeave()"
+                        @focus="legendItem.onEnter()"
+                        @blur="legendItem.onLeave()"
+                      >
+                        <div class="h-3 w-3" aria-hidden="true">
+                          <svg viewBox="0 0 2 2" class="w-full">
+                            <circle cx="1" cy="1" r="1" :fill="legendItem.color" />
+                          </svg>
+                        </div>
+                        <span class="text-fg">
+                          {{ legendItem.name }}
+                        </span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
               </Teleport>
             </template>
 
