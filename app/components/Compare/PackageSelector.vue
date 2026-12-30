@@ -304,7 +304,7 @@ onClickOutside(containerRef, () => {
       <TagStatic
         v-for="({ spec: pkg, name, version, options, annotated }, index) in selected"
         :key="index"
-        class="max-w-full flex-wrap"
+        class="max-w-full flex-wrap !gap-2 !py-1.5"
       >
         <!-- No dependency display -->
         <template v-if="pkg === NO_DEPENDENCY_ID">
@@ -313,20 +313,22 @@ onClickOutside(containerRef, () => {
             {{ $t('compare.no_dependency.label') }}
           </span>
         </template>
-        <template v-else>
-          <LinkBase
-            :to="packageRoute(name, version)"
-            class="min-w-0 text-sm [overflow-wrap:anywhere]"
-            :class="{ 'max-sm:basis-full': annotated }"
-          >
-            {{ name }}
-          </LinkBase>
+        <LinkBase
+          v-else
+          :to="packageRoute(name, version)"
+          class="min-w-0 text-sm [overflow-wrap:anywhere]"
+          :class="{ 'max-sm:basis-full': annotated }"
+        >
+          {{ name }}
+        </LinkBase>
+        <span class="flex min-w-0 max-w-full items-center gap-2">
           <SelectBase
+            v-if="pkg !== NO_DEPENDENCY_ID"
             :model-value="version ?? ''"
             :aria-label="$t('compare.selector.version', { package: name, column: index + 1 })"
             size="sm"
             class="min-w-0 max-sm:min-h-11 active:border-accent"
-            :class="annotated ? 'max-w-[calc(100%-3rem)] sm:max-w-72' : 'max-w-40'"
+            :class="annotated ? 'max-w-72' : 'max-w-40'"
             @update:model-value="changeVersion(index, name, $event)"
           >
             <option value="" :disabled="!!version && packages.includes(name)">
@@ -341,19 +343,19 @@ onClickOutside(containerRef, () => {
               {{ option.label }}
             </option>
           </SelectBase>
-        </template>
-        <ButtonBase
-          size="sm"
-          :aria-label="
-            $t('compare.selector.remove_package', {
-              package: pkg === NO_DEPENDENCY_ID ? $t('compare.no_dependency.label') : pkg,
-            })
-          "
-          class="shrink-0 max-sm:min-h-11 max-sm:min-w-11"
-          data-remove
-          @click="removePackage(index)"
-          classicon="i-lucide:x"
-        />
+          <ButtonBase
+            size="sm"
+            :aria-label="
+              $t('compare.selector.remove_package', {
+                package: pkg === NO_DEPENDENCY_ID ? $t('compare.no_dependency.label') : pkg,
+              })
+            "
+            class="size-8 shrink-0 !p-0 !text-base max-sm:size-11 active:bg-fg/15"
+            data-remove
+            @click="removePackage(index)"
+            classicon="i-lucide:x"
+          />
+        </span>
       </TagStatic>
     </div>
 

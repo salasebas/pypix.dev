@@ -531,3 +531,81 @@ useSeoMeta({
     </div>
   </main>
 </template>
+
+<style scoped>
+#comparison-panel-charts :deep(.facet-bar) {
+  container-type: inline-size;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options-drawer) {
+  flex-direction: row;
+  gap: 0.375rem;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+#comparison-panel-charts :deep(.facet-bar .vue-ui-user-options-drawer:popover-open) {
+  transform: translate(calc(50% - 50cqi), -6px);
+}
+
+#comparison-panel-charts :deep(.facet-bar .vue-ui-user-options:has(:popover-open)::before) {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 26px;
+  right: calc(10cqi - 1px);
+  width: calc(80cqi + 2px);
+  height: 38px;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+#comparison-panel-charts :deep(.vue-ui-scatter .vue-ui-user-options-drawer:popover-open) {
+  transform: translate(-2.5rem, -36px);
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options > [role='button']),
+#comparison-panel-charts :deep(.vue-ui-user-options-button) {
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options > [role='button']) {
+  height: 32px !important;
+  margin-top: 2px;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options-button) {
+  width: 3.25rem;
+  height: 2rem;
+  background: var(--bg-elevated);
+  border-color: var(--border-hover);
+  color: var(--fg);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options :is([role='button'], button):focus-visible) {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 1px;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options:has(:popover-open) > [role='button']),
+#comparison-panel-charts :deep(.vue-ui-user-options :is([role='button'], button):hover) {
+  background: color-mix(in oklch, var(--fg) 12%, var(--bg)) !important;
+  color: var(--fg);
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options :is([role='button'], button):active) {
+  background: color-mix(in oklch, var(--accent) 24%, var(--bg)) !important;
+}
+
+#comparison-panel-charts :deep(.vue-ui-user-options-button .button-info-right) {
+  inset: auto auto calc(100% + 2.25rem) 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+}
+</style>
