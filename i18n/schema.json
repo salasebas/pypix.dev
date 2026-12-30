@@ -31,9 +31,6 @@
         "unavailable": {
           "type": "string"
         },
-        "trends": {
-          "type": "string"
-        },
         "overall": {
           "type": "string"
         },
@@ -46,6 +43,18 @@
         "system": {
           "type": "string"
         },
+        "all_short": {
+          "type": "string"
+        },
+        "major_short": {
+          "type": "string"
+        },
+        "minor_short": {
+          "type": "string"
+        },
+        "system_short": {
+          "type": "string"
+        },
         "view": {
           "type": "string"
         },
@@ -55,13 +64,7 @@
         "days": {
           "type": "string"
         },
-        "mirrors": {
-          "type": "string"
-        },
-        "inclusive": {
-          "type": "string"
-        },
-        "exclusive": {
+        "days_short": {
           "type": "string"
         },
         "other": {
@@ -79,6 +82,15 @@
         "partial": {
           "type": "string"
         },
+        "display": {
+          "type": "string"
+        },
+        "chart": {
+          "type": "string"
+        },
+        "inspect": {
+          "type": "string"
+        },
         "table": {
           "type": "string"
         },
@@ -91,7 +103,7 @@
         "missing": {
           "type": "string"
         },
-        "choose": {
+        "coverage_short": {
           "type": "string"
         },
         "coverage": {

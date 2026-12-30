@@ -5,22 +5,11 @@ import { downloadTrends, statsPeriods } from '~/utils/pypi-stats'
 type Series = Exclude<PypiStatsSeries, 'recent'>
 const props = defineProps<{ name: string }>()
 const { t, n, locale } = useI18n()
-const views = computed(() => ({
-  overall: t('pypi_stats.overall'),
-  python_major: t('pypi_stats.major'),
-  python_minor: t('pypi_stats.minor'),
-  system: t('pypi_stats.system'),
-}))
-const view = shallowRef<Series>('overall')
-const days = shallowRef<(typeof statsPeriods)[number]>(30)
-const includeMirrors = shallowRef(false)
-const category = shallowRef<string>()
-const showDaily = shallowRef(false)
-const now = Date.now()
 
 function useSeries(series: Series) {
   return useLazyFetch<PypiStats>(`/api/pypi/stats/${encodeURIComponent(props.name)}/${series}`, {
     server: false,
+    immediate: false,
     retry: 0,
   })
 }
@@ -30,17 +19,32 @@ const requests = {
   python_major: useSeries('python_major'),
   python_minor: useSeries('python_minor'),
   system: useSeries('system'),
-}
+} satisfies Record<Series, ReturnType<typeof useSeries>>
+const views = computed(() => ({
+  overall: { label: t('pypi_stats.overall'), short: t('pypi_stats.all_short') },
+  python_major: { label: t('pypi_stats.major'), short: t('pypi_stats.major_short') },
+  python_minor: { label: t('pypi_stats.minor'), short: t('pypi_stats.minor_short') },
+  system: { label: t('pypi_stats.system'), short: t('pypi_stats.system_short') },
+}))
+const view = shallowRef<Series>('overall')
+const days = shallowRef<(typeof statsPeriods)[number]>(30)
+const category = shallowRef<string>()
+const showDaily = shallowRef(false)
 const request = computed(() => requests[view.value])
+
+function selectSeries(series: Series) {
+  if (view.value !== series) category.value = undefined
+  view.value = series
+  if (request.value.status.value === 'idle') request.value.execute()
+}
+
+onMounted(() => selectSeries(view.value))
+
+const now = Date.now()
 const history = computed(() => request.value.data.value)
 const rows = computed(() => {
   if (!history.value || history.value.series === 'recent') return []
-  return downloadTrends({
-    history: history.value,
-    days: days.value,
-    now,
-    includeMirrors: includeMirrors.value,
-  })
+  return downloadTrends({ history: history.value, days: days.value, now })
 })
 const selected = computed(
   () => rows.value.find(row => row.category === category.value) ?? rows.value[0],
@@ -58,8 +62,7 @@ const points = computed(() =>
 )
 
 function categoryName(value: string) {
-  if (view.value === 'overall')
-    return includeMirrors.value ? t('pypi_stats.inclusive') : t('pypi_stats.exclusive')
+  if (view.value === 'overall') return t('pypi_stats.overall')
   if (value === 'null') return t('pypi_overview.unknown')
   if (value === 'other') return t('pypi_stats.other')
   return view.value === 'system' ? value : `Python ${value}`
@@ -67,28 +70,32 @@ function categoryName(value: string) {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <select
-        v-model="view"
-        class="max-w-full"
-        :aria-label="t('pypi_stats.view')"
-        @change="category = undefined"
-      >
-        <option v-for="(label, key) in views" :key="key" :value="key">{{ label }}</option>
-      </select>
-      <select v-model="days" :aria-label="t('pypi_stats.period')">
-        <option v-for="period in statsPeriods" :key="period" :value="period">
-          {{ t('pypi_stats.days', { days: $n(period) }) }}
-        </option>
-      </select>
-      <label
-        v-if="view === 'overall'"
-        class="inline-flex items-center gap-2 min-h-11 cursor-pointer"
-      >
-        <input v-model="includeMirrors" type="checkbox" />
-        {{ t('pypi_stats.mirrors') }}
-      </label>
+  <div class="trends flex flex-col gap-3 border-t border-border">
+    <div class="filters flex flex-wrap items-center justify-between gap-x-3">
+      <div class="tabs flex" role="group" :aria-label="t('pypi_stats.view')">
+        <button
+          v-for="(option, key) in views"
+          :key="key"
+          type="button"
+          :aria-label="option.label"
+          :aria-pressed="view === key"
+          @click="selectSeries(key)"
+        >
+          {{ option.short }}
+        </button>
+      </div>
+      <div class="segments font-mono text-xs" role="group" :aria-label="t('pypi_stats.period')">
+        <button
+          v-for="period in statsPeriods"
+          :key="period"
+          type="button"
+          :aria-label="t('pypi_stats.days', { days: n(period) })"
+          :aria-pressed="days === period"
+          @click="days = period"
+        >
+          {{ t('pypi_stats.days_short', { days: n(period) }) }}
+        </button>
+      </div>
     </div>
     <div
       v-if="request.status.value === 'error'"
@@ -102,151 +109,306 @@ function categoryName(value: string) {
     </div>
     <p v-else-if="!history" role="status">{{ t('common.loading') }}…</p>
     <template v-else>
-      <div class="text-xs text-fg-muted">
-        <PypiStatsRefresh :stats="history" />
-      </div>
       <p v-if="!selected || !points" role="status">{{ t('pypi_stats.empty') }}</p>
       <template v-else>
-        <div aria-live="polite">
-          <h3 class="flex flex-wrap justify-between gap-x-2 font-medium">
-            <span>{{ categoryName(selected.category) }}</span>
-            <span>{{ t('pypi_stats.total', { count: $n(selected.total) }, selected.total) }}</span>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="summary flex flex-wrap items-baseline gap-x-2" aria-live="polite">
+            <span class="font-medium tracking-tight">{{ categoryName(selected.category) }}</span>
+            <span class="text-fg-muted text-sm">{{
+              t('pypi_stats.total', { count: n(selected.total) }, selected.total)
+            }}</span>
           </h3>
-          <p v-if="selected.reported < days" class="text-fg-muted">
-            {{ t('pypi_stats.partial', { count: $n(selected.reported), days: $n(days) }) }}
-          </p>
-        </div>
-        <figure class="text-xs text-fg-muted" dir="ltr">
-          <div>{{ t('pypi_stats.peak', { count: $n(selected.peak) }) }}</div>
-          <div
-            aria-hidden="true"
-            class="flex h-32 items-end border-y border-border"
-            :style="{ gap: `${12 / days}%` }"
-          >
-            <div
-              v-for="point in points"
-              :key="point.date"
-              class="flex-1"
-              :class="
-                point.downloads === null
-                  ? 'border-t-2 border-dashed border-fg-muted'
-                  : 'bg-accent min-h-px'
-              "
-              :style="
-                point.downloads
-                  ? { height: `${(100 * point.downloads) / selected.peak}%` }
-                  : undefined
-              "
-              :title="`${point.label} · ${point.count}`"
-            />
+          <div class="segments" role="group" :aria-label="t('pypi_stats.display')">
+            <button type="button" :aria-pressed="!showDaily" @click="showDaily = false">
+              <span class="i-lucide:chart-no-axes-column w-4 h-4" aria-hidden="true" />
+              {{ t('pypi_stats.chart') }}
+            </button>
+            <button type="button" :aria-pressed="showDaily" @click="showDaily = true">
+              <span class="i-lucide:table w-4 h-4" aria-hidden="true" />
+              {{ t('pypi_stats.table') }}
+            </button>
           </div>
-          <figcaption class="flex justify-between gap-2">
-            <span>{{ points[0]?.label }}</span>
-            <span>UTC</span>
-            <span>{{ points.at(-1)?.label }}</span>
-          </figcaption>
-        </figure>
-        <div>
-          <ButtonBase
-            size="sm"
-            class="min-h-11 sm:min-h-8"
-            :aria-expanded="showDaily"
-            aria-controls="daily-counts"
-            @click="showDaily = !showDaily"
-          >
-            {{ t('pypi_stats.table') }}
-          </ButtonBase>
-          <div
-            id="daily-counts"
-            :hidden="!showDaily"
+        </div>
+        <div v-if="showDaily" class="canvas flex flex-col">
+          <div aria-hidden="true" class="head flex justify-between">
+            <span>{{ t('pypi_stats.date') }}</span>
+            <span>{{ t('pypi_stats.downloads') }}</span>
+          </div>
+          <PypiStatsScroll
+            :key="days"
             role="region"
             :aria-label="t('pypi_stats.table')"
             tabindex="0"
-            class="max-h-80 overflow-auto"
           >
-            <table v-if="showDaily" class="w-full">
+            <table class="w-full text-end">
               <caption class="sr-only">
                 {{ categoryName(selected.category) }}
               </caption>
-              <thead class="sticky inset-bs-0 bg-bg">
+              <thead class="sr-only">
                 <tr>
-                  <th scope="col" class="text-start">{{ t('pypi_stats.date') }}</th>
-                  <th scope="col" class="text-end">{{ t('pypi_stats.downloads') }}</th>
+                  <th scope="col">{{ t('pypi_stats.date') }}</th>
+                  <th scope="col">{{ t('pypi_stats.downloads') }}</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="point in points" :key="point.date" class="border-t border-border-subtle">
-                  <th scope="row" class="text-start font-normal py-1">
-                    {{ point.label }}
-                  </th>
-                  <td class="text-end">
-                    {{ point.count }}
-                  </td>
+                <tr
+                  v-for="point in points.toReversed()"
+                  :key="point.date"
+                  class="border-b border-border-subtle"
+                >
+                  <th scope="row" class="text-start font-normal">{{ point.label }}</th>
+                  <td>{{ point.count }}</td>
                 </tr>
               </tbody>
             </table>
-          </div>
+          </PypiStatsScroll>
         </div>
-        <table v-if="view !== 'overall'" class="w-full">
-          <caption class="text-start text-fg-muted">
-            {{ t('pypi_stats.choose') }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" class="text-start">{{ views[view] }}</th>
-              <th scope="col" class="text-end px-2">{{ t('pypi_stats.coverage') }}</th>
-              <th scope="col" class="text-end">{{ t('pypi_stats.downloads') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in rows" :key="row.category" class="border-t border-border-subtle">
-              <th scope="row" class="text-start font-normal">
-                <label class="flex items-center min-h-11 gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="stats-category"
-                    :checked="selected.category === row.category"
-                    @change="category = row.category"
-                  />
-                  {{ categoryName(row.category) }}
-                </label>
-              </th>
-              <td class="text-end px-2 text-fg-muted whitespace-nowrap">
-                {{ $n(row.reported) }}/{{ $n(days) }}
-              </td>
-              <td class="text-end whitespace-nowrap">{{ $n(row.total) }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <PypiStatsChart
+          v-else
+          :key="days"
+          class="canvas"
+          :label="categoryName(selected.category)"
+          :points
+          :peak="selected.peak"
+        />
+        <p v-if="selected.reported < days" role="status" class="text-xs text-fg-muted">
+          {{ t('pypi_stats.partial', { count: n(selected.reported), days: n(days) }) }}
+        </p>
+        <div v-if="view !== 'overall'" class="breakdown">
+          <div class="head columns" aria-hidden="true">
+            <span>{{ views[view].label }}</span>
+            <span class="coverage">{{ t('pypi_stats.coverage') }}</span>
+            <span class="coverage-short">{{ t('pypi_stats.coverage_short') }}</span>
+            <span>{{ t('pypi_stats.downloads') }}</span>
+          </div>
+          <PypiStatsScroll
+            :key="view"
+            role="group"
+            :aria-label="views[view].label"
+            class="max-h-60"
+          >
+            <button
+              v-for="row in rows"
+              :key="row.category"
+              type="button"
+              class="row columns w-full min-h-11 items-center border-b border-border-subtle"
+              :aria-pressed="selected.category === row.category"
+              @click="category = row.category"
+            >
+              <span class="name flex items-center font-medium">
+                <span
+                  class="i-lucide:check shrink-0"
+                  :class="{ invisible: selected.category !== row.category }"
+                  aria-hidden="true"
+                />
+                {{ categoryName(row.category) }}
+              </span>
+              <span class="text-fg-muted">
+                {{ n(row.reported) }}/{{ n(days) }}
+                <span class="sr-only">{{ t('pypi_stats.coverage') }}</span>
+              </span>
+              <span
+                >{{ n(row.total) }}
+                <span class="sr-only">{{ t('pypi_stats.downloads') }}</span></span
+              >
+            </button>
+          </PypiStatsScroll>
+        </div>
       </template>
+      <PypiStatsRefresh class="text-xs text-fg-muted" :stats="history" />
     </template>
   </div>
 </template>
 
 <style scoped>
-select {
-  min-block-size: 2.75rem;
-  padding-inline: 0.5rem;
-  border: 1px solid var(--border-hover);
-  border-radius: 0.375rem;
+.trends {
+  --inset: clamp(0.25rem, 2cqi, 0.75rem);
+  margin-block-start: 1rem;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.filters {
+  border-block-end: 1px solid var(--border);
+}
+
+.tabs {
+  gap: 1.25rem;
+}
+
+.tabs button {
+  min-inline-size: 1.5rem;
+  min-block-size: 3.25rem;
+  border-block-end: 2px solid transparent;
+  color: var(--fg-muted);
+  padding-inline: 0.125rem;
+}
+
+.tabs [aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+.segments {
+  display: flex;
+  gap: 0.1875rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4375rem;
+}
+
+.segments button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-block-size: 1.875rem;
+  padding-inline: 0.5625rem;
+  border-radius: 0.25rem;
+  color: var(--fg-muted);
+}
+
+.segments [aria-pressed='true'] {
   color: var(--fg);
-  background-color: var(--bg);
-  font-size: 1rem;
+  background: var(--bg-elevated);
 }
 
-input {
-  accent-color: var(--accent);
-}
-
-select:active,
-label:active {
+.segments [aria-pressed='true'] span,
+.row[aria-pressed='true'] .name {
   color: var(--accent);
 }
 
+.summary {
+  font-size: 1rem;
+}
+
+.canvas {
+  block-size: clamp(11rem, 36cqi, 12.625rem);
+}
+
+.head {
+  flex: none;
+  padding-block-end: 0.375rem;
+  border-block-end: 1px solid var(--border);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.head,
+.row,
+td,
+th {
+  padding-inline: var(--inset);
+}
+
+td,
+th {
+  padding-block: 0.5rem;
+}
+
+.breakdown {
+  margin-block-start: 0.5rem;
+}
+
+.coverage-short {
+  display: none;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7.5ch, 0.8fr) minmax(13ch, 1fr);
+  gap: 0.75rem;
+  text-align: end;
+}
+
+.columns > :first-child {
+  text-align: start;
+}
+
+.name {
+  gap: 0.5rem;
+}
+
+.row[aria-pressed='true'] {
+  background: color-mix(in oklch, var(--accent) 8%, var(--bg));
+}
+
+.row:focus-visible {
+  outline-offset: -3px !important;
+}
+
+button:active {
+  background: var(--bg-muted);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  select:hover,
-  label:hover {
+  .tabs button:hover,
+  .segments button:hover {
     color: var(--accent);
+  }
+
+  .row[aria-pressed='false']:hover,
+  tbody tr:hover {
+    background: var(--bg-subtle);
+  }
+}
+
+@media (pointer: coarse) {
+  .segments button {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+}
+
+@container (width < 35rem) {
+  .filters {
+    border: 0;
+    gap: 0.75rem;
+  }
+
+  .tabs {
+    inline-size: 100%;
+    justify-content: space-between;
+    gap: 0.25rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .tabs button,
+  .segments,
+  table,
+  .row {
+    font-size: clamp(0.75rem, 4cqi, 0.8125rem);
+  }
+
+  .summary {
+    inline-size: 100%;
+    justify-content: space-between;
+    font-size: 0.875rem;
+  }
+
+  .summary span:last-child {
+    font-size: 0.75rem;
+  }
+
+  .coverage {
+    display: none;
+  }
+
+  .coverage-short {
+    display: block;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1.2fr) 3.5rem minmax(6rem, 1fr);
+    gap: 0.25rem;
+  }
+
+  .name {
+    gap: 0.25rem;
   }
 }
 </style>
