@@ -424,8 +424,8 @@ describe('usePackageComparison', () => {
       expect(packagesData.value[3]).toBeNull()
       expect(getFacetValues('extras').map(value => value?.display)).toEqual([
         'security, socks, use-chardet-on-py3',
-        'None',
-        'None',
+        'Unknown',
+        'Unknown',
         undefined,
       ])
       expect(getFacetValues('license')[0]?.display).toBe('Apache-2.0')

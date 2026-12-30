@@ -289,7 +289,6 @@ useSeoMeta({
           v-model="packages"
           :max="MAX_PACKAGE_SELECTION"
           :histories="histories"
-          :unavailable="unavailable"
         />
         <p
           v-for="spec in unavailable"

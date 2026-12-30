@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { SlimPackument } from '#shared/types/npm-registry'
+import type { SlimVersion } from '#shared/types/npm-registry'
+import { isPypiPrerelease } from '#shared/utils/pypi'
 import { normalizePypiSearchTerm } from '~/workers/pypi-index'
 import { refDebounced } from '@vueuse/core'
 import {
@@ -13,8 +14,7 @@ const packages = defineModel<string[]>({ required: true })
 const props = defineProps<{
   /** Maximum number of packages allowed */
   max?: number
-  histories?: ReadonlyMap<string, SlimPackument['versions']>
-  unavailable?: string[]
+  histories?: ReadonlyMap<string, Pick<SlimVersion, 'version' | 'deprecated'>[]>
 }>()
 
 const maxPackages = computed(() => props.max ?? MAX_PACKAGE_SELECTION)
@@ -36,19 +36,17 @@ const pinned = computed(() => {
 const { t } = useI18n()
 
 function releaseOptions(name: string, selectedVersion?: string) {
-  const history = props.histories?.get(name) ?? {}
-  const versions = Object.keys(history)
-  if (selectedVersion && !Object.hasOwn(history, selectedVersion)) versions.unshift(selectedVersion)
-  return versions.map(version => {
-    const prerelease = /\d[._-]?(?:[abc]|alpha|beta|rc|pre|preview|dev)(?:[._-]?\d|$)/i.test(
-      version.split('+')[0] ?? '',
-    )
+  const history = props.histories?.get(name)
+  const versions = history ? [...history] : []
+  const missing = selectedVersion && !versions.some(item => item.version === selectedVersion)
+  if (missing) versions.unshift({ version: selectedVersion })
+  return versions.map(({ version, deprecated }) => {
     const spec = name + '@' + version
     const label = [
       version,
-      prerelease && t('compare.selector.prerelease'),
-      history[version]?.deprecated && t('pypi_distributions.yanked'),
-      props.unavailable?.includes(spec) && t('compare.selector.unavailable'),
+      isPypiPrerelease(version) && t('compare.selector.prerelease'),
+      deprecated && t('pypi_distributions.yanked'),
+      history && missing && version === selectedVersion && t('compare.selector.unavailable'),
     ]
       .filter(Boolean)
       .join(' · ')
@@ -59,7 +57,9 @@ function releaseOptions(name: string, selectedVersion?: string) {
 const selected = computed(() =>
   packages.value.map(spec => {
     const { name, version } = comparisonRelease(spec)
-    return { spec, name, version, options: releaseOptions(name, version) }
+    const options = releaseOptions(name, version)
+    const annotated = options.some(option => option.spec === spec && option.label !== version)
+    return { spec, name, version, options, annotated }
   }),
 )
 
@@ -174,8 +174,15 @@ function addPackage(name: string) {
   highlightedIndex.value = -1
 }
 
-function removePackage(name: string) {
-  packages.value = packages.value.filter(p => p !== name)
+const selectedRef = useTemplateRef('selectedRef')
+
+async function removePackage(index: number) {
+  packages.value = packages.value.toSpliced(index, 1)
+  await nextTick()
+  const buttons = selectedRef.value?.querySelectorAll<HTMLElement>('[data-remove]')
+  const next = buttons?.[Math.min(index, buttons.length - 1)]
+  const target = next ?? containerRef.value?.querySelector('input')
+  target?.focus()
 }
 
 const pendingEnter = shallowRef(false)
@@ -187,8 +194,10 @@ watchEffect(() => {
   if (match) addPackage(match.name)
 })
 
+const keyboardShortcuts = useKeyboardShortcuts()
+
 function handleKeydown(e: KeyboardEvent) {
-  if (e.isComposing) return
+  if (!keyboardShortcuts.value || e.isComposing) return
 
   const items = navigableItems.value
   const count = items.length
@@ -293,11 +302,11 @@ onClickOutside(containerRef, () => {
 <template>
   <div class="space-y-3">
     <!-- Selected packages -->
-    <div v-if="packages.length > 0" class="flex flex-wrap gap-2">
+    <div v-if="packages.length > 0" ref="selectedRef" class="flex flex-wrap gap-2">
       <TagStatic
-        v-for="({ spec: pkg, name, version, options }, index) in selected"
+        v-for="({ spec: pkg, name, version, options, annotated }, index) in selected"
         :key="index"
-        class="max-w-full"
+        class="max-w-full flex-wrap"
       >
         <!-- No dependency display -->
         <template v-if="pkg === NO_DEPENDENCY_ID">
@@ -310,6 +319,7 @@ onClickOutside(containerRef, () => {
           <LinkBase
             :to="packageRoute(name, version)"
             class="min-w-0 text-sm [overflow-wrap:anywhere]"
+            :class="{ 'max-sm:basis-full': annotated }"
           >
             {{ name }}
           </LinkBase>
@@ -317,7 +327,8 @@ onClickOutside(containerRef, () => {
             :model-value="version ?? ''"
             :aria-label="$t('compare.selector.version', { package: name, column: index + 1 })"
             size="sm"
-            class="min-w-0 max-w-48 max-sm:min-h-11 active:border-accent"
+            class="min-w-0 max-sm:min-h-11 active:border-accent"
+            :class="annotated ? 'max-w-[calc(100%-3rem)] sm:max-w-72' : 'max-w-40'"
             @update:model-value="changeVersion(index, name, $event)"
           >
             <option value="" :disabled="!!version && packages.includes(name)">
@@ -341,7 +352,8 @@ onClickOutside(containerRef, () => {
             })
           "
           class="shrink-0 max-sm:min-h-11 max-sm:min-w-11"
-          @click="removePackage(pkg)"
+          data-remove
+          @click="removePackage(index)"
           classicon="i-lucide:x"
         />
       </TagStatic>

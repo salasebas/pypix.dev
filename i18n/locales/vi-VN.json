@@ -1094,7 +1094,6 @@
         "not_deprecated": "Không",
         "types_included": "Bao gồm",
         "types_none": "Không có",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}H)",
         "up_to_you": "Tùy bạn!"
       },
       "trends": {

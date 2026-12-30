@@ -1184,7 +1184,6 @@
         "not_deprecated": "Nee",
         "types_included": "Inbegrepen",
         "types_none": "Geen",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}H)",
         "up_to_you": "Jij beslist!"
       },
       "trends": {

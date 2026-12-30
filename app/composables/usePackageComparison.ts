@@ -1,4 +1,4 @@
-import type { SlimPackument } from '#shared/types/npm-registry'
+import type { SlimPackument, SlimVersion } from '#shared/types/npm-registry'
 import { NO_DEPENDENCY_ID, comparisonRelease } from './useComparisonSelection'
 
 /**
@@ -74,7 +74,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
   const packages = computed(() => toValue(packageNames))
 
   const cache = shallowReactive(new Map<string, PackageComparisonData | null>())
-  const histories = shallowReactive(new Map<string, SlimPackument['versions']>())
+  const histories = shallowReactive(new Map<string, SlimVersion[]>())
   const pending = shallowReactive(new Set<string>())
   const status = computed(() => {
     if (!packages.value.length || import.meta.server) return 'idle'
@@ -102,16 +102,29 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
 
   async function fetchRelease(spec: string): Promise<PackageComparisonData | null> {
     const { name, version } = comparisonRelease(spec)
-    const pkgData = await $fetch<SlimPackument>(`/api/pypi/package/${encodeURIComponent(name)}`, {
+    const url = `/api/pypi/package/${encodeURIComponent(name)}`
+    const pkgData = await $fetch<SlimPackument>(url, {
       query: { version, history: histories.has(name) ? undefined : 'all' },
       retry: 0,
     }).catch(() => null)
+    if (!histories.has(name)) {
+      let project = pkgData
+      if (!project && version) {
+        project = await $fetch<SlimPackument>(url, { query: { history: 'all' }, retry: 0 }).catch(
+          () => null,
+        )
+      }
+      if (project) {
+        const releases = Object.values(project.versions).sort((a, b) =>
+          (project.time[b.version] ?? '').localeCompare(project.time[a.version] ?? ''),
+        )
+        histories.set(name, releases)
+      }
+    }
     if (!pkgData) return null
-    if (!histories.has(name)) histories.set(name, pkgData.versions)
     const selected = pkgData.requestedVersion?.version ?? pkgData['dist-tags']?.latest
     if (!selected || (version && version !== pkgData.requestedVersion?.version)) return null
 
-    // Fetch optional local/social and repository data in parallel. Failures are not fatal.
     const repoInfo = parseRepositoryInfo(pkgData.repository)
     const isGitHub = repoInfo?.provider === 'github'
     const [likes, ghStars, ghIssues] = await Promise.all([
@@ -149,8 +162,6 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
       vulnerabilities: active && { count: active.length },
       metadata: {
         license: pkgData.license,
-        // Use version-specific publish time, NOT time.modified (which can be
-        // updated by metadata changes like maintainer additions)
         lastUpdated: pkgData.time?.[selected],
         createdAt: pkgData.time?.created,
         engines,
@@ -413,7 +424,7 @@ function computeFacetValue(
     case 'extras': {
       if (isNoDependency) return { raw: null, display: '–' }
       const extras = data.release?.extras
-      if (!extras)
+      if (!extras || (!extras.length && data.release?.requirements == null))
         return { raw: null, display: t('compare.facets.values.unknown'), status: 'muted' }
       return { raw: extras, display: extras.join(', ') || t('compare.facets.values.none') }
     }

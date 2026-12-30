@@ -24,15 +24,14 @@ describe('PackageSelector', () => {
       const component = await mountSuspended(PackageSelector, {
         props: {
           modelValue: ['requests@2.32.5', 'requests@missing'],
-          unavailable: ['requests@missing'],
           histories: new Map([
             [
               'requests',
-              {
-                '2.32.5': { version: '2.32.5', tags: [] },
-                '3.0rc1': { version: '3.0rc1', tags: [] },
-                '2.32.0': { version: '2.32.0', tags: [], deprecated: 'Broken build' },
-              },
+              [
+                { version: '2.32.5' },
+                { version: '3.0rc1' },
+                { version: '2.32.0', deprecated: 'Broken build' },
+              ],
             ],
           ]),
         },
@@ -52,7 +51,7 @@ describe('PackageSelector', () => {
       const component = await mountSuspended(PackageSelector, {
         props: {
           modelValue: ['requests', '__no_dependency__'],
-          histories: new Map([['requests', { '2.32.4': { version: '2.32.4', tags: [] } }]]),
+          histories: new Map([['requests', [{ version: '2.32.4' }]]]),
         },
       })
       const input = component.get('input')

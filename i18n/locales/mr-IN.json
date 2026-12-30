@@ -1055,7 +1055,6 @@
         "not_deprecated": "नाही",
         "types_included": "समाविष्ट",
         "types_none": "काहीही नाही",
-        "vulnerabilities_summary": "{count} ({critical}C/{high}H)",
         "up_to_you": "निर्णय तुमचा!"
       },
       "trends": {

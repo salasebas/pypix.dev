@@ -17,6 +17,7 @@ for (const second of ['requests@2.32.4', 'httpx@0.28.1']) {
             version,
             engines: { python: version === '2.31.0' ? '>=3.7' : '>=3.8' },
           },
+          time: {},
           versions: Object.fromEntries(versions.map(value => [value, { version: value }])),
         },
       })
@@ -26,7 +27,9 @@ for (const second of ['requests@2.32.4', 'httpx@0.28.1']) {
     await goto(`/compare?packages=${initial}&facets=engines`, { waitUntil: 'hydration' })
     const first = page.getByRole('combobox', { name: 'Version for requests, column 1' })
     await expect(first).toHaveValue('2.32.5')
+    await first.focus()
     await first.selectOption('2.31.0')
+    await expect(first).toBeFocused()
     await expect(page).toHaveURL(
       url =>
         url.searchParams.get('packages') === `requests@2.31.0,${second}` &&
@@ -44,5 +47,6 @@ for (const second of ['requests@2.32.4', 'httpx@0.28.1']) {
     await expect(first).toHaveValue('2.31.0')
     await page.getByRole('button', { name: 'Remove requests@2.31.0' }).press('Enter')
     await expect(page).toHaveURL(url => url.searchParams.get('packages') === second)
+    await expect(page.getByRole('button', { name: `Remove ${second}` })).toBeFocused()
   })
 }

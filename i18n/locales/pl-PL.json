@@ -1037,7 +1037,6 @@
         "not_deprecated": "Nie",
         "types_included": "Wbudowane",
         "types_none": "Brak",
-        "vulnerabilities_summary": "{count} ({critical}K/{high}W)",
         "up_to_you": "Zależy od Ciebie!"
       },
       "trends": {
