@@ -5,7 +5,7 @@
     "day": "Last day",
     "week": "Last week",
     "month": "Last month",
-    "stale": "Refresh failed. Showing cached data",
+    "stale": "Showing cached data",
     "refresh": "Last updated {date} UTC",
     "note": "Counts include automated downloads and exclude known mirrors. They don’t measure unique users.",
     "unavailable": "Download statistics are unavailable.",

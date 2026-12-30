@@ -409,7 +409,9 @@ const showSkeleton = shallowRef(false)
               <dd>
                 {{
                   project?.status?.status ??
-                  (projectStatus === 'pending' ? '…' : $t('pypi_overview.unknown'))
+                  (projectStatus === 'idle' || projectStatus === 'pending'
+                    ? '…'
+                    : $t('pypi_overview.unknown'))
                 }}
               </dd>
             </div>

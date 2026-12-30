@@ -5,7 +5,7 @@
     "day": "Último día",
     "week": "Última semana",
     "month": "Último mes",
-    "stale": "No se pudo actualizar. Se muestran datos en caché",
+    "stale": "Se muestran datos en caché",
     "refresh": "Última actualización el {date} UTC",
     "note": "Los recuentos incluyen las descargas automáticas y excluyen las réplicas conocidas. No indican cuántos usuarios únicos hay.",
     "unavailable": "Las estadísticas de descargas no están disponibles.",
