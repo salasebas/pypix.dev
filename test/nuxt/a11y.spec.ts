@@ -1,4 +1,5 @@
 import type { ColumnConfig, FilterChip } from '#shared/types/preferences'
+import type { PypiStats as DownloadStats } from '#shared/types/pypi-stats'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { VueWrapper } from '@vue/test-utils'
 import 'axe-core'
@@ -239,6 +240,11 @@ import {
   PypiDistributions,
   PypiReleaseDetails,
   PypiRequirements,
+  PypiStats,
+  PypiStatsChart,
+  PypiStatsRefresh,
+  PypiStatsScroll,
+  PypiStatsTrends,
   PackageVulnerabilityTree,
   PaginationControls,
   PyPIAdminActions,
@@ -1509,6 +1515,53 @@ describe('component accessibility audits', () => {
         },
       })
       expect((await runAxe(component)).violations).toEqual([])
+    })
+  })
+
+  describe('PyPI download statistics', () => {
+    it('exposes the summary, chart and scrollable daily counts', async ({ onTestFinished }) => {
+      const refreshedAt = Date.UTC(2026, 0, 3)
+      vi.setSystemTime(refreshedAt)
+      onTestFinished(() => {
+        vi.useRealTimers()
+      })
+      const removeRecent = registerEndpoint(
+        '/api/pypi/stats/requests/recent',
+        (): DownloadStats => ({
+          series: 'recent',
+          refreshedAt,
+          stale: true,
+          data: { last_day: 42, last_week: 178, last_month: 934 },
+        }),
+      )
+      onTestFinished(removeRecent)
+      const removeOverall = registerEndpoint(
+        '/api/pypi/stats/requests/overall',
+        (): DownloadStats => ({
+          series: 'overall',
+          refreshedAt,
+          stale: false,
+          data: [{ category: 'without_mirrors', date: '2026-01-02', downloads: 42 }],
+        }),
+      )
+      onTestFinished(removeOverall)
+
+      const stats = await mountSuspended(PypiStats, { props: { name: 'requests' } })
+      onTestFinished(() => stats.unmount())
+      const trends = stats.getComponent(PypiStatsTrends)
+      await vi.waitFor(() => {
+        expect(stats.get('[role="status"]').text()).toContain('934')
+        const slider = trends.getComponent(PypiStatsChart).get('input[type="range"]')
+        expect(slider.attributes('aria-valuetext')).toContain('42')
+      })
+      expect(stats.getComponent(PypiStatsRefresh).text()).toContain('Showing cached data')
+      expect((await runAxe(stats)).violations).toEqual([])
+
+      await trends.get('[aria-label="View"] button[aria-pressed="false"]').trigger('click')
+      const daily = trends.getComponent(PypiStatsScroll)
+      expect(daily.attributes('tabindex')).toBe('0')
+      expect(daily.get('table').text()).toContain('42')
+      expect((await runAxe(stats)).violations).toEqual([])
     })
   })
 
