@@ -1,4 +1,5 @@
 import { hash } from 'ohash'
+import { parseQuery } from 'ufo'
 import type { H3Event } from 'h3'
 import {
   type PypiArchiveEntry,
@@ -14,14 +15,14 @@ import type { ReadmeResponse } from '#shared/types/readme'
 
 const limits = { archive: 2 * 1024 * 1024, tar: 8 * 1024 * 1024, entries: 2_000 }
 
-export async function resolvePypiArchive(event: H3Event) {
+export async function resolvePypiArchive(event: H3Event, url = getRequestURL(event)) {
   const name = normalizePypiName(getRouterParam(event, 'name') ?? '')
   const version = getRouterParam(event, 'version', { decode: true })
   if (!name || !version)
     throw createError({ statusCode: 404, message: 'Package name and version are required' })
   const signal = getRequestAbortSignal(event)
   const project = await fetchPypiProject(name, version)
-  const preference = getQuery(event).filePreference
+  const preference = parseQuery(url.search).filePreference
   const files = project.urls
   const file = pickPypiInspectableFile(
     Array.isArray(files) ? files : undefined,
