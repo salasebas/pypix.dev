@@ -21,7 +21,7 @@ useEventListener('keydown', event => {
       :aria-expanded="isOpen"
       aria-haspopup="true"
       @click="isOpen = !isOpen"
-      class="border-none"
+      class="border-none sm:min-h-[2.25rem]"
     >
       <span class="font-mono text-sm">
         {{ $t('account_menu.connect') }}

@@ -4,6 +4,111 @@
   "description": "Schema for npmx i18n translation files. Generated from en.json — do not edit manually.",
   "type": "object",
   "properties": {
+    "pypi_stats": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "day": {
+          "type": "string"
+        },
+        "week": {
+          "type": "string"
+        },
+        "month": {
+          "type": "string"
+        },
+        "stale": {
+          "type": "string"
+        },
+        "refresh": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "unavailable": {
+          "type": "string"
+        },
+        "overall": {
+          "type": "string"
+        },
+        "major": {
+          "type": "string"
+        },
+        "minor": {
+          "type": "string"
+        },
+        "system": {
+          "type": "string"
+        },
+        "all_short": {
+          "type": "string"
+        },
+        "major_short": {
+          "type": "string"
+        },
+        "minor_short": {
+          "type": "string"
+        },
+        "system_short": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "days": {
+          "type": "string"
+        },
+        "other": {
+          "type": "string"
+        },
+        "empty": {
+          "type": "string"
+        },
+        "total": {
+          "type": "string"
+        },
+        "peak": {
+          "type": "string"
+        },
+        "partial": {
+          "type": "string"
+        },
+        "display": {
+          "type": "string"
+        },
+        "chart": {
+          "type": "string"
+        },
+        "inspect": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "downloads": {
+          "type": "string"
+        },
+        "missing": {
+          "type": "string"
+        },
+        "coverage_short": {
+          "type": "string"
+        },
+        "coverage": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "pypi_distributions": {
       "type": "object",
       "properties": {

@@ -4,5 +4,7 @@
 export interface CacheAdapter {
   get<T>(key: string): Promise<T | undefined>
   set<T>(key: string, value: T, ttl?: number): Promise<void>
+  setIfAbsent?(key: string, value: string, ttl: number): Promise<boolean>
+  extendDeadline?(key: string, deadline: number): Promise<void>
   delete(key: string): Promise<void>
 }

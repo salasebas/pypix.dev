@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { assertValidPackageName } from '#shared/utils/npm'
+import { normalizePypiName } from '#shared/utils/pypi'
 import {
   buildPackagePageInstallCommand,
   resolvePackagePageVersion,
@@ -66,6 +67,7 @@ const packageRequest = usePackage(packageName, requestedVersion, () =>
   isVersionsRoute.value ? 'all' : 'recent',
 )
 const { data: pkg, status: packageStatus, error } = packageRequest
+const projectName = computed(() => normalizePypiName(pkg.value?.name ?? packageName.value))
 
 const resolvedVersion = computed(() => resolvePackagePageVersion(pkg.value, requestedVersion.value))
 
@@ -407,7 +409,9 @@ const showSkeleton = shallowRef(false)
               <dd>
                 {{
                   project?.status?.status ??
-                  (projectStatus === 'pending' ? '…' : $t('pypi_overview.unknown'))
+                  (projectStatus === 'idle' || projectStatus === 'pending'
+                    ? '…'
+                    : $t('pypi_overview.unknown'))
                 }}
               </dd>
             </div>
@@ -458,13 +462,16 @@ const showSkeleton = shallowRef(false)
           </div>
         </section>
 
-        <div
-          v-if="pkg.releaseCounts && resolvedVersion"
-          :key="pkg.name + '@' + resolvedVersion"
-          :class="$style.areaRelease"
-        >
-          <PypiReleaseDetails :pkg :version="resolvedVersion" />
-          <PypiDistributions :name="pkg.name" :version="resolvedVersion" />
+        <div :class="$style.areaRelease">
+          <div
+            v-if="pkg.releaseCounts && resolvedVersion"
+            :key="pkg.name + '@' + resolvedVersion"
+            class="overflow-x-hidden"
+          >
+            <PypiReleaseDetails :pkg :version="resolvedVersion" />
+            <PypiDistributions :name="pkg.name" :version="resolvedVersion" />
+          </div>
+          <PypiStats :key="projectName" :name="projectName" />
         </div>
 
         <PackageSidebar :class="$style.areaSidebar">
@@ -666,7 +673,6 @@ const showSkeleton = shallowRef(false)
 
 .areaRelease {
   grid-area: release;
-  overflow-x: hidden;
 }
 
 .areaReadme {
