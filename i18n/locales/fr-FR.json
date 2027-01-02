@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Explorateur de paquets pour le registre npm",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "compilé le {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "Logo npmx",
   "tagline": "un explorateur rapide et moderne du registre npm",
   "non_affiliation_disclaimer": "non affilié à npm, Inc.",
@@ -1072,6 +1081,8 @@
       "bar_chart_nav_hint": "Utilisez ↑ ↓",
       "line_chart_nav_hint": "Utilisez ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Rechercher des paquets",
       "search_first": "Rechercher un paquet...",
@@ -1118,6 +1129,7 @@
         "security": "Sécurité & Conformité"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Taille d'installation",
           "description": "Taille d'installation totale incluant toutes les dépendances"
@@ -1142,6 +1154,8 @@
           "label": "Publié",
           "description": "Quand cette version a été publiée"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Types",
           "description": "Définitions de types TypeScript"
@@ -1233,10 +1247,6 @@
     "view_file": "Voir le fichier",
     "view_in_code_browser": "Voir dans le navigateur de code",
     "word_wrap": "Retour à la ligne"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "politique de confidentialité",

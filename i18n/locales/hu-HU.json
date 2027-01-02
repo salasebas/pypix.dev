@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Csomagböngésző az npm regiszterhez",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "elkészítve {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logó",
   "tagline": "egy gyors, modern böngésző az npm regiszterhez",
   "non_affiliation_disclaimer": "nem áll kapcsolatban az npm, Inc.-el.",
@@ -76,10 +85,6 @@
     "open_menu": "Menü megnyitása",
     "links": "Linkek",
     "tap_to_search": "Koppints a kereséshez"
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
   },
   "settings": {
     "title": "beállítások",
@@ -893,6 +898,8 @@
       "empty_title": "Válassz csomagokat az összehasonlításhoz",
       "empty_description": "Keress és adj hozzá legalább 2 csomagot fentebb, hogy lásd az oldalirányú összehasonlítást a metrikák között."
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Csomagok keresése",
       "search_first": "Csomag keresése...",
@@ -927,6 +934,7 @@
         "security": "Biztonság és megfelelőség"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Telepítési méret",
           "description": "Teljes telepítési méret az összes függőséggel"
@@ -951,6 +959,8 @@
           "label": "Közzétéve",
           "description": "Amikor ez a verzió közzé lett téve"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Típusok",
           "description": "TypeScript típusú definíciók"
@@ -1013,10 +1023,6 @@
     "select_file_prompt": "Válassz egy fájlt az oldalsávból a diff megtekintéséhez",
     "close_files_panel": "Fájlok panel bezárása",
     "filter_files_label": "Fájlok szűrése módosítás típusa szerint"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "adatvédelmi nyilatkozat",

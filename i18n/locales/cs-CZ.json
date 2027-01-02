@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Prohlížeč balíčků pro registr npm",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "sestaveno {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logo",
   "tagline": "rychlý a moderní prohlížeč pro registr npm",
   "non_affiliation_disclaimer": "není spojen s npm, Inc.",
@@ -1055,6 +1064,8 @@
       "bar_chart_nav_hint": "Použijte ↑ ↓",
       "line_chart_nav_hint": "Použijte ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Vyhledat balíčky",
       "search_first": "Vyhledat balíček...",
@@ -1093,6 +1104,7 @@
         "security": "Bezpečnost"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Velikost instalace",
           "description": "Celková velikost instalace včetně všech závislostí"
@@ -1117,6 +1129,8 @@
           "label": "Publikováno",
           "description": "Kdy byla tato verze publikována"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Typy",
           "description": "Definice typů TypeScript"
@@ -1199,10 +1213,6 @@
     "view_file": "Zobrazit soubor",
     "view_in_code_browser": "Zobrazit v prohlížeči kódu",
     "word_wrap": "Zalomení slov"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "zásady ochrany osobních údajů",

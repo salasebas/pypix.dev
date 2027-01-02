@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Pakkeleser for npm-registeret",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "bygget {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logo",
   "tagline": "en bedre leser for npm-registeret",
   "non_affiliation_disclaimer": "ikke tilknyttet npm, Inc.",
@@ -1082,6 +1091,8 @@
       "bar_chart_nav_hint": "Bruk ↑ ↓",
       "line_chart_nav_hint": "Bruk ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Søk etter pakker",
       "search_first": "Søk etter en pakke...",
@@ -1128,6 +1139,7 @@
         "security": "Sikkerhet og samsvar"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Installasjonsstr.",
           "description": "Total installasjonsstørrelse inkludert alle avhengigheter"
@@ -1152,6 +1164,8 @@
           "label": "Publisert",
           "description": "Når denne versjonen ble publisert"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Typer",
           "description": "TypeScript typedefinisjoner"
@@ -1243,10 +1257,6 @@
     "view_file": "Vis fil",
     "view_in_code_browser": "Vis i kodenettleser",
     "word_wrap": "Tekstbryting"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "personvernpolicy",

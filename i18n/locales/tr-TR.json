@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm Kayıt Defteri için Paket Tarayıcısı",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "{0} tarihinde oluşturuldu",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logosu",
   "tagline": "npm kayıt defteri için hızlı, modern tarayıcı",
   "non_affiliation_disclaimer": "npm, Inc. ile bağlantılı değildir.",
@@ -905,6 +914,8 @@
       "empty_title": "Karşılaştırmak için paket ekleyin",
       "empty_description": "Başlamak için yukarıdan paket arayın"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Paket ara",
       "search_first": "İlk paketi ara...",
@@ -939,6 +950,7 @@
         "security": "Güvenlik"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Kurulum boyutu",
           "description": "Tüm bağımlılıklarla birlikte açılmış boyut"
@@ -963,6 +975,8 @@
           "label": "Son güncelleme",
           "description": "Son yayınlanma tarihi"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "TypeScript tipleri",
           "description": "TypeScript tip tanımları dahil mi"
@@ -1025,10 +1039,6 @@
     "select_file_prompt": "Görüntülemek için bir dosya seçin",
     "close_files_panel": "Dosya panelini kapat",
     "filter_files_label": "Dosyaları filtrele"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "Gizlilik Politikası",

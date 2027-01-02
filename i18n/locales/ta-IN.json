@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm Registry-க்கான தொகுப்பு உலாவி",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "{0} உருவாக்கப்பட்டது",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx சின்னம்",
   "tagline": "npm registry-க்கான வேகமான, நவீன உலாவி",
   "non_affiliation_disclaimer": "npm, Inc. உடன் தொடர்பில்லை.",
@@ -75,10 +84,6 @@
     "open_menu": "பட்டியைத் திற",
     "links": "இணைப்புகள்",
     "tap_to_search": "தேட தட்டவும்"
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
   },
   "settings": {
     "title": "அமைப்புகள்",
@@ -806,6 +811,8 @@
       "empty_title": "ஒப்பிட தொகுப்புகளைத் தேர்வு செய்யுங்கள்",
       "empty_description": "அவற்றின் அளவீடுகளின் அருகருகே ஒப்பீட்டைக் காண மேலே குறைந்தது 2 தொகுப்புகளைத் தேடி சேர்க்கவும்."
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "தொகுப்புகளைத் தேடு",
       "search_first": "ஒரு தொகுப்பைத் தேடு...",
@@ -840,6 +847,7 @@
         "security": "பாதுகாப்பு & இணக்கம்"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "நிறுவல் அளவு",
           "description": "அனைத்து சார்புகள் உட்பட மொத்த நிறுவல் அளவு"
@@ -864,6 +872,8 @@
           "label": "வெளியிடப்பட்டது",
           "description": "இந்தப் பதிப்பு எப்போது வெளியிடப்பட்டது"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "வகைகள்",
           "description": "TypeScript வகை வரையறைகள்"
@@ -898,10 +908,6 @@
     "version_invalid_url_format": {},
     "file_filter_option": {},
     "filter": {}
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "தனியுரிமைக் கொள்கை",

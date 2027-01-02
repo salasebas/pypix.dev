@@ -65,10 +65,6 @@
     "links": "लिङ्कहरू",
     "tap_to_search": "खोज्न ट्याप गर्नुहोस्"
   },
-  "blog": {
-    "author": {},
-    "atproto": {}
-  },
   "settings": {
     "title": "सेटिङ्स",
     "tagline": "आफ्नो npmx अनुभव अनुकूल बनाउनुहोस्",
@@ -786,10 +782,6 @@
     "version_invalid_url_format": {},
     "file_filter_option": {},
     "filter": {}
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "cookies": {

@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Penjelajah Paket untuk Registri npm",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "dibuat {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "logo npmx",
   "tagline": "penjelajah cepat dan modern untuk registri npm",
   "non_affiliation_disclaimer": "tidak berafiliasi dengan npm, Inc.",
@@ -965,6 +974,8 @@
       "bar_chart_nav_hint": "Gunakan ↑ ↓",
       "line_chart_nav_hint": "Gunakan ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Cari paket",
       "search_first": "Cari paket...",
@@ -1003,6 +1014,7 @@
         "security": "Keamanan & Kepatuhan"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Ukuran Instalasi",
           "description": "Total ukuran instalasi termasuk semua ketergantungan"
@@ -1027,6 +1039,8 @@
           "label": "Diterbitkan",
           "description": "Kapan versi ini diterbitkan"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Tipe",
           "description": "Definisi tipe TypeScript"
@@ -1109,10 +1123,6 @@
     "view_file": "Lihat file",
     "view_in_code_browser": "Lihat di code browser",
     "word_wrap": "Bungkus kata"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "kebijakan privasi",

@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Pretraživač paketa za npm registar",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "napravljeno {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logo",
   "tagline": "brz, moderan pretraživač za npm registar",
   "non_affiliation_disclaimer": "nije povezano sa npm, Inc.",
@@ -961,6 +970,8 @@
       "bar_chart_nav_hint": "Koristite ↑ ↓",
       "line_chart_nav_hint": "Koristite ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Pretražite pakete",
       "search_first": "Pretražite paket...",
@@ -999,6 +1010,7 @@
         "security": "Bezbednost i usaglašenost"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Veličina instalacije",
           "description": "Ukupna veličina instalacije uključujući sve zavisnosti"
@@ -1023,6 +1035,8 @@
           "label": "Objavljen",
           "description": "Kada je ova verzija objavljena"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Tipovi",
           "description": "TypeScript definicije tipova"
@@ -1105,10 +1119,6 @@
     "view_file": "Pogledajte datoteku",
     "view_in_code_browser": "Pogledajte u pregledaču koda",
     "word_wrap": "Prelamanje reči"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "politika privatnosti",

@@ -64,10 +64,6 @@
     "links": "লিংকগুলি",
     "tap_to_search": "অনুসন্ধানের জন্য ট্যাপ করুন"
   },
-  "blog": {
-    "author": {},
-    "atproto": {}
-  },
   "settings": {
     "title": "সেটিংস",
     "tagline": "আপনার npmx অভিজ্ঞতা কাস্টমাইজ করুন",
@@ -799,10 +795,6 @@
     "version_invalid_url_format": {},
     "file_filter_option": {},
     "filter": {}
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "cookies": {

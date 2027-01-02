@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx — Браузер пакетов для реестра npm",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "собран {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "логотип npmx",
   "tagline": "быстрый и современный браузер для реестра npm",
   "non_affiliation_disclaimer": "не аффилирован с npm, Inc.",
@@ -1060,6 +1069,8 @@
       "bar_chart_nav_hint": "↑ ↓",
       "line_chart_nav_hint": "← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Поиск пакетов",
       "search_first": "Найти пакет...",
@@ -1106,6 +1117,7 @@
         "security": "Безопасность и соответствие"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Размер при установке",
           "description": "Общий размер при установке, включая все зависимости"
@@ -1130,6 +1142,8 @@
           "label": "Опубликовано",
           "description": "Когда была опубликована эта версия"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Типы",
           "description": "Определения типов TypeScript"
@@ -1221,10 +1235,6 @@
     "view_file": "Открыть файл",
     "view_in_code_browser": "В браузере кода",
     "word_wrap": "Перенос строк"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "политика конфиденциальности",

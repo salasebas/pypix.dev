@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm नोंदणीसाठी पॅकेज ब्राउझर",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "{0} ला तयार केले",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx लोगो",
   "tagline": "npm नोंदणीसाठी एक वेगवान आणि आधुनिक ब्राउझर",
   "non_affiliation_disclaimer": "npm, Inc. शी संलग्न नाही.",
@@ -928,6 +937,8 @@
       "table_view": "तक्ता",
       "charts_view": "चार्ट्स"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "पॅकेजेस शोधा",
       "search_first": "एखादे पॅकेज शोधा...",
@@ -962,6 +973,7 @@
         "security": "सुरक्षा आणि अनुपालन"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "स्थापना आकार",
           "description": "सर्व निर्भरतांसह एकूण स्थापना आकार"
@@ -986,6 +998,8 @@
           "label": "प्रकाशित",
           "description": "ही आवृत्ती कधी प्रकाशित झाली"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "प्रकार",
           "description": "TypeScript type definitions"
@@ -1068,10 +1082,6 @@
     "view_file": "फाइल पहा",
     "view_in_code_browser": "कोड ब्राउझरमध्ये पहा",
     "word_wrap": "शब्द ओघ"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "गोपनीयता धोरण",

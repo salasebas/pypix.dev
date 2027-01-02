@@ -65,10 +65,6 @@
     "links": "లింక్‌లు",
     "tap_to_search": "శోధించడానికి టాప్ చేయండి"
   },
-  "blog": {
-    "author": {},
-    "atproto": {}
-  },
   "settings": {
     "title": "సెట్టింగ్‌లు",
     "tagline": "మీ npmx అనుభవాన్ని అనుకూలీకరించండి",
@@ -800,10 +796,6 @@
     "version_invalid_url_format": {},
     "file_filter_option": {},
     "filter": {}
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "cookies": {

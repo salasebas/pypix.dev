@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - 更好的 npm 套件註冊表瀏覽工具",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "建置於 {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx 標誌",
   "tagline": "更好的 npm 套件註冊表瀏覽工具",
   "non_affiliation_disclaimer": "與 npm, Inc. 無任何隸屬關係",
@@ -1052,6 +1061,8 @@
       "bar_chart_nav_hint": "使用 ↑ ↓",
       "line_chart_nav_hint": "使用 ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "搜尋套件",
       "search_first": "搜尋套件…",
@@ -1098,6 +1109,7 @@
         "security": "安全與合規"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "安裝大小",
           "description": "包含所有相依套件的總安裝大小"
@@ -1122,6 +1134,8 @@
           "label": "發布日期",
           "description": "此版本的發布日期"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "型別",
           "description": "TypeScript 型別定義"
@@ -1204,10 +1218,6 @@
     "view_file": "檢視檔案",
     "view_in_code_browser": "在程式碼瀏覽器中檢視",
     "word_wrap": "自動換行"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "隱私權政策",

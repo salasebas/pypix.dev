@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm 仓库的包浏览器",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "构建于 {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx 标志",
   "tagline": "npm 仓库的快速、现代浏览器工具",
   "non_affiliation_disclaimer": "不与 npm, Inc. 有任何隶属关系",
@@ -1054,6 +1063,8 @@
       "bar_chart_nav_hint": "使用 ↑ ↓",
       "line_chart_nav_hint": "使用 ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "搜索包",
       "search_first": "搜索包…",
@@ -1100,6 +1111,7 @@
         "security": "安全与合规"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "安装大小",
           "description": "包括所有依赖项的总安装大小"
@@ -1124,6 +1136,8 @@
           "label": "发布日期",
           "description": "此版本的发布日期"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "类型",
           "description": "TypeScript 类型定义"
@@ -1215,10 +1229,6 @@
     "view_file": "查看文件",
     "view_in_code_browser": "在代码浏览器中查看",
     "word_wrap": "自动换行"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "隐私政策",

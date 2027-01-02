@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Il browser dei pacchetti per il registro npm",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "compilato {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "logo npmx",
   "tagline": "un browser veloce e moderno per il registro npm",
   "non_affiliation_disclaimer": "non affiliato con npm, Inc.",
@@ -75,10 +84,6 @@
     "open_menu": "Apri menu",
     "links": "Link",
     "tap_to_search": "Tocca per cercare"
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
   },
   "settings": {
     "title": "impostazioni",
@@ -814,6 +819,8 @@
       "empty_title": "Seleziona pacchetti da confrontare",
       "empty_description": "Cerca e aggiungi almeno 2 pacchetti sopra per vedere un confronto fianco a fianco delle loro metriche."
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Cerca pacchetti",
       "search_first": "Cerca un pacchetto...",
@@ -848,6 +855,7 @@
         "security": "Sicurezza e conformità"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Dimensione installazione",
           "description": "Dimensione totale di installazione incluse tutte le dipendenze"
@@ -872,6 +880,8 @@
           "label": "Pubblicato",
           "description": "Quando è stata pubblicata questa versione"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Tipi",
           "description": "Definizioni di tipo TypeScript"
@@ -904,10 +914,6 @@
     "version_invalid_url_format": {},
     "file_filter_option": {},
     "filter": {}
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "Informativa sulla privacy",

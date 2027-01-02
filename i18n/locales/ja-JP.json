@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npmレジストリのためのパッケージブラウザ",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "ビルド {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmxロゴ",
   "tagline": "高速でモダンなnpmレジストリブラウザ",
   "non_affiliation_disclaimer": "npm, Inc.とは関係ありません。",
@@ -921,6 +930,8 @@
       "table_view": "テーブル",
       "charts_view": "グラフ"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "パッケージを検索",
       "search_first": "パッケージを検索...",
@@ -955,6 +966,7 @@
         "security": "セキュリティとコンプライアンス"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "インストールサイズ",
           "description": "すべての依存関係を含む総インストールサイズ"
@@ -979,6 +991,8 @@
           "label": "公開日",
           "description": "このバージョンが公開された日付"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "型定義",
           "description": "TypeScriptの型定義"
@@ -1042,10 +1056,6 @@
     "select_file_prompt": "サイドバーからファイルを選択してdiffを表示",
     "close_files_panel": "ファイルパネルを閉じる",
     "filter_files_label": "変更タイプでファイルをフィルタリング"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "プライバシーポリシー",

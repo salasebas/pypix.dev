@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm Reyestri üçün Paket Brauzeri",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "{0} qurulub",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx loqo",
   "tagline": "npm reyestri üçün sürətli, müasir brauzer",
   "non_affiliation_disclaimer": "npm, Inc. ilə əlaqəli deyil.",
@@ -905,6 +914,8 @@
       "empty_title": "Müqayisə üçün paketlər seçin",
       "empty_description": "Metriklərinin yan-yana müqayisəsini görmək üçün yuxarıda ən azı 2 paket axtarıb əlavə edin."
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Paketləri axtar",
       "search_first": "Paket axtarın...",
@@ -939,6 +950,7 @@
         "security": "Təhlükəsizlik və Uyğunluq"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Quraşdırma Həcmi",
           "description": "Bütün asılılıqlar daxil ümumi quraşdırma həcmi"
@@ -963,6 +975,8 @@
           "label": "Dərc edilib",
           "description": "Bu versiyanın dərc tarixi"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Tiplər",
           "description": "TypeScript tip tərifləri"
@@ -1026,10 +1040,6 @@
     "select_file_prompt": "Fərqini görmək üçün yan paneldən fayl seçin",
     "close_files_panel": "Fayllar panelini bağla",
     "filter_files_label": "Faylları dəyişiklik növünə görə süz"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "gizlilik siyasəti",

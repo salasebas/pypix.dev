@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Trình duyệt cho package từ npm",
@@ -7,6 +14,8 @@
     }
   },
   "built_at": "dựng ngày {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "logo npmx",
   "tagline": "trình duyệt tốc độ và hiện đại cho npm",
   "non_affiliation_disclaimer": "không thuộc npm, Inc.",
@@ -963,6 +972,8 @@
       "bar_chart_nav_hint": "Dùng ↑ ↓",
       "line_chart_nav_hint": "Dùng ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Tìm kiếm package",
       "search_first": "Tìm kiếm package...",
@@ -1001,6 +1012,7 @@
         "security": "Bảo mật & Tuân thủ"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Kích thước cài đặt",
           "description": "Tổng kích thước cài đặt bao gồm tất cả dependency"
@@ -1025,6 +1037,8 @@
           "label": "Đã xuất bản",
           "description": "Thời điểm phiên bản này được xuất bản"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Types",
           "description": "Định nghĩa kiểu TypeScript"
@@ -1107,10 +1121,6 @@
     "view_file": "Xem tệp",
     "view_in_code_browser": "Xem trong trình duyệt mã nguồn",
     "word_wrap": "Ngắt dòng"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "chính sách bảo mật",
