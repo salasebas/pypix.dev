@@ -232,10 +232,10 @@ useShortcuts({
     data-testid="package-subheader"
   >
     <div
-      class="w-full container flex flex-col md:flex-row-reverse items-baseline justify-between gap-x-2 gap-y-1 flex-wrap"
+      class="w-full container flex flex-col md:flex-row-reverse items-baseline justify-between gap-x-2 gap-y-1"
     >
       <div
-        class="flex items-center max-md:justify-between max-md:w-full max-md:flex-row-reverse md:justify-end lg:min-w-56 gap-2"
+        class="flex items-center max-md:justify-between max-md:w-full max-md:flex-row-reverse md:justify-end md:min-w-56 md:shrink-0 gap-2"
       >
         <ButtonBase
           variant="secondary"

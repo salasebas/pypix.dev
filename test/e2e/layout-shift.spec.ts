@@ -129,6 +129,27 @@ async function collectLayoutShifts(page: Page, content: string) {
   )
 }
 
+async function navigateFromScript(page: Page, to: string) {
+  // Chrome leaves shifts out of CLS for 500ms after real input, so the click is scripted.
+  await page.evaluate(
+    target =>
+      new Promise<void>(resolve => {
+        const previous = document.querySelector('main')!
+        const check = () => {
+          if (previous.isConnected) return requestAnimationFrame(check)
+          requestAnimationFrame(() => {
+            window.layoutShifts = []
+            window.layoutShiftsSince = performance.now()
+            resolve()
+          })
+        }
+        requestAnimationFrame(check)
+        document.querySelector<HTMLElement>(`main a[href="${target}"]`)!.click()
+      }),
+    to,
+  )
+}
+
 test.beforeEach(async ({ page }) => {
   await observeLayoutShifts(page)
   await mockReleaseArchives(page)
@@ -150,30 +171,31 @@ for (const viewport of VIEWPORTS) {
       test(`navigating from ${from} to ${to}`, async ({ page, goto }) => {
         await goto(from, { waitUntil: 'hydration' })
         await page.waitForLoadState('networkidle')
-        // Chrome leaves shifts out of CLS for 500ms after real input, so the click is scripted.
-        await page.evaluate(
-          target =>
-            new Promise<void>(resolve => {
-              const previous = document.querySelector('main')!
-              const check = () => {
-                if (previous.isConnected) return requestAnimationFrame(check)
-                requestAnimationFrame(() => {
-                  window.layoutShifts = []
-                  window.layoutShiftsSince = performance.now()
-                  resolve()
-                })
-              }
-              requestAnimationFrame(check)
-              document.querySelector<HTMLElement>(`main a[href="${target}"]`)!.click()
-            }),
-          to,
-        )
+        await navigateFromScript(page, to)
         await expect(page).toHaveURL(url => url.pathname === to)
         expect(await collectLayoutShifts(page, content)).toEqual([])
       })
     }
   })
 }
+
+test.describe('layout shift with long translated tabs', () => {
+  test.use({ viewport: { width: 800, height: 800 }, userAgent: LINUX_USER_AGENT })
+
+  test('keeps the package tabs in place when metadata adds more', async ({ page, goto }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('npmx-settings', JSON.stringify({ selectedLocale: 'es-ES' }))
+    })
+    await goto('/package/requests/v/2.32.4', { waitUntil: 'hydration' })
+    await page.waitForLoadState('networkidle')
+    await navigateFromScript(page, '/diff/requests/v/2.32.4...2.32.5')
+
+    expect(await collectLayoutShifts(page, 'what?.txt')).toEqual([])
+    await expect(page.getByTestId('package-subheader').getByRole('navigation')).toContainText(
+      'documentación',
+    )
+  })
+})
 
 test.describe('layout shift on macOS', () => {
   test.use({ viewport: { width: 1280, height: 800 }, userAgent: MAC_USER_AGENT })
@@ -214,15 +236,35 @@ test('the home heading and search are visible from the first frame', async ({ pa
   }
 })
 
-test('preloaded fonts stay cached between visits', async ({ page }) => {
-  await page.goto('/')
-  const fonts = await page
-    .locator('link[rel="preload"][as="font"]')
-    .evaluateAll(links => links.map(link => (link as HTMLLinkElement).href))
-  expect(fonts.length).toBeGreaterThan(0)
+test('a repeat visit reuses the cached fonts without layout shifts', async ({
+  browser,
+  baseURL,
+}) => {
+  // Playwright disables the HTTP cache on pages with routes, so this page has none.
+  const context = await browser.newContext({ baseURL })
+  const page = await context.newPage()
+  await observeLayoutShifts(page)
+  const fontTransfers = () =>
+    page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .filter(entry => entry.name.endsWith('.woff2'))
+        .map(entry => (entry as PerformanceResourceTiming).transferSize),
+    )
 
-  for (const font of fonts) {
-    const response = await page.request.get(font)
+  await page.goto('/compare')
+  await collectLayoutShifts(page, 'Select packages to compare')
+  const first = await fontTransfers()
+  expect(first.length).toBeGreaterThan(0)
+  expect(first.every(size => size > 0)).toBe(true)
+
+  await page.goto('/compare')
+  expect(await collectLayoutShifts(page, 'Select packages to compare')).toEqual([])
+  expect(await fontTransfers()).toEqual(first.map(() => 0))
+
+  for (const font of await page.locator('link[rel="preload"][as="font"]').all()) {
+    const response = await page.request.get((await font.getAttribute('href'))!)
     expect(response.headers()['cache-control']).toContain('immutable')
   }
+  await context.close()
 })
