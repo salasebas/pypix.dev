@@ -89,6 +89,7 @@ export interface SlimPackument {
   'license'?: string
   'homepage'?: string
   'documentation'?: string
+  'changelog'?: string
   'keywords'?: string[]
   'repository'?: { type?: string; url?: string; directory?: string }
   'bugs'?: { url?: string; email?: string }

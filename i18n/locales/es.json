@@ -90,6 +90,17 @@
     "workflow": "Flujo de trabajo",
     "environment": "Entorno"
   },
+  "release_notes": {
+    "title": "Notas de la versión",
+    "stars_on": "Estrellas en {provider}",
+    "forks_on": "Forks en {provider}",
+    "failed": "No se pudieron cargar las notas de la versión.",
+    "unsupported": "PyPix no puede cargar las notas de versión de este proyecto.",
+    "unmatched": "Ningún lanzamiento en {provider} coincide con la versión {version}.",
+    "latest": "Último lanzamiento:",
+    "empty": "Este lanzamiento no incluye notas.",
+    "copy": "Copiar las notas de la versión"
+  },
   "pypi_release": {
     "requirements": "Requisitos y extras",
     "advisories": "Avisos de seguridad de esta versión",
@@ -423,6 +434,7 @@
       "main": "principal",
       "repo": "repo",
       "homepage": "página de inicio",
+      "changelog": "registro de cambios",
       "issues": "problemas",
       "jsr": "jsr",
       "code": "código",

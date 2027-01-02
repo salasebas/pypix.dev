@@ -6,6 +6,8 @@ const REPO_META_TTL = 60 * 10
 // Other TTLs for known sources
 const UNGH_REPO_META_TTL = 60 * 60 * 3 // 3 hours (ungh caches 6 hours server-side, but we run it half more frequently)
 
+const REPO_META_TIMEOUT_MS = 3000
+
 export type RepoMetaLinks = {
   repo: string
   stars: string
@@ -396,97 +398,6 @@ const giteeAdapter: ProviderAdapter = {
   },
 }
 
-/**
- * Generic Gitea adapter for self-hosted instances.
- * Matches common Gitea/Forgejo hosting patterns.
- */
-const giteaAdapter: ProviderAdapter = {
-  id: 'gitea',
-
-  parse(url) {
-    const host = url.hostname.toLowerCase()
-
-    // Match common Gitea/Forgejo hosting patterns
-    const giteaPatterns = [
-      /^git\./i, // git.example.com
-      /^gitea\./i, // gitea.example.com
-      /^forgejo\./i, // forgejo.example.com
-      /^code\./i, // code.example.com
-      /^src\./i, // src.example.com
-      /gitea\.io$/i, // *.gitea.io
-    ]
-
-    // Skip if it matches other known providers
-    const skipHosts = [
-      'github.com',
-      'gitlab.com',
-      'codeberg.org',
-      'bitbucket.org',
-      'gitee.com',
-      'sr.ht',
-      'git.sr.ht',
-      ...GITLAB_HOSTS,
-    ]
-    if (skipHosts.some(h => host === h || host.endsWith(`.${h}`))) return null
-
-    // Check if matches Gitea patterns
-    if (!giteaPatterns.some(p => p.test(host))) return null
-
-    const parts = url.pathname.split('/').filter(Boolean)
-    if (parts.length < 2) return null
-
-    const owner = decodeURIComponent(parts[0] ?? '').trim()
-    const repo = decodeURIComponent(parts[1] ?? '')
-      .trim()
-      .replace(/\.git$/i, '')
-
-    if (!owner || !repo) return null
-
-    return { provider: 'gitea', owner, repo, host }
-  },
-
-  links(ref) {
-    const base = `https://${ref.host}/${ref.owner}/${ref.repo}`
-    return {
-      repo: base,
-      stars: base,
-      forks: `${base}/forks`,
-      watchers: base,
-    }
-  },
-
-  async fetchMeta(cachedFetch, ref, links, options = {}) {
-    if (!ref.host) return null
-
-    // Note: Generic Gitea instances may not be in the allowlist,
-    // so caching may not apply for self-hosted instances
-    let res: GiteaRepoResponse | null = null
-    try {
-      const { data } = await cachedFetch<GiteaRepoResponse>(
-        `https://${ref.host}/api/v1/repos/${ref.owner}/${ref.repo}`,
-        { headers: { 'User-Agent': 'npmx', ...options.headers }, ...options },
-        REPO_META_TTL,
-      )
-      res = data
-    } catch {
-      return null
-    }
-
-    if (!res) return null
-
-    return {
-      provider: 'gitea',
-      url: links.repo,
-      stars: res.stars_count ?? 0,
-      forks: res.forks_count ?? 0,
-      watchers: res.watchers_count ?? 0,
-      description: res.description ?? null,
-      defaultBranch: res.default_branch,
-      links,
-    }
-  },
-}
-
 const sourcehutAdapter: ProviderAdapter = {
   id: 'sourcehut',
 
@@ -649,73 +560,6 @@ const radicleAdapter: ProviderAdapter = {
   },
 }
 
-const forgejoAdapter: ProviderAdapter = {
-  id: 'forgejo',
-
-  parse(url) {
-    const host = url.hostname.toLowerCase()
-
-    // Match explicit Forgejo instances
-    const forgejoPatterns = [/^forgejo\./i, /\.forgejo\./i]
-    const knownInstances = ['next.forgejo.org', 'try.next.forgejo.org']
-
-    const isMatch = knownInstances.some(h => host === h) || forgejoPatterns.some(p => p.test(host))
-    if (!isMatch) return null
-
-    const parts = url.pathname.split('/').filter(Boolean)
-    if (parts.length < 2) return null
-
-    const owner = decodeURIComponent(parts[0] ?? '').trim()
-    const repo = decodeURIComponent(parts[1] ?? '')
-      .trim()
-      .replace(/\.git$/i, '')
-
-    if (!owner || !repo) return null
-
-    return { provider: 'forgejo', owner, repo, host }
-  },
-
-  links(ref) {
-    const base = `https://${ref.host}/${ref.owner}/${ref.repo}`
-    return {
-      repo: base,
-      stars: base,
-      forks: `${base}/forks`,
-      watchers: base,
-    }
-  },
-
-  async fetchMeta(cachedFetch, ref, links, options = {}) {
-    if (!ref.host) return null
-
-    let res: GiteaRepoResponse | null = null
-    try {
-      const { data } = await cachedFetch<GiteaRepoResponse>(
-        `https://${ref.host}/api/v1/repos/${ref.owner}/${ref.repo}`,
-        { headers: { 'User-Agent': 'npmx', ...options.headers }, ...options },
-        REPO_META_TTL,
-      )
-      res = data
-    } catch {
-      return null
-    }
-
-    if (!res) return null
-
-    return {
-      provider: 'forgejo',
-      url: links.repo,
-      stars: res.stars_count ?? 0,
-      forks: res.forks_count ?? 0,
-      watchers: res.watchers_count ?? 0,
-      description: res.description ?? null,
-      defaultBranch: res.default_branch,
-      links,
-    }
-  },
-}
-
-// Order matters: more specific adapters should come before generic ones
 const providers: readonly ProviderAdapter[] = [
   githubAdapter,
   gitlabAdapter,
@@ -725,8 +569,6 @@ const providers: readonly ProviderAdapter[] = [
   sourcehutAdapter,
   tangledAdapter,
   radicleAdapter,
-  forgejoAdapter,
-  giteaAdapter, // Generic Gitea adapter last as fallback for self-hosted instances
 ] as const
 
 const parseRepoFromUrl = parseRepoUrl
@@ -754,8 +596,11 @@ export function useRepoMeta(repositoryUrl: MaybeRefOrGetter<string | null | unde
       if (!adapter) return null
 
       const links = adapter.links(ref)
-      return await adapter.fetchMeta(cachedFetch, ref, links, { signal })
+      return await adapter.fetchMeta(cachedFetch, ref, links, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(REPO_META_TIMEOUT_MS)]),
+      })
     },
+    { dedupe: 'defer' },
   )
 
   const meta = computed<RepoMeta | null>(() => data.value ?? null)
