@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { PypiStats, PypiStatsSeries } from '#shared/types/pypi-stats'
-import { downloadTrends, METADATA_COUNTING_END, statsPeriods } from '~/utils/pypi-stats'
+import {
+  downloadTrends,
+  METADATA_COUNTING_END,
+  statsPeriods,
+  type StatsPeriod,
+} from '#shared/utils/pypi-stats'
 
 type Series = Exclude<PypiStatsSeries, 'recent'>
 const props = defineProps<{ name: string }>()
@@ -30,7 +35,7 @@ const views = computed(() => ({
   system: { label: t('pypi_stats.system'), short: t('pypi_stats.system_short') },
 }))
 const view = shallowRef<Series>('overall')
-const days = shallowRef<(typeof statsPeriods)[number]>(30)
+const days = shallowRef<StatsPeriod>(30)
 const periodOptions = computed(() =>
   statsPeriods.map(value => ({ value, label: t('pypi_stats.days', { days: n(value) }) })),
 )
@@ -322,6 +327,7 @@ function categoryName(value: string) {
       <PypiStatsRefresh v-if="history" class="text-xs text-fg-muted" :stats="history" />
       <div v-else aria-hidden="true" class="h-4" />
     </template>
+    <PypiStatsEmbed :name :days />
   </div>
 </template>
 

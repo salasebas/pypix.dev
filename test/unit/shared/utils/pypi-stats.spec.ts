@@ -1,6 +1,6 @@
 import type { PypiStats } from '#shared/types/pypi-stats'
 import { describe, expect, it } from 'vitest'
-import { downloadTrends } from '~/utils/pypi-stats'
+import { downloadTrends } from '#shared/utils/pypi-stats'
 
 describe('downloadTrends', () => {
   const now = Date.parse('2026-12-30T00:15:00Z')

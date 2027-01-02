@@ -285,3 +285,43 @@ test('a full outage shows one message and retry restores the summary and chart',
   await expect(downloads).toContainText('54,321')
   await expect(downloads.getByRole('slider')).toBeVisible()
 })
+
+test('the README chart follows the period and background and copies its Markdown', async ({
+  page,
+  goto,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const charts: string[] = []
+  await page.route('**/api/pypi/stats/**', route => {
+    const url = new URL(route.request().url())
+    if (!url.pathname.endsWith('/chart.svg')) return route.fulfill({ status: 503 })
+    charts.push(url.search)
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200"/>',
+    })
+  })
+  await goto('/package/requests', { waitUntil: 'hydration' })
+  const downloads = page.locator('#downloads')
+  await expect(downloads.getByRole('button', { name: /retry/i }).first()).toBeVisible()
+  expect(charts).toEqual([])
+
+  const toggle = downloads.getByRole('button', { name: 'Embed in a README' })
+  await toggle.click()
+  await expect(
+    downloads.getByRole('img', { name: 'Downloads of requests in the last 30 days' }),
+  ).toBeVisible()
+  await toggle.click()
+  await expect(downloads.getByRole('button', { name: 'Copy Markdown' })).toBeHidden()
+  await toggle.click()
+  await downloads.getByRole('button', { name: '90 days', exact: true }).click()
+  await downloads.getByRole('button', { name: 'Dark', exact: true }).click()
+  await downloads.getByRole('button', { name: 'Copy Markdown' }).click()
+  await expect(downloads.getByRole('button', { name: 'copied!' })).toBeVisible()
+  const markdown = await page.evaluate(() => navigator.clipboard.readText())
+  expect(markdown).toMatch(
+    /^\[!\[Downloads of requests in the last 90 days\]\(https?:\/\/[^/]+\/api\/pypi\/stats\/requests\/chart\.svg\?days=90&theme=dark\)\]\(https?:\/\/[^/]+\/package\/requests\)$/,
+  )
+  await expect.poll(() => charts.at(-1)).toBe('?days=90&theme=dark')
+})
