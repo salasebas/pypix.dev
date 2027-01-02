@@ -30,6 +30,22 @@ Important PyPI API notes:
 
 Nuxt prerenders the search page. A web worker downloads the [PyPI project list](https://docs.pypi.org/api/index-api/#list-all-projects) on the first search. The browser caches project names for seven days and can reuse a stale list if PyPI is offline. The worker ranks normalized names and returns the requested results. Open a package to load metadata.
 
+### Total dependency counts
+
+The comparison page resolves dependency graphs in the visitor's browser when they select Calculate total. It reads project indexes and wheel `.metadata` files from PyPI, so it adds no server cost. It never downloads or builds distributions.
+
+A count applies to one CPython version, platform, set of extras and upload date. Each equals this uv command, without the root package. The cutoff is midnight UTC after the selected date.
+
+```sh
+echo 'requests[socks]==2.32.5' | uv pip compile - --only-binary :all: \
+  --python-version 3.13 --python-platform x86_64-manylinux_2_28 \
+  --exclude-newer 2026-07-01T00:00:00Z
+```
+
+A release without compatible wheels has no solution, even if pip could build it from source. Metadata the resolver cannot read or interpret, such as a `platform_release` comparison, gives an incomplete result without a count.
+
+Run `node scripts/record-uv-resolutions.ts` to refresh the uv results used by the tests.
+
 References:
 
 - https://docs.pypi.org/api/json/

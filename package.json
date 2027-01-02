@@ -64,6 +64,7 @@
     "@nuxtjs/color-mode": "4.2.0",
     "@nuxtjs/html-validator": "2.1.0",
     "@nuxtjs/i18n": "10.8.0",
+    "@renovatebot/pep440": "6.0.1",
     "@shikijs/langs": "4.6.1",
     "@shikijs/markdown-exit": "4.6.1",
     "@shikijs/themes": "4.6.1",
