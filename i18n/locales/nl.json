@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm is een geregisteerd trademark van npm, Inc. Deze website is niet affiliëerd met npm, Inc.",
   "footer": {
     "about": "over ons",
-    "blog": "blog",
-    "docs": "documentatie",
     "source": "bron code",
     "keyboard_shortcuts": "toetsenbordnavigatie",
     "brand": "merk"
@@ -167,32 +165,6 @@
     "open_menu": "Open menu",
     "links": "Links",
     "tap_to_search": "Tik om te zoeken"
-  },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Inzichten en updates van de npmx community",
-    "author": {
-      "view_profile": "Bekijk {name}'s profiel op Bluesky"
-    },
-    "draft_badge": "Ontwerp",
-    "draft_banner": "Dit is een ongepubliceerd concept. Het kan onvolledig zijn of onjuistheden bevatten.",
-    "no_posts": "Geen blog posts gevonden",
-    "atproto": {
-      "view_on_bluesky": "Bekijk op Bluesky",
-      "reply_on_bluesky": "Reageer op Bluesky",
-      "likes_on_bluesky": "Vind leuk op Bluesky",
-      "like_or_reply_on_bluesky": "Vind deze post leuk of voeg een opmerking Bluesky",
-      "no_comments_yet": "Nog geen opmerkingen.",
-      "could_not_load_comments": "Kon geen opmerkingen laden.",
-      "comments": "Opmerkingen",
-      "loading_comments": "Opmerkingen laden...",
-      "updating": "Bijwerken...",
-      "reply_count": "{count} antwoord | {count} antwoorden",
-      "like_count": "{count} vind leuk | {count} vinden leuk",
-      "repost_count": "{count} herplaatsing | {count} herplaatsing",
-      "more_replies": "{count} meer reactie... | {count} meer reacties..."
-    }
   },
   "settings": {
     "title": "instellingen",
@@ -1227,8 +1199,6 @@
     "word_wrap": "Tekstomloop"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "De officiële AT Protocol Persoonlijke Data Server (PDS) voor de npmx community.",
     "status": {},
     "moover": {}
   },

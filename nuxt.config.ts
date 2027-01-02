@@ -112,7 +112,6 @@ export default defineNuxtConfig({
     '/:scope/:pkg/.well-known/skills/**': { isr: 3600 },
     '/_avatar/**': { isr: 3600, proxy: 'https://www.gravatar.com/avatar/**' },
     '/opensearch.xml': { isr: true },
-    '/.well-known/site.standard.publication': { prerender: true },
     // never cache
     '/api/social/**': {
       isr: false,
@@ -120,14 +119,6 @@ export default defineNuxtConfig({
       headers: { 'Cache-Control': 'private, no-store' },
     },
     '/api/leaderboard/likes': { isr: false, cache: false },
-    '/api/atproto/bluesky-comments': {
-      isr: 60 * 60,
-      cache: { maxAge: 3600 },
-    },
-    '/api/atproto/bluesky-author-profiles': {
-      isr: 60 * 60,
-      cache: { maxAge: 3600 },
-    },
     // pages
     '/leaderboard/likes': { isr: 900 },
     '/package/**': { isr: 86400 },
@@ -150,8 +141,6 @@ export default defineNuxtConfig({
     '/settings': { prerender: true },
     '/translation-status': { prerender: true },
     '/recharging': { prerender: true },
-    '/pds': { isr: 86400 }, // revalidate daily
-    '/blog/**': { prerender: true },
     // lunaria status.json
     '/lunaria/status.json': {
       headers: {

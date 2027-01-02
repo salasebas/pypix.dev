@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm, npm, Inc.-in qeydiyyatlı ticarət markasıdır. Bu sayt npm, Inc. ilə əlaqəli deyil.",
   "footer": {
     "about": "haqqında",
-    "blog": "bloq",
-    "docs": "sənədlər",
     "source": "mənbə",
     "keyboard_shortcuts": "klaviatura qısayolları"
   },
@@ -84,31 +82,6 @@
     "open_menu": "Menyunu aç",
     "links": "Keçidlər",
     "tap_to_search": "Axtarmaq üçün toxunun"
-  },
-  "blog": {
-    "title": "Bloq",
-    "heading": "bloq",
-    "meta_description": "npmx icmasından fikirlər və yeniliklər",
-    "author": {
-      "view_profile": "{name} Bluesky profilinə bax"
-    },
-    "draft_badge": "Qaralama",
-    "draft_banner": "Bu dərc edilməmiş qaralamadır. Natamam və ya qeyri-dəqiq məlumat ehtiva edə bilər.",
-    "atproto": {
-      "view_on_bluesky": "Bluesky-da bax",
-      "reply_on_bluesky": "Bluesky-da cavabla",
-      "likes_on_bluesky": "Bluesky-da bəyənmələr",
-      "like_or_reply_on_bluesky": "Bu yazını bəyənin və ya Bluesky-da şərh əlavə edin",
-      "no_comments_yet": "Hələ şərh yoxdur.",
-      "could_not_load_comments": "Şərhlər yüklənə bilmədi.",
-      "comments": "Şərhlər",
-      "loading_comments": "Şərhlər yüklənir...",
-      "updating": "Yenilənir...",
-      "reply_count": "{count} cavab",
-      "like_count": "{count} bəyənmə",
-      "repost_count": "{count} yenidən paylaşım",
-      "more_replies": "daha {count} cavab... | daha {count} cavab..."
-    }
   },
   "settings": {
     "title": "tənzimləmələr",
@@ -1055,8 +1028,6 @@
     "filter_files_label": "Faylları dəyişiklik növünə görə süz"
   },
   "pds": {
-    "title": "PDS",
-    "meta_description": "npmx PDS - Şəxsi Məlumat Serveri",
     "status": {},
     "moover": {}
   },

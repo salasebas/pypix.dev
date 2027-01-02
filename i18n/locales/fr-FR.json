@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm est une marque déposée de npm, Inc. Ce site n'est pas affilié à npm, Inc.",
   "footer": {
     "about": "à propos",
-    "blog": "blog",
-    "docs": "docs",
     "source": "source",
     "keyboard_shortcuts": "raccourcis clavier",
     "brand": "Marque"
@@ -168,32 +166,6 @@
     "open_menu": "Ouvrir le menu",
     "links": "Liens",
     "tap_to_search": "Toucher pour rechercher"
-  },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Actualités et mises à jour de la communauté npmx",
-    "author": {
-      "view_profile": "Voir le profil de {name} sur Bluesky"
-    },
-    "draft_badge": "Brouillon",
-    "draft_banner": "Ceci est un brouillon non publié. Il peut être incomplet ou contenir des inexactitudes.",
-    "no_posts": "Aucun article trouvé.",
-    "atproto": {
-      "view_on_bluesky": "Voir sur Bluesky",
-      "reply_on_bluesky": "Répondre sur Bluesky",
-      "likes_on_bluesky": "J'aime sur Bluesky",
-      "like_or_reply_on_bluesky": "Aimez cet article ou ajoutez votre commentaire sur Bluesky",
-      "no_comments_yet": "Aucun commentaire pour le moment.",
-      "could_not_load_comments": "Impossible de charger les commentaires.",
-      "comments": "Commentaires",
-      "loading_comments": "Chargement des commentaires...",
-      "updating": "Mise à jour...",
-      "reply_count": "{count} réponse | {count} réponses",
-      "like_count": "{count} j'aime | {count} j'aime",
-      "repost_count": "{count} repartage | {count} repartages",
-      "more_replies": "{count} réponse supplémentaire... | {count} réponses supplémentaires..."
-    }
   },
   "settings": {
     "title": "paramètres",
@@ -1263,8 +1235,6 @@
     "word_wrap": "Retour à la ligne"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "Le serveur de données personnelles (PDS) officiel du protocole AT pour la communauté npmx.",
     "status": {},
     "moover": {}
   },

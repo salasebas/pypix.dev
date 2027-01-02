@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm, npm, Inc. का पंजीकृत ट्रेडमार्क है। यह साइट npm, Inc. से संबद्ध नहीं है।",
   "footer": {
     "about": "हमारे बारे में जानकारी",
-    "blog": "ब्लॉग",
-    "docs": "दस्तावेज़",
     "source": "स्रोत",
     "keyboard_shortcuts": "कीबोर्ड शॉर्टकट"
   },
@@ -86,32 +84,6 @@
     "open_menu": "मेन्यू खोलें",
     "links": "लिंक",
     "tap_to_search": "खोजने के लिए टैप करें"
-  },
-  "blog": {
-    "title": "ब्लॉग",
-    "heading": "ब्लॉग",
-    "meta_description": "npmx समुदाय से अंतर्दृष्टि और अपडेट",
-    "author": {
-      "view_profile": "Bluesky पर {name} की प्रोफ़ाइल देखें"
-    },
-    "draft_badge": "मसौदा",
-    "draft_banner": "यह एक अप्रकाशित मसौदा है। यह अधूरा हो सकता है या इसमें अशुद्धियाँ हो सकती हैं।",
-    "no_posts": "कोई पोस्ट नहीं मिली।",
-    "atproto": {
-      "view_on_bluesky": "Bluesky पर देखें",
-      "reply_on_bluesky": "Bluesky पर जवाब दें",
-      "likes_on_bluesky": "Bluesky पर लाइक्स",
-      "like_or_reply_on_bluesky": "इस पोस्ट को लाइक करें या Bluesky पर अपनी टिप्पणी जोड़ें",
-      "no_comments_yet": "अभी तक कोई टिप्पणी नहीं।",
-      "could_not_load_comments": "टिप्पणियाँ लोड नहीं हो सकीं।",
-      "comments": "टिप्पणियाँ",
-      "loading_comments": "टिप्पणियाँ लोड हो रही हैं...",
-      "updating": "अपडेट हो रहा है...",
-      "reply_count": "{count} जवाब | {count} जवाब",
-      "like_count": "{count} लाइक | {count} लाइक्स",
-      "repost_count": "{count} रिपोस्ट | {count} रिपोस्ट",
-      "more_replies": "{count} और जवाब... | {count} और जवाब..."
-    }
   },
   "settings": {
     "title": "सेटिंग्स",
@@ -1122,8 +1094,6 @@
     "word_wrap": "वर्ड रैप"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "npmx समुदाय के लिए आधिकारिक AT Protocol Personal Data Server (PDS)।",
     "status": {},
     "moover": {}
   },

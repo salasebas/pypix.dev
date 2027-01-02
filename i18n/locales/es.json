@@ -177,8 +177,6 @@
   "trademark_disclaimer": "npm es una marca registrada de npm, Inc. Este sitio no está afiliado con npm, Inc.",
   "footer": {
     "about": "acerca de",
-    "blog": "blog",
-    "docs": "documentación",
     "source": "código fuente",
     "keyboard_shortcuts": "atajos de teclado",
     "brand": "marca"
@@ -254,32 +252,6 @@
     "open_menu": "Abrir menú",
     "links": "Enlaces",
     "tap_to_search": "Toca para buscar"
-  },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Ideas y novedades de la comunidad de npmx",
-    "author": {
-      "view_profile": "Ver el perfil de {name} en Bluesky"
-    },
-    "draft_badge": "Borrador",
-    "draft_banner": "Este es un borrador no publicado. Puede estar incompleto o contener inexactitudes.",
-    "no_posts": "No se encontraron publicaciones.",
-    "atproto": {
-      "view_on_bluesky": "Ver en Bluesky",
-      "reply_on_bluesky": "Responder en Bluesky",
-      "likes_on_bluesky": "Me gusta en Bluesky",
-      "like_or_reply_on_bluesky": "Dale me gusta a esta publicación o añade tu comentario en Bluesky",
-      "no_comments_yet": "No hay comentarios todavía.",
-      "could_not_load_comments": "No se pudieron cargar los comentarios.",
-      "comments": "Comentarios",
-      "loading_comments": "Cargando comentarios...",
-      "updating": "Actualizando...",
-      "reply_count": "{count} respuesta | {count} respuestas",
-      "like_count": "{count} me gusta | {count} me gusta",
-      "repost_count": "{count} republicación | {count} republicaciones",
-      "more_replies": "{count} respuesta más... | {count} respuestas más..."
-    }
   },
   "settings": {
     "title": "configuración",
@@ -1384,8 +1356,6 @@
     "word_wrap": "Ajuste de línea"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "El Servidor de Datos Personales (PDS) oficial del Protocolo AT para la comunidad de npmx.",
     "status": {},
     "moover": {}
   },

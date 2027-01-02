@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm je registrovaná ochranná známka společnosti npm, Inc. Tato stránka není spojena s npm, Inc.",
   "footer": {
     "about": "o projektu",
-    "blog": "blog",
-    "docs": "dokumentace",
     "source": "zdrojový kód",
     "keyboard_shortcuts": "klávesové zkratky",
     "brand": "značka"
@@ -167,32 +165,6 @@
     "open_menu": "Otevřít menu",
     "links": "Odkazy",
     "tap_to_search": "Klepněte pro hledání"
-  },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Postřehy a novinky od npmx komunity",
-    "author": {
-      "view_profile": "Zobrazit profil uživatele {name} na Bluesky"
-    },
-    "draft_badge": "Návrh",
-    "draft_banner": "Toto je nepublikovaný návrh. Může být neúplný nebo obsahovat nepřesnosti.",
-    "no_posts": "Nebyly nalezeny žádné příspěvky.",
-    "atproto": {
-      "view_on_bluesky": "Zobrazit na Bluesky",
-      "reply_on_bluesky": "Odpovědět na Bluesky",
-      "likes_on_bluesky": "Lajky na Bluesky",
-      "like_or_reply_on_bluesky": "Olajkujte tento příspěvek nebo přidejte svůj komentář na Bluesky",
-      "no_comments_yet": "Ještě žádné komentáře.",
-      "could_not_load_comments": "Komentáře se nepodařilo načíst.",
-      "comments": "Komentáře",
-      "loading_comments": "Načítání komentářů ...",
-      "updating": "Aktualizace ...",
-      "reply_count": "{count} odpověď | {count} odpovědi | {count} odpovědí",
-      "like_count": "{count} lajk | {count} lajky | {count} lajků",
-      "repost_count": "{count} repost | {count} reposty | {count} repostů",
-      "more_replies": "ještě {count} odpověď… | ještě {count} odpovědi… | ještě {count} odpovědí…"
-    }
   },
   "settings": {
     "title": "nastavení",
@@ -1229,8 +1201,6 @@
     "word_wrap": "Zalomení slov"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "Oficiální AT Protocol Personal Data Server (PDS) pro npmx komunitu.",
     "status": {},
     "moover": {}
   },

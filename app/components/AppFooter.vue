@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { NPMX_DOCS_SITE } from '#shared/utils/constants'
-
 const route = useRoute()
 const isHome = computed(() => route.name === 'index')
 const { t } = useI18n()
@@ -26,10 +24,6 @@ const footerSections: Array<{ label: string; links: FooterLink[] }> = [
   {
     label: t('footer.resources'),
     links: [
-      {
-        name: t('footer.blog'),
-        href: '/blog',
-      },
       {
         name: t('footer.about'),
         href: '/about',
@@ -59,19 +53,6 @@ const footerSections: Array<{ label: string; links: FooterLink[] }> = [
         name: t('footer.keyboard_shortcuts'),
         type: 'button',
         onClick: showModal,
-      },
-    ],
-  },
-  {
-    label: t('footer.other'),
-    links: [
-      {
-        name: t('pds.title'),
-        href: '/pds',
-      },
-      {
-        name: t('footer.docs'),
-        href: NPMX_DOCS_SITE,
       },
     ],
   },

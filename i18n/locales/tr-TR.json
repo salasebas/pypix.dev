@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm, npm, Inc.'in tescilli ticari markasıdır. Bu site npm, Inc. ile bağlantılı değildir.",
   "footer": {
     "about": "hakkında",
-    "blog": "blog",
-    "docs": "belgeler",
     "source": "kaynak",
     "keyboard_shortcuts": "klavye kısayolları"
   },
@@ -84,31 +82,6 @@
     "open_menu": "Menüyü aç",
     "links": "Bağlantılar",
     "tap_to_search": "Aramak için dokunun"
-  },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "npmx topluluğundan içgörüler ve güncellemeler",
-    "author": {
-      "view_profile": "{name}'in Bluesky profilini görüntüle"
-    },
-    "draft_badge": "Taslak",
-    "draft_banner": "Bu yayınlanmamış bir taslaktır. Eksik veya hatalı bilgiler içerebilir.",
-    "atproto": {
-      "view_on_bluesky": "Bluesky'da görüntüle",
-      "reply_on_bluesky": "Bluesky'da yanıtla",
-      "likes_on_bluesky": "Bluesky'daki beğeniler",
-      "like_or_reply_on_bluesky": "Bu gönderiyi beğenin veya Bluesky'da yorum ekleyin",
-      "no_comments_yet": "Henüz yorum yok.",
-      "could_not_load_comments": "Yorumlar yüklenemedi.",
-      "comments": "Yorumlar",
-      "loading_comments": "Yorumlar yükleniyor...",
-      "updating": "Güncelleniyor...",
-      "reply_count": "{count} yanıt",
-      "like_count": "{count} beğeni",
-      "repost_count": "{count} yeniden paylaşım",
-      "more_replies": "{count} yanıt daha... | {count} yanıt daha..."
-    }
   },
   "settings": {
     "title": "ayarlar",
@@ -1054,8 +1027,6 @@
     "filter_files_label": "Dosyaları filtrele"
   },
   "pds": {
-    "title": "PDS",
-    "meta_description": "npmx PDS - Kişisel Veri Sunucusu",
     "status": {},
     "moover": {}
   },

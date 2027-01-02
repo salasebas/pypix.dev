@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm adalah merek dagang terdaftar dari npm, Inc. Situs ini tidak berafiliasi dengan npm, Inc.",
   "footer": {
     "about": "tentang",
-    "blog": "blog",
-    "docs": "dokumentasi",
     "source": "sumber",
     "keyboard_shortcuts": "pintasan papan ketik",
     "brand": "merek"
@@ -87,32 +85,6 @@
     "open_menu": "Buka menu",
     "links": "Tautan",
     "tap_to_search": "Ketuk untuk mencari"
-  },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Wawasan dan pembaruan dari komunitas npmx",
-    "author": {
-      "view_profile": "Lihat profil {name} di Bluesky"
-    },
-    "draft_badge": "Draft",
-    "draft_banner": "Ini adalah draf yang belum dipublikasikan. Kontennya mungkin belum lengkap atau mengandung ketidakakuratan",
-    "no_posts": "Belum ada postingan.",
-    "atproto": {
-      "view_on_bluesky": "Lihat di Bluesky",
-      "reply_on_bluesky": "Balas di Bluesky",
-      "likes_on_bluesky": "Suka di Bluesky",
-      "like_or_reply_on_bluesky": "Sukai postingan ini atau tambahkan komentar di Bluesky",
-      "no_comments_yet": "Belum ada komentar.",
-      "could_not_load_comments": "Tidak dapat memuat komentar.",
-      "comments": "Komentar",
-      "loading_comments": "Memuat komentar...",
-      "updating": "Memperbarui...",
-      "reply_count": "{count} balasan | {count} balasan",
-      "like_count": "{count} suka | {count} suka",
-      "repost_count": "{count} repost | {count} repost",
-      "more_replies": "{count} balasan lagi... | {count} balasan lagi..."
-    }
   },
   "settings": {
     "title": "pengaturan",
@@ -1139,8 +1111,6 @@
     "word_wrap": "Bungkus kata"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "Personal Data Server (PDS) resmi berbasis AT Protocol untuk komunitas npmx.",
     "status": {},
     "moover": {}
   },

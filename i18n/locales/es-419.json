@@ -5,11 +5,6 @@
   "shortcuts": {
     "settings": "Abrir configuración"
   },
-  "blog": {
-    "atproto": {
-      "like_or_reply_on_bluesky": "Dale me gusta a esta publicación o agrega tu comentario en Bluesky"
-    }
-  },
   "settings": {
     "keyboard_shortcuts_enabled": "Habilitar atajos de teclado"
   },

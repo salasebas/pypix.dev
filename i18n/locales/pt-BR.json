@@ -13,14 +13,11 @@
   "trademark_disclaimer": "npm é uma marca registrada da npm, Inc. Este site não é afiliado com npm, Inc.",
   "footer": {
     "about": "sobre",
-    "blog": "blog",
-    "docs": "documentação",
     "source": "código-fonte",
     "keyboard_shortcuts": "atalhos de teclado",
     "brand": "marca",
     "resources": "Recursos",
-    "features": "Funcionalidades",
-    "other": "Outros"
+    "features": "Funcionalidades"
   },
   "shortcuts": {
     "section": {
@@ -171,32 +168,6 @@
     "open_menu": "Abrir menu",
     "links": "Links",
     "tap_to_search": "Toque para pesquisar"
-  },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Insights e atualizações da comunidade npmx",
-    "author": {
-      "view_profile": "Veja o perfil de {name} no Bluesky"
-    },
-    "draft_badge": "Rascunho",
-    "draft_banner": "Este é um rascunho não publicado. Pode estar incompleto ou conter imprecisões.",
-    "no_posts": "Nenhum post encontrado.",
-    "atproto": {
-      "view_on_bluesky": "Ver no Bluesky",
-      "reply_on_bluesky": "Responder no Bluesky",
-      "likes_on_bluesky": "Curtidas no Bluesky",
-      "like_or_reply_on_bluesky": "Curta esta postagem ou adicione seu comentário no Bluesky",
-      "no_comments_yet": "Nenhum comentário ainda.",
-      "could_not_load_comments": "Não foi possível carregar comentários.",
-      "comments": "Comentários",
-      "loading_comments": "Carregando comentários...",
-      "updating": "Atualizando...",
-      "reply_count": "{count} resposta | {count} respostas",
-      "like_count": "{count} curtida | {count} curtidas",
-      "repost_count": "{count} repostagem | {count} repostagens",
-      "more_replies": "{count} mais resposta... | {count} mais respostas..."
-    }
   },
   "settings": {
     "title": "configurações",
@@ -1262,8 +1233,6 @@
     "word_wrap": "Quebra de linha"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "O AT Protocol Personal Data Server (PDS) oficial para a comunidade npmx.",
     "status": {},
     "moover": {}
   },

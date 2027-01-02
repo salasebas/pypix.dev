@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm ist eine eingetragene Marke von npm, Inc. Diese Seite ist nicht mit npm, Inc. verbunden.",
   "footer": {
     "about": "über uns",
-    "blog": "blog",
-    "docs": "dokumentation",
     "source": "quellcode",
     "keyboard_shortcuts": "tastaturkürzel",
     "brand": "marke"
@@ -167,32 +165,6 @@
     "open_menu": "Menü öffnen",
     "links": "Links",
     "tap_to_search": "Tippen zum Suchen"
-  },
-  "blog": {
-    "title": "blog",
-    "heading": "blog",
-    "meta_description": "Neuigkeiten, Updates und Artikel rund um npmx.",
-    "author": {
-      "view_profile": "Profil von {name} anzeigen"
-    },
-    "draft_badge": "Entwurf",
-    "draft_banner": "Dies ist ein Entwurf und noch nicht öffentlich sichtbar.",
-    "no_posts": "Keine Beiträge gefunden.",
-    "atproto": {
-      "view_on_bluesky": "Auf Bluesky ansehen",
-      "reply_on_bluesky": "Auf Bluesky antworten",
-      "likes_on_bluesky": "{count} Like auf Bluesky | {count} Likes auf Bluesky",
-      "like_or_reply_on_bluesky": "Auf Bluesky liken oder antworten",
-      "no_comments_yet": "Noch keine Kommentare. Sei der Erste!",
-      "could_not_load_comments": "Kommentare konnten nicht geladen werden.",
-      "comments": "Kommentare",
-      "loading_comments": "Kommentare werden geladen...",
-      "updating": "(wird aktualisiert...)",
-      "reply_count": "{count} Antwort | {count} Antworten",
-      "like_count": "{count} Like | {count} Likes",
-      "repost_count": "{count} Repost | {count} Reposts",
-      "more_replies": "noch {count} Antwort… | noch {count} Antworten…"
-    }
   },
   "settings": {
     "title": "einstellungen",
@@ -1227,8 +1199,6 @@
     "word_wrap": "Zeilenumbruch"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "Der offizielle AT-Protokoll Personal Data Server (PDS) für die npmx-Community.",
     "status": {},
     "moover": {}
   },

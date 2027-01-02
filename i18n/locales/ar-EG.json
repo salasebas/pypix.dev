@@ -1,7 +1,6 @@
 {
   "$schema": "../schema.json",
   "footer": {
-    "blog": "المدونة",
     "brand": "العلامة التجارية"
   },
   "shortcuts": {
@@ -16,32 +15,6 @@
     "instant_search_turn_on": "تفعيل",
     "instant_search_turn_off": "تعطيل",
     "instant_search_advisory": "{label} {state} — {action}"
-  },
-  "blog": {
-    "title": "المدونة",
-    "heading": "المدونة",
-    "meta_description": "أخبار وتحديثات من مجتمع npmx",
-    "author": {
-      "view_profile": "عرض الملف الشخصي"
-    },
-    "draft_badge": "مسودة",
-    "draft_banner": "هذا المقال مسودة وغير متاح للعموم بعد",
-    "no_posts": "لا توجد مقالات بعد",
-    "atproto": {
-      "view_on_bluesky": "عرض على Bluesky",
-      "reply_on_bluesky": "الرد على Bluesky",
-      "likes_on_bluesky": "{count} إعجاب على Bluesky",
-      "like_or_reply_on_bluesky": "أعجبني أو ردّ على Bluesky",
-      "no_comments_yet": "لا توجد تعليقات بعد",
-      "could_not_load_comments": "تعذّر تحميل التعليقات",
-      "comments": "التعليقات",
-      "loading_comments": "جاري تحميل التعليقات…",
-      "updating": "جاري التحديث…",
-      "reply_count": "{count} ردود | ردّ واحد | ردّان | {count} ردود | {count} ردًّا | {count} ردود",
-      "like_count": "{count} إعجاب | إعجاب واحد | إعجابان | {count} إعجابات | {count} إعجابًا | {count} إعجاب",
-      "repost_count": "{count} إعادة نشر | إعادة نشر واحدة | إعادتا نشر | {count} إعادات نشر | {count} إعادة نشر | {count} إعادة نشر",
-      "more_replies": "المزيد من الردود"
-    }
   },
   "settings": {
     "sections": {
@@ -290,8 +263,6 @@
     "word_wrap": "التفاف الكلمات"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "خادم البيانات الشخصية لـ npmx على بروتوكول AT",
     "join": {
       "title": "انضم إلى المجتمع",
       "description": "انضم إلى خادم PDS الخاص بـ npmx على بروتوكول AT",

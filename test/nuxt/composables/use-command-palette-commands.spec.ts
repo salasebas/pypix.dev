@@ -132,7 +132,6 @@ describe('useCommandPaletteCommands', () => {
     expect(flatCommands.value.find(command => command.id === 'keyboard-shortcuts')?.group).toBe(
       'help',
     )
-    expect(flatCommands.value.find(command => command.id === 'help-docs-link')).toBeTruthy()
     expect(flatCommands.value.find(command => command.id === 'pypi-manage-projects')?.href).toBe(
       'https://pypi.org/manage/projects/',
     )
@@ -149,7 +148,6 @@ describe('useCommandPaletteCommands', () => {
     expect(flatCommands.value.find(command => command.id === 'npmx-chat-link')).toBeUndefined()
     expect(flatCommands.value.find(command => command.id === 'builders-chat-link')).toBeUndefined()
     expect(flatCommands.value.find(command => command.id === 'about')?.group).toBe('npmx')
-    expect(flatCommands.value.find(command => command.id === 'blog')?.group).toBe('npmx')
     expect(flatCommands.value.find(command => command.id === 'privacy')?.group).toBe('npmx')
     expect(flatCommands.value.find(command => command.id === 'accessibility')?.group).toBe('npmx')
     expect(flatCommands.value.find(command => command.id === 'settings')?.to).toEqual({

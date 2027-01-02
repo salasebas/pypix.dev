@@ -51,7 +51,6 @@ const config: KnipConfig = {
         'app/components/About/LogoImg.vue',
         'app/components/About/LogoList.vue',
         'app/components/Alert.vue',
-        'app/components/BlogPostListCard.vue',
         'app/components/Header/ConnectorModal.vue',
         'app/components/Header/OrgsDropdown.vue',
         'app/components/Header/PackagesDropdown.vue',

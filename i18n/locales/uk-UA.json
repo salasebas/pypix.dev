@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm є зареєстрованою торговою маркою npm, Inc. Цей сайт не пов'язаний з npm, Inc.",
   "footer": {
     "about": "про проект",
-    "blog": "блог",
-    "docs": "документація",
     "source": "код",
     "keyboard_shortcuts": "гарячі клавіші",
     "brand": "бренд"
@@ -87,32 +85,6 @@
     "open_menu": "Відкрити меню",
     "links": "Посилання",
     "tap_to_search": "Натисніть для пошуку"
-  },
-  "blog": {
-    "title": "Блог",
-    "heading": "блог",
-    "meta_description": "Думки та оновлення від спільноти npmx",
-    "author": {
-      "view_profile": "Переглянути профіль {name} у Bluesky"
-    },
-    "draft_badge": "Чернетка",
-    "draft_banner": "Це неопублікована чернетка. Вона може бути неповною або містити неточності.",
-    "no_posts": "Немає публікацій.",
-    "atproto": {
-      "view_on_bluesky": "Переглянути у Bluesky",
-      "reply_on_bluesky": "Відповісти у Bluesky",
-      "likes_on_bluesky": "Вподобайки у Bluesky",
-      "like_or_reply_on_bluesky": "Вподобайте цей пост або залиште коментар у Bluesky",
-      "no_comments_yet": "Коментарів поки немає.",
-      "could_not_load_comments": "Не вдалося завантажити коментарі.",
-      "comments": "Коментарі",
-      "loading_comments": "Завантаження коментарів...",
-      "updating": "Оновлення...",
-      "reply_count": "{count} відповідь | {count} відповіді | {count} відповідей",
-      "like_count": "{count} вподобайка | {count} вподобайки | {count} вподобайок",
-      "repost_count": "{count} репост | {count} репости | {count} репостів",
-      "more_replies": "ще {count} відповідь... | ще {count} відповіді... | ще {count} відповідей..."
-    }
   },
   "settings": {
     "title": "налаштування",
@@ -1135,8 +1107,6 @@
     "word_wrap": "Перенесення рядків"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "Офіційний сервер особистих даних AT Protocol (PDS) для спільноти npmx.",
     "status": {},
     "moover": {}
   },

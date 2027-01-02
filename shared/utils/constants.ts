@@ -7,10 +7,7 @@ export const CACHE_MAX_AGE_ONE_YEAR = 60 * 60 * 24 * 365
 
 // API Strings
 export const NPMX_SITE = 'https://pypix.dev'
-export const NPMX_DOCS_SITE = 'https://docs.pypix.dev'
 export const NPMX_DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
-export const BLUESKY_API = 'https://public.api.bsky.app'
-export const BLUESKY_COMMENTS_REQUEST = '/api/atproto/bluesky-comments'
 export const PYPI_BASE = 'https://pypi.org'
 export const PYPI_JSON_API = 'https://pypi.org/pypi'
 export const PYPISTATS_API = 'https://pypistats.org/api'
@@ -26,8 +23,6 @@ export const ERROR_PACKAGE_ANALYSIS_FAILED = 'Failed to analyze package.'
 export const ERROR_PACKAGE_VERSION_AND_FILE_FAILED = 'Version and file path are required.'
 export const ERROR_PACKAGE_REQUIREMENTS_FAILED =
   'Package name, version, and file path are required.'
-export const ERROR_BLUESKY_URL_FAILED =
-  'Invalid Bluesky URL format. Expected: https://bsky.app/profile/HANDLE/post/POST_ID'
 export const ERROR_FILE_LIST_FETCH_FAILED = 'Failed to fetch file list.'
 export const ERROR_CALC_INSTALL_SIZE_FAILED = 'Failed to calculate install size.'
 export const NPM_MISSING_README_SENTINEL = 'ERROR: No README data found!'
@@ -35,7 +30,6 @@ export const NPM_MISSING_README_SENTINEL = 'ERROR: No README data found!'
 export const NPM_README_TRUNCATION_THRESHOLD = 64_000
 export const ERROR_JSR_FETCH_FAILED = 'Failed to fetch package from JSR registry.'
 export const ERROR_NPM_FETCH_FAILED = 'Failed to fetch package from PyPI registry.'
-export const ERROR_PDS_FETCH_FAILED = 'Failed to fetch PDS repos.'
 export const ERROR_PROVENANCE_FETCH_FAILED = 'Failed to fetch provenance.'
 export const ERROR_SUGGESTIONS_FETCH_FAILED = 'Failed to fetch suggestions.'
 export const ERROR_SKILLS_FETCH_FAILED = 'Failed to fetch skills.'
@@ -52,8 +46,6 @@ export const SLINGSHOT_HOST = 'slingshot.microcosm.blue'
 // References used to link packages to things that are not inherently atproto
 export const PACKAGE_SUBJECT_REF = (packageName: string) =>
   `https://pypix.dev/package/${packageName}`
-export const NPMX_DEV_DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
-export const TID_CLOCK_ID = 3
 
 // Theming
 export const ACCENT_COLOR_IDS = ['python', 'menta', 'iris', 'sky', 'coral', 'neutral'] as const
@@ -101,11 +93,3 @@ export const RETIRED_BACKGROUND_THEMES: Record<string, keyof typeof BACKGROUND_T
   zinc: 'neutral',
   slate: 'neutral',
 }
-
-// INFO: Regex for capture groups
-export const BLUESKY_URL_EXTRACT_REGEX = /profile\/([^/]+)\/post\/([^/]+)/
-export const BSKY_POST_AT_URI_REGEX =
-  /^at:\/\/(did:[a-z]+:[\w.:%-]+)\/app\.bsky\.feed\.post\/([a-z0-9]+)$/
-export const BLOG_META_TAG_REGEX =
-  /<meta[^>]*(?:property|name)=["']([^"']+)["'][^>]*content=["']([^"']+)["'][^>]*>/gi
-export const META_TAG_TITLE_REGEX = /<title>([^<]*)<\/title>/i

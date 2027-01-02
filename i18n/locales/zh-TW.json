@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm 是 npm, Inc. 的註冊商標。本網站與 npm, Inc. 無任何隸屬關係。",
   "footer": {
     "about": "關於",
-    "blog": "部落格",
-    "docs": "文件",
     "source": "原始碼",
     "keyboard_shortcuts": "鍵盤快捷鍵",
     "brand": "品牌"
@@ -167,32 +165,6 @@
     "open_menu": "開啟選單",
     "links": "連結",
     "tap_to_search": "點擊以搜尋"
-  },
-  "blog": {
-    "title": "部落格",
-    "heading": "部落格",
-    "meta_description": "來自 npmx 社群的見解與最新動態",
-    "author": {
-      "view_profile": "在 Bluesky 上查看 {name} 的個人檔案"
-    },
-    "draft_badge": "草稿",
-    "draft_banner": "這是尚未發佈的草稿。內容可能不完整或包含不準確的資訊。",
-    "no_posts": "找不到任何文章。",
-    "atproto": {
-      "view_on_bluesky": "在 Bluesky 上查看",
-      "reply_on_bluesky": "在 Bluesky 上回覆",
-      "likes_on_bluesky": "在 Bluesky 上的喜歡",
-      "like_or_reply_on_bluesky": "在 Bluesky 上喜歡這篇文章或新增留言",
-      "no_comments_yet": "尚無留言。",
-      "could_not_load_comments": "無法載入留言。",
-      "comments": "留言",
-      "loading_comments": "正在載入留言⋯⋯",
-      "updating": "更新中⋯⋯",
-      "reply_count": "{count} 則回覆 | {count} 則回覆",
-      "like_count": "{count} 個喜歡 | {count} 個喜歡",
-      "repost_count": "{count} 次轉發 | {count} 次轉發",
-      "more_replies": "還有 {count} 則回覆⋯⋯ | 還有 {count} 則回覆⋯⋯"
-    }
   },
   "settings": {
     "title": "設定",
@@ -1234,8 +1206,6 @@
     "word_wrap": "自動換行"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "為 npmx 社群提供的官方 AT Protocol 個人資料伺服器（PDS）。",
     "status": {},
     "moover": {}
   },

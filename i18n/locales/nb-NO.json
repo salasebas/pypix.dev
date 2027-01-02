@@ -13,14 +13,11 @@
   "trademark_disclaimer": "npm er et registrert varemerke for npm, Inc. Dette nettstedet er ikke tilknyttet npm, Inc.",
   "footer": {
     "about": "om",
-    "blog": "blogg",
-    "docs": "dokumentasjon",
     "source": "kildekode",
     "keyboard_shortcuts": "tastatursnarveier",
     "brand": "merkevare",
     "resources": "Ressurser",
-    "features": "Funksjoner",
-    "other": "Annet"
+    "features": "Funksjoner"
   },
   "shortcuts": {
     "section": {
@@ -171,32 +168,6 @@
     "open_menu": "Åpne meny",
     "links": "Lenker",
     "tap_to_search": "Trykk for å søke"
-  },
-  "blog": {
-    "title": "Blogg",
-    "heading": "blogg",
-    "meta_description": "Innsikt og oppdateringer fra npmx-fellesskapet",
-    "author": {
-      "view_profile": "Vis {name}s profil på Bluesky"
-    },
-    "draft_badge": "Utkast",
-    "draft_banner": "Dette er et upublisert utkast. Det kan være ufullstendig eller inneholde unøyaktigheter.",
-    "no_posts": "Ingen innlegg funnet.",
-    "atproto": {
-      "view_on_bluesky": "Vis på Bluesky",
-      "reply_on_bluesky": "Svar på Bluesky",
-      "likes_on_bluesky": "Likerklikk på Bluesky",
-      "like_or_reply_on_bluesky": "Lik dette innlegget eller legg til en kommentar på Bluesky",
-      "no_comments_yet": "Ingen kommentarer ennå.",
-      "could_not_load_comments": "Kunne ikke laste kommentarer.",
-      "comments": "Kommentarer",
-      "loading_comments": "Laster kommentarer...",
-      "updating": "Oppdaterer...",
-      "reply_count": "{count} svar | {count} svar",
-      "like_count": "{count} likerklikk | {count} likerklikk",
-      "repost_count": "{count} deling | {count} delinger",
-      "more_replies": "{count} svar til... | {count} svar til..."
-    }
   },
   "settings": {
     "title": "innstillinger",
@@ -1274,8 +1245,6 @@
     "word_wrap": "Tekstbryting"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "Den offisielle AT Protocol Personal Data Server (PDS) for npmx-fellesskapet.",
     "status": {},
     "moover": {}
   },

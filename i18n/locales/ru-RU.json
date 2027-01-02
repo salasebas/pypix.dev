@@ -13,8 +13,6 @@
   "trademark_disclaimer": "npm является зарегистрированной торговой маркой npm, Inc. Этот сайт не аффилирован с npm, Inc.",
   "footer": {
     "about": "о проекте",
-    "blog": "блог",
-    "docs": "документация",
     "source": "исходный код",
     "keyboard_shortcuts": "горячие клавиши",
     "brand": "бренд"
@@ -168,32 +166,6 @@
     "open_menu": "Открыть меню",
     "links": "Ссылки",
     "tap_to_search": "Нажмите для поиска"
-  },
-  "blog": {
-    "title": "Блог",
-    "heading": "Блог",
-    "meta_description": "Инсайты и обновления от сообщества npmx",
-    "author": {
-      "view_profile": "Посмотреть профиль {name} в Bluesky"
-    },
-    "draft_badge": "Черновик",
-    "draft_banner": "Это неопубликованный черновик. Он может быть неполным или содержать неточности.",
-    "no_posts": "Записей не найдено.",
-    "atproto": {
-      "view_on_bluesky": "Посмотреть в Bluesky",
-      "reply_on_bluesky": "Ответить в Bluesky",
-      "likes_on_bluesky": "Лайки в Bluesky",
-      "like_or_reply_on_bluesky": "Поставить лайк или оставить комментарий в Bluesky",
-      "no_comments_yet": "Пока нет комментариев.",
-      "could_not_load_comments": "Не удалось загрузить комментарии.",
-      "comments": "Комментарии",
-      "loading_comments": "Загрузка комментариев…",
-      "updating": "Обновление…",
-      "reply_count": "{count} ответ | {count} ответа | {count} ответов",
-      "like_count": "{count} лайк | {count} лайка | {count} лайков",
-      "repost_count": "{count} репост | {count} репоста | {count} репостов",
-      "more_replies": "ещё {count} ответ... | ещё {count} ответа... | ещё {count} ответов..."
-    }
   },
   "settings": {
     "title": "настройки",
@@ -1251,8 +1223,6 @@
     "word_wrap": "Перенос строк"
   },
   "pds": {
-    "title": "npmx.social",
-    "meta_description": "Официальный сервер персональных данных (PDS) AT-протокола для сообщества npmx.",
     "status": {},
     "moover": {}
   },

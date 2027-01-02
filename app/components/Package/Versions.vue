@@ -586,7 +586,7 @@ function majorGroupContainsCurrent(group: (typeof otherMajorGroups.value)[0]): b
               <p class="text-xs text-fg-muted">
                 <i18n-t keypath="package.versions.filter_tooltip" tag="span">
                   <template #link>
-                    <LinkBase :to="`${NPMX_DOCS_SITE}/guide/semver-ranges`">{{
+                    <LinkBase to="https://github.com/npm/node-semver#ranges">{{
                       $t('package.versions.filter_tooltip_link')
                     }}</LinkBase>
                   </template>

@@ -11,7 +11,7 @@ const prNumber = process.env.REVIEW_ID || null
 const gitBranch = process.env.BRANCH
 const context = process.env.AMPLIFY_ENVIRONMENT_NAME || process.env.CONTEXT
 const isPreview = isPR || (context && context !== 'production')
-export const isProduction = context === 'production'
+const isProduction = context === 'production'
 export const getPreviewUrl = () => (isPreview ? process.env.URL : undefined)
 export const getProductionUrl = () => (isProduction ? process.env.URL : undefined)
 
