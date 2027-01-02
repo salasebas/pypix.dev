@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   title:
-    name: 🏷️ Validate PR title
+    name: PR title
     runs-on: ubuntu-slim
     steps:
       - name: Validate conventional title

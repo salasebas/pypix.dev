@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   release:
-    name: 🚀 Prepare or publish GitHub release
+    name: Prepare or publish release
     if: github.ref == 'refs/heads/main' && github.repository == 'salasebas/pypix.dev'
     runs-on: ubuntu-latest
     permissions:
