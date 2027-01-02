@@ -150,6 +150,30 @@
         },
         "embed_hint": {
           "type": "string"
+        },
+        "open": {
+          "type": "string"
+        },
+        "heatmap": {
+          "type": "string"
+        },
+        "incomplete": {
+          "type": "string"
+        },
+        "zero": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "string"
+        },
+        "page_title": {
+          "type": "string"
+        },
+        "page_description": {
+          "type": "string"
+        },
+        "load_error": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -194,6 +218,48 @@
           "type": "string"
         },
         "failed": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pypi_wheels": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "wheels": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "string"
+        },
+        "others": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "requires": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "any": {
+          "type": "string"
+        },
+        "none": {
+          "type": "string"
+        },
+        "source_only": {
+          "type": "string"
+        },
+        "no_wheels": {
           "type": "string"
         }
       },
@@ -560,6 +626,9 @@
           "type": "string"
         },
         "open_timeline": {
+          "type": "string"
+        },
+        "open_stats": {
           "type": "string"
         }
       },
@@ -1646,6 +1715,9 @@
               "type": "string"
             },
             "compare_this_package": {
+              "type": "string"
+            },
+            "stats": {
               "type": "string"
             }
           },

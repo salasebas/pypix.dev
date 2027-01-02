@@ -47,13 +47,36 @@ describe('downloadTrends', () => {
       { category: 'Linux', total: 0, reported: 1 },
     ])
     expect(rows[1]?.daily).toEqual([
-      { date: '2026-12-23', downloads: null },
-      { date: '2026-12-24', downloads: null },
-      { date: '2026-12-25', downloads: null },
-      { date: '2026-12-26', downloads: null },
-      { date: '2026-12-27', downloads: null },
-      { date: '2026-12-28', downloads: 0 },
-      { date: '2026-12-29', downloads: null },
+      { date: '2026-12-23', downloads: null, incomplete: false },
+      { date: '2026-12-24', downloads: null, incomplete: false },
+      { date: '2026-12-25', downloads: null, incomplete: false },
+      { date: '2026-12-26', downloads: null, incomplete: false },
+      { date: '2026-12-27', downloads: null, incomplete: false },
+      { date: '2026-12-28', downloads: 0, incomplete: false },
+      { date: '2026-12-29', downloads: null, incomplete: true },
+    ])
+  })
+
+  it('marks days the source had not finished counting, without hiding a reported last day', () => {
+    const incompleteDays = (refreshedAt: string, reported: string[]) =>
+      downloadTrends({
+        now,
+        days: 7,
+        history: {
+          series: 'system',
+          refreshedAt: Date.parse(refreshedAt),
+          stale: false,
+          data: reported.map(date => ({ category: 'Linux', date, downloads: 5 })),
+        },
+      })[0]?.daily.flatMap(day => (day.incomplete ? [[day.date, day.downloads]] : []))
+
+    expect(incompleteDays('2026-12-30T00:10:00Z', ['2026-12-27', '2026-12-28'])).toEqual([
+      ['2026-12-29', null],
+    ])
+    expect(incompleteDays('2026-12-30T00:10:00Z', ['2026-12-29'])).toEqual([])
+    expect(incompleteDays('2026-12-28T09:00:00Z', ['2026-12-27', '2026-12-28'])).toEqual([
+      ['2026-12-28', 5],
+      ['2026-12-29', null],
     ])
   })
 
@@ -78,9 +101,9 @@ describe('downloadTrends', () => {
     expect(rows[2]).toMatchObject({ total: 0, reported: 2 })
     expect(rows[0]).toMatchObject({ total: 20, reported: 2 })
     expect(rows[0]?.daily.slice(-3)).toEqual([
-      { date: '2026-12-27', downloads: 0 },
-      { date: '2026-12-28', downloads: null },
-      { date: '2026-12-29', downloads: 20 },
+      { date: '2026-12-27', downloads: 0, incomplete: false },
+      { date: '2026-12-28', downloads: null, incomplete: false },
+      { date: '2026-12-29', downloads: 20, incomplete: false },
     ])
   })
 })

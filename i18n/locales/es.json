@@ -48,7 +48,15 @@
     "embed_background": "Fondo de la gráfica",
     "embed_alt": "Descargas de {name} en los últimos {days} días",
     "embed_copy": "Copiar Markdown",
-    "embed_hint": "Inserta todas las descargas del periodo seleccionado."
+    "embed_hint": "Inserta todas las descargas del periodo seleccionado.",
+    "open": "Ver el historial de descargas y la cobertura de wheels",
+    "heatmap": "Mapa de calor",
+    "incomplete": "Día incompleto",
+    "zero": "Cero",
+    "scale": "De 1 a {peak} descargas",
+    "page_title": "Estadísticas de descargas y wheels de {name} {version}",
+    "page_description": "Descargas diarias de {name} y plataformas con wheels publicados para {version}.",
+    "load_error": "No se pudo cargar esta versión."
   },
   "chart_tools": {
     "label": "Herramientas de la gráfica",
@@ -64,6 +72,20 @@
     "downloaded": "Imagen descargada.",
     "copy_fallback": "No se pudo copiar la imagen. Se descargó en su lugar.",
     "failed": "No se pudo crear la imagen."
+  },
+  "pypi_wheels": {
+    "title": "Cobertura de wheels de {name} {version}",
+    "wheels": "{count} wheel | {count} wheels",
+    "sources": "{count} distribución de código fuente | {count} distribuciones de código fuente",
+    "others": "{count} archivo de otro tipo | {count} archivos de otro tipo",
+    "note": "Archivos publicados en PyPI para esta versión. Estas cifras no son descargas.",
+    "requires": "Requiere Python {range}",
+    "caption": "Número de wheels publicados por plataforma y versión de Python",
+    "platform": "Plataforma",
+    "any": "Cualquier plataforma",
+    "none": "Sin wheel",
+    "source_only": "No se publicaron wheels para esta versión. Los instaladores la compilan desde la distribución de código fuente.",
+    "no_wheels": "No se publicaron wheels para esta versión."
   },
   "pypi_distributions": {
     "title": "Archivos de distribución",
@@ -178,7 +200,8 @@
     "open_docs": "Abrir documentación",
     "disable_shortcuts": "Puedes desactivar los atajos de teclado en {settings}.",
     "open_main": "Abrir información principal",
-    "open_diff": "Abrir diferencias de versión"
+    "open_diff": "Abrir diferencias de versión",
+    "open_stats": "Abrir estadísticas"
   },
   "search": {
     "label": "Buscar paquetes npm",
@@ -446,7 +469,8 @@
       "docs": "documentación",
       "fund": "financiar",
       "compare": "comparar",
-      "compare_this_package": "comparar este paquete"
+      "compare_this_package": "comparar este paquete",
+      "stats": "estadísticas"
     },
     "likes": {},
     "get_started": {

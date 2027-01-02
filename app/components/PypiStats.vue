@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PypiStats } from '#shared/types/pypi-stats'
 
-const props = defineProps<{ name: string }>()
+const props = defineProps<{ name: string; trends?: boolean }>()
 const { t } = useI18n()
 const periods = computed(() => ({
   last_day: t('pypi_stats.day'),
@@ -31,7 +31,7 @@ onMounted(() => {
         PyPI Stats
       </LinkBase>
     </div>
-    <div role="status" class="totals" :class="{ invisible: status === 'error' }">
+    <div role="status" class="totals" :class="{ invisible: trends && status === 'error' }">
       <dl class="grid">
         <div
           v-for="(label, period) in periods"
@@ -40,17 +40,27 @@ onMounted(() => {
         >
           <dt class="text-xs text-fg-muted uppercase tracking-wider">{{ label }}</dt>
           <dd class="font-mono font-medium tracking-tight">
-            {{ data?.series === 'recent' ? $n(data.data[period]) : '…' }}
+            {{ data?.series === 'recent' ? $n(data.data[period]) : status === 'error' ? '—' : '…' }}
           </dd>
         </div>
       </dl>
-      <p class="text-xs text-fg-muted">
-        <PypiStatsRefresh v-if="data" :stats="data" />
-        <span v-else>{{ t('common.loading') }}…</span>
-      </p>
+      <div
+        class="flex flex-wrap items-center gap-2 text-xs text-fg-muted"
+        :class="{ 'min-h-11 sm:min-h-8': !trends }"
+      >
+        <template v-if="!trends && status === 'error'">
+          {{ t('pypi_stats.unavailable') }}
+          <ButtonBase size="sm" class="min-h-11 sm:min-h-8" @click="execute()">{{
+            t('common.retry')
+          }}</ButtonBase>
+        </template>
+        <PypiStatsRefresh v-else-if="data" :stats="data" />
+        <span v-else>{{ t('common.loading') }}</span>
+      </div>
     </div>
     <p class="text-xs text-fg-muted text-pretty">{{ t('pypi_stats.note') }}</p>
-    <PypiStatsTrends :name @retry="status === 'error' && execute()" />
+    <PypiStatsTrends v-if="trends" :name @retry="status === 'error' && execute()" />
+    <slot />
   </section>
 </template>
 

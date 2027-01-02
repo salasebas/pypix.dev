@@ -133,7 +133,7 @@ const tools = computed(() => {
 
 <style scoped>
 .plot {
-  block-size: clamp(11rem, 36cqi, 12.625rem);
+  block-size: clamp(13rem, 36cqi, 14.5rem);
 }
 
 .plot > :slotted(*) {

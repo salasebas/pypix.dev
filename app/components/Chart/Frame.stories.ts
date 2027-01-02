@@ -13,7 +13,13 @@ type Story = StoryObj
 const points = Array.from({ length: 30 }, (_, index) => {
   const date = new Date(Date.UTC(2026, 0, index + 1)).toISOString().slice(0, 10)
   const downloads = index === 12 ? null : 1000 + ((index * 37) % 11) * 90
-  return { date, label: date, count: String(downloads ?? 'Missing data'), downloads }
+  return {
+    date,
+    label: date,
+    count: String(downloads ?? 'Missing data'),
+    downloads,
+    incomplete: false,
+  }
 })
 
 /** The view owns its data and labels. The frame owns zoom controls, full screen and image export. */
