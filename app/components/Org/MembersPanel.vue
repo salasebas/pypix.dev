@@ -343,7 +343,7 @@ watch(lastExecutionTime, () => {
         />
       </div>
       <div
-        class="flex items-center gap-1"
+        class="isolate flex items-center gap-1"
         role="group"
         :aria-label="$t('org.members.filter_by_role')"
       >
@@ -351,11 +351,12 @@ watch(lastExecutionTime, () => {
           v-for="role in ['all', 'owner', 'admin', 'developer'] as const"
           :key="role"
           type="button"
-          class="px-2 py-1 font-mono text-xs rounded transition-colors duration-200 focus-visible:outline-accent/70"
-          :class="filterRole === role ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg'"
+          class="relative px-2 py-1 font-mono text-xs rounded transition-colors duration-200 focus-visible:outline-accent/70"
+          :class="filterRole === role ? 'text-fg' : 'text-fg-muted hover:text-fg'"
           :aria-pressed="filterRole === role"
           @click="filterRole = role"
         >
+          <SelectionIndicator v-if="filterRole === role" class="bg-bg-muted" />
           {{ getRoleLabel(role) }}
           <span v-if="role !== 'all'" class="text-fg-subtle">({{ roleCounts[role] }})</span>
         </button>
@@ -377,27 +378,29 @@ watch(lastExecutionTime, () => {
         />
       </div>
       <div
-        class="flex items-center gap-1 text-xs"
+        class="isolate flex items-center gap-1 text-xs"
         role="group"
         :aria-label="$t('org.members.sort_by')"
       >
         <button
           type="button"
-          class="px-2 py-1 font-mono rounded transition-colors duration-200 focus-visible:outline-accent/70"
-          :class="sortBy === 'name' ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg'"
+          class="relative px-2 py-1 font-mono rounded transition-colors duration-200 focus-visible:outline-accent/70"
+          :class="sortBy === 'name' ? 'text-fg' : 'text-fg-muted hover:text-fg'"
           :aria-pressed="sortBy === 'name'"
           @click="toggleSort('name')"
         >
+          <SelectionIndicator v-if="sortBy === 'name'" class="bg-bg-muted" />
           {{ $t('common.sort.name') }}
           <span v-if="sortBy === 'name'">{{ sortOrder === 'asc' ? '↑' : '↓' }}</span>
         </button>
         <button
           type="button"
-          class="px-2 py-1 font-mono rounded transition-colors duration-200 focus-visible:outline-accent/70"
-          :class="sortBy === 'role' ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg'"
+          class="relative px-2 py-1 font-mono rounded transition-colors duration-200 focus-visible:outline-accent/70"
+          :class="sortBy === 'role' ? 'text-fg' : 'text-fg-muted hover:text-fg'"
           :aria-pressed="sortBy === 'role'"
           @click="toggleSort('role')"
         >
+          <SelectionIndicator v-if="sortBy === 'role'" class="bg-bg-muted" />
           {{ $t('common.sort.role') }}
           <span v-if="sortBy === 'role'">{{ sortOrder === 'asc' ? '↑' : '↓' }}</span>
         </button>

@@ -302,6 +302,7 @@ import SizeIncrease from '~/components/Package/SizeIncrease.vue'
 import SizeDecrease from '~/components/Package/SizeDecrease.vue'
 import Likes from '~/components/Package/Likes.vue'
 import SegmentedControl from '~/components/SegmentedControl.vue'
+import SelectionIndicator from '~/components/SelectionIndicator.vue'
 import LikesLeaderboardPage from '~/pages/leaderboard/likes.vue'
 import type { VueUiXyDatasetItem } from 'vue-data-ui'
 
@@ -834,6 +835,14 @@ describe('component accessibility audits', () => {
       expect(component.attributes('aria-label')).toBe('Period')
       expect(component.get('button[aria-pressed="false"]').text()).toBe('7 days')
       expect(component.get('button[aria-pressed="true"]').text()).toBe('30 days')
+      expect((await runAxe(component)).violations).toEqual([])
+    })
+  })
+
+  describe('SelectionIndicator', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SelectionIndicator)
+      expect(component.attributes('aria-hidden')).toBe('true')
       expect((await runAxe(component)).violations).toEqual([])
     })
   })

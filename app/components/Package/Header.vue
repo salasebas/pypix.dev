@@ -303,27 +303,45 @@ useShortcuts({
           v-if="mainLink"
           :to="mainLink"
           aria-keyshortcuts="m"
-          class="decoration-none border-b-2 p-1 hover:border-accent/50 lowercase focus-visible:[outline-offset:-2px]!"
-          :class="page === 'main' ? 'border-accent text-accent!' : 'border-transparent'"
+          class="relative decoration-none border-b-2 border-transparent p-1 lowercase focus-visible:[outline-offset:-2px]!"
+          :class="page === 'main' ? 'text-accent!' : 'hover:border-accent/50'"
         >
+          <SelectionIndicator
+            v-if="page === 'main'"
+            variant="underline"
+            shared-id="package-nav"
+            class="bg-accent"
+          />
           {{ $t('package.links.main') }}
         </LinkBase>
         <LinkBase
           v-if="codeLink"
           :to="codeLink"
           aria-keyshortcuts="."
-          class="decoration-none border-b-2 p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
-          :class="page === 'code' ? 'border-accent text-accent!' : 'border-transparent'"
+          class="relative decoration-none border-b-2 border-transparent p-1 focus-visible:[outline-offset:-2px]!"
+          :class="page === 'code' ? 'text-accent!' : 'hover:border-accent/50'"
         >
+          <SelectionIndicator
+            v-if="page === 'code'"
+            variant="underline"
+            shared-id="package-nav"
+            class="bg-accent"
+          />
           {{ $t('package.links.code') }}
         </LinkBase>
         <LinkBase
           v-if="timelineLink"
           :to="timelineLink"
           aria-keyshortcuts="t"
-          class="decoration-none border-b-2 p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
-          :class="page === 'timeline' ? 'border-accent text-accent!' : 'border-transparent'"
+          class="relative decoration-none border-b-2 border-transparent p-1 focus-visible:[outline-offset:-2px]!"
+          :class="page === 'timeline' ? 'text-accent!' : 'hover:border-accent/50'"
         >
+          <SelectionIndicator
+            v-if="page === 'timeline'"
+            variant="underline"
+            shared-id="package-nav"
+            class="bg-accent"
+          />
           {{ $t('package.links.timeline') }}
         </LinkBase>
         <LinkBase
@@ -331,9 +349,15 @@ useShortcuts({
           :to="diffLink"
           :title="$t('compare.compare_versions_title')"
           aria-keyshortcuts="f"
-          class="decoration-none border-b-2 p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
-          :class="page === 'diff' ? 'border-accent text-accent!' : 'border-transparent'"
+          class="relative decoration-none border-b-2 border-transparent p-1 focus-visible:[outline-offset:-2px]!"
+          :class="page === 'diff' ? 'text-accent!' : 'hover:border-accent/50'"
         >
+          <SelectionIndicator
+            v-if="page === 'diff'"
+            variant="underline"
+            shared-id="package-nav"
+            class="bg-accent"
+          />
           {{ $t('compare.compare_versions') }}
         </LinkBase>
         <LinkBase

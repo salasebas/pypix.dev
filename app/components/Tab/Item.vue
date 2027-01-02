@@ -43,10 +43,14 @@ const select = () => {
     :data-selected="isSelected ? '' : undefined"
     :variant
     :size
-    class="tab-item"
+    class="tab-item relative"
     v-bind="attrs"
     @click="select"
   >
+    <SelectionIndicator
+      v-if="isSelected"
+      class="-m-px border border-solid border-border bg-bg shadow-[0_1px_2px_rgb(0_0_0/0.05)]"
+    />
     <span v-if="icon" :class="icon" class="size-[1em]" aria-hidden="true" />
     <slot />
   </ButtonBase>
@@ -68,9 +72,8 @@ const select = () => {
 }
 
 .tab-item[data-selected] {
-  background-color: var(--bg);
-  border-color: var(--border);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  background-color: transparent;
+  transition: color 150ms;
   color: var(--fg);
 }
 </style>

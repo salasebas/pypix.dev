@@ -107,6 +107,7 @@ function categoryName(value: string) {
           :aria-pressed="view === key"
           @click="selectSeries(key)"
         >
+          <SelectionIndicator v-if="view === key" variant="underline" class="bg-accent" />
           {{ option.short }}
         </button>
       </div>
@@ -293,6 +294,7 @@ button {
 }
 
 .tabs button {
+  position: relative;
   min-inline-size: 1.5rem;
   min-block-size: 3.25rem;
   border-block-end: 2px solid transparent;
@@ -302,7 +304,6 @@ button {
 
 .tabs [aria-pressed='true'] {
   color: var(--accent);
-  border-color: currentColor;
 }
 
 .row[aria-pressed='true'] .name {
