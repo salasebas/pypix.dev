@@ -29,6 +29,7 @@ const config: KnipConfig = {
       msw: {
         entry: ['.storybook/.public/mockServiceWorker.js'],
       },
+      ignoreBinaries: ['uv'],
       ignoreDependencies: [
         '@aws-amplifygen3/adapter-nuxt',
         '@iconify-json/*',

@@ -100,6 +100,9 @@ importers:
       '@nuxtjs/i18n':
         specifier: 10.8.0
         version: 10.8.0(@nuxt/schema@4.7.1)(@oxc-project/types@0.162.0)(@voidzero-dev/vite-plus-core@8.4.2000)(@vue/compiler-dom@3.5.47)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.2.0)(jiti@2.7.0)(rolldown@1.5.0)(rollup@4.71.1)(vue@3.5.47)(webpack@5.104.1)
+      '@renovatebot/pep440':
+        specifier: 6.0.1
+        version: 6.0.1
       '@shikijs/langs':
         specifier: 4.6.1
         version: 4.6.1
@@ -4210,6 +4213,10 @@ packages:
 
   '@remirror/core-constants@3.0.0':
     resolution: {integrity: sha512-42aWfPrimMfDKDi4YegyS7x+/0tlzaqwPQCULLanv3DMIlu96KTJR0fM5isWX2UViOqlGnX6YFgqWepcX+XMNg==}
+
+  '@renovatebot/pep440@6.0.1':
+    resolution: {integrity: sha512-+pt8ngwl68ZqsTp5nhNwx3XxgfD+BIL+0tsH9vkEEFzrF5X0B//O7Vd1VInhwmcCjwOMNptjaL9HBA84++ZPrw==}
+    engines: {node: '>=24.10.0', pnpm: '>=10.0.0'}
 
   '@resvg/resvg-js-android-arm-eabi@2.6.2':
     resolution: {integrity: sha512-FrJibrAk6v29eabIPgcTUMPXiEz8ssrAk7TXxsiZzww9UTQ1Z5KAbFJs+Z0Ez+VZTYgnE5IQJqBcoSiMebtPHA==}
@@ -16454,6 +16461,8 @@ snapshots:
       quansync: 1.0.0
 
   '@remirror/core-constants@3.0.0': {}
+
+  '@renovatebot/pep440@6.0.1': {}
 
   '@resvg/resvg-js-android-arm-eabi@2.6.2':
     optional: true

@@ -85,6 +85,7 @@ test('keeps both chart labels when the second release arrives late on mobile', a
         versions: {},
         time: {},
         pypi: {
+          extras: [],
           advisories: [],
           distributionFilename: 'requests-' + version + '.tar.gz',
           distributionSize: version === '2.32.4' ? 135258 : 134517,

@@ -1285,6 +1285,25 @@
     "release_hint": "Add a release such as {example}, or type a selected package name to see other versions.",
     "release_error": "Could not load {release}. Check the name and version.",
     "requirements": "Release requirements",
+    "resolution": {
+      "title": "Environment for total dependencies",
+      "python": "Python",
+      "platform": "Platform",
+      "date": "Published up to",
+      "date_hint": "Uses releases uploaded by the end of this day (UTC).",
+      "extras": "Extras",
+      "extras_selected": "Extras ({count})",
+      "calculate": "Calculate total",
+      "calculating": "Resolving dependencies…",
+      "calculated": "Total dependencies calculated.",
+      "scope": "Counts each direct and transitive package once. Only published wheels are considered. Your browser reads their metadata from PyPI.",
+      "not_calculated": "Not calculated",
+      "no_solution": "No solution",
+      "incomplete": "Incomplete",
+      "no_solution_detail": "{release}: no set of wheels satisfies every requirement. {package} has no compatible version.",
+      "incomplete_detail": "{release}: some PyPI metadata could not be read, so there is no count.",
+      "command": "Calculate total dependencies"
+    },
     "selector": {
       "version": "Version for {package}, column {column}",
       "latest": "Latest",
@@ -1349,7 +1368,7 @@
         },
         "totalDependencies": {
           "label": "Total Deps",
-          "description": "Total number of dependencies including transitive"
+          "description": "Direct and transitive packages for the selected environment"
         },
         "downloads": {
           "label": "Downloads/wk",

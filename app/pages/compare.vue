@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PLATFORMS } from '#shared/pypi/environment'
 import {
   NO_DEPENDENCY_ID,
   comparisonRelease,
@@ -22,9 +23,13 @@ const packages = useComparisonSelection()
 const { selectedFacets, selectAll, deselectAll, isAllSelected, isNoneSelected } =
   useFacetSelection()
 
+const { environment, resolutions, isResolving, calculate } = useDependencyResolution()
+
 // Fetch comparison data
-const { packagesData, histories, status, getFacetValues, isColumnLoading } =
-  usePackageComparison(packages)
+const { packagesData, histories, status, getFacetValues, isColumnLoading } = usePackageComparison(
+  packages,
+  resolutions,
+)
 
 // Fetch module replacement suggestions
 const { noDepSuggestions, infoSuggestions, replacements } = useCompareReplacements(packages)
@@ -62,6 +67,37 @@ function addNoDep() {
 
 // Get loading state for each column
 const columnLoading = computed(() => packages.value.map((_, i) => isColumnLoading(i)))
+
+const releases = computed(() =>
+  packagesData.value.filter(data => data !== null).filter(data => !data.isNoDependency),
+)
+const availableExtras = computed(() =>
+  releases.value.flatMap(data => data.release?.extras.map(normalizePypiName) ?? []),
+)
+const showsTotalDependencies = computed(() =>
+  selectedFacets.value.some(facet => facet.id === 'totalDependencies'),
+)
+const canCalculateTotal = computed(
+  () =>
+    canCompare.value &&
+    (showsTotalDependencies.value || comparisonView.value === 'charts') &&
+    releases.value.length > 0,
+)
+const environmentLabel = computed(() => {
+  const { python, platform, date, extras } = environment.value
+  return [`Python ${python}`, PLATFORMS[platform].label, date, ...extras].join(', ')
+})
+
+function calculateTotals() {
+  void calculate(releases.value.map(data => data.package))
+}
+
+function isFacetColumnLoading(facet: ComparisonFacet) {
+  if (facet !== 'totalDependencies') return columnLoading.value
+  return packagesData.value.map(
+    (data, index) => columnLoading.value[index] || data?.resolution?.status === 'pending',
+  )
+}
 
 const unavailable = computed(() =>
   packages.value.filter(
@@ -102,7 +138,8 @@ async function exportComparisonDataAsMarkdown() {
   const maxLengths = headers.map(item => item.length)
 
   selectedFacets.value.forEach((facet, index) => {
-    const label = facet.label
+    const label =
+      facet.id === 'totalDependencies' ? `${facet.label} (${environmentLabel.value})` : facet.label
     const data = getFacetValues(facet.id)
     mdData.push([
       label,
@@ -181,6 +218,17 @@ useCommandPaletteContextCommands(
         },
       },
     ]
+
+    if (canCalculateTotal.value) {
+      commands.push({
+        id: 'compare-calculate-total-dependencies',
+        group: 'actions',
+        label: $t('compare.resolution.command'),
+        keywords: [$t('compare.facets.items.totalDependencies.label')],
+        iconClass: 'i-lucide:calculator',
+        action: calculateTotals,
+      })
+    }
 
     if (canCompare.value && canCopyTable.value) {
       commands.push({
@@ -387,6 +435,15 @@ useSeoMeta({
         </div>
 
         <div v-else-if="packagesData && packagesData.some(p => p !== null)">
+          <CompareResolutionForm
+            v-if="canCalculateTotal"
+            v-model="environment"
+            :available-extras="availableExtras"
+            :releases="releases"
+            :is-resolving="isResolving"
+            @calculate="calculateTotals"
+          />
+
           <!-- View tabs -->
           <TabRoot
             v-model="comparisonView"
@@ -421,7 +478,7 @@ useSeoMeta({
                     :label="facet.label"
                     :description="facet.description"
                     :values="getFacetValues(facet.id)"
-                    :column-loading="columnLoading"
+                    :column-loading="isFacetColumnLoading(facet.id)"
                     :bar="facet.id !== 'lastUpdated'"
                     :headers="tableHeaders"
                   />
@@ -436,7 +493,7 @@ useSeoMeta({
                   :label="facet.label"
                   :description="facet.description"
                   :values="getFacetValues(facet.id)"
-                  :column-loading="columnLoading"
+                  :column-loading="isFacetColumnLoading(facet.id)"
                   :bar="facet.id !== 'lastUpdated'"
                   :headers="tableHeaders"
                 />

@@ -118,13 +118,13 @@ describe('useFacetSelection', () => {
   })
 
   it.runIf(hasComingSoonFacets)('filters out comingSoon facets from query', async () => {
-    mockRouteQuery.value = 'totalLikes,totalDependencies,engines'
+    mockRouteQuery.value = 'totalLikes,installSize,engines'
 
     const { isFacetSelected } = await useFacetSelectionInComponent()
 
     expect(isFacetSelected('totalLikes')).toBe(true)
     expect(isFacetSelected('engines')).toBe(true)
-    expect(isFacetSelected('totalDependencies')).toBe(false)
+    expect(isFacetSelected('installSize')).toBe(false)
   })
 
   it('falls back to DEFAULT_FACETS if all parsed facets are invalid', async () => {

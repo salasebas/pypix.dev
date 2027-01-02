@@ -1124,6 +1124,25 @@
     "release_hint": "Añade una versión como {example} o escribe el nombre de un paquete seleccionado para ver otras versiones.",
     "release_error": "No se pudo cargar {release}. Revisa el nombre y la versión.",
     "requirements": "Requisitos de la versión",
+    "resolution": {
+      "title": "Entorno para las dependencias totales",
+      "python": "Python",
+      "platform": "Plataforma",
+      "date": "Publicado hasta",
+      "date_hint": "Usa versiones subidas hasta el final de ese día (UTC).",
+      "extras": "Extras",
+      "extras_selected": "Extras ({count})",
+      "calculate": "Calcular total",
+      "calculating": "Resolviendo dependencias…",
+      "calculated": "Dependencias totales calculadas.",
+      "scope": "Cuenta cada paquete directo y transitivo una sola vez. Solo considera wheels publicados. Tu navegador lee sus metadatos de PyPI.",
+      "not_calculated": "Sin calcular",
+      "no_solution": "Sin solución",
+      "incomplete": "Incompleto",
+      "no_solution_detail": "{release}: ningún conjunto de wheels cumple todos los requisitos. {package} no tiene una versión compatible.",
+      "incomplete_detail": "{release}: no se pudieron leer algunos metadatos de PyPI, así que no hay recuento.",
+      "command": "Calcular dependencias totales"
+    },
     "packages": {
       "title": "comparar paquetes",
       "tagline": "Compara paquetes de Python y sus versiones para elegir la opción que más te convenga.",
@@ -1201,7 +1220,7 @@
         },
         "totalDependencies": {
           "label": "Dependencias Totales",
-          "description": "Número total de dependencias incluyendo transitivas"
+          "description": "Paquetes directos y transitivos para el entorno seleccionado"
         },
         "downloads": {
           "label": "Descargas/sem",
