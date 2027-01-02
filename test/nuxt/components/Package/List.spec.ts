@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PackageList } from '#components'
 import type { NpmSearchResult } from '#shared/types/npm-registry'
 import { DEFAULT_COLUMNS } from '#shared/types/preferences'
@@ -75,5 +75,21 @@ describe('PackageList', () => {
 
     expect(wrapper.text()).toContain('unknown@example.com')
     expect(wrapper.findAll('a[href^="/~"]').length).toBe(0)
+  })
+
+  it('keeps the focused card when the last batch of a multi-page list loads', async () => {
+    const results = Array.from({ length: 15 }, (_, index) => result(`package-${index}`))
+    const wrapper = await mountSuspended(PackageList, {
+      attachTo: document.body,
+      props: { results: results.slice(0, 10), hasMore: true, pageSize: 10 },
+    })
+    await vi.waitFor(() => expect(wrapper.find('li a').exists()).toBe(true))
+    const link = wrapper.find<HTMLAnchorElement>('li a').element
+    link.focus()
+
+    await wrapper.setProps({ results, hasMore: false })
+
+    expect(document.activeElement).toBe(link)
+    wrapper.unmount()
   })
 })

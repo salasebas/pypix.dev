@@ -160,6 +160,7 @@ useSeoMeta({
   <main class="flex-1 flex flex-col min-h-0">
     <PackageHeader
       :pkg="pkg"
+      :package-name="packageName"
       :resolved-version="fromVersion"
       :display-version="pkg?.requestedVersion"
       :latest-version="latestVersionDetailed"

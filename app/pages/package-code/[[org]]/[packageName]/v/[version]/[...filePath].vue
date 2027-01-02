@@ -440,6 +440,7 @@ onPrehydrate(el => {
   <main class="flex-1 flex flex-col">
     <PackageHeader
       :pkg="pkg"
+      :package-name="packageName"
       :resolved-version="version"
       :display-version="pkg?.requestedVersion"
       :latest-version="latestVersion"

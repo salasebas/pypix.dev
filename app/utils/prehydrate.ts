@@ -9,6 +9,10 @@ export function initPreferencesOnPrehydrate() {
   // Callback is stringified by Nuxt - external variables won't be available.
   // All constants must be hardcoded inside the callback.
   onPrehydrate(() => {
+    if (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      document.documentElement.dataset.platform = 'apple'
+    }
+
     // Valid accent color IDs (must match --swatch-* variables defined in main.css)
     const accentColorIds = new Set<string>([
       'python',
