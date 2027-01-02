@@ -1,4 +1,4 @@
-import type { ColumnConfig, FilterChip } from '#shared/types/preferences'
+import { DEFAULT_COLUMNS, type ColumnConfig, type FilterChip } from '#shared/types/preferences'
 import type { PypiStats as DownloadStats } from '#shared/types/pypi-stats'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { VueWrapper } from '@vue/test-utils'
@@ -286,9 +286,11 @@ import {
   DiffSkipBlock,
   DiffTable,
   DiffViewerPanel,
-  PackageActionBar,
-  PackageSelectionView,
-  PackageSelectionCheckbox,
+  SearchResultsAction,
+  SearchResultsCard,
+  SearchResultsCompareBar,
+  SearchResultsName,
+  SearchResultsTable,
   PackageExternalLinks,
   ChartFrame,
   ChartSplitSparkline,
@@ -1966,6 +1968,17 @@ describe('component accessibility audits', () => {
       const component = await mountSuspended(CodePageSkeleton)
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
+    })
+
+    it.each([
+      [undefined, true],
+      ['src/utils', true],
+      ['fastapi-0.115.0.dist-info', true],
+      ['src/main.py', false],
+    ])('matches the page that will load for path %s', async (filePath, isListing) => {
+      const component = await mountSuspended(CodePageSkeleton, { props: { filePath } })
+      expect(component.find('[data-testid="code-skeleton-listing"]').exists()).toBe(isListing)
+      expect(component.findComponent(CodeSkeletonLoader).exists()).toBe(!isListing)
     })
 
     it('uses a constrained flex layout for the loading viewport', async () => {
@@ -4590,56 +4603,27 @@ describe('component accessibility audits', () => {
     })
   })
 
-  describe('PackageActionBar', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(PackageActionBar)
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
+  describe('search results', () => {
+    const results = ['fastapi', 'httpx'].map(name => ({
+      package: { name, version: '', date: '', links: {} },
+    }))
 
-  describe('PackageSelectionView', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(PackageSelectionView)
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations changing view mode', async () => {
-      const component = await mountSuspended(PackageSelectionView, {
-        props: {
-          viewMode: 'table',
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('PackageSelectionCheckbox', () => {
-    it('should have no accessibility violations when disabled', async () => {
-      const component = await mountSuspended(PackageSelectionCheckbox, {
-        props: {
-          packageName: 'nuxt',
-          checked: false,
-          disabled: true,
-        },
-      })
-
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(PackageSelectionCheckbox, {
-        props: {
-          packageName: 'nuxt',
-          checked: false,
-        },
-      })
-
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
+    it.each([false, true])('have no violations with selecting=%s', async selecting => {
+      const components = await Promise.all([
+        mountSuspended(SearchResultsCard, {
+          props: { name: 'fastapi', selecting, searchQuery: 'fastapi' },
+        }),
+        mountSuspended(SearchResultsTable, {
+          props: { results, columns: DEFAULT_COLUMNS, selecting },
+        }),
+        mountSuspended(SearchResultsCompareBar, { props: { selecting } }),
+        mountSuspended(SearchResultsName, { props: { name: 'fastapi', selecting } }),
+        mountSuspended(SearchResultsAction, { props: { name: 'fastapi', selecting } }),
+      ])
+      for (const component of components) {
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      }
     })
   })
 

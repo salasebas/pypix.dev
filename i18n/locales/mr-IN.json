@@ -311,7 +311,6 @@
       "weekly_downloads": "साप्ताहिक डाउनलोड्स",
       "keywords": "कीवर्ड्स",
       "license": "परवाना",
-      "select": "पॅकेज निवडा",
       "select_maximum": "जास्तीत जास्त {count} पॅकेज निवडता येतात"
     },
     "versions": {
@@ -819,8 +818,6 @@
       "secure": "इशाऱ्यांशिवाय",
       "insecure": "इशाऱ्यांसह"
     },
-    "view_selected": "निवडलेले पहा",
-    "clear_selected_label": "निवड साफ करा",
     "sort": {
       "label": "पॅकेजेस क्रमबद्ध करा",
       "toggle_direction": "क्रम दिशा टॉगल करा",
@@ -1244,10 +1241,7 @@
     }
   },
   "action_bar": {
-    "title": "क्रिया पट्टी",
-    "selection": "0 निवडले | 1 निवडले | {count} निवडले",
-    "shortcut": "\"{key}\" दाबून क्रियांवर फोकस करा",
-    "button_close_aria_label": "क्रिया पट्टी बंद करा"
+    "selection": "0 निवडले | 1 निवडले | {count} निवडले"
   },
   "logo_menu": {},
   "brand": {

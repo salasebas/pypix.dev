@@ -682,6 +682,9 @@
         "exact_match": {
           "type": "string"
         },
+        "compare_hint": {
+          "type": "string"
+        },
         "instant_search": {
           "type": "string"
         },
@@ -698,6 +701,9 @@
           "type": "string"
         },
         "instant_search_advisory": {
+          "type": "string"
+        },
+        "summary_unavailable": {
           "type": "string"
         }
       },
@@ -1357,6 +1363,9 @@
         "close": {
           "type": "string"
         },
+        "cancel": {
+          "type": "string"
+        },
         "or": {
           "type": "string"
         },
@@ -1880,9 +1889,6 @@
               "type": "string"
             },
             "license": {
-              "type": "string"
-            },
-            "select": {
               "type": "string"
             },
             "select_maximum": {
@@ -3501,12 +3507,6 @@
             }
           },
           "additionalProperties": false
-        },
-        "view_selected": {
-          "type": "string"
-        },
-        "clear_selected_label": {
-          "type": "string"
         },
         "sort": {
           "type": "object",
@@ -5161,16 +5161,7 @@
     "action_bar": {
       "type": "object",
       "properties": {
-        "title": {
-          "type": "string"
-        },
         "selection": {
-          "type": "string"
-        },
-        "shortcut": {
-          "type": "string"
-        },
-        "button_close_aria_label": {
           "type": "string"
         }
       },

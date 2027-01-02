@@ -420,7 +420,6 @@
       "weekly_downloads": "Wekelijkse downloads",
       "keywords": "Trefwoorden",
       "license": "Licentie",
-      "select": "Selecteer pakket",
       "select_maximum": "Er kunnen maximaal {count} pakketten worden geselecteerd"
     },
     "versions": {
@@ -941,8 +940,6 @@
       "secure": "Zonder waarschuwingen",
       "insecure": "Met waarschuwingen"
     },
-    "view_selected": "Bekijk geselecteerde",
-    "clear_selected_label": "Selectie wissen",
     "sort": {
       "label": "Pakketten sorteren",
       "toggle_direction": "Sorteerrichting wijzigen",
@@ -1318,10 +1315,7 @@
     }
   },
   "action_bar": {
-    "title": "actiebalk",
-    "selection": "{count} geselecteerd",
-    "shortcut": "Druk op \"{key}\" om naar de actiebalk te gaan",
-    "button_close_aria_label": "Sluit actiebalk"
+    "selection": "{count} geselecteerd"
   },
   "logo_menu": {
     "copy_svg": "Kopieer logo als SVG",

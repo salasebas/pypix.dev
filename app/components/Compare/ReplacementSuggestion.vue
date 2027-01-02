@@ -41,7 +41,7 @@ const replacementDescription = useMarkdown(() => ({
     />
     <div class="min-w-0 flex-1">
       <p class="font-medium">{{ packageName }}: {{ $t('package.replacement.title') }}</p>
-      <p class="text-xs mt-0.5 opacity-80">
+      <p class="text-xs mt-0.5">
         <i18n-t
           v-if="nodeVersion && replacement.type === 'native'"
           keypath="package.replacement.native"

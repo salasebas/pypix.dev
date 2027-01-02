@@ -429,7 +429,6 @@
       "weekly_downloads": "Téléchargements hebdomadaires",
       "keywords": "Mots-clés",
       "license": "Licence",
-      "select": "Sélectionner le paquet",
       "select_maximum": "Vous pouvez sélectionner jusqu'à {count} paquets"
     },
     "versions": {
@@ -960,8 +959,6 @@
       "secure": "Sans avertissements",
       "insecure": "Avec avertissements"
     },
-    "view_selected": "Voir la sélection",
-    "clear_selected_label": "Effacer la sélection",
     "sort": {
       "label": "Trier les paquets",
       "toggle_direction": "Inverser l'ordre",
@@ -1434,10 +1431,7 @@
     }
   },
   "action_bar": {
-    "title": "barre d'actions",
-    "selection": "0 sélectionné | 1 sélectionné | {count} sélectionnés",
-    "shortcut": "Appuyez sur « {key} » pour cibler les actions",
-    "button_close_aria_label": "Fermer la barre d'actions"
+    "selection": "0 sélectionné | 1 sélectionné | {count} sélectionnés"
   },
   "logo_menu": {
     "copy_svg": "Copier le logo en SVG",

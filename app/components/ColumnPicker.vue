@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { ColumnConfig, ColumnId } from '#shared/types/preferences'
-import { onKeyDown } from '@vueuse/core'
 
 const props = defineProps<{
   columns: ColumnConfig[]
+  alignEnd?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -27,14 +27,15 @@ onClickOutside(
   },
 )
 
-onKeyDown(
-  'Escape',
-  e => {
-    if (!isOpen.value) return
+useEventListener(
+  'keydown',
+  event => {
+    if (event.key !== 'Escape' || !isOpen.value) return
+    event.preventDefault()
     isOpen.value = false
     buttonRef.value?.focus()
   },
-  { dedupe: true },
+  { capture: true },
 )
 
 // Columns that can be toggled (name is always visible)
@@ -74,7 +75,7 @@ function handleReset() {
       @click.stop="isOpen = !isOpen"
       classicon="i-lucide:columns-3-cog"
     >
-      {{ $t('filters.columns.title') }}
+      <span class="max-sm:sr-only">{{ $t('filters.columns.title') }}</span>
     </ButtonBase>
 
     <Transition name="dropdown">
@@ -82,7 +83,8 @@ function handleReset() {
         v-if="isOpen"
         ref="menuRef"
         :id="menuId"
-        class="absolute top-full inset-is-auto sm:inset-ie-0 mt-2 w-60 bg-bg-subtle border border-border rounded-lg shadow-lg z-20"
+        class="absolute top-full sm:inset-ie-0 mt-2 w-60 bg-bg-subtle border border-border rounded-lg shadow-lg z-20"
+        :class="{ 'inset-ie-0': alignEnd }"
         role="group"
         :aria-label="$t('filters.columns.show')"
       >

@@ -336,7 +336,6 @@
       "weekly_downloads": "Nedeljna preuzimanja",
       "keywords": "Ključne reči",
       "license": "Licenca",
-      "select": "Izaberite paket",
       "select_maximum": "Maksimalno {count} paketa može biti izabrano"
     },
     "versions": {
@@ -850,8 +849,6 @@
       "secure": "Bez upozorenja",
       "insecure": "Sa upozorenjima"
     },
-    "view_selected": "Pogledajte izabrano",
-    "clear_selected_label": "Obrišite izabrano",
     "sort": {
       "label": "Sortirajte pakete",
       "toggle_direction": "Promenite smer sortiranja",
@@ -1306,10 +1303,7 @@
     }
   },
   "action_bar": {
-    "title": "traka akcija",
-    "selection": "{count} izabran | {count} izabrana | {count} izabrano",
-    "shortcut": "Pritisnite \"{key}\" da fokusirate akcije",
-    "button_close_aria_label": "Zatvorite traku akcija"
+    "selection": "{count} izabran | {count} izabrana | {count} izabrano"
   },
   "logo_menu": {
     "copy_svg": "Kopirajte logo kao SVG",

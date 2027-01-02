@@ -223,7 +223,9 @@
     "instant_search_off": "desactivada",
     "instant_search_turn_on": "activar",
     "instant_search_turn_off": "desactivar",
-    "instant_search_advisory": "{label} {state} — {action}"
+    "instant_search_advisory": "{label} {state} — {action}",
+    "compare_hint": "Elige paquetes para comparar",
+    "summary_unavailable": "Detalles no disponibles"
   },
   "command_palette": {
     "state": {},
@@ -394,7 +396,8 @@
       "tangled": "Ver en Tangled"
     },
     "collapse": "Contraer",
-    "expand": "Expandir"
+    "expand": "Expandir",
+    "cancel": "cancelar"
   },
   "profile": {
     "website": "Sitio web",
@@ -520,7 +523,6 @@
       "weekly_downloads": "Descargas semanales",
       "keywords": "Palabras clave",
       "license": "Licencia",
-      "select": "Seleccionar paquete",
       "select_maximum": "Se pueden seleccionar como máximo {count} paquetes"
     },
     "versions": {
@@ -1047,8 +1049,6 @@
       "secure": "Sin advertencias",
       "insecure": "Con advertencias"
     },
-    "view_selected": "Ver seleccionados",
-    "clear_selected_label": "Limpiar seleccionados",
     "sort": {
       "label": "Ordenar paquetes",
       "toggle_direction": "Alternar dirección de ordenamiento",
@@ -1554,10 +1554,7 @@
     }
   },
   "action_bar": {
-    "title": "barra de acciones",
-    "selection": "0 seleccionados | 1 seleccionado | {count} seleccionados",
-    "shortcut": "Presiona \"{key}\" para enfocar acciones",
-    "button_close_aria_label": "Cerrar barra de acciones"
+    "selection": "0 seleccionados | 1 seleccionado | {count} seleccionados"
   },
   "logo_menu": {
     "copy_svg": "Copiar logo como SVG",

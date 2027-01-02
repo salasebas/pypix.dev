@@ -421,7 +421,6 @@
       "weekly_downloads": "Týdenní stažení",
       "keywords": "Klíčová slova",
       "license": "Licence",
-      "select": "Vybrat balíček",
       "select_maximum": "Maximálně lze vybrat {count} balíčků"
     },
     "versions": {
@@ -942,8 +941,6 @@
       "secure": "Bez varování",
       "insecure": "S varováními"
     },
-    "view_selected": "Zobrazit vybrané",
-    "clear_selected_label": "Vyčistit vybrané",
     "sort": {
       "label": "Seřadit podle",
       "toggle_direction": "Přepnout směr řazení",
@@ -1400,10 +1397,7 @@
     }
   },
   "action_bar": {
-    "title": "panel akcí",
-    "selection": "vybrán {count} | vybrány {count} | vybráno {count}",
-    "shortcut": "Stiskněte \"{key}\" pro zaměření akcí",
-    "button_close_aria_label": "Zavřít panel akcí"
+    "selection": "vybrán {count} | vybrány {count} | vybráno {count}"
   },
   "logo_menu": {
     "copy_svg": "Zkopírovat logo jako SVG",

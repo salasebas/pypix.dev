@@ -1,3 +1,16 @@
+<script setup lang="ts">
+const props = defineProps<{
+  filePath?: string | null
+}>()
+
+const isFile = computed(
+  () =>
+    /\.[^./]+$/.test(props.filePath ?? '') && !/\.(?:dist|egg)-info$/.test(props.filePath ?? ''),
+)
+
+const nameWidths = ['w-16', 'w-24', 'w-20', 'w-28', 'w-14', 'w-32', 'w-24', 'w-40']
+</script>
+
 <template>
   <div
     class="w-full container flex-1 min-h-0 overflow-hidden grid grid-cols-[18rem_1fr] max-lg:grid-cols-[16rem_1fr] max-md:grid-cols-[1fr] border-border border-x px-0 mx-auto"
@@ -7,43 +20,46 @@
     dir="ltr"
   >
     <aside
-      class="w-64 lg:w-72 hidden md:block h-full min-h-0 shrink-0 self-start bg-bg-subtle border-ie border-border overflow-hidden"
+      class="w-64 lg:w-72 hidden md:block h-[calc(100vh-10.5rem)] shrink-0 self-start bg-bg-subtle border-ie border-border overflow-hidden py-2"
     >
-      <div class="h-full overflow-y-hidden p-4 space-y-3">
-        <div v-for="n in 13" :key="n" class="flex items-center gap-3" :class="{ 'ps-5': n % 4 }">
-          <SkeletonInline class="h-4 w-4 rounded-sm shrink-0" />
-          <SkeletonBlock class="h-4 rounded-sm" :class="n % 3 === 0 ? 'w-22' : 'w-30'" />
-        </div>
+      <div
+        v-for="n in 16"
+        :key="n"
+        class="h-9 pe-4 flex items-center gap-2"
+        :class="n <= 5 ? 'ps-3' : 'ps-8'"
+      >
+        <SkeletonInline v-if="n <= 5" class="size-3.5 rounded-sm shrink-0" />
+        <SkeletonInline class="size-3.5 rounded-sm shrink-0" />
+        <SkeletonBlock class="h-3.5 rounded-sm" :class="nameWidths[n % nameWidths.length]" />
       </div>
     </aside>
 
     <section class="min-w-0 min-h-0 flex flex-col overflow-hidden">
       <div
-        class="sticky top-25 z-1 h-13 bg-bg-subtle border-b border-border px-4 flex items-center justify-between gap-4"
+        data-testid="code-skeleton-header"
+        class="shrink-0 flex items-center h-11 max-md:(h-20 flex-col items-start) bg-bg-subtle border-b border-border px-2 py-1"
       >
-        <div class="flex items-center gap-3 min-w-0">
-          <SkeletonInline class="md:hidden h-8 w-8 rounded" />
-          <SkeletonInline class="h-4 w-4 rounded-sm" />
-          <SkeletonBlock class="h-5 w-40 max-sm:w-28 rounded-sm" />
+        <div class="flex-1 flex items-center w-full">
+          <SkeletonBlock v-if="filePath" class="h-4 w-44 rounded-sm" />
         </div>
-        <div class="flex items-center gap-2">
-          <SkeletonInline v-for="n in 3" :key="n" class="h-8 w-8 rounded" />
+        <div class="md:hidden w-full border-t border-border pt-1">
+          <SkeletonBlock class="h-8 w-8 rounded-md" />
         </div>
+        <SkeletonBlock class="max-xl:hidden h-8 w-10 rounded-md" />
       </div>
 
-      <div class="border-b border-border shrink-0">
+      <CodeSkeletonLoader v-if="isFile" class="flex-1 min-h-0" />
+      <div v-else data-testid="code-skeleton-listing">
         <div
-          v-for="n in 8"
+          v-for="n in 16"
           :key="n"
-          class="h-12 px-4 flex items-center gap-3 border-b border-border last:border-b-0"
+          class="h-[2.3125rem] px-4 flex items-center gap-2 border-b border-border"
         >
-          <SkeletonInline class="h-4 w-4 rounded-sm shrink-0" />
-          <SkeletonBlock class="h-5 rounded-sm" :class="n % 3 === 0 ? 'w-34' : 'w-48'" />
-          <SkeletonInline class="ms-auto h-4 w-12 rounded-sm" />
+          <SkeletonInline class="size-3.5 rounded-sm shrink-0" />
+          <SkeletonBlock class="h-3.5 rounded-sm" :class="nameWidths[n % nameWidths.length]" />
+          <SkeletonInline class="ms-auto h-3 w-12 rounded-sm" />
         </div>
       </div>
-
-      <CodeSkeletonLoader class="flex-1 min-h-0" />
     </section>
   </div>
 </template>

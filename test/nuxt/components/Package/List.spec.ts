@@ -92,4 +92,24 @@ describe('PackageList', () => {
     expect(document.activeElement).toBe(link)
     wrapper.unmount()
   })
+
+  it('fades in only newly appended cards, and only when they arrive', async () => {
+    const results = ['a', 'b', 'c'].map(result)
+    const wrapper = await mountSuspended(PackageList, {
+      props: { results: [], viewMode: 'cards', paginationMode: 'paginated', pageSize: 25 },
+    })
+    const fading = () =>
+      wrapper
+        .findAll('li')
+        .filter(card => card.html().includes('animate-fade-in'))
+        .map(card => card.find('a').text())
+
+    await wrapper.setProps({ results: results.slice(0, 2) })
+    expect(wrapper.findAll('li')).toHaveLength(2)
+    expect(fading()).toEqual([])
+
+    await wrapper.setProps({ results })
+    expect(fading()).toEqual(['c'])
+    await vi.waitFor(() => expect(fading()).toEqual([]))
+  })
 })

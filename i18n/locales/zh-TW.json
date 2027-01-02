@@ -419,7 +419,6 @@
       "weekly_downloads": "每週下載量",
       "keywords": "關鍵字",
       "license": "授權",
-      "select": "選擇套件",
       "select_maximum": "最多 {count} 個套件可以選擇"
     },
     "versions": {
@@ -940,8 +939,6 @@
       "secure": "無警告",
       "insecure": "有警告"
     },
-    "view_selected": "檢視已選擇套件",
-    "clear_selected_label": "清除選取項目",
     "sort": {
       "label": "排序套件",
       "toggle_direction": "切換排序方向",
@@ -1405,10 +1402,7 @@
     }
   },
   "action_bar": {
-    "title": "操作列",
-    "selection": "已選擇 0 個套件 | 已選擇 1 個套件 | {count} 個套件",
-    "shortcut": "按 \"{key}\" 以聚焦操作",
-    "button_close_aria_label": "關閉操作列"
+    "selection": "已選擇 0 個套件 | 已選擇 1 個套件 | {count} 個套件"
   },
   "logo_menu": {
     "copy_svg": "複製 SVG 格式的標誌",

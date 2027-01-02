@@ -16,11 +16,6 @@ const props = defineProps<{
   searchQuery?: string
 }>()
 
-const { isPackageSelected, togglePackageSelection, canSelectMore } = usePackageSelection()
-const isSelected = computed<boolean>(() => {
-  return isPackageSelected(props.result.package.name)
-})
-
 const emit = defineEmits<{
   clickKeyword: [keyword: string]
 }>()
@@ -43,7 +38,7 @@ const numberFormatter = useNumberFormatter()
 </script>
 
 <template>
-  <BaseCard :selected="isSelected" :isExactMatch="isExactMatch">
+  <BaseCard :isExactMatch="isExactMatch">
     <header class="mb-4 flex items-baseline justify-between gap-2">
       <component
         :is="headingLevel ?? 'h3'"
@@ -63,13 +58,6 @@ const numberFormatter = useNumberFormatter()
           >{{ $t('search.exact_match') }}</span
         >
       </component>
-
-      <PackageSelectionCheckbox
-        :package-name="result.package.name"
-        :disabled="!canSelectMore && !isSelected"
-        :checked="isSelected"
-        @change="togglePackageSelection"
-      />
     </header>
 
     <div class="flex flex-col sm:flex-row sm:justify-start sm:items-start gap-6 sm:gap-8">

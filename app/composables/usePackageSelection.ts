@@ -1,8 +1,7 @@
 export const MAX_PACKAGE_SELECTION = 10
 
-export function usePackageSelection() {
+export const usePackageSelection = createSharedComposable(function usePackageSelection() {
   const selectedPackagesParam = useRouteQuery<string>('selection', '', { mode: 'replace' })
-  const showSelectionViewParam = useRouteQuery<string>('view', '', { mode: 'push' })
 
   // Parse URL param into array of package names
   const selectedPackages = computed<string[]>({
@@ -23,19 +22,6 @@ export function usePackageSelection() {
   })
 
   const canSelectMore = computed(() => selectedPackages.value.length < MAX_PACKAGE_SELECTION)
-
-  const showSelectionView = computed<boolean>({
-    get() {
-      return showSelectionViewParam.value === 'selection'
-    },
-    set(isOpen: boolean) {
-      showSelectionViewParam.value = isOpen ? 'selection' : ''
-    },
-  })
-
-  function closeSelectionView() {
-    showSelectionView.value = false
-  }
 
   function isPackageSelected(packageName: string): boolean {
     return selectedPackages.value.includes(packageName.trim())
@@ -59,19 +45,12 @@ export function usePackageSelection() {
     selectedPackages.value = []
   }
 
-  function openSelectionView() {
-    showSelectionView.value = true
-  }
-
   return {
     selectedPackages,
     selectedPackagesParam,
-    showSelectionView,
     canSelectMore,
     clearSelectedPackages,
     isPackageSelected,
     togglePackageSelection,
-    closeSelectionView,
-    openSelectionView,
   }
-}
+})

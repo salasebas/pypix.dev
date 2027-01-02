@@ -12,7 +12,8 @@ export function buildGlobalSearchQuery(
   routeQuery: LocationQueryRaw,
   value: string,
 ): LocationQueryRaw {
-  return { ...routeQuery, q: normalizeSubmittedSearchQuery(value) || undefined, p: undefined }
+  const q = normalizeSubmittedSearchQuery(value) || undefined
+  return { ...routeQuery, q, p: undefined, page: q === routeQuery.q ? routeQuery.page : undefined }
 }
 
 export function useGlobalSearch(place: 'header' | 'content' = 'content') {

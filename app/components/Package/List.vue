@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useTimeoutFn } from '@vueuse/core'
 import { WindowVirtualizer } from 'virtua/vue'
 
 /** Number of items to render statically during SSR */
@@ -33,6 +34,8 @@ const props = defineProps<{
   currentPage?: number
   /** When true, shows search-specific UI (relevance sort, no filters) */
   searchContext?: boolean
+  /** Search results are picked for comparison instead of opened */
+  selecting?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -142,24 +145,42 @@ watch(
   { immediate: true },
 )
 
-// Tracks how many items came from the last new-search batch.
-// Items at index < newSearchBatchSize are from the new search → no animation.
-// Items at index >= newSearchBatchSize were loaded via scroll → animate with stagger.
-// Using an index threshold avoids any timing dependency on nextTick / virtual list paint.
-const newSearchBatchSize = shallowRef(Infinity)
+const ENTRANCE_MS = 150
+const MAX_ENTRANCE_DELAY_MS = 100
 
-// Reset scroll state when results change significantly (new search)
+const firstEnteringIndex = shallowRef(Infinity)
+const { start: endEntranceLater, stop: cancelEntranceEnd } = useTimeoutFn(
+  () => {
+    firstEnteringIndex.value = Infinity
+  },
+  ENTRANCE_MS + MAX_ENTRANCE_DELAY_MS,
+  { immediate: false },
+)
+
+function entranceAttrs(index: number) {
+  const position = index - firstEnteringIndex.value
+  if (position < 0) return { class: undefined, style: undefined }
+  return {
+    class: 'motion-safe:animate-fade-in motion-safe:animate-fill-both',
+    style: {
+      animationDelay: `${Math.min(position * 20, MAX_ENTRANCE_DELAY_MS)}ms`,
+      animationDuration: `${ENTRANCE_MS}ms`,
+    },
+  }
+}
+
 watch(
   () => props.results,
   (newResults, oldResults) => {
-    // If this looks like a new search (different first item or much shorter), reset
-    if (
-      !oldResults ||
-      newResults.length === 0 ||
-      (oldResults.length > 0 && newResults[0]?.package.name !== oldResults[0]?.package.name)
-    ) {
+    const isSameList =
+      newResults.length > 0 && newResults[0]?.package.name === oldResults[0]?.package.name
+    if (!isSameList) {
       hasScrolledToInitial.value = false
-      newSearchBatchSize.value = newResults.length
+      cancelEntranceEnd()
+      firstEnteringIndex.value = Infinity
+    } else if (newResults.length > oldResults.length) {
+      firstEnteringIndex.value = oldResults.length
+      endEntranceLater()
     }
   },
 )
@@ -177,7 +198,14 @@ defineExpose({
   <div>
     <!-- Table View -->
     <template v-if="viewMode === 'table'">
+      <SearchResultsTable
+        v-if="searchContext"
+        :results="displayedResults"
+        :columns="columns"
+        :selecting="selecting"
+      />
       <PackageTable
+        v-else
         :results="displayedResults"
         :filters="filters"
         :columns="columns"
@@ -194,7 +222,7 @@ defineExpose({
         <WindowVirtualizer
           ref="listRef"
           :data="results"
-          :item-size="140"
+          :item-size="searchContext ? 98 : 140"
           as="ol"
           item="li"
           class="list-none m-0 p-0"
@@ -202,22 +230,24 @@ defineExpose({
         >
           <template #default="{ item, index }">
             <div class="pb-4">
+              <SearchResultsCard
+                v-if="searchContext"
+                :key="item.package.name"
+                :name="item.package.name"
+                :index="index"
+                :selecting="selecting"
+                :search-query="searchQuery"
+                v-bind="entranceAttrs(index)"
+              />
               <PackageCard
+                v-else
                 :key="item.package.name"
                 :result="item"
                 :heading-level="headingLevel"
                 :show-publisher="showPublisher"
                 :index="index"
                 :search-query="searchQuery"
-                :class="
-                  index >= newSearchBatchSize &&
-                  'motion-safe:animate-fade-in motion-safe:animate-fill-both'
-                "
-                :style="
-                  index >= newSearchBatchSize
-                    ? { animationDelay: `${Math.min((index - newSearchBatchSize) * 0.02, 0.3)}s` }
-                    : {}
-                "
+                v-bind="entranceAttrs(index)"
                 :filters="filters"
                 @click-keyword="emit('clickKeyword', $event)"
               />
@@ -230,7 +260,15 @@ defineExpose({
           <ol class="list-none m-0 p-0">
             <li v-for="(item, index) in results.slice(0, SSR_COUNT)" :key="item.package.name">
               <div class="pb-4">
+                <SearchResultsCard
+                  v-if="searchContext"
+                  :name="item.package.name"
+                  :index="index"
+                  :selecting="selecting"
+                  :search-query="searchQuery"
+                />
                 <PackageCard
+                  v-else
                   :result="item"
                   :heading-level="headingLevel"
                   :show-publisher="showPublisher"
@@ -268,21 +306,22 @@ defineExpose({
       </ol>
       <ol v-else class="list-none m-0 p-0">
         <li v-for="(item, index) in displayedResults" :key="item.package.name" class="pb-4">
+          <SearchResultsCard
+            v-if="searchContext"
+            :name="item.package.name"
+            :index="index"
+            :selecting="selecting"
+            :search-query="searchQuery"
+            v-bind="entranceAttrs(index)"
+          />
           <PackageCard
+            v-else
             :result="item"
             :heading-level="headingLevel"
             :show-publisher="showPublisher"
             :index="index"
             :search-query="searchQuery"
-            :class="
-              index >= newSearchBatchSize &&
-              'motion-safe:animate-fade-in motion-safe:animate-fill-both'
-            "
-            :style="
-              index >= newSearchBatchSize
-                ? { animationDelay: `${Math.min((index - newSearchBatchSize) * 0.02, 0.3)}s` }
-                : {}
-            "
+            v-bind="entranceAttrs(index)"
             :filters="filters"
             @click-keyword="emit('clickKeyword', $event)"
           />
