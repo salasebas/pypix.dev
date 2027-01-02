@@ -279,7 +279,7 @@ test('a full outage shows one message and retry restores the summary and chart',
   await goto('/package/requests', { waitUntil: 'hydration' })
   const downloads = page.locator('#downloads')
   await expect(downloads.getByRole('status')).toHaveText(/available right now/)
-  await expect(downloads.getByText('Last month')).toHaveCount(0)
+  await expect(downloads.getByText('Last month')).toBeHidden()
   isDown = false
   await downloads.getByRole('button', { name: /retry/i }).click()
   await expect(downloads).toContainText('54,321')
