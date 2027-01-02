@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { PypiStats, PypiStatsSeries } from '#shared/types/pypi-stats'
-import { downloadTrends, statsPeriods } from '~/utils/pypi-stats'
+import { downloadTrends, METADATA_COUNTING_END, statsPeriods } from '~/utils/pypi-stats'
 
 type Series = Exclude<PypiStatsSeries, 'recent'>
 const props = defineProps<{ name: string }>()
+const emit = defineEmits<{ retry: [] }>()
 const { t, n, locale } = useI18n()
 
 function useSeries(series: Series) {
@@ -16,12 +17,14 @@ function useSeries(series: Series) {
 
 const requests = {
   overall: useSeries('overall'),
+  version: useSeries('version'),
   python_major: useSeries('python_major'),
   python_minor: useSeries('python_minor'),
   system: useSeries('system'),
 } satisfies Record<Series, ReturnType<typeof useSeries>>
 const views = computed(() => ({
   overall: { label: t('pypi_stats.overall'), short: t('pypi_stats.all_short') },
+  version: { label: t('pypi_stats.version'), short: t('pypi_stats.version_short') },
   python_major: { label: t('pypi_stats.major'), short: t('pypi_stats.major_short') },
   python_minor: { label: t('pypi_stats.minor'), short: t('pypi_stats.minor_short') },
   system: { label: t('pypi_stats.system'), short: t('pypi_stats.system_short') },
@@ -41,11 +44,17 @@ const displayOptions = computed(
 )
 const category = shallowRef<string>()
 const request = computed(() => requests[view.value])
+const hasFailed = computed(() => request.value.status.value === 'error')
 
 function selectSeries(series: Series) {
   if (view.value !== series) category.value = undefined
   view.value = series
   if (request.value.status.value === 'idle') request.value.execute()
+}
+
+function retry() {
+  request.value.execute()
+  emit('retry')
 }
 
 onMounted(() => selectSeries(view.value))
@@ -70,9 +79,16 @@ const points = computed(() =>
     downloads,
   })),
 )
+const crossesCountingChange = computed(
+  () =>
+    selected.value?.daily.some(
+      ({ date, downloads }) => downloads !== null && date < METADATA_COUNTING_END,
+    ) ?? false,
+)
 
 function categoryName(value: string) {
   if (view.value === 'overall') return t('pypi_stats.overall')
+  if (view.value === 'version') return value === 'other' ? t('pypi_stats.other_versions') : value
   if (value === 'null') return t('pypi_overview.unknown')
   if (value === 'other') return t('pypi_stats.other')
   return view.value === 'system' ? value : `Python ${value}`
@@ -102,16 +118,22 @@ function categoryName(value: string) {
       />
     </div>
     <div
-      v-if="request.status.value === 'error'"
-      role="status"
-      class="flex flex-wrap items-center gap-2"
+      :class="
+        hasFailed
+          ? 'canvas flex flex-col items-center justify-center gap-3 px-4 bg-bg-subtle text-center'
+          : 'sr-only'
+      "
     >
-      {{ t('pypi_stats.unavailable') }}
-      <ButtonBase size="sm" class="min-h-11 sm:min-h-8" @click="request.execute()">{{
+      <p role="status" class="text-fg-muted text-pretty">
+        <template v-if="hasFailed">{{
+          t(view === 'version' ? 'pypi_stats.version_unavailable' : 'pypi_stats.unavailable')
+        }}</template>
+      </p>
+      <ButtonBase v-if="hasFailed" size="sm" class="min-h-11 sm:min-h-8" @click="retry">{{
         t('common.retry')
       }}</ButtonBase>
     </div>
-    <template v-else>
+    <template v-if="!hasFailed">
       <p v-if="history && !selected" role="status">{{ t('pypi_stats.empty') }}</p>
       <template v-else>
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -178,6 +200,16 @@ function categoryName(value: string) {
         <p v-if="selected && selected.reported < days" role="status" class="text-xs text-fg-muted">
           {{ t('pypi_stats.partial', { count: n(selected.reported), days: n(days) }) }}
         </p>
+        <p v-if="crossesCountingChange" class="text-xs text-fg-muted text-pretty">
+          <i18n-t keypath="pypi_stats.counting_change" scope="global">
+            <template #date>{{ dateFormat.format(new Date(METADATA_COUNTING_END)) }}</template>
+            <template #link>
+              <LinkBase to="https://blog.pypi.org/posts/2026-08-31-download-counts/">{{
+                t('pypi_stats.counting_change_link')
+              }}</LinkBase>
+            </template>
+          </i18n-t>
+        </p>
         <div v-if="view !== 'overall'" class="breakdown">
           <div class="head columns" aria-hidden="true">
             <span>{{ views[view].label }}</span>
@@ -223,6 +255,18 @@ function categoryName(value: string) {
           </PypiStatsScroll>
         </div>
       </template>
+      <p v-if="view === 'version'" class="text-xs text-fg-muted">
+        <i18n-t keypath="pypi_stats.version_source" scope="global">
+          <template #source>
+            <LinkBase :to="`https://clickpy.clickhouse.com/dashboard/${encodeURIComponent(name)}`"
+              >ClickPy</LinkBase
+            >
+          </template>
+          <template #license>
+            <LinkBase to="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</LinkBase>
+          </template>
+        </i18n-t>
+      </p>
       <PypiStatsRefresh v-if="history" class="text-xs text-fg-muted" :stats="history" />
       <div v-else aria-hidden="true" class="h-4" />
     </template>
@@ -232,7 +276,7 @@ function categoryName(value: string) {
 <style scoped>
 .trends {
   --inset: clamp(0.25rem, 2cqi, 0.75rem);
-  margin-block-start: 1rem;
+  margin-block-start: 1.5rem;
 }
 
 button {
