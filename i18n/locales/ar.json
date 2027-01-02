@@ -895,10 +895,6 @@
           "label": "تاريخ النشر",
           "description": "متى نُشر هذا الإصدار"
         },
-        "deprecated": {
-          "label": "مهملة؟",
-          "description": "هل الحزمة مهملة"
-        },
         "types": {
           "label": "الأنواع",
           "description": "تعريفات أنواع TypeScript"
@@ -922,8 +918,6 @@
       "values": {
         "none": "لا شيء",
         "unknown": "غير معروف",
-        "deprecated": "مهملة",
-        "not_deprecated": "غير مهملة",
         "types_included": "الأنواع مضمّنة",
         "types_none": "الأنواع غير مضمّنة",
         "up_to_you": "الأمر متروك لك!"

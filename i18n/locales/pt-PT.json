@@ -1179,10 +1179,6 @@
           "label": "Publicado",
           "description": "Quando esta versão foi publicada"
         },
-        "deprecated": {
-          "label": "Descontinuado?",
-          "description": "Se o pacote está descontinuado"
-        },
         "types": {
           "label": "Tipos",
           "description": "Definições de tipos TypeScript"
@@ -1215,8 +1211,6 @@
       "values": {
         "none": "Nenhum",
         "unknown": "Desconhecido",
-        "deprecated": "Descontinuado",
-        "not_deprecated": "Não",
         "types_included": "Incluído",
         "types_none": "Nenhum",
         "up_to_you": "Depende de ti!"

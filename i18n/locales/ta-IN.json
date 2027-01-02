@@ -865,10 +865,6 @@
           "label": "வெளியிடப்பட்டது",
           "description": "இந்தப் பதிப்பு எப்போது வெளியிடப்பட்டது"
         },
-        "deprecated": {
-          "label": "நிறுத்தப்பட்டதா?",
-          "description": "தொகுப்பு நிறுத்தப்பட்டதா என்பது"
-        },
         "types": {
           "label": "வகைகள்",
           "description": "TypeScript வகை வரையறைகள்"
@@ -892,8 +888,6 @@
       "values": {
         "none": "இல்லை",
         "unknown": "அறியப்படாதது",
-        "deprecated": "நிறுத்தப்பட்டது",
-        "not_deprecated": "இல்லை",
         "types_included": "சேர்க்கப்பட்டுள்ளது",
         "types_none": "இல்லை",
         "up_to_you": "உங்கள் விருப்பம்!"

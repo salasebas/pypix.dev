@@ -122,12 +122,6 @@ export function useFacetSelection(queryParam = 'facets') {
         chartable_scatter: true,
         formatter: v => compactNumberFormatter.value.format(v),
       },
-      deprecated: {
-        label: t(`compare.facets.items.deprecated.label`),
-        description: t(`compare.facets.items.deprecated.description`),
-        chartable: false,
-        chartable_scatter: false,
-      },
       githubStars: {
         label: t(`compare.facets.items.githubStars.label`),
         description: t(`compare.facets.items.githubStars.description`),

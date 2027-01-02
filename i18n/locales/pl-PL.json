@@ -1006,10 +1006,6 @@
           "label": "Opublikowano",
           "description": "Kiedy ta wersja została opublikowana"
         },
-        "deprecated": {
-          "label": "Wycofany?",
-          "description": "Czy pakiet jest wycofany"
-        },
         "types": {
           "label": "Typy",
           "description": "Definicje typów TypeScript"
@@ -1033,8 +1029,6 @@
       "values": {
         "none": "Brak",
         "unknown": "Nieznana",
-        "deprecated": "Wycofany",
-        "not_deprecated": "Nie",
         "types_included": "Wbudowane",
         "types_none": "Brak",
         "up_to_you": "Zależy od Ciebie!"

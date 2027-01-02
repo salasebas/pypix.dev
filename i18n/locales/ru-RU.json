@@ -1168,10 +1168,6 @@
           "label": "Опубликовано",
           "description": "Когда была опубликована эта версия"
         },
-        "deprecated": {
-          "label": "Устарел?",
-          "description": "Является ли пакет устаревшим"
-        },
         "types": {
           "label": "Типы",
           "description": "Определения типов TypeScript"
@@ -1204,8 +1200,6 @@
       "values": {
         "none": "Нет",
         "unknown": "Неизвестно",
-        "deprecated": "Устарело",
-        "not_deprecated": "Нет",
         "types_included": "Включены",
         "types_none": "Нет",
         "up_to_you": "На ваше усмотрение!"

@@ -1063,10 +1063,6 @@
           "label": "Đã xuất bản",
           "description": "Thời điểm phiên bản này được xuất bản"
         },
-        "deprecated": {
-          "label": "Ngừng hỗ trợ (deprecated)?",
-          "description": "Liệu package có bị ngừng hỗ trợ hay không"
-        },
         "types": {
           "label": "Types",
           "description": "Định nghĩa kiểu TypeScript"
@@ -1090,8 +1086,6 @@
       "values": {
         "none": "Không",
         "unknown": "Không xác định",
-        "deprecated": "Ngừng hỗ trợ (deprecated)",
-        "not_deprecated": "Không",
         "types_included": "Bao gồm",
         "types_none": "Không có",
         "up_to_you": "Tùy bạn!"

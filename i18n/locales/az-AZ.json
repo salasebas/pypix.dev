@@ -990,10 +990,6 @@
           "label": "Dərc edilib",
           "description": "Bu versiyanın dərc tarixi"
         },
-        "deprecated": {
-          "label": "Köhnəlmiş?",
-          "description": "Paketin köhnəlmiş olub-olmadığı"
-        },
         "types": {
           "label": "Tiplər",
           "description": "TypeScript tip tərifləri"
@@ -1017,8 +1013,6 @@
       "values": {
         "none": "Yoxdur",
         "unknown": "Naməlum",
-        "deprecated": "Köhnəlmiş",
-        "not_deprecated": "Xeyr",
         "types_included": "Daxildir",
         "types_none": "Yoxdur",
         "up_to_you": "Sizə bağlıdır!"

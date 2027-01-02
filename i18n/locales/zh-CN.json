@@ -1162,10 +1162,6 @@
           "label": "发布日期",
           "description": "此版本的发布日期"
         },
-        "deprecated": {
-          "label": "已弃用？",
-          "description": "包是否已弃用"
-        },
         "types": {
           "label": "类型",
           "description": "TypeScript 类型定义"
@@ -1198,8 +1194,6 @@
       "values": {
         "none": "无",
         "unknown": "未知",
-        "deprecated": "已弃用",
-        "not_deprecated": "未弃用",
         "types_included": "包含类型",
         "types_none": "无",
         "up_to_you": "由你决定!"

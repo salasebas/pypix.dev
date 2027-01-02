@@ -1061,10 +1061,6 @@
           "label": "Опубліковано",
           "description": "Коли була опублікована ця версія"
         },
-        "deprecated": {
-          "label": "Застарілий?",
-          "description": "Чи пакет застарів"
-        },
         "types": {
           "label": "Типи",
           "description": "Визначення типів TypeScript"
@@ -1088,8 +1084,6 @@
       "values": {
         "none": "Відсутні",
         "unknown": "Невідомо",
-        "deprecated": "Припинено",
-        "not_deprecated": "Ні",
         "types_included": "Включені",
         "types_none": "Відсутні",
         "up_to_you": "Вирішувати вам!"

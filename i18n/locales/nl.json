@@ -1153,10 +1153,6 @@
           "label": "Gepubliceerd",
           "description": "Wanneer deze versie is gepubliceerd"
         },
-        "deprecated": {
-          "label": "Afgeraden?",
-          "description": "Is het pakket afgeraden"
-        },
         "types": {
           "label": "Types",
           "description": "TypeScript type definities"
@@ -1180,8 +1176,6 @@
       "values": {
         "none": "Geen",
         "unknown": "Onbekend",
-        "deprecated": "Afgeraden",
-        "not_deprecated": "Nee",
         "types_included": "Inbegrepen",
         "types_none": "Geen",
         "up_to_you": "Jij beslist!"

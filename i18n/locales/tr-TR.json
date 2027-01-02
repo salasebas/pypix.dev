@@ -990,10 +990,6 @@
           "label": "Son güncelleme",
           "description": "Son yayınlanma tarihi"
         },
-        "deprecated": {
-          "label": "Kullanımdan kaldırıldı",
-          "description": "Paket kullanımdan kaldırıldı mı"
-        },
         "types": {
           "label": "TypeScript tipleri",
           "description": "TypeScript tip tanımları dahil mi"
@@ -1017,8 +1013,6 @@
       "values": {
         "none": "Yok",
         "unknown": "Bilinmiyor",
-        "deprecated": "Kullanımdan kaldırıldı",
-        "not_deprecated": "Aktif",
         "types_included": "Dahil",
         "types_none": "Yok",
         "up_to_you": "Size kalmış"

@@ -952,10 +952,6 @@
           "label": "Közzétéve",
           "description": "Amikor ez a verzió közzé lett téve"
         },
-        "deprecated": {
-          "label": "Elavult?",
-          "description": "Hogy a csomag elavult-e"
-        },
         "types": {
           "label": "Típusok",
           "description": "TypeScript típusú definíciók"
@@ -979,8 +975,6 @@
       "values": {
         "none": "Nincs",
         "unknown": "Ismeretlen",
-        "deprecated": "Elavult",
-        "not_deprecated": "Nem",
         "types_included": "Mellékelve",
         "types_none": "Nincs",
         "up_to_you": "Rád van bízva!"

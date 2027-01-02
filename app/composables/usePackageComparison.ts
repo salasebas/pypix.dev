@@ -47,7 +47,6 @@ export interface PackageComparisonData {
     /** Creation date of the package (ISO 8601 date-time string) */
     createdAt?: string
     engines?: { node?: string; npm?: string; python?: string }
-    deprecated?: string
     github?: {
       stars?: number
       issues?: number
@@ -270,7 +269,6 @@ function createNoDependencyData(): PackageComparisonData {
       license: NoDependencyDisplay.DASH,
       lastUpdated: NoDependencyDisplay.UP_TO_YOU,
       engines: undefined,
-      deprecated: undefined,
     },
   }
 }
@@ -487,16 +485,6 @@ function computeFacetValue(
         raw: depCount,
         display: formatNumber(depCount),
         status: depCount > 10 ? 'warning' : 'neutral',
-      }
-    }
-    case 'deprecated': {
-      const isDeprecated = !!data.metadata?.deprecated
-      return {
-        raw: isDeprecated,
-        display: isDeprecated
-          ? t('compare.facets.values.deprecated')
-          : t('compare.facets.values.not_deprecated'),
-        status: isDeprecated ? 'bad' : 'good',
       }
     }
     case 'totalDependencies': {

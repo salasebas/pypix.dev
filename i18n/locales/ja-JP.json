@@ -1006,10 +1006,6 @@
           "label": "公開日",
           "description": "このバージョンが公開された日付"
         },
-        "deprecated": {
-          "label": "非推奨？",
-          "description": "パッケージが非推奨かどうか"
-        },
         "types": {
           "label": "型定義",
           "description": "TypeScriptの型定義"
@@ -1033,8 +1029,6 @@
       "values": {
         "none": "なし",
         "unknown": "不明",
-        "deprecated": "非推奨",
-        "not_deprecated": "いいえ",
         "types_included": "同梱",
         "types_none": "なし",
         "up_to_you": "あなた次第！"

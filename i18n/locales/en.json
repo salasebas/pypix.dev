@@ -1363,6 +1363,12 @@
       "incomplete_detail": "{release}: some PyPI metadata could not be read, so there is no count.",
       "command": "Calculate total dependencies"
     },
+    "projects": {
+      "title": "Projects",
+      "name": "Project",
+      "downloads": "Downloads, last week",
+      "note": "Status and downloads describe the whole project, not a pinned release. Counts from {source} include automated downloads and exclude known mirrors."
+    },
     "selector": {
       "version": "Version for {package}, column {column}",
       "latest": "Latest",
@@ -1441,10 +1447,6 @@
           "label": "Published",
           "description": "When this version was published"
         },
-        "deprecated": {
-          "label": "Deprecated?",
-          "description": "Whether the package is deprecated"
-        },
         "extras": {
           "label": "Extras",
           "description": "Optional dependency groups declared by this release"
@@ -1485,8 +1487,6 @@
       "values": {
         "none": "None",
         "unknown": "Unknown",
-        "deprecated": "Deprecated",
-        "not_deprecated": "No",
         "types_included": "Included",
         "types_none": "None",
         "incompatible": "Not comparable",

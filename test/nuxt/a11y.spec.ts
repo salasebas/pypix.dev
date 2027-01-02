@@ -307,6 +307,7 @@ import ToggleServer from '~/components/Settings/Toggle.server.vue'
 import PackageTrendsChart from '~/components/Package/TrendsChart.vue'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
+import CompareProjects from '~/components/Compare/Projects.vue'
 import PackageLikeCard from '~/components/Package/LikeCard.vue'
 import SizeIncrease from '~/components/Package/SizeIncrease.vue'
 import SizeDecrease from '~/components/Package/SizeDecrease.vue'
@@ -1698,6 +1699,20 @@ describe('component accessibility audits', () => {
       })
       await component.get('button[aria-expanded]').trigger('click')
       await vi.waitFor(() => expect(component.find('article h3').exists()).toBe(true))
+      expect((await runAxe(component)).violations).toEqual([])
+    })
+  })
+
+  describe('CompareProjects', () => {
+    it('has no accessibility violations for an archived project', async ({ onTestFinished }) => {
+      onTestFinished(
+        registerEndpoint('/api/pypi/status/old', () => ({
+          status: { status: 'archived', reason: 'Use new instead' },
+        })),
+      )
+      const component = await mountSuspended(CompareProjects, { props: { names: ['old'] } })
+      onTestFinished(() => component.unmount())
+      await vi.waitFor(() => expect(component.text()).toContain('Use new instead'))
       expect((await runAxe(component)).violations).toEqual([])
     })
   })
