@@ -166,6 +166,14 @@ watch(status, value => {
   }
 })
 
+watch(
+  sortOption,
+  () => {
+    currentPage.value = 1
+  },
+  { flush: 'sync' },
+)
+
 // Reset page when query changes
 watch(query, (newQuery, oldQuery) => {
   if (newQuery.trim() === (oldQuery || '').trim() || (!oldQuery && newQuery === route.query.q))

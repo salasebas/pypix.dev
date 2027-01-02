@@ -3,7 +3,7 @@ import {
   buildPypiSearchIndex,
   normalizePypiSearchTerm,
   searchPypiIndex,
-} from '~/workers/pypi-index'
+} from '#shared/pypi/name-search'
 
 describe('PyPI name search', () => {
   it('normalizes whitespace and runs of PyPI separators', () => {

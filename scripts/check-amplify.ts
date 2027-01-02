@@ -61,6 +61,10 @@ for (const version of ['2.32.5', '2.32.3']) {
   assert.equal(release.version, version)
 }
 
+const search = await get('/api/pypi/names?q=requests&size=5')
+assert.match(search.headers.get('cache-control') ?? '', /s-maxage=3600\b/)
+assert.equal((await search.json()).names[0], 'requests')
+
 const recent = await (await get('/api/pypi/package/requests')).json()
 const full = await (await get('/api/pypi/package/requests?history=all')).json()
 assert(Object.keys(full.versions).length > Object.keys(recent.versions).length)

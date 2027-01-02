@@ -10,6 +10,7 @@ export function useSearch(
   const status = shallowRef<'idle' | 'pending' | 'success' | 'error'>('idle')
   const term = computed(() => toValue(query).trim())
   const attempt = shallowRef(0)
+  let loadedList = ''
 
   onMounted(() => {
     watch(
@@ -23,20 +24,32 @@ export function useSearch(
         const controller = new AbortController()
         onCleanup(() => controller.abort())
         status.value = 'pending'
+        const list = JSON.stringify([q, order, start])
+        const shown = data.value.objects
+        const loaded = list === loadedList && count > shown.length ? shown : []
         try {
-          const { names, total } = await searchPypiNames(q, count, controller.signal, order, start)
+          const { names, total } = await searchPypiNames(
+            q,
+            count - loaded.length,
+            controller.signal,
+            order,
+            start + loaded.length,
+          )
           if (controller.signal.aborted) return
+          loadedList = list
           data.value = {
             source: 'pypi',
-            objects: names.map(name => ({
-              package: {
-                name,
-                version: '',
-                date: '',
-                links: { npm: `https://pypi.org/project/${encodeURIComponent(name)}/` },
-              },
-              updated: '',
-            })),
+            objects: loaded.concat(
+              names.map(name => ({
+                package: {
+                  name,
+                  version: '',
+                  date: '',
+                  links: { npm: `https://pypi.org/project/${encodeURIComponent(name)}/` },
+                },
+                updated: '',
+              })),
+            ),
             total,
             isStale: false,
             time: new Date().toISOString(),

@@ -3,16 +3,12 @@ import { ref } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import PackageSelector from '~/components/Compare/PackageSelector.vue'
 
-class CatalogWorker extends EventTarget {
-  postMessage({ id }: { id: number }) {
-    const result = { names: ['lodash', 'underscore'], total: 2 }
-    this.dispatchEvent(new MessageEvent('message', { data: { id, result } }))
-  }
-}
-
 describe('PackageSelector', () => {
   beforeEach(() => {
-    vi.stubGlobal('Worker', CatalogWorker)
+    vi.stubGlobal('$fetch', async (url: string) => {
+      if (url !== '/api/pypi/names') throw new Error(`Unexpected request: ${url}`)
+      return { names: ['lodash', 'underscore'], total: 2 }
+    })
   })
   afterEach(() => {
     vi.useRealTimers()
