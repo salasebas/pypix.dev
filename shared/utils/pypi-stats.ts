@@ -4,6 +4,9 @@ type History = Exclude<PypiStats, { series: 'recent' }>
 
 export const METADATA_COUNTING_END = '2026-08-24'
 export const statsPeriods = [7, 30, 90, 180] as const
+export type StatsPeriod = (typeof statsPeriods)[number]
+
+export type DownloadTrend = ReturnType<typeof downloadTrends>[number]
 
 export function downloadTrends({
   history,
@@ -12,7 +15,7 @@ export function downloadTrends({
   includeMirrors = false,
 }: {
   history: History
-  days: (typeof statsPeriods)[number]
+  days: StatsPeriod
   now: number
   includeMirrors?: boolean
 }) {

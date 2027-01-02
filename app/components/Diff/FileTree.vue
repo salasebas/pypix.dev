@@ -153,7 +153,7 @@ function handleFileClick(node: DiffTreeNode) {
           />
           <span class="truncate">{{ node.name }}</span>
         </button>
-        <CollapsiblePanel v-if="node.children" :open="isExpanded(node.path)">
+        <CollapsiblePanel v-if="node.children" :open="isExpanded(node.path)" unmount-on-close>
           <FileTree
             :files="files"
             :tree-nodes="node.children"

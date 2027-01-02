@@ -43,7 +43,12 @@
     "coverage": "Days reported",
     "unit": "Downloads per day",
     "source": "Source: {source} via pypix.dev",
-    "image_title": "Downloads for {name}"
+    "image_title": "Downloads for {name}",
+    "embed": "Embed in a README",
+    "embed_background": "Chart background",
+    "embed_alt": "Downloads of {name} in the last {days} days",
+    "embed_copy": "Copy Markdown",
+    "embed_hint": "Embeds all downloads for the selected period."
   },
   "chart_tools": {
     "label": "Chart tools",

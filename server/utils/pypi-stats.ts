@@ -43,9 +43,18 @@ const ClickPySchema = v.object({ data: DailySchema, exception: v.optional(v.neve
 
 const pending = new Map<string, Promise<PypiStats>>()
 
+export function isPypiProjectName(project: string) {
+  return /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(project)
+}
+
+export function secondsUntilStale({ refreshedAt }: PypiStats) {
+  const age = Math.ceil((Date.now() - refreshedAt) / 1000)
+  return Math.max(0, CACHE_MAX_AGE_ONE_DAY - age)
+}
+
 export async function fetchPypiStats(name: string, series: string): Promise<PypiStats> {
   const project = normalizePypiName(name)
-  if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(project) || !v.is(SeriesSchema, series))
+  if (!isPypiProjectName(project) || !v.is(SeriesSchema, series))
     throw createError({ statusCode: 404, message: 'Invalid PyPI project or download series' })
 
   const key = `${CACHE_PREFIX}${project}:${series}`

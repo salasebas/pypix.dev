@@ -248,6 +248,7 @@ import {
   PypiRequirements,
   PypiStats,
   PypiStatsChart,
+  PypiStatsEmbed,
   PypiStatsRefresh,
   PypiStatsScroll,
   PypiStatsTrends,
@@ -1744,6 +1745,11 @@ describe('component accessibility audits', () => {
       const daily = trends.getComponent(PypiStatsScroll)
       expect(daily.attributes('tabindex')).toBe('0')
       expect(daily.get('table').text()).toContain('42')
+      expect((await runAxe(stats)).violations).toEqual([])
+
+      const embed = stats.getComponent(PypiStatsEmbed)
+      await embed.get('button[aria-expanded="false"]').trigger('click')
+      expect(embed.get('img').attributes('alt')).toBe('Downloads of requests in the last 30 days')
       expect((await runAxe(stats)).violations).toEqual([])
     })
   })
