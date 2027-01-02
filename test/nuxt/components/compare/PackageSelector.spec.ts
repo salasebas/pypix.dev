@@ -115,6 +115,24 @@ describe('PackageSelector', () => {
     })
   })
 
+  it('removes the chosen release of a grouped project and focuses the next control', async () => {
+    const component = await mountSuspended(PackageSelector, {
+      attachTo: document.body,
+      props: {
+        'modelValue': ['requests@2.32.0', 'httpx@0.28.1', 'requests@2.32.5'],
+        'onUpdate:modelValue': (modelValue: string[]) => component.setProps({ modelValue }),
+      },
+    })
+    expect(component.find('a[href="/package/requests"]').exists()).toBe(true)
+    await component.get('button[aria-label="Remove requests@2.32.0"]').trigger('click')
+    expect(component.props('modelValue')).toEqual(['httpx@0.28.1', 'requests@2.32.5'])
+    await vi.waitFor(() =>
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove requests@2.32.5'),
+    )
+    expect(component.find('a[href="/package/requests/v/2.32.5"]').exists()).toBe(true)
+    component.unmount()
+  })
+
   describe('search input', () => {
     it('renders search input when under max packages', async () => {
       const component = await mountSuspended(PackageSelector, {

@@ -2,7 +2,7 @@ import { createError } from 'h3'
 import { afterEach, expect, it, vi } from 'vitest'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import FacetRow from '~/components/Compare/FacetRow.vue'
-import Projects from '~/components/Compare/Projects.vue'
+import ProjectRow from '~/components/Compare/ProjectRow.vue'
 import Compare from '~/pages/compare.vue'
 import { transformPypiProject } from '../../../server/utils/pypi-package'
 import requests from '../../fixtures/pypi/requests-2.32.5.json'
@@ -52,10 +52,12 @@ async function mountCompare(packages: string) {
     route: `/compare?packages=${packages}&facets=engines`,
   })
   const rows = () =>
-    wrapper
-      .getComponent(Projects)
-      .findAll('tbody tr')
-      .map(row => row.findAll('th, td').map(cell => cell.text()))
+    wrapper.findAllComponents(ProjectRow).map(row => ({
+      summary: Array.from(row.get('div').element.children, cell => cell.textContent?.trim()).join(
+        ' ',
+      ),
+      versions: row.findAll('select').map(select => select.attributes('aria-label')),
+    }))
   return { wrapper, rows }
 }
 
@@ -70,23 +72,24 @@ it('shows one project row for several pins and keeps it when a pin changes', asy
     status: () => ({ status: 'active' }),
     weekly: () => 1_200_000,
   })
-  const { wrapper, rows } = await mountCompare('requests@2.32.0,Requests@2.32.5,httpx@0.28.1')
+  const { wrapper, rows } = await mountCompare('requests@2.32.0,httpx@0.28.1,Requests@2.32.5')
   const expected = [
-    ['requests', 'active', '1.2M'],
-    ['httpx', 'active', '1.2M'],
+    {
+      summary: 'requests active 1.2M / week',
+      versions: ['Version for requests, column 1', 'Version for Requests, column 3'],
+    },
+    { summary: 'httpx active 1.2M / week', versions: ['Version for httpx, column 2'] },
   ]
   await vi.waitFor(() => expect(rows()).toEqual(expected))
   const requested = ['stats httpx', 'stats requests', 'status httpx', 'status requests']
   expect(calls.toSorted()).toEqual(requested)
-  const section = wrapper.getComponent(Projects)
-  expect(section.get('thead').text()).toContain('Downloads, last week')
-  expect(section.get('a[href="https://pypistats.org/"]').text()).toBe('PyPI Stats')
+  expect(wrapper.get('a[href="https://pypistats.org/"]').text()).toBe('PyPI Stats')
 
   await refreshNuxtData()
   expect(calls.toSorted()).toEqual(requested)
 
   await wrapper.vm.$router.replace(
-    '/compare?packages=requests@2.31.0,Requests@2.32.5,httpx@0.28.1&facets=engines',
+    '/compare?packages=requests@2.31.0,httpx@0.28.1,Requests@2.32.5&facets=engines',
   )
   await vi.waitFor(() => expect(wrapper.text()).toContain('@2.31.0'))
   expect(rows()).toEqual(expected)
@@ -98,18 +101,19 @@ it('shows the archive reason and zero downloads without marking other projects a
   const calls = stubPypi(['old', 'down', 'unmarked'], {
     status: name => {
       if (name === 'old') return { status: 'archived', reason: 'Use new instead' }
-      return name === 'down' ? fail() : null
+      return name === 'down' ? fail() : {}
     },
     weekly: name => (name === 'old' ? 0 : fail()),
   })
   const { wrapper, rows } = await mountCompare('old@1.0,down@1.0,unmarked@1.0')
   await vi.waitFor(() =>
-    expect(rows()).toEqual([
-      ['old', expect.stringMatching(/^archived\s*Use new instead$/), '0'],
-      ['down', 'Unknown', 'Unknown'],
-      ['unmarked', 'Unknown', 'Unknown'],
+    expect(rows().map(row => row.summary)).toEqual([
+      'old archived 0 / week',
+      'down Status unknown Downloads unknown',
+      'unmarked Status unknown Downloads unknown',
     ]),
   )
+  expect(wrapper.getComponent(ProjectRow).text()).toContain('Use new instead')
   await refreshNuxtData()
   expect(calls).toHaveLength(6)
   wrapper.unmount()
@@ -122,6 +126,6 @@ it('renders the release comparison while project data is still loading', async (
   await vi.waitFor(() =>
     expect(wrapper.getComponent(FacetRow).text()).toContain('Python >=3.9Python >=3.9'),
   )
-  expect(rows()).toEqual([['requests', '…', '…']])
+  expect(rows().map(row => row.summary)).toEqual(['requests … …'])
   wrapper.unmount()
 })

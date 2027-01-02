@@ -5,7 +5,6 @@ import {
   comparisonRelease,
   useComparisonSelection,
 } from '~/composables/useComparisonSelection'
-import { normalizePypiName } from '#shared/utils/pypi'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
@@ -53,10 +52,6 @@ const gridColumns = computed(() =>
       }
     }),
 )
-
-const projectNames = computed(() => [
-  ...new Set(gridColumns.value.map(({ spec }) => normalizePypiName(comparisonRelease(spec).name))),
-])
 
 // Whether we can add the no-dep column (not already added and have room)
 const canAddNoDep = computed(
@@ -573,8 +568,6 @@ useSeoMeta({
           </template>
         </div>
         <p v-else class="text-center py-12 text-fg-muted">{{ $t('compare.packages.error') }}</p>
-
-        <CompareProjects :names="projectNames" class="mt-10" />
       </section>
 
       <!-- Empty state -->

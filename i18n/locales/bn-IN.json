@@ -1,4 +1,7 @@
 {
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
   "pypi_distributions": {
     "metadata": {}
   },
@@ -10,6 +13,7 @@
     }
   },
   "built_at": "{0} এ নির্মিত",
+  "release_notes": {},
   "pypi_release": {},
   "alt_logo": "npmx লোগো",
   "tagline": "npm রেজিস্ট্রির জন্য উন্নত ব্রাউজার",
@@ -746,6 +750,8 @@
       "empty_title": "তুলনা করার জন্য প্যাকেজ নির্বাচন করুন",
       "empty_description": "তাদের মেট্রিক্স পাশাপাশি তুলনা দেখতে উপরে কমপক্ষে ২টি প্যাকেজ অনুসন্ধান করে যোগ করুন।"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "প্যাকেজ অনুসন্ধান করুন",
       "search_first": "প্যাকেজ অনুসন্ধান করুন...",
@@ -778,7 +784,7 @@
         "downloads": {},
         "totalLikes": {},
         "lastUpdated": {},
-        "deprecated": {},
+        "extras": {},
         "engines": {},
         "types": {},
         "moduleFormat": {},

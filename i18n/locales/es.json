@@ -1224,9 +1224,9 @@
       "line_chart_nav_hint": "Usa ← →"
     },
     "projects": {
-      "title": "Proyectos",
-      "name": "Proyecto",
-      "downloads": "Descargas, última semana",
+      "weekly": "{count} / semana",
+      "status_unknown": "Estado desconocido",
+      "downloads_unknown": "Descargas desconocidas",
       "note": "El estado y las descargas corresponden a todo el proyecto, no a una versión fijada. Los recuentos de {source} incluyen descargas automáticas y excluyen las réplicas conocidas."
     },
     "selector": {

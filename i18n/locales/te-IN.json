@@ -1,5 +1,8 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
   "pypi_distributions": {
     "metadata": {}
   },
@@ -11,6 +14,7 @@
     }
   },
   "built_at": "{0} నిర్మించారు",
+  "release_notes": {},
   "pypi_release": {},
   "alt_logo": "npmx లోగో",
   "tagline": "npm రిజిస్ట్రీకి మెరుగైన బ్రౌజర్",
@@ -747,6 +751,8 @@
       "empty_title": "పోల్చడానికి ప్యాకేజ్‌లను ఎంచుకోండి",
       "empty_description": "వాటి మెట్రిక్‌లను పక్కపక్కన పోలిక చూడడానికి పైన కనీసం 2 ప్యాకేజ్‌లను శోధించి జోడించండి."
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "ప్యాకేజ్‌ను శోధించండి",
       "search_first": "ప్యాకేజ్‌ను శోధించండి...",
@@ -779,7 +785,7 @@
         "downloads": {},
         "totalLikes": {},
         "lastUpdated": {},
-        "deprecated": {},
+        "extras": {},
         "engines": {},
         "types": {},
         "moduleFormat": {},

@@ -1,5 +1,8 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
   "pypi_distributions": {
     "metadata": {}
   },
@@ -11,6 +14,7 @@
     }
   },
   "built_at": "बिल्ड गरिएको {0}",
+  "release_notes": {},
   "pypi_release": {},
   "alt_logo": "npmx लोगो",
   "tagline": "npm रजिस्ट्रीका लागि अझ राम्रो ब्राउजर",
@@ -733,6 +737,8 @@
       "empty_title": "तुलना गर्न प्याकेज छनोट गर्नुहोस्",
       "empty_description": "उनीहरूको मेट्रिकको साइड-बाइ-साइड तुलना हेर्न माथि कम्तिमा २ वटा प्याकेज खोजेर थप्नुहोस्।"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "प्याकेज खोज्नुहोस्",
       "search_first": "प्याकेज खोज्नुहोस्...",
@@ -765,7 +771,7 @@
         "downloads": {},
         "totalLikes": {},
         "lastUpdated": {},
-        "deprecated": {},
+        "extras": {},
         "engines": {},
         "types": {},
         "moduleFormat": {},

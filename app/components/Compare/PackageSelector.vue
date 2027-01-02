@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SlimVersion } from '#shared/types/npm-registry'
-import { isPypiPrerelease } from '#shared/utils/pypi'
+import { isPypiPrerelease, normalizePypiName } from '#shared/utils/pypi'
 import { normalizePypiSearchTerm } from '#shared/pypi/name-search'
 import { refDebounced } from '@vueuse/core'
 import {
@@ -55,13 +55,13 @@ function releaseOptions(name: string, selectedVersion?: string) {
 }
 
 const selected = computed(() =>
-  packages.value.map(spec => {
+  packages.value.flatMap((spec, index) => {
+    if (spec === NO_DEPENDENCY_ID) return []
     const { name, version } = comparisonRelease(spec)
-    const options = releaseOptions(name, version)
-    const annotated = options.some(option => option.spec === spec && option.label !== version)
-    return { spec, name, version, options, annotated }
+    return [{ spec, index, name, version, options: releaseOptions(name, version) }]
   }),
 )
+const projects = computed(() => Map.groupBy(selected.value, ({ name }) => normalizePypiName(name)))
 
 function changeVersion(index: number, name: string, version?: string) {
   const spec = version ? name + '@' + version : name
@@ -176,11 +176,17 @@ function addPackage(name: string) {
 
 const selectedRef = useTemplateRef('selectedRef')
 
-async function removePackage(index: number) {
+function removeButtons() {
+  return [...(selectedRef.value?.querySelectorAll<HTMLElement>('[data-remove]') ?? [])]
+}
+
+async function removePackage(index: number, event: MouseEvent) {
+  const before = removeButtons()
+  const position = before.indexOf(event.currentTarget as HTMLElement)
+  const neighbor = (before[position + 1] ?? before[position - 1])?.dataset.remove
   packages.value = packages.value.toSpliced(index, 1)
   await nextTick()
-  const buttons = selectedRef.value?.querySelectorAll<HTMLElement>('[data-remove]')
-  const next = buttons?.[Math.min(index, buttons.length - 1)]
+  const next = removeButtons().find(button => button.dataset.remove === neighbor)
   const target = next ?? containerRef.value?.querySelector('input')
   target?.focus()
 }
@@ -300,33 +306,23 @@ onClickOutside(containerRef, () => {
 <template>
   <div class="space-y-3">
     <!-- Selected packages -->
-    <div v-if="packages.length > 0" ref="selectedRef" class="flex flex-wrap gap-2">
-      <TagStatic
-        v-for="({ spec: pkg, name, version, options, annotated }, index) in selected"
-        :key="index"
-        class="max-w-full flex-wrap !gap-2 !py-1.5"
+    <ul
+      v-if="packages.length > 0"
+      ref="selectedRef"
+      class="border border-border rounded-lg bg-bg-subtle divide-y divide-border"
+    >
+      <CompareProjectRow
+        v-for="[project, releases] in projects"
+        :key="project"
+        :name="project"
+        :version="releases.length === 1 ? releases[0]?.version : undefined"
       >
-        <!-- No dependency display -->
-        <template v-if="pkg === NO_DEPENDENCY_ID">
-          <span class="text-sm text-accent italic flex items-center gap-1.5">
-            <span class="i-lucide:leaf w-3.5 h-3.5" aria-hidden="true" />
-            {{ $t('compare.no_dependency.label') }}
-          </span>
-        </template>
-        <LinkBase
-          v-else
-          :to="packageRoute(name, version)"
-          class="min-w-0 text-sm [overflow-wrap:anywhere]"
-          :class="{ 'max-sm:basis-full': annotated }"
+        <span
+          v-for="{ spec, index, name, version, options } in releases"
+          :key="index"
+          class="flex min-w-0 max-w-full items-center gap-1"
         >
-          {{ name }}
-        </LinkBase>
-        <span class="flex min-w-0 max-w-full items-center gap-2">
-          <span
-            v-if="pkg !== NO_DEPENDENCY_ID"
-            class="relative flex min-w-0 items-center"
-            :class="annotated ? 'max-w-72' : 'max-w-40'"
-          >
+          <span class="relative flex min-w-0 max-w-72 items-center">
             <SelectBase
               :model-value="version ?? ''"
               :aria-label="$t('compare.selector.version', { package: name, column: index + 1 })"
@@ -341,7 +337,7 @@ onClickOutside(containerRef, () => {
                 v-for="option in options"
                 :key="option.version"
                 :value="option.version"
-                :disabled="pkg !== option.spec && packages.includes(option.spec)"
+                :disabled="spec !== option.spec && packages.includes(option.spec)"
               >
                 {{ option.label }}
               </option>
@@ -353,19 +349,34 @@ onClickOutside(containerRef, () => {
           </span>
           <ButtonBase
             size="sm"
-            :aria-label="
-              $t('compare.selector.remove_package', {
-                package: pkg === NO_DEPENDENCY_ID ? $t('compare.no_dependency.label') : pkg,
-              })
-            "
+            :aria-label="$t('compare.selector.remove_package', { package: spec })"
             class="size-8 shrink-0 !p-0 !text-base max-sm:size-11 active:bg-fg/15"
-            data-remove
-            @click="removePackage(index)"
+            :data-remove="spec"
             classicon="i-lucide:x"
+            @click="removePackage(index, $event)"
           />
         </span>
-      </TagStatic>
-    </div>
+      </CompareProjectRow>
+      <li
+        v-if="packages.includes(NO_DEPENDENCY_ID)"
+        class="flex items-center justify-between gap-3 p-3 sm:px-4"
+      >
+        <span class="text-sm text-accent italic flex items-center gap-1.5">
+          <span class="i-lucide:leaf w-3.5 h-3.5" aria-hidden="true" />
+          {{ $t('compare.no_dependency.label') }}
+        </span>
+        <ButtonBase
+          size="sm"
+          :aria-label="
+            $t('compare.selector.remove_package', { package: $t('compare.no_dependency.label') })
+          "
+          class="size-8 shrink-0 !p-0 !text-base max-sm:size-11 active:bg-fg/15"
+          :data-remove="NO_DEPENDENCY_ID"
+          classicon="i-lucide:x"
+          @click="removePackage(packages.indexOf(NO_DEPENDENCY_ID), $event)"
+        />
+      </li>
+    </ul>
 
     <!-- Add package input -->
     <div v-if="packages.length < maxPackages" ref="containerRef" class="relative">
@@ -493,5 +504,16 @@ onClickOutside(containerRef, () => {
         $t('compare.release_hint', { example: 'requests@2.32.5' })
       }}</span>
     </p>
+    <i18n-t
+      v-if="projects.size > 0"
+      keypath="compare.projects.note"
+      tag="p"
+      scope="global"
+      class="text-xs text-fg-subtle text-pretty"
+    >
+      <template #source>
+        <LinkBase to="https://pypistats.org/">PyPI Stats</LinkBase>
+      </template>
+    </i18n-t>
   </div>
 </template>

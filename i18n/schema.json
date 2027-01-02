@@ -4096,13 +4096,13 @@
         "projects": {
           "type": "object",
           "properties": {
-            "title": {
+            "weekly": {
               "type": "string"
             },
-            "name": {
+            "status_unknown": {
               "type": "string"
             },
-            "downloads": {
+            "downloads_unknown": {
               "type": "string"
             },
             "note": {

@@ -1364,9 +1364,9 @@
       "command": "Calculate total dependencies"
     },
     "projects": {
-      "title": "Projects",
-      "name": "Project",
-      "downloads": "Downloads, last week",
+      "weekly": "{count} / week",
+      "status_unknown": "Status unknown",
+      "downloads_unknown": "Downloads unknown",
       "note": "Status and downloads describe the whole project, not a pinned release. Counts from {source} include automated downloads and exclude known mirrors."
     },
     "selector": {
