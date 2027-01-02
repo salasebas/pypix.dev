@@ -281,6 +281,7 @@ import {
   PackageSelectionView,
   PackageSelectionCheckbox,
   PackageExternalLinks,
+  ChartFrame,
   ChartSplitSparkline,
   TabRoot,
   TabList,
@@ -1591,6 +1592,9 @@ describe('component accessibility audits', () => {
       expect((await runAxe(stats)).violations).toEqual([])
 
       await trends.get('[aria-label="View"] button[aria-pressed="false"]').trigger('click')
+      const tools = trends.getComponent(ChartFrame).get('[role="group"][aria-label="Chart tools"]')
+      expect(tools.get('[aria-label="Zoom in"]').attributes('aria-disabled')).toBe('false')
+      expect(tools.get('[aria-label="Reset zoom"]').attributes('aria-disabled')).toBe('true')
       const daily = trends.getComponent(PypiStatsScroll)
       expect(daily.attributes('tabindex')).toBe('0')
       expect(daily.get('table').text()).toContain('42')

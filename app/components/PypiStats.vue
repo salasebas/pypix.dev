@@ -31,7 +31,7 @@ onMounted(() => {
         PyPI Stats
       </LinkBase>
     </div>
-    <div v-if="status !== 'error'" role="status" class="totals">
+    <div role="status" class="totals" :class="{ invisible: status === 'error' }">
       <dl class="grid">
         <div
           v-for="(label, period) in periods"

@@ -6,8 +6,9 @@ import {
   type VueUiScatterConfig,
   type VueUiScatterDatasetItem,
   type VueUiScatterSeries,
+  type VueUiScatterSvgSlotProps,
 } from 'vue-data-ui/vue-ui-scatter'
-import { buildCompareScatterChartDataset } from '~/utils/compare-scatter-chart'
+import { buildCompareScatterChartDataset, placeScatterLabels } from '~/utils/compare-scatter-chart'
 import { loadFile, copyAltTextForCompareScatterChart } from '~/utils/charts'
 import { FACET_INFO } from '#shared/types/comparison'
 
@@ -140,12 +141,13 @@ const config = computed<VueUiScatterConfig>(() => {
       buttons: {
         tooltip: false,
         pdf: false,
-        fullscreen: false,
+        fullscreen: true,
         table: false,
         csv: false,
         altCopy: true,
       },
       buttonTitles: {
+        fullscreen: '',
         csv: $t('package.trends.download_file', { fileType: 'CSV' }),
         img: $t('package.trends.download_file', { fileType: 'PNG' }),
         svg: $t('package.trends.download_file', { fileType: 'SVG' }),
@@ -250,15 +252,15 @@ const config = computed<VueUiScatterConfig>(() => {
           },
         },
         plots: {
-          radius: 6,
+          radius: MARKER_RADIUS,
           hoverRadiusRatio: 1.2,
           opacity: 1,
           opacityNotSelected: 0.2,
           name: {
-            show: true,
-            color: colors.value.fg,
+            show: false,
           },
           selectors: {
+            labels: { showName: false },
             stroke: colors.value.fgSubtle,
             strokeDasharray: 6,
             markers: {
@@ -279,6 +281,23 @@ const config = computed<VueUiScatterConfig>(() => {
     },
   }
 })
+
+const LABEL_FONT_SIZE = 12
+const MARKER_RADIUS = 6
+
+function scatterLabels({ data, drawingArea, width: chartWidth }: VueUiScatterSvgSlotProps['svg']) {
+  return placeScatterLabels(
+    data.flatMap(({ plots }) =>
+      plots.map(({ id, x, y, clusterName }) => ({ id, x, y, text: clusterName ?? '' })),
+    ),
+    {
+      fontSize: LABEL_FONT_SIZE,
+      left: drawingArea.left,
+      right: chartWidth,
+      radius: MARKER_RADIUS,
+    },
+  )
+}
 
 const step = shallowRef(0)
 
@@ -424,6 +443,19 @@ onMounted(async () => {
 
             <!-- Custom svg content -->
             <template #svg="{ svg }">
+              <text
+                v-for="label in scatterLabels(svg)"
+                :key="label.id"
+                class="vue-ui-scatter-datapoint-label pointer-events-none"
+                :x="label.x"
+                :y="label.y"
+                text-anchor="middle"
+                :font-size="LABEL_FONT_SIZE"
+                :fill="colors.fg"
+              >
+                {{ label.text }}
+              </text>
+
               <!-- Watermark -->
               <g
                 v-if="svg.isPrintingSvg || svg.isPrintingImg"
@@ -544,6 +576,20 @@ onMounted(async () => {
                 aria-hidden="true"
               />
             </template>
+            <template #optionFullscreen="{ isFullscreen }">
+              <span class="sr-only">{{
+                isFullscreen ? $t('chart_tools.exit_fullscreen') : $t('chart_tools.fullscreen')
+              }}</span>
+              <span
+                class="size-5"
+                :class="isFullscreen ? 'i-lucide:minimize' : 'i-lucide:maximize'"
+                :title="
+                  isFullscreen ? $t('chart_tools.exit_fullscreen') : $t('chart_tools.fullscreen')
+                "
+                aria-hidden="true"
+              />
+            </template>
+
             <template #optionAltCopy>
               <span class="sr-only">{{ $t('package.trends.copy_alt.button_label') }}</span>
               <span

@@ -79,6 +79,12 @@ test('chart and table distinguish missing days from zero and exclude mirrors', a
   await expect(slider).toHaveAttribute('aria-valuetext', /Missing data/)
   await slider.press('End')
   await expect(slider).toHaveAttribute('aria-valuetext', /\b0\b/)
+  await slider.press('Home')
+  await slider.press('+')
+  await slider.press('Escape')
+  await expect(downloads.getByRole('heading', { level: 3 })).toContainText('Missing data')
+  await expect(downloads).toContainText('Data available for 0 of 4 days')
+  await downloads.getByRole('button', { name: 'Reset zoom' }).click()
   await downloads.getByRole('button', { name: 'Daily counts' }).press('Enter')
   await expect(slider).toBeHidden()
   const table = downloads.getByRole('table')
@@ -150,6 +156,66 @@ test('retrying a failed trend keeps the project summary available', async ({ pag
   expect(calls.toSorted()).toEqual(['overall', 'overall', 'recent'])
 })
 
+test.describe('chart tools', () => {
+  test.beforeEach(async ({ page, goto }) => {
+    await page.route('**/api/pypi/stats/**', route => {
+      if (!route.request().url().endsWith('/overall')) return route.fulfill({ status: 503 })
+      const data = Array.from({ length: 30 }, (_, index) => ({
+        category: 'without_mirrors',
+        date: new Date(Date.now() - (30 - index) * 86_400_000).toISOString().slice(0, 10),
+        downloads: index + 1,
+      }))
+      return route.fulfill({
+        json: { series: 'overall', refreshedAt: Date.now(), stale: false, data },
+      })
+    })
+    await goto('/package/requests', { waitUntil: 'hydration' })
+  })
+
+  test('a dragged range survives the table switch and resets', async ({ page }) => {
+    const downloads = page.locator('#downloads')
+    const slider = downloads.getByRole('slider')
+    await slider.scrollIntoViewIfNeeded()
+    const box = (await slider.boundingBox())!
+    const column = (index: number) => box.x + ((index + 0.5) / 30) * box.width
+    const y = box.y + box.height / 2
+    await page.mouse.move(column(10), y)
+    await page.mouse.down()
+    await page.mouse.move(column(14), y, { steps: 4 })
+    await page.mouse.up()
+
+    await expect(downloads).toContainText('65 downloads')
+    await downloads.getByRole('button', { name: 'Daily counts' }).click()
+    await expect(downloads.getByRole('rowheader')).toHaveCount(5)
+    await downloads.getByRole('button', { name: 'Chart', exact: true }).click()
+    await expect(downloads).toContainText('65 downloads')
+    await downloads.getByRole('button', { name: 'Reset zoom' }).click()
+    await expect(downloads).toContainText('465 downloads')
+  })
+
+  test('the keyboard zooms around the inspected day', async ({ page }) => {
+    const downloads = page.locator('#downloads')
+    const slider = downloads.getByRole('slider')
+    await slider.press('Home')
+    await slider.press('+')
+    await expect(downloads).toContainText('120 downloads')
+    await expect(slider).toHaveAttribute('aria-valuetext', /· 1$/)
+    await slider.press('0')
+    await expect(downloads).toContainText('465 downloads')
+  })
+
+  test('copying downloads the PNG when the clipboard is unavailable', async ({ page }) => {
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }),
+    )
+    const downloads = page.locator('#downloads')
+    const download = page.waitForEvent('download')
+    await downloads.getByRole('button', { name: 'Copy image' }).click()
+    expect((await download).suggestedFilename()).toMatch(/^requests_.*_downloads\.png$/)
+    await expect(downloads).toContainText('Downloaded it instead')
+  })
+})
+
 test('a ClickPy outage leaves the other trends usable and release downloads recover on retry', async ({
   page,
   goto,
@@ -213,7 +279,7 @@ test('a full outage shows one message and retry restores the summary and chart',
   await goto('/package/requests', { waitUntil: 'hydration' })
   const downloads = page.locator('#downloads')
   await expect(downloads.getByRole('status')).toHaveText(/available right now/)
-  await expect(downloads.getByText('Last month')).toHaveCount(0)
+  await expect(downloads.getByText('Last month')).toBeHidden()
   isDown = false
   await downloads.getByRole('button', { name: /retry/i }).click()
   await expect(downloads).toContainText('54,321')

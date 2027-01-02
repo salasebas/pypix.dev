@@ -75,7 +75,7 @@ describe('downloadTrends', () => {
       },
     })
     expect(rows.map(row => row.category)).toEqual(['0.29.0', '0.28.1', '0.27.2', 'other'])
-    expect(rows[2]).toMatchObject({ total: 0, reported: 2, peak: 0 })
+    expect(rows[2]).toMatchObject({ total: 0, reported: 2 })
     expect(rows[0]).toMatchObject({ total: 20, reported: 2 })
     expect(rows[0]?.daily.slice(-3)).toEqual([
       { date: '2026-12-27', downloads: 0 },

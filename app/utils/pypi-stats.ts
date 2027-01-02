@@ -44,7 +44,6 @@ export function downloadTrends({
     category,
     total: Array.from(counts.values()).reduce((sum, count) => sum + count, 0),
     reported: counts.size,
-    peak: Math.max(...counts.values()),
     daily: dates.map(date => ({ date, downloads: counts.get(date) ?? null })),
   })).sort(
     (a, b) =>

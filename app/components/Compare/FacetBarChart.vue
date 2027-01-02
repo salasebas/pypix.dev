@@ -133,7 +133,7 @@ const config = computed<VueUiHorizontalBarConfig>(() => {
       buttons: {
         tooltip: false,
         pdf: false,
-        fullscreen: false,
+        fullscreen: true,
         sort: false,
         annotator: false,
         table: false,
@@ -141,6 +141,7 @@ const config = computed<VueUiHorizontalBarConfig>(() => {
         altCopy: true,
       },
       buttonTitles: {
+        fullscreen: '',
         img: $t('package.trends.download_file', { fileType: 'PNG' }),
         svg: $t('package.trends.download_file', { fileType: 'SVG' }),
         altCopy: $t('package.trends.copy_alt.button_label'),
@@ -342,6 +343,18 @@ const config = computed<VueUiHorizontalBarConfig>(() => {
 
         <template #optionSvg>
           <span class="font-mono pointer-events-none">SVG</span>
+        </template>
+
+        <template #optionFullscreen="{ isFullscreen }">
+          <span class="sr-only">{{
+            isFullscreen ? $t('chart_tools.exit_fullscreen') : $t('chart_tools.fullscreen')
+          }}</span>
+          <span
+            class="size-5"
+            :class="isFullscreen ? 'i-lucide:minimize' : 'i-lucide:maximize'"
+            :title="isFullscreen ? $t('chart_tools.exit_fullscreen') : $t('chart_tools.fullscreen')"
+            aria-hidden="true"
+          />
         </template>
 
         <template #optionAltCopy>

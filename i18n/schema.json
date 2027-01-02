@@ -126,6 +126,60 @@
         },
         "coverage": {
           "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "image_title": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "chart_tools": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "zoom_in": {
+          "type": "string"
+        },
+        "zoom_out": {
+          "type": "string"
+        },
+        "reset": {
+          "type": "string"
+        },
+        "copy": {
+          "type": "string"
+        },
+        "download": {
+          "type": "string"
+        },
+        "fullscreen": {
+          "type": "string"
+        },
+        "exit_fullscreen": {
+          "type": "string"
+        },
+        "copied": {
+          "type": "string"
+        },
+        "downloaded": {
+          "type": "string"
+        },
+        "copy_fallback": {
+          "type": "string"
+        },
+        "failed": {
+          "type": "string"
         }
       },
       "additionalProperties": false

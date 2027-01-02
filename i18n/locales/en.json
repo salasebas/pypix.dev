@@ -40,7 +40,25 @@
     "downloads": "Downloads",
     "missing": "Missing data",
     "coverage_short": "Days",
-    "coverage": "Days reported"
+    "coverage": "Days reported",
+    "unit": "Downloads per day",
+    "source": "Source: {source} via pypix.dev",
+    "image_title": "Downloads for {name}"
+  },
+  "chart_tools": {
+    "label": "Chart tools",
+    "hint": "Drag to zoom. With the keyboard, press + or − to zoom and 0 to reset.",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "reset": "Reset zoom",
+    "copy": "Copy image",
+    "download": "Download PNG",
+    "fullscreen": "Full screen",
+    "exit_fullscreen": "Exit full screen",
+    "copied": "Image copied.",
+    "downloaded": "Image downloaded.",
+    "copy_fallback": "Couldn’t copy the image. Downloaded it instead.",
+    "failed": "Couldn’t create the image."
   },
   "pypi_distributions": {
     "title": "Distribution files",

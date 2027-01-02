@@ -40,7 +40,25 @@
     "downloads": "Descargas",
     "missing": "Sin datos",
     "coverage_short": "Días",
-    "coverage": "Días con datos"
+    "coverage": "Días con datos",
+    "unit": "Descargas por día",
+    "source": "Fuente: {source} a través de pypix.dev",
+    "image_title": "Descargas de {name}"
+  },
+  "chart_tools": {
+    "label": "Herramientas de la gráfica",
+    "hint": "Arrastra para ampliar. Con el teclado, pulsa + o − para ampliar o reducir y 0 para restablecer.",
+    "zoom_in": "Ampliar",
+    "zoom_out": "Reducir",
+    "reset": "Restablecer zoom",
+    "copy": "Copiar imagen",
+    "download": "Descargar PNG",
+    "fullscreen": "Pantalla completa",
+    "exit_fullscreen": "Salir de pantalla completa",
+    "copied": "Imagen copiada.",
+    "downloaded": "Imagen descargada.",
+    "copy_fallback": "No se pudo copiar la imagen. Se descargó en su lugar.",
+    "failed": "No se pudo crear la imagen."
   },
   "pypi_distributions": {
     "title": "Archivos de distribución",
