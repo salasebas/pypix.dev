@@ -135,6 +135,21 @@
         },
         "image_title": {
           "type": "string"
+        },
+        "embed": {
+          "type": "string"
+        },
+        "embed_background": {
+          "type": "string"
+        },
+        "embed_alt": {
+          "type": "string"
+        },
+        "embed_copy": {
+          "type": "string"
+        },
+        "embed_hint": {
+          "type": "string"
         }
       },
       "additionalProperties": false

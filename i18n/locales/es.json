@@ -43,7 +43,12 @@
     "coverage": "Días con datos",
     "unit": "Descargas por día",
     "source": "Fuente: {source} a través de pypix.dev",
-    "image_title": "Descargas de {name}"
+    "image_title": "Descargas de {name}",
+    "embed": "Insertar en un README",
+    "embed_background": "Fondo de la gráfica",
+    "embed_alt": "Descargas de {name} en los últimos {days} días",
+    "embed_copy": "Copiar Markdown",
+    "embed_hint": "Inserta todas las descargas del periodo seleccionado."
   },
   "chart_tools": {
     "label": "Herramientas de la gráfica",
