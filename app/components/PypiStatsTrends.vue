@@ -161,7 +161,7 @@ function categoryName(value: string) {
     >
       <p role="status" class="text-fg-muted text-pretty">
         <template v-if="hasFailed">{{
-          t(view === 'version' ? 'pypi_stats.version_unavailable' : 'pypi_stats.unavailable')
+          view === 'version' ? t('pypi_stats.version_unavailable') : t('pypi_stats.unavailable')
         }}</template>
       </p>
       <ButtonBase v-if="hasFailed" size="sm" class="min-h-11 sm:min-h-8" @click="retry">{{
