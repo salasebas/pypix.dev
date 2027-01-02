@@ -21,7 +21,7 @@ const months = computed(() => {
     date.endsWith('-01')
       ? {
           date,
-          column: Math.floor((offset.value + i) / 7) + 1,
+          column: column(i) + 1,
           label: format.format(new Date(date)),
         }
       : [],
@@ -31,6 +31,14 @@ const months = computed(() => {
 function locate(x: number, y: number) {
   const row = Math.max(0, Math.min(Math.floor(y * 7), 6))
   return Math.floor(x * weeks.value) * 7 + row - offset.value
+}
+
+function column(index: number) {
+  return Math.floor((offset.value + index) / 7)
+}
+
+function center(index: number) {
+  return (column(index) + 0.5) / weeks.value
 }
 
 function level({ downloads }: DownloadPoint, peak: number) {
@@ -46,6 +54,7 @@ function level({ downloads }: DownloadPoint, peak: number) {
     :points
     :zoom
     :locate
+    :center
     :column-days="7"
   >
     <template #default="{ visible, peak, isHighlighted }">
@@ -92,16 +101,16 @@ function level({ downloads }: DownloadPoint, peak: number) {
 </template>
 
 <style scoped>
-.heatmap :deep(.plot) {
-  --gap: clamp(1px, 0.4cqi, 3px);
-  inline-size: min(100% - 2.5rem, var(--weeks) * 2rem);
-  margin-block-start: 1.25rem;
-  margin-inline-start: 2.5rem;
+.heatmap {
+  --plot-start: 2.5rem;
+  --plot-max: calc(var(--weeks) * 2rem);
 }
 
-.heatmap :deep(output) {
-  inset-inline-start: 0;
-  translate: none;
+.heatmap :deep(.plot) {
+  --gap: clamp(1px, 0.4cqi, 3px);
+  inline-size: min(100% - var(--plot-start), var(--plot-max));
+  margin-block-start: 1.25rem;
+  margin-inline-start: var(--plot-start);
 }
 
 .days {

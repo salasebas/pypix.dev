@@ -4,13 +4,19 @@ import type { DownloadPoint } from '#shared/utils/pypi-stats'
 
 const props = defineProps<{ label: string; points: DownloadPoint[]; zoom: ChartZoom }>()
 
+const length = computed(() => props.zoom.visible.end - props.zoom.visible.start + 1)
+
 function locate(x: number) {
-  return Math.floor(x * (props.zoom.visible.end - props.zoom.visible.start + 1))
+  return Math.floor(x * length.value)
+}
+
+function center(index: number) {
+  return (index + 0.5) / length.value
 }
 </script>
 
 <template>
-  <PypiStatsInspector :label :points :zoom :locate>
+  <PypiStatsInspector :label :points :zoom :locate :center>
     <template #default="{ visible, peak, inspecting, isHighlighted }">
       <div
         class="bars flex items-end h-full border-y border-border"

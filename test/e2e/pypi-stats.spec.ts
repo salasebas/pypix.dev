@@ -161,6 +161,11 @@ test('pointing at a heatmap cell reads out that day', async ({ page, goto }) => 
     await page.mouse.move(cell.x + cell.width / 2, cell.y + cell.height / 2)
     const count = (999 + daysAgo).toLocaleString('en')
     await expect(slider).toHaveAttribute('aria-valuetext', new RegExp(`· ${count}$`))
+    const readout = (await downloads.locator('output').boundingBox())!
+    const center = cell.x + cell.width / 2
+    expect(readout.y + readout.height).toBeLessThan(cell.y)
+    expect(readout.x).toBeLessThan(center)
+    expect(readout.x + readout.width).toBeGreaterThan(center)
   }
 
   const from = (await cells.nth(49).boundingBox())!

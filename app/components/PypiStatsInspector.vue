@@ -11,6 +11,8 @@ const props = withDefaults(
     columnDays?: number
     /** Maps a pointer position, as fractions of the plot, to an index in the visible range */
     locate: (x: number, y: number) => number
+    /** Horizontal center of a visible day, as a fraction of the plot */
+    center: (visibleIndex: number) => number
   }>(),
   { columnDays: 1 },
 )
@@ -111,7 +113,7 @@ function handleKey(event: KeyboardEvent) {
       <output
         aria-hidden="true"
         class="absolute rounded-md bg-fg text-bg font-medium px-2 py-1 whitespace-nowrap"
-        :style="{ '--position': `${((index + 0.5) / visible.length) * 100}cqi` }"
+        :style="{ '--center': center(index) }"
         >{{ readout }}</output
       >
     </div>
@@ -147,6 +149,10 @@ function handleKey(event: KeyboardEvent) {
 }
 
 output {
+  --position: calc(
+    var(--plot-start, 0px) + var(--center) *
+      min(100cqi - var(--plot-start, 0px), var(--plot-max, 100cqi))
+  );
   inset-inline-start: var(--position);
   translate: clamp(calc(-1 * var(--position)), -50%, calc(100cqi - var(--position) - 100%));
 }
