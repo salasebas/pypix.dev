@@ -472,7 +472,14 @@ const showSkeleton = shallowRef(false)
             <PypiReleaseDetails :pkg :version="resolvedVersion" />
             <PypiDistributions :name="pkg.name" :version="resolvedVersion" />
           </div>
-          <PypiStats :key="projectName" :name="projectName" />
+          <PypiStats :key="projectName" :name="projectName">
+            <LinkBase
+              class="min-h-11 text-sm"
+              :to="packageStatsRoute(pkg.name, resolvedVersion ?? 'latest')"
+              classicon="i-lucide:chart-no-axes-column"
+              >{{ $t('pypi_stats.open') }}</LinkBase
+            >
+          </PypiStats>
         </div>
 
         <PackageSidebar :class="$style.areaSidebar">

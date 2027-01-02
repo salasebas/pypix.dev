@@ -44,6 +44,11 @@ export function packageVersionsRoute(
   }
 }
 
+export function packageStatsRoute(packageName: string, version: string): RouteLocationRaw {
+  const { org, name } = splitPackageName(packageName)
+  return { name: 'stats', params: { org: org || null, packageName: name, version } }
+}
+
 export function diffRoute(
   packageName: string,
   fromVersion: string,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PypiStats } from '#shared/types/pypi-stats'
 
-const props = defineProps<{ name: string }>()
+const props = defineProps<{ name: string; trends?: boolean }>()
 const { t } = useI18n()
 const periods = computed(() => ({
   last_day: t('pypi_stats.day'),
@@ -20,9 +20,13 @@ onMounted(() => {
 <template>
   <section
     id="downloads"
-    class="border-t border-border text-sm tabular-nums [overflow-wrap:anywhere]"
+    class="text-sm tabular-nums [overflow-wrap:anywhere]"
+    :class="{ 'border-t border-border pt-3': !trends }"
   >
-    <div class="flex flex-wrap items-center justify-between gap-x-3">
+    <div
+      class="flex flex-wrap items-center justify-between gap-x-3"
+      :class="{ 'sm:-mt-2.5': trends }"
+    >
       <h2 class="text-base font-semibold tracking-tight">{{ t('pypi_stats.title', { name }) }}</h2>
       <LinkBase
         class="min-h-11 text-xs"
@@ -31,7 +35,7 @@ onMounted(() => {
         PyPI Stats
       </LinkBase>
     </div>
-    <div role="status" class="totals" :class="{ invisible: status === 'error' }">
+    <div role="status" class="totals" :class="{ invisible: trends && status === 'error' }">
       <dl class="grid">
         <div
           v-for="(label, period) in periods"
@@ -40,24 +44,33 @@ onMounted(() => {
         >
           <dt class="text-xs text-fg-muted uppercase tracking-wider">{{ label }}</dt>
           <dd class="font-mono font-medium tracking-tight">
-            {{ data?.series === 'recent' ? $n(data.data[period]) : '…' }}
+            {{ data?.series === 'recent' ? $n(data.data[period]) : status === 'error' ? '—' : '…' }}
           </dd>
         </div>
       </dl>
-      <p class="text-xs text-fg-muted">
-        <PypiStatsRefresh v-if="data" :stats="data" />
-        <span v-else>{{ t('common.loading') }}…</span>
-      </p>
+      <div
+        class="flex flex-wrap items-center gap-2 text-xs text-fg-muted"
+        :class="{ 'min-h-11 sm:min-h-8': !trends }"
+      >
+        <template v-if="!trends && status === 'error'">
+          {{ t('pypi_stats.unavailable') }}
+          <ButtonBase size="sm" class="min-h-11 sm:min-h-8" @click="execute()">{{
+            t('common.retry')
+          }}</ButtonBase>
+        </template>
+        <PypiStatsRefresh v-else-if="data" :stats="data" />
+        <span v-else>{{ t('common.loading') }}</span>
+      </div>
     </div>
     <p class="text-xs text-fg-muted text-pretty">{{ t('pypi_stats.note') }}</p>
-    <PypiStatsTrends :name @retry="status === 'error' && execute()" />
+    <PypiStatsTrends v-if="trends" :name @retry="status === 'error' && execute()" />
+    <slot />
   </section>
 </template>
 
 <style scoped>
 section {
   container-type: inline-size;
-  padding-block-start: 0.75rem;
 }
 
 .totals {

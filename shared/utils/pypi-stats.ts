@@ -7,6 +7,7 @@ export const statsPeriods = [7, 30, 90, 180] as const
 export type StatsPeriod = (typeof statsPeriods)[number]
 
 export type DownloadTrend = ReturnType<typeof downloadTrends>[number]
+export type DownloadPoint = DownloadTrend['daily'][number] & { label: string; count: string }
 
 export function downloadTrends({
   history,
@@ -23,6 +24,8 @@ export function downloadTrends({
     new Date(now - (days - i) * 86_400_000).toISOString().slice(0, 10),
   )
   const inRange = new Set(dates)
+  const refreshDay = new Date(history.refreshedAt).toISOString().slice(0, 10)
+  const lastFullDay = new Date(history.refreshedAt - 86_400_000).toISOString().slice(0, 10)
   const mirrorGroup = includeMirrors ? 'with_mirrors' : 'without_mirrors'
   const groups = new Map<string, Map<string, number>>()
   for (const { date, category, downloads } of history.data) {
@@ -47,7 +50,11 @@ export function downloadTrends({
     category,
     total: Array.from(counts.values()).reduce((sum, count) => sum + count, 0),
     reported: counts.size,
-    daily: dates.map(date => ({ date, downloads: counts.get(date) ?? null })),
+    daily: dates.map(date => {
+      const downloads = counts.get(date) ?? null
+      const incomplete = date >= refreshDay || (downloads === null && date === lastFullDay)
+      return { date, downloads, incomplete }
+    }),
   })).sort(
     (a, b) =>
       Number(isRemainder(a.category)) - Number(isRemainder(b.category)) || b.total - a.total,

@@ -48,7 +48,15 @@
     "embed_background": "Chart background",
     "embed_alt": "Downloads of {name} in the last {days} days",
     "embed_copy": "Copy Markdown",
-    "embed_hint": "Embeds all downloads for the selected period."
+    "embed_hint": "Embeds all downloads for the selected period.",
+    "open": "View download history and wheel coverage",
+    "heatmap": "Heatmap",
+    "incomplete": "Incomplete day",
+    "zero": "Zero",
+    "scale": "From 1 to {peak} downloads",
+    "page_title": "{name} {version} download statistics and wheels",
+    "page_description": "Daily downloads of {name} and the platforms with published wheels for {version}.",
+    "load_error": "Couldn’t load this release."
   },
   "chart_tools": {
     "label": "Chart tools",
@@ -64,6 +72,20 @@
     "downloaded": "Image downloaded.",
     "copy_fallback": "Couldn’t copy the image. Downloaded it instead.",
     "failed": "Couldn’t create the image."
+  },
+  "pypi_wheels": {
+    "title": "Wheel coverage for {name} {version}",
+    "wheels": "{count} wheel | {count} wheels",
+    "sources": "{count} source distribution | {count} source distributions",
+    "others": "{count} other file | {count} other files",
+    "note": "Files published on PyPI for this release. These counts are not downloads.",
+    "requires": "Requires Python {range}",
+    "caption": "Number of published wheels by platform and Python version",
+    "platform": "Platform",
+    "any": "Any platform",
+    "none": "No wheel",
+    "source_only": "No wheels were published for this release. Installers build it from the source distribution.",
+    "no_wheels": "No wheels were published for this release."
   },
   "pypi_distributions": {
     "title": "Distribution files",
@@ -185,7 +207,8 @@
     "disable_shortcuts": "You can disable keyboard shortcuts in {settings}.",
     "open_main": "Open main information",
     "open_diff": "Open version differences",
-    "open_timeline": "Open timeline"
+    "open_timeline": "Open timeline",
+    "open_stats": "Open statistics"
   },
   "search": {
     "label": "Search PyPI packages",
@@ -547,7 +570,8 @@
       "fund": "fund",
       "compare": "compare",
       "timeline": "timeline",
-      "compare_this_package": "compare this package"
+      "compare_this_package": "compare this package",
+      "stats": "stats"
     },
     "likes": {
       "top_rank_tooltip": "This is among the top 10 most liked packages on pypix! (#{rank})",

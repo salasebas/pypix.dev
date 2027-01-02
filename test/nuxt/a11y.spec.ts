@@ -249,9 +249,12 @@ import {
   PypiStats,
   PypiStatsChart,
   PypiStatsEmbed,
+  PypiStatsHeatmap,
+  PypiStatsInspector,
   PypiStatsRefresh,
   PypiStatsScroll,
   PypiStatsTrends,
+  PypiWheelCoverage,
   PackageVulnerabilityTree,
   PaginationControls,
   PyPIAdminActions,
@@ -1729,28 +1732,55 @@ describe('component accessibility audits', () => {
 
       const stats = await mountSuspended(PypiStats, { props: { name: 'requests' } })
       onTestFinished(() => stats.unmount())
-      const trends = stats.getComponent(PypiStatsTrends)
+      const trends = await mountSuspended(PypiStatsTrends, { props: { name: 'requests' } })
+      onTestFinished(() => trends.unmount())
       await vi.waitFor(() => {
         expect(stats.get('[role="status"]').text()).toContain('934')
-        const slider = trends.getComponent(PypiStatsChart).get('input[type="range"]')
+        const slider = trends
+          .getComponent(PypiStatsHeatmap)
+          .getComponent(PypiStatsInspector)
+          .get('input[type="range"]')
         expect(slider.attributes('aria-valuetext')).toContain('42')
       })
       expect(stats.getComponent(PypiStatsRefresh).text()).toContain('Showing cached data')
       expect((await runAxe(stats)).violations).toEqual([])
 
-      await trends.get('[aria-label="View"] button[aria-pressed="false"]').trigger('click')
+      expect((await runAxe(trends)).violations).toEqual([])
+
+      const views = trends.findAll('[aria-label="View"] button')
+      await views[1]!.trigger('click')
+      expect(trends.findComponent(PypiStatsChart).exists()).toBe(true)
+      expect((await runAxe(trends)).violations).toEqual([])
+
       const tools = trends.getComponent(ChartFrame).get('[role="group"][aria-label="Chart tools"]')
       expect(tools.get('[aria-label="Zoom in"]').attributes('aria-disabled')).toBe('false')
       expect(tools.get('[aria-label="Reset zoom"]').attributes('aria-disabled')).toBe('true')
+
+      await views[2]!.trigger('click')
       const daily = trends.getComponent(PypiStatsScroll)
       expect(daily.attributes('tabindex')).toBe('0')
       expect(daily.get('table').text()).toContain('42')
-      expect((await runAxe(stats)).violations).toEqual([])
+      expect((await runAxe(trends)).violations).toEqual([])
 
-      const embed = stats.getComponent(PypiStatsEmbed)
+      const embed = trends.getComponent(PypiStatsEmbed)
       await embed.get('button[aria-expanded="false"]').trigger('click')
-      expect(embed.get('img').attributes('alt')).toBe('Downloads of requests in the last 30 days')
-      expect((await runAxe(stats)).violations).toEqual([])
+      expect(embed.get('img').attributes('alt')).toBe('Downloads of requests in the last 180 days')
+      expect((await runAxe(trends)).violations).toEqual([])
+    })
+
+    it('exposes wheel coverage as a table', async ({ onTestFinished }) => {
+      onTestFinished(
+        registerEndpoint('/api/pypi/distributions/demo/v/1.0', () => [
+          { filename: 'demo-1.0-cp312-cp312-win_amd64.whl', type: 'bdist_wheel' },
+          { filename: 'demo-1.0-cp313-cp313-musllinux_1_2_x86_64.whl', type: 'bdist_wheel' },
+        ]),
+      )
+      const wheels = await mountSuspended(PypiWheelCoverage, {
+        props: { name: 'demo', version: '1.0' },
+      })
+      onTestFinished(() => wheels.unmount())
+      await vi.waitFor(() => expect(wheels.get('table').text()).toContain('Windows amd64'))
+      expect((await runAxe(wheels)).violations).toEqual([])
     })
   })
 

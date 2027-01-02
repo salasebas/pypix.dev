@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PypiStats, PypiStatsSeries } from '#shared/types/pypi-stats'
+import { useRouteQuery } from '@vueuse/router'
 import {
   downloadTrends,
   METADATA_COUNTING_END,
@@ -35,16 +36,24 @@ const views = computed(() => ({
   system: { label: t('pypi_stats.system'), short: t('pypi_stats.system_short') },
 }))
 const view = shallowRef<Series>('overall')
-const days = shallowRef<StatsPeriod>(30)
+const days = useRouteQuery('days', undefined, {
+  mode: 'replace',
+  transform: {
+    get: (value?: string | number): StatsPeriod =>
+      statsPeriods.find(period => period === Number(value)) ?? 180,
+    set: (value: StatsPeriod) => value,
+  },
+})
 const periodOptions = computed(() =>
   statsPeriods.map(value => ({ value, label: t('pypi_stats.days', { days: n(value) }) })),
 )
 const zoom = useChartZoom(days)
 const compactNumberFormatter = useCompactNumberFormatter()
-const display = shallowRef<'chart' | 'table'>('chart')
+const display = shallowRef<'heatmap' | 'chart' | 'table'>('heatmap')
 const displayOptions = computed(
   () =>
     [
+      { value: 'heatmap', label: t('pypi_stats.heatmap'), icon: 'i-lucide:calendar-days' },
       { value: 'chart', label: t('pypi_stats.chart'), icon: 'i-lucide:chart-no-axes-column' },
       { value: 'table', label: t('pypi_stats.table'), icon: 'i-lucide:table' },
     ] as const,
@@ -79,11 +88,10 @@ const dateFormat = computed(
   () => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeZone: 'UTC' }),
 )
 const points = computed(() =>
-  selected.value?.daily.map(({ date, downloads }) => ({
-    date,
-    label: dateFormat.value.format(new Date(date)),
-    count: downloads === null ? t('pypi_stats.missing') : n(downloads),
-    downloads,
+  selected.value?.daily.map(day => ({
+    ...day,
+    label: dateFormat.value.format(new Date(day.date)),
+    count: dayCount(day),
   })),
 )
 const visiblePoints = computed(() => points.value?.slice(zoom.visible.start, zoom.visible.end + 1))
@@ -119,12 +127,23 @@ const filename = computed(() => {
   const range = [visiblePoints.value?.[0]?.date, visiblePoints.value?.at(-1)?.date]
   return `${[props.name, selected.value?.category, ...range, 'downloads'].join('_')}.png`
 })
-const crossesCountingChange = computed(
-  () =>
-    visiblePoints.value?.some(
-      ({ date, downloads }) => downloads !== null && date < METADATA_COUNTING_END,
-    ) ?? false,
+const allIncomplete = computed(
+  () => visiblePoints.value?.every(({ incomplete }) => incomplete) ?? false,
 )
+const notice = computed(() => {
+  if (!hasFailed.value) return t('pypi_stats.empty')
+  return view.value === 'version'
+    ? t('pypi_stats.version_unavailable')
+    : t('pypi_stats.unavailable')
+})
+const crossesCountingChange = computed(
+  () => now - (days.value - zoom.visible.start) * 86_400_000 < Date.parse(METADATA_COUNTING_END),
+)
+
+function dayCount({ downloads, incomplete }: { downloads: number | null; incomplete: boolean }) {
+  if (downloads === null) return incomplete ? t('pypi_stats.incomplete') : t('pypi_stats.missing')
+  return incomplete ? `${n(downloads)} · ${t('pypi_stats.incomplete')}` : n(downloads)
+}
 
 function categoryName(value: string) {
   if (view.value === 'overall') return t('pypi_stats.overall')
@@ -158,175 +177,166 @@ function categoryName(value: string) {
         compact
       />
     </div>
-    <div
-      :class="
-        hasFailed
-          ? 'canvas flex flex-col items-center justify-center gap-3 px-4 bg-bg-subtle text-center'
-          : 'sr-only'
-      "
-    >
-      <p role="status" class="text-fg-muted text-pretty">
-        <template v-if="hasFailed">{{
-          view === 'version' ? t('pypi_stats.version_unavailable') : t('pypi_stats.unavailable')
-        }}</template>
-      </p>
-      <ButtonBase v-if="hasFailed" size="sm" class="min-h-11 sm:min-h-8" @click="retry">{{
-        t('common.retry')
-      }}</ButtonBase>
-    </div>
-    <template v-if="!hasFailed">
-      <p v-if="history && !selected" role="status">{{ t('pypi_stats.empty') }}</p>
-      <template v-else>
-        <ChartFrame :zoom :filename :render-image>
-          <template #heading>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3
-                v-if="selected"
-                class="summary flex flex-wrap items-baseline gap-x-2"
-                aria-live="polite"
-              >
-                <span class="font-medium tracking-tight">{{
-                  categoryName(selected.category)
-                }}</span>
-                <span class="text-fg-muted text-sm">{{
-                  visibleCounts.length
-                    ? t('pypi_stats.total', { count: n(visibleTotal) }, visibleTotal)
-                    : t('pypi_stats.missing')
-                }}</span>
-              </h3>
-              <p v-else class="summary text-fg-muted" role="status">{{ t('common.loading') }}…</p>
-              <SegmentedControl
-                v-model="display"
-                :label="t('pypi_stats.display')"
-                :options="displayOptions"
-              />
-            </div>
-          </template>
-          <div
-            v-if="!selected || !points || !visiblePoints"
-            aria-hidden="true"
-            class="bg-bg-subtle"
-          />
-          <div v-else-if="display === 'table'" class="flex flex-col">
-            <div aria-hidden="true" class="head flex justify-between">
-              <span>{{ t('pypi_stats.date') }}</span>
-              <span>{{ t('pypi_stats.downloads') }}</span>
-            </div>
-            <PypiStatsScroll
-              :key="`${zoom.visible.start}-${zoom.visible.end}`"
-              role="region"
-              :aria-label="t('pypi_stats.table')"
-              tabindex="0"
-            >
-              <table class="w-full text-end">
-                <caption class="sr-only">
-                  {{ categoryName(selected.category) }}
-                </caption>
-                <thead class="sr-only">
-                  <tr>
-                    <th scope="col">{{ t('pypi_stats.date') }}</th>
-                    <th scope="col">{{ t('pypi_stats.downloads') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="point in visiblePoints.toReversed()"
-                    :key="point.date"
-                    class="border-b border-border-subtle"
-                  >
-                    <th scope="row" class="text-start font-normal">{{ point.label }}</th>
-                    <td>{{ point.count }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </PypiStatsScroll>
-          </div>
-          <PypiStatsChart v-else :label="categoryName(selected.category)" :points :zoom />
-          <template #note>
-            <p
-              v-if="visiblePoints && visibleCounts.length < visiblePoints.length"
-              role="status"
-              class="text-xs text-fg-muted"
-            >
-              {{
-                t('pypi_stats.partial', {
-                  count: n(visibleCounts.length),
-                  days: n(visiblePoints.length),
-                })
-              }}
-            </p>
-            <p v-if="crossesCountingChange" class="text-xs text-fg-muted text-pretty">
-              <i18n-t keypath="pypi_stats.counting_change" scope="global">
-                <template #date>{{ dateFormat.format(new Date(METADATA_COUNTING_END)) }}</template>
-                <template #link>
-                  <LinkBase to="https://blog.pypi.org/posts/2026-08-31-download-counts/">{{
-                    t('pypi_stats.counting_change_link')
-                  }}</LinkBase>
-                </template>
-              </i18n-t>
-            </p>
-          </template>
-        </ChartFrame>
-        <div v-if="view !== 'overall'" class="breakdown">
-          <div class="head columns" aria-hidden="true">
-            <span>{{ views[view].label }}</span>
-            <span class="coverage">{{ t('pypi_stats.coverage') }}</span>
-            <span class="coverage-short">{{ t('pypi_stats.coverage_short') }}</span>
-            <span>{{ t('pypi_stats.downloads') }}</span>
-          </div>
-          <div v-if="!selected" aria-hidden="true">
-            <div v-for="i in 5" :key="i" class="h-11 border-b border-border-subtle" />
-          </div>
-          <PypiStatsScroll
-            v-else
-            :key="view"
-            role="group"
-            :aria-label="views[view].label"
-            class="max-h-60"
+    <ChartFrame :zoom :filename :render-image>
+      <template #heading>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3
+            v-if="selected"
+            class="summary flex flex-wrap items-baseline gap-x-2"
+            aria-live="polite"
           >
-            <button
-              v-for="row in rows"
-              :key="row.category"
-              type="button"
-              class="row columns w-full min-h-11 items-center border-b border-border-subtle"
-              :aria-pressed="selected.category === row.category"
-              @click="category = row.category"
-            >
-              <span class="name flex items-center font-medium">
-                <span
-                  class="i-lucide:check shrink-0"
-                  :class="{ invisible: selected.category !== row.category }"
-                  aria-hidden="true"
-                />
-                {{ categoryName(row.category) }}
-              </span>
-              <span class="text-fg-muted">
-                {{ n(row.reported) }}/{{ n(days) }}
-                <span class="sr-only">{{ t('pypi_stats.coverage') }}</span>
-              </span>
-              <span
-                >{{ n(row.total) }}
-                <span class="sr-only">{{ t('pypi_stats.downloads') }}</span></span
-              >
-            </button>
-          </PypiStatsScroll>
+            <span class="font-medium tracking-tight">{{ categoryName(selected.category) }}</span>
+            <span class="text-fg-muted text-sm">{{
+              visibleCounts.length
+                ? t('pypi_stats.total', { count: n(visibleTotal) }, visibleTotal)
+                : dayCount({ downloads: null, incomplete: allIncomplete })
+            }}</span>
+          </h3>
+          <p v-else class="summary text-fg-muted" role="status">
+            {{ hasFailed || history ? views[view].label : t('common.loading') }}
+          </p>
+          <SegmentedControl
+            v-model="display"
+            :label="t('pypi_stats.display')"
+            :options="displayOptions"
+          />
         </div>
       </template>
-      <p v-if="view === 'version'" class="text-xs text-fg-muted">
-        <i18n-t keypath="pypi_stats.version_source" scope="global">
-          <template #source>
-            <LinkBase :to="`https://clickpy.clickhouse.com/dashboard/${encodeURIComponent(name)}`"
-              >ClickPy</LinkBase
-            >
-          </template>
-          <template #license>
-            <LinkBase to="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</LinkBase>
-          </template>
-        </i18n-t>
-      </p>
-      <PypiStatsRefresh v-if="history" class="text-xs text-fg-muted" :stats="history" />
-      <div v-else aria-hidden="true" class="h-4" />
-    </template>
+      <div
+        v-if="hasFailed || (history && !selected)"
+        role="status"
+        class="flex flex-col items-center justify-center gap-3 px-4 bg-bg-subtle text-center text-fg-muted text-pretty"
+      >
+        {{ notice }}
+        <ButtonBase v-if="hasFailed" size="sm" class="min-h-11 sm:min-h-8" @click="retry">{{
+          t('common.retry')
+        }}</ButtonBase>
+      </div>
+      <div
+        v-else-if="!selected || !points || !visiblePoints"
+        aria-hidden="true"
+        class="bg-bg-subtle"
+      />
+      <div v-else-if="display === 'table'" class="flex flex-col">
+        <div aria-hidden="true" class="head flex justify-between">
+          <span>{{ t('pypi_stats.date') }}</span>
+          <span>{{ t('pypi_stats.downloads') }}</span>
+        </div>
+        <PypiStatsScroll
+          :key="`${zoom.visible.start}-${zoom.visible.end}`"
+          role="region"
+          :aria-label="t('pypi_stats.table')"
+          tabindex="0"
+        >
+          <table class="w-full text-end">
+            <caption class="sr-only">
+              {{ categoryName(selected.category) }}
+            </caption>
+            <thead class="sr-only">
+              <tr>
+                <th scope="col">{{ t('pypi_stats.date') }}</th>
+                <th scope="col">{{ t('pypi_stats.downloads') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="point in visiblePoints.toReversed()"
+                :key="point.date"
+                class="border-b border-border-subtle"
+              >
+                <th scope="row" class="text-start font-normal">{{ point.label }}</th>
+                <td>{{ point.count }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </PypiStatsScroll>
+      </div>
+      <PypiStatsHeatmap
+        v-else-if="display === 'heatmap'"
+        :label="categoryName(selected.category)"
+        :points
+        :zoom
+      />
+      <PypiStatsChart v-else :label="categoryName(selected.category)" :points :zoom />
+      <template #note>
+        <p v-if="crossesCountingChange" class="text-xs text-fg-muted text-pretty">
+          <i18n-t keypath="pypi_stats.counting_change" scope="global">
+            <template #date>{{ dateFormat.format(new Date(METADATA_COUNTING_END)) }}</template>
+            <template #link>
+              <LinkBase to="https://blog.pypi.org/posts/2026-08-31-download-counts/">{{
+                t('pypi_stats.counting_change_link')
+              }}</LinkBase>
+            </template>
+          </i18n-t>
+        </p>
+        <div class="flex flex-wrap gap-x-3 gap-y-1 min-h-4 text-xs text-fg-muted">
+          <PypiStatsRefresh v-if="history" :stats="history" />
+          <p v-if="visiblePoints && visibleCounts.length < visiblePoints.length" role="status">
+            {{
+              t('pypi_stats.partial', {
+                count: n(visibleCounts.length),
+                days: n(visiblePoints.length),
+              })
+            }}
+          </p>
+        </div>
+      </template>
+    </ChartFrame>
+    <div v-if="view !== 'overall'" class="breakdown">
+      <div class="head columns" aria-hidden="true">
+        <span>{{ views[view].label }}</span>
+        <span class="coverage">{{ t('pypi_stats.coverage') }}</span>
+        <span class="coverage-short">{{ t('pypi_stats.coverage_short') }}</span>
+        <span>{{ t('pypi_stats.downloads') }}</span>
+      </div>
+      <div v-if="!selected" aria-hidden="true">
+        <div v-for="i in 5" :key="i" class="h-11 border-b border-border-subtle" />
+      </div>
+      <PypiStatsScroll
+        v-else
+        :key="view"
+        role="group"
+        :aria-label="views[view].label"
+        class="max-h-60"
+      >
+        <button
+          v-for="row in rows"
+          :key="row.category"
+          type="button"
+          class="row columns w-full min-h-11 items-center border-b border-border-subtle"
+          :aria-pressed="selected.category === row.category"
+          @click="category = row.category"
+        >
+          <span class="name flex items-center font-medium">
+            <span
+              class="i-lucide:check shrink-0"
+              :class="{ invisible: selected.category !== row.category }"
+              aria-hidden="true"
+            />
+            {{ categoryName(row.category) }}
+          </span>
+          <span class="text-fg-muted">
+            {{ n(row.reported) }}/{{ n(days) }}
+            <span class="sr-only">{{ t('pypi_stats.coverage') }}</span>
+          </span>
+          <span
+            >{{ n(row.total) }} <span class="sr-only">{{ t('pypi_stats.downloads') }}</span></span
+          >
+        </button>
+      </PypiStatsScroll>
+    </div>
+    <p v-if="view === 'version'" class="text-xs text-fg-muted">
+      <i18n-t keypath="pypi_stats.version_source" scope="global">
+        <template #source>
+          <LinkBase :to="`https://clickpy.clickhouse.com/dashboard/${encodeURIComponent(name)}`"
+            >ClickPy</LinkBase
+          >
+        </template>
+        <template #license>
+          <LinkBase to="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</LinkBase>
+        </template>
+      </i18n-t>
+    </p>
     <PypiStatsEmbed :name :days />
   </div>
 </template>

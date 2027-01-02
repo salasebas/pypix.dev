@@ -45,12 +45,12 @@ button {
   border-radius: 0.25rem;
   color: var(--fg-muted);
   cursor: pointer;
+  white-space: nowrap;
   touch-action: manipulation;
 }
 
 .compact button {
   padding-inline: 0.375rem;
-  white-space: nowrap;
 }
 
 [aria-pressed='true'] {
@@ -77,6 +77,10 @@ button {
 @container (width < 35rem) {
   .segments {
     font-size: clamp(0.75rem, 4cqi, 0.8125rem);
+  }
+
+  .icon {
+    display: none;
   }
 }
 </style>

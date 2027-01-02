@@ -11,7 +11,7 @@ const props = defineProps<{
   latestVersion?: SlimVersion | null
   provenanceData?: ProvenanceDetails | null
   provenanceStatus?: string | null
-  page: 'main' | 'code' | 'diff' | 'timeline'
+  page: 'main' | 'code' | 'diff' | 'timeline' | 'stats'
   versionUrlPattern: string
 }>()
 
@@ -167,6 +167,11 @@ const timelineLink = computed((): RouteLocationRaw | null => {
   }
 })
 
+const statsLink = computed((): RouteLocationRaw | null => {
+  if (!packageName.value || props.resolvedVersion == null) return null
+  return packageStatsRoute(packageName.value, props.resolvedVersion)
+})
+
 useShortcuts({
   '.': () => codeLink.value,
   'm': () => mainLink.value,
@@ -175,6 +180,7 @@ useShortcuts({
     packageName.value && { name: 'compare' as const, query: { packages: comparisonPackage.value } },
   'f': () => diffLink.value,
   't': () => timelineLink.value,
+  's': () => statsLink.value,
 })
 </script>
 
@@ -343,6 +349,15 @@ useShortcuts({
             class="bg-accent"
           />
           {{ $t('package.links.timeline') }}
+        </LinkBase>
+        <LinkBase
+          v-if="statsLink"
+          :to="statsLink"
+          aria-keyshortcuts="s"
+          class="decoration-none border-b-2 p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
+          :class="page === 'stats' ? 'border-accent text-accent!' : 'border-transparent'"
+        >
+          {{ $t('package.links.stats') }}
         </LinkBase>
         <LinkBase
           v-if="diffLink"

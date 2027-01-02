@@ -1,5 +1,6 @@
 import { parseCoreMetadata } from '#shared/pypi/requirements'
 import { PYPI_BASE } from '#shared/utils/constants'
+import { parseWheelTags } from '#shared/utils/wheel-tags'
 import type { PypiIndexFile } from './pypi-index'
 import type { PypiProjectFile } from './pypi-package'
 
@@ -12,14 +13,13 @@ function parsePlatform(tag: string) {
 }
 
 export function describeDistribution(file: PypiProjectFile) {
-  const wheel = file.filename?.match(/-([\w.]+)-([\w.]+)-([\w.]+)\.whl$/i)
-  const platform = wheel?.[3]
+  const wheel = parseWheelTags(file.filename)
   return {
     filename: file.filename,
     type: file.packagetype,
-    python: wheel?.[1] ?? file.python_version,
-    abi: wheel?.[2],
-    platform: platform?.split('.').map(parsePlatform).join(', '),
+    python: wheel?.python ?? file.python_version,
+    abi: wheel?.abi,
+    platform: wheel?.platform.split('.').map(parsePlatform).join(', '),
     requiresPython: file.requires_python,
     uploaded: file.upload_time_iso_8601 ?? file.upload_time,
     size: file.size,
