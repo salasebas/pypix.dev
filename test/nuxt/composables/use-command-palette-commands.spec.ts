@@ -242,6 +242,7 @@ describe('useCommandPaletteCommands', () => {
     await vi.waitFor(() => {
       expect(routePath.value).toBe('/search?q=webpack')
     })
+    await useNuxtApp().callHook('page:finish')
 
     wrapper.unmount()
   })
