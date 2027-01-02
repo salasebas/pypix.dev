@@ -180,10 +180,10 @@ async function downloadCustomPng() {
             <span class="text-sm font-mono text-fg-muted">{{
               $t('brand.customize.bg_label')
             }}</span>
-            <div class="flex items-center border border-border rounded-md overflow-hidden">
+            <div class="isolate flex items-center border border-border rounded-md overflow-hidden">
               <label
-                class="px-3 py-1.5 text-sm font-mono cursor-pointer motion-reduce:transition-none focus-within:bg-fg/10"
-                :class="customBgDark ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg'"
+                class="relative px-3 py-1.5 text-sm font-mono cursor-pointer motion-reduce:transition-none has-[:focus-visible]:bg-fg/10"
+                :class="customBgDark ? 'text-fg' : 'text-fg-muted hover:text-fg'"
               >
                 <input
                   v-model="customBgDark"
@@ -192,11 +192,12 @@ async function downloadCustomPng() {
                   :value="true"
                   class="sr-only"
                 />
+                <SelectionIndicator v-if="customBgDark" class="bg-bg-muted" />
                 {{ $t('brand.logos.on_dark') }}
               </label>
               <label
-                class="px-3 py-1.5 text-sm font-mono cursor-pointer border-is border-is-border motion-reduce:transition-none focus-within:bg-fg/10"
-                :class="!customBgDark ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg'"
+                class="relative px-3 py-1.5 text-sm font-mono cursor-pointer border-is border-is-border motion-reduce:transition-none has-[:focus-visible]:bg-fg/10"
+                :class="!customBgDark ? 'text-fg' : 'text-fg-muted hover:text-fg'"
               >
                 <input
                   v-model="customBgDark"
@@ -205,6 +206,7 @@ async function downloadCustomPng() {
                   :value="false"
                   class="sr-only"
                 />
+                <SelectionIndicator v-if="!customBgDark" class="bg-bg-muted" />
                 {{ $t('brand.logos.on_light') }}
               </label>
             </div>

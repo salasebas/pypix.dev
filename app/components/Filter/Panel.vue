@@ -217,7 +217,7 @@ const hasActiveFilters = computed(() => !!filterSummary.value)
             </label>
             <!-- Search scope toggle -->
             <div
-              class="inline-flex rounded-md border border-border p-0.5 bg-bg-muted"
+              class="isolate inline-flex rounded-md border border-border p-0.5 bg-bg-muted"
               role="group"
               :aria-label="$t('filters.search_scope')"
             >
@@ -225,16 +225,16 @@ const hasActiveFilters = computed(() => !!filterSummary.value)
                 v-for="scope in SEARCH_SCOPE_VALUES"
                 :key="scope"
                 type="button"
-                class="px-2 py-0.5 text-xs font-mono rounded-sm border transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-1"
-                :class="
-                  filters.searchScope === scope
-                    ? 'bg-bg-subtle text-fg border-fg-subtle'
-                    : 'text-fg-muted hover:text-fg border-transparent'
-                "
+                class="relative px-2 py-0.5 text-xs font-mono rounded-sm border border-transparent transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-1"
+                :class="filters.searchScope === scope ? 'text-fg' : 'text-fg-muted hover:text-fg'"
                 :aria-pressed="filters.searchScope === scope"
                 :title="getScopeDescriptionKey(scope)"
                 @click="emit('update:searchScope', scope)"
               >
+                <SelectionIndicator
+                  v-if="filters.searchScope === scope"
+                  class="-m-px border border-solid border-fg-subtle bg-bg-subtle"
+                />
                 {{ getScopeLabelKey(scope) }}
               </button>
             </div>

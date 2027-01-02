@@ -201,29 +201,29 @@ defineOgImage(
     <ClientOnly>
       <section v-if="isConnected" class="mb-8" aria-label="Organization management">
         <!-- Tab buttons -->
-        <div class="flex items-center gap-1 mb-4">
+        <div class="isolate flex items-center gap-1 mb-4">
           <button
             type="button"
-            class="px-4 py-2 font-mono text-sm rounded-t-lg transition-colors duration-200"
-            :class="
-              activeTab === 'members'
-                ? 'bg-bg-subtle text-fg border border-border border-b-0'
-                : 'text-fg-muted hover:text-fg'
-            "
+            class="relative px-4 py-2 font-mono text-sm rounded-t-lg transition-colors duration-200"
+            :class="activeTab === 'members' ? 'text-fg' : 'text-fg-muted hover:text-fg'"
             @click="activeTab = 'members'"
           >
+            <SelectionIndicator
+              v-if="activeTab === 'members'"
+              class="border border-b-0 border-border bg-bg-subtle"
+            />
             {{ $t('org.page.members_tab') }}
           </button>
           <button
             type="button"
-            class="px-4 py-2 font-mono text-sm rounded-t-lg transition-colors duration-200"
-            :class="
-              activeTab === 'teams'
-                ? 'bg-bg-subtle text-fg border border-border border-b-0'
-                : 'text-fg-muted hover:text-fg'
-            "
+            class="relative px-4 py-2 font-mono text-sm rounded-t-lg transition-colors duration-200"
+            :class="activeTab === 'teams' ? 'text-fg' : 'text-fg-muted hover:text-fg'"
             @click="activeTab = 'teams'"
           >
+            <SelectionIndicator
+              v-if="activeTab === 'teams'"
+              class="border border-b-0 border-border bg-bg-subtle"
+            />
             {{ $t('org.page.teams_tab') }}
           </button>
         </div>

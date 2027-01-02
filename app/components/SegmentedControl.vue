@@ -6,33 +6,6 @@ defineProps<{
 }>()
 
 const model = defineModel<T>({ required: true })
-const indicator = useTemplateRef<HTMLSpanElement[]>('indicator')
-
-async function select(value: T, event: MouseEvent) {
-  if (value === model.value) return
-
-  const animate =
-    event.detail > 0 && window.matchMedia('(prefers-reduced-motion: no-preference)').matches
-  const before = animate ? indicator.value?.[0]?.getBoundingClientRect() : undefined
-  model.value = value
-  if (!before?.width) return
-
-  await nextTick()
-  const current = indicator.value?.[0]
-  if (!current || model.value !== value) return
-
-  const after = current.getBoundingClientRect()
-  if (!after.width) return
-  current.animate(
-    [
-      {
-        transform: `translateX(${before.left - after.left}px) scaleX(${before.width / after.width})`,
-      },
-      { transform: 'none' },
-    ],
-    { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-  )
-}
 </script>
 
 <template>
@@ -42,9 +15,9 @@ async function select(value: T, event: MouseEvent) {
       :key="option.value"
       type="button"
       :aria-pressed="model === option.value"
-      @click="select(option.value, $event)"
+      @click="model = option.value"
     >
-      <span v-if="model === option.value" ref="indicator" class="indicator" aria-hidden="true" />
+      <SelectionIndicator v-if="model === option.value" class="bg-bg-elevated" />
       <span v-if="option.icon" class="icon w-4 h-4" :class="option.icon" aria-hidden="true" />
       {{ option.label }}
     </button>
@@ -80,16 +53,6 @@ button {
   white-space: nowrap;
 }
 
-.indicator {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  background: var(--bg-elevated);
-  transform-origin: left;
-}
-
 [aria-pressed='true'] {
   color: var(--fg);
 }
@@ -99,7 +62,7 @@ button {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  button:hover {
+  button[aria-pressed='false']:hover {
     color: var(--accent);
   }
 }

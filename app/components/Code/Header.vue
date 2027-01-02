@@ -203,7 +203,7 @@ useEventListener('keydown', (event: KeyboardEvent) => {
         <template v-if="isViewingFile && !isBinaryFile && fileContent">
           <div
             v-if="fileContent?.markdownHtml"
-            class="flex items-center gap-1 p-0.5 bg-bg-subtle border border-border-subtle rounded-md overflow-x-auto"
+            class="isolate flex items-center gap-1 p-0.5 bg-bg-subtle border border-border-subtle rounded-md overflow-x-auto"
             role="tablist"
             aria-label="Markdown view mode selector"
           >
@@ -211,15 +211,12 @@ useEventListener('keydown', (event: KeyboardEvent) => {
               v-for="mode in markdownViewModes"
               :key="mode.key"
               role="tab"
-              class="px-2 py-1.5 font-mono text-xs rounded transition-colors duration-150 inline-flex items-center gap-1.5"
-              :class="
-                markdownViewMode === mode.key
-                  ? 'bg-bg-muted shadow text-fg'
-                  : 'text-fg-subtle hover:text-fg'
-              "
+              class="relative px-2 py-1.5 font-mono text-xs rounded transition-colors duration-150 inline-flex items-center gap-1.5"
+              :class="markdownViewMode === mode.key ? 'text-fg' : 'text-fg-subtle hover:text-fg'"
               :aria-selected="markdownViewMode === mode.key"
               @click="emit('update:markdownViewMode', mode.key)"
             >
+              <SelectionIndicator v-if="markdownViewMode === mode.key" class="bg-bg-muted shadow" />
               {{ mode.label }}
             </button>
           </div>

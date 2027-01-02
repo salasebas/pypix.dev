@@ -298,27 +298,29 @@ watch(lastExecutionTime, () => {
         />
       </div>
       <div
-        class="flex items-center gap-1 text-xs"
+        class="isolate flex items-center gap-1 text-xs"
         role="group"
         :aria-label="$t('org.teams.sort_by')"
       >
         <button
           type="button"
-          class="px-2 py-1 font-mono rounded transition-colors duration-200 focus-visible:outline-accent/70"
-          :class="sortBy === 'name' ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg'"
+          class="relative px-2 py-1 font-mono rounded transition-colors duration-200 focus-visible:outline-accent/70"
+          :class="sortBy === 'name' ? 'text-fg' : 'text-fg-muted hover:text-fg'"
           :aria-pressed="sortBy === 'name'"
           @click="toggleSort('name')"
         >
+          <SelectionIndicator v-if="sortBy === 'name'" class="bg-bg-muted" />
           {{ $t('common.sort.name') }}
           <span v-if="sortBy === 'name'">{{ sortOrder === 'asc' ? '↑' : '↓' }}</span>
         </button>
         <button
           type="button"
-          class="px-2 py-1 font-mono rounded transition-colors duration-200 focus-visible:outline-accent/70"
-          :class="sortBy === 'members' ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg'"
+          class="relative px-2 py-1 font-mono rounded transition-colors duration-200 focus-visible:outline-accent/70"
+          :class="sortBy === 'members' ? 'text-fg' : 'text-fg-muted hover:text-fg'"
           :aria-pressed="sortBy === 'members'"
           @click="toggleSort('members')"
         >
+          <SelectionIndicator v-if="sortBy === 'members'" class="bg-bg-muted" />
           {{ $t('common.sort.members') }}
           <span v-if="sortBy === 'members'">{{ sortOrder === 'asc' ? '↑' : '↓' }}</span>
         </button>

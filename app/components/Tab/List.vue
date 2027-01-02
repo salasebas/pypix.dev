@@ -40,7 +40,7 @@ function onKeydown(event: KeyboardEvent) {
     ref="list"
     role="tablist"
     :aria-label
-    class="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-bg-subtle p-0.5"
+    class="isolate inline-flex items-center gap-1 rounded-md border border-border-subtle bg-bg-subtle p-0.5"
     @keydown="onKeydown"
   >
     <slot />
