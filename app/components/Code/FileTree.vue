@@ -78,7 +78,7 @@ watch(
           </svg>
           <span class="truncate">{{ node.name }}</span>
         </ButtonBase>
-        <CollapsiblePanel v-if="node.children" :open="isExpanded(node.path)">
+        <CollapsiblePanel v-if="node.children" :open="isExpanded(node.path)" unmount-on-close>
           <CodeFileTree
             :tree="node.children"
             :current-path="currentPath"
