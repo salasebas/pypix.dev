@@ -25,14 +25,14 @@ describe('FacetSelector', () => {
   })
 
   it('only shows supported metrics, even when the URL includes unsupported metrics', async () => {
-    facetsQuery.value =
-      'installSize,totalDependencies,downloads,deprecated,types,moduleFormat,license'
+    facetsQuery.value = 'installSize,downloads,deprecated,types,moduleFormat,license'
     const component = await mountSuspended(FacetSelector)
 
     const buttons = component.findAll('button[role="checkbox"]')
     expect(buttons.map(button => button.attributes('aria-label'))).toEqual([
       'Distribution Size',
       'Direct Deps',
+      'Total Deps',
       'Likes',
       'Published',
       'GitHub Stars',
@@ -71,6 +71,7 @@ describe('FacetSelector', () => {
       FACET_INFO.dependencies = dependencies
     })
 
+    facetsQuery.value = 'packageSize,totalDependencies,license'
     const component = await mountSuspended(FacetSelector)
     const button = component.get('button[aria-label="Direct Deps"]')
     expect(button.attributes('disabled')).toBeDefined()
@@ -78,7 +79,7 @@ describe('FacetSelector', () => {
     expect(button.find('.i-lucide\\:check, .i-lucide\\:plus').exists()).toBe(false)
 
     await button.trigger('click')
-    expect(facetsQuery.value).toBe('packageSize,license')
+    expect(facetsQuery.value).toBe('packageSize,totalDependencies,license')
     expect(
       component
         .get('[data-facet-category="performance"][data-facet-category-action="all"]')
@@ -101,10 +102,10 @@ describe('FacetSelector', () => {
     expect(facetsQuery.value).toBe('license,installSize')
 
     await all.trigger('click')
-    expect(facetsQuery.value).toBe('license,packageSize,dependencies')
+    expect(facetsQuery.value).toBe('license,packageSize,dependencies,totalDependencies')
     expect(all.attributes('aria-disabled')).toBe('true')
     await all.trigger('click')
-    expect(facetsQuery.value).toBe('license,packageSize,dependencies')
+    expect(facetsQuery.value).toBe('license,packageSize,dependencies,totalDependencies')
 
     await none.trigger('click')
     expect(facetsQuery.value).toBe('license')

@@ -196,6 +196,7 @@ import {
   CompareLineChart,
   ComparePackageSelector,
   CompareReplacementSuggestion,
+  CompareResolutionForm,
   DateTime,
   DependencyPathPopup,
   FilterChips,
@@ -2546,6 +2547,27 @@ describe('component accessibility audits', () => {
     it('should have no accessibility violations at max packages', async () => {
       const component = await mountSuspended(ComparePackageSelector, {
         props: { modelValue: ['vue', 'react', 'angular', 'svelte'], max: 4 },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('CompareResolutionForm', () => {
+    it('should have no accessibility violations with extras and a failed resolution', async () => {
+      const component = await mountSuspended(CompareResolutionForm, {
+        props: {
+          modelValue: { python: '3.13', platform: 'linux', extras: ['socks'], date: '2026-06-30' },
+          availableExtras: ['security', 'socks'],
+          isResolving: false,
+          releases: [
+            {
+              package: { name: 'requests', version: '2.32.5' },
+              directDeps: 4,
+              resolution: { status: 'unsatisfiable', conflict: 'urllib3' },
+            },
+          ],
+        },
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])

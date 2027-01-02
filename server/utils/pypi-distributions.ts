@@ -1,3 +1,4 @@
+import { parseCoreMetadata } from '#shared/pypi/requirements'
 import { PYPI_BASE } from '#shared/utils/constants'
 import type { PypiIndexFile } from './pypi-index'
 import type { PypiProjectFile } from './pypi-package'
@@ -62,14 +63,7 @@ async function readMetadata(url: string | null, advertised: PypiIndexFile['core-
     '',
   )
   if (hex !== advertised.sha256) return { status: 'mismatch' } as const
-  const headers = new TextDecoder()
-    .decode(bytes)
-    .split(/\r?\n\r?\n/, 1)[0]!
-    .replace(/\r?\n[ \t]+/g, ' ')
-  const requirements = Array.from(headers.matchAll(/^Requires-Dist:(.+)$/gim), match =>
-    match[1]!.trim(),
-  )
-  const python = headers.match(/^Requires-Python:(.+)$/im)?.[1]?.trim()
+  const { requirements, python } = parseCoreMetadata(new TextDecoder().decode(bytes))
   return { status: 'checked', requirements, python } as const
 }
 

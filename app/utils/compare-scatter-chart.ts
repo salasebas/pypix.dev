@@ -57,8 +57,8 @@ function getNumericFacetValue(
       return isFiniteNumber(packageData.directDeps) ? packageData.directDeps : null
 
     case 'totalDependencies':
-      return isFiniteNumber(packageData.installSize?.dependencyCount)
-        ? packageData.installSize.dependencyCount
+      return packageData.resolution?.status === 'resolved'
+        ? packageData.resolution.packages.length
         : null
 
     case 'vulnerabilities':

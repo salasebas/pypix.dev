@@ -59,6 +59,19 @@ export function getPypiRequirements(
   )
 }
 
+/** Reads the dependency fields of a core metadata file. */
+export function parseCoreMetadata(metadata: string) {
+  const headers = metadata.split(/\r?\n\r?\n/, 1)[0]!.replace(/\r?\n[ \t]+/g, ' ')
+  return {
+    name: headers.match(/^Name:(.+)$/im)?.[1]?.trim(),
+    version: headers.match(/^Version:(.+)$/im)?.[1]?.trim(),
+    requirements: Array.from(headers.matchAll(/^Requires-Dist:(.+)$/gim), match =>
+      match[1]!.trim(),
+    ),
+    python: headers.match(/^Requires-Python:(.+)$/im)?.[1]?.trim(),
+  }
+}
+
 /** Writes equal constraints the same way, whatever tool generated the metadata. */
 export function normalizePypiConstraint({ name, raw }: PypiRequirement): string {
   const text = raw

@@ -418,9 +418,12 @@ describe('buildCompareScatterChartDataset', () => {
       {
         package: { name: 'pkg-nested' },
         directDeps: 12,
-        installSize: {
-          dependencyCount: 34,
-          totalSize: 1024,
+        resolution: {
+          status: 'resolved',
+          packages: Array.from({ length: 34 }, (_, index) => ({
+            name: `dep-${index}`,
+            version: '1',
+          })),
         },
         vulnerabilities: {
           count: 2,
@@ -802,9 +805,6 @@ describe('buildCompareScatterChartDataset', () => {
       {
         package: { name: 'missing-total-dependencies-package' },
         downloads: 100,
-        installSize: {
-          totalSize: 400,
-        },
       },
     ] as unknown as PackageComparisonData[]
 
@@ -872,20 +872,18 @@ describe('buildCompareScatterChartDataset', () => {
     ])
   })
 
-  it('skips entries when totalDependencies is Infinity', () => {
+  it.each(['pending', 'unsatisfiable', 'incomplete'])('skips %s resolutions', status => {
     const packagesData = [
       {
-        package: { name: 'infinite-total-dependencies-package' },
+        package: { name: 'unresolved-package' },
         downloads: 100,
-        installSize: {
-          dependencyCount: Infinity,
-        },
+        resolution: { status },
       },
     ] as unknown as PackageComparisonData[]
 
     const result = buildCompareScatterChartDataset(
       packagesData,
-      ['infinite-total-dependencies-package'],
+      ['unresolved-package'],
       'downloads',
       'totalDependencies',
     )
@@ -909,24 +907,6 @@ describe('buildCompareScatterChartDataset', () => {
       ['infinite-vulnerabilities-package'],
       'vulnerabilities',
       'packageSize',
-    )
-
-    expect(result).toEqual([])
-  })
-
-  it('skips entries when installSize is undefined for totalDependencies', () => {
-    const packagesData = [
-      {
-        package: { name: 'undefined-install-size-package' },
-        downloads: 100,
-      },
-    ] as unknown as PackageComparisonData[]
-
-    const result = buildCompareScatterChartDataset(
-      packagesData,
-      ['undefined-install-size-package'],
-      'downloads',
-      'totalDependencies',
     )
 
     expect(result).toEqual([])
