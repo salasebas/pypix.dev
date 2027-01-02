@@ -28,14 +28,12 @@ const { toggleCodeContainer } = useCodeContainer()
 
 const markdownViewModes = [
   {
-    key: 'preview' as const,
+    value: 'preview' as const,
     label: $t('code.markdown_view_mode.preview'),
-    icon: 'i-lucide:eye',
   },
   {
-    key: 'code' as const,
+    value: 'code' as const,
     label: $t('code.markdown_view_mode.code'),
-    icon: 'i-lucide:code',
   },
 ]
 
@@ -78,30 +76,6 @@ function copyPermalinkUrl() {
   const url = new URL(window.location.href)
   copyPermalink(url.toString())
 }
-
-// Path dropdown (mobile breadcrumb collapse)
-const isPathDropdownOpen = shallowRef(false)
-const pathDropdownButtonRef = useTemplateRef('pathDropdownButtonRef')
-const pathDropdownListRef = useTemplateRef<HTMLElement>('pathDropdownListRef')
-
-function togglePathDropdown(forceClose?: boolean) {
-  if (forceClose) {
-    isPathDropdownOpen.value = false
-    return
-  }
-
-  isPathDropdownOpen.value = !isPathDropdownOpen.value
-}
-
-onClickOutside(pathDropdownListRef, () => togglePathDropdown(true), {
-  ignore: [pathDropdownButtonRef],
-})
-
-useEventListener('keydown', (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && isPathDropdownOpen.value) {
-    togglePathDropdown(true)
-  }
-})
 </script>
 
 <template>
@@ -136,60 +110,33 @@ useEventListener('keydown', (event: KeyboardEvent) => {
         <!-- Show dropdown with path elements on small screens -->
         <span v-if="breadcrumbs.items.length" class="md:hidden">
           <span class="text-fg-subtle">/</span>
-          <span ref="pathDropdownButtonRef">
-            <ButtonBase
-              size="sm"
-              class="px-2 py-1 mx-1"
-              :aria-label="$t('code.open_path_dropdown')"
-              :aria-expanded="isPathDropdownOpen"
-              aria-haspopup="true"
-              @click="togglePathDropdown()"
+          <MenuBase :label="$t('code.file_path')">
+            <template #trigger="{ props: trigger }">
+              <ButtonBase
+                v-bind="trigger"
+                size="sm"
+                class="px-2 py-1 mx-1"
+                :aria-label="$t('code.open_path_dropdown')"
+              >
+                ...
+              </ButtonBase>
+            </template>
+            <MenuItem
+              v-for="(crumb, index) in breadcrumbs.items"
+              :key="crumb.path"
+              :to="getCodeUrlWithPath(crumb.path)"
+              icon="i-lucide:folder"
+              :style="{ paddingInlineStart: `${0.625 + index}rem` }"
             >
-              ...
-            </ButtonBase>
-          </span>
+              <span class="min-w-0 break-all">{{ crumb.name }}</span>
+            </MenuItem>
+          </MenuBase>
         </span>
         <template v-if="breadcrumbs.current">
           <span class="text-fg-subtle">/</span>
           <span class="text-fg">{{ breadcrumbs.current }}</span>
         </template>
       </nav>
-      <Transition
-        enter-active-class="transition-all duration-150"
-        leave-active-class="transition-all duration-100"
-        enter-from-class="opacity-0 translate-y-1"
-        leave-to-class="opacity-0 translate-y-1"
-      >
-        <div
-          v-if="isPathDropdownOpen"
-          ref="pathDropdownListRef"
-          class="absolute top-8 z-50 bg-bg-subtle border border-border rounded-lg shadow-lg py-1 min-w-65 max-w-full font-mono text-sm"
-        >
-          <NuxtLink
-            v-for="(crumb, index) in breadcrumbs.items"
-            :key="crumb.path"
-            :to="getCodeUrlWithPath(crumb.path)"
-            class="flex items-start px-3 py-1 text-fg-muted hover:text-fg hover:bg-bg-muted transition-colors"
-            @click="togglePathDropdown(false)"
-          >
-            <span
-              v-for="level in index"
-              :key="level"
-              aria-hidden="true"
-              class="relative h-5 w-4 shrink-0"
-            >
-              <!-- add └ mark to better visualize nested folders) -->
-              <template v-if="level === index">
-                <span class="absolute top-0 bottom-1/2 inset-is-2 w-px bg-fg-subtle/50" />
-                <span class="absolute top-1/2 inset-is-2 inset-ie-0 h-px bg-fg-subtle/50" />
-              </template>
-            </span>
-            <span :class="{ 'ps-1': index > 0 }" class="min-w-0 break-all"
-              >{{ crumb.name }}<span class="text-fg-subtle">/</span></span
-            >
-          </NuxtLink>
-        </div>
-      </Transition>
     </div>
     <div class="flex max-md:(w-full justify-between border-border border-t pt-1)">
       <!-- Toggle button (mobile only) -->
@@ -201,25 +148,14 @@ useEventListener('keydown', (event: KeyboardEvent) => {
       />
       <div class="flex items-center gap-2">
         <template v-if="isViewingFile && !isBinaryFile && fileContent">
-          <div
+          <SegmentedControl
             v-if="fileContent?.markdownHtml"
-            class="isolate flex items-center gap-1 p-0.5 bg-bg-subtle border border-border-subtle rounded-md overflow-x-auto"
-            role="tablist"
-            aria-label="Markdown view mode selector"
-          >
-            <button
-              v-for="mode in markdownViewModes"
-              :key="mode.key"
-              role="tab"
-              class="relative px-2 py-1.5 font-mono text-xs rounded transition-colors duration-150 inline-flex items-center gap-1.5"
-              :class="markdownViewMode === mode.key ? 'text-fg' : 'text-fg-subtle hover:text-fg'"
-              :aria-selected="markdownViewMode === mode.key"
-              @click="emit('update:markdownViewMode', mode.key)"
-            >
-              <SelectionIndicator v-if="markdownViewMode === mode.key" class="bg-bg-muted shadow" />
-              {{ mode.label }}
-            </button>
-          </div>
+            :model-value="markdownViewMode"
+            :label="$t('code.markdown_view_mode.label')"
+            :options="markdownViewModes"
+            compact
+            @update:model-value="emit('update:markdownViewMode', $event)"
+          />
           <TooltipApp :text="$t('code.copy_link')" position="top">
             <ButtonBase
               v-if="selectedLines"

@@ -123,20 +123,13 @@
     "accent_colors": {
       "label": "अॅक्सेंट रंग",
       "sky": "आकाशी",
-      "coral": "प्रवाळ",
-      "amber": "अंबर",
-      "emerald": "पाचू",
-      "violet": "जांभळा",
-      "magenta": "मॅजेंटा"
+      "coral": "प्रवाळ"
     },
     "clear_accent": "अॅक्सेंट रंग साफ करा",
     "translation_progress": "भाषांतर प्रगती",
     "background_themes": {
       "label": "पार्श्वभूमी छटा",
       "neutral": "तटस्थ",
-      "stone": "दगडी",
-      "zinc": "झिंक",
-      "slate": "स्लेट",
       "black": "काळा"
     },
     "keyboard_shortcuts_enabled": "कीबोर्ड शॉर्टकट सक्षम करा",

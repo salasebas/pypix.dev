@@ -10,11 +10,11 @@
       </h1>
       <div class="flex gap-2 flex-wrap items-stretch">
         <!-- Compare placeholder -->
-        <SkeletonBlock class="w-9 md:w-36 h-9 rounded" />
+        <SkeletonBlock class="w-9 md:w-36 h-9 rounded-md" />
         <!-- Likes button placeholder -->
-        <SkeletonBlock class="w-14 h-9 rounded" />
+        <SkeletonBlock class="w-14 h-9 rounded-md" />
         <!-- Fund link placeholder -->
-        <SkeletonBlock class="w-22 h-9 rounded self-baseline" />
+        <SkeletonBlock class="w-22 h-9 rounded-md self-baseline" />
       </div>
     </div>
   </header>
@@ -64,10 +64,10 @@
         <div class="basis-full flex gap-2 sm:gap-3 flex-wrap items-stretch mt-4">
           <!-- Badge row (Types, ESM, CJS, CJS-ghost) -->
           <div class="flex items-center gap-1.5 self-baseline">
-            <SkeletonBlock class="w-16 h-5.5 rounded" />
-            <SkeletonBlock class="w-13 h-5.5 rounded" />
-            <SkeletonBlock class="w-13 h-5.5 rounded" />
-            <SkeletonBlock class="w-13 h-5.5 rounded bg-bg-subtle" />
+            <SkeletonBlock class="w-16 h-5.5 rounded-md" />
+            <SkeletonBlock class="w-13 h-5.5 rounded-md" />
+            <SkeletonBlock class="w-13 h-5.5 rounded-md" />
+            <SkeletonBlock class="w-13 h-5.5 rounded-md bg-bg-subtle" />
           </div>
         </div>
       </div>
@@ -134,8 +134,8 @@
         </h2>
         <!-- Download button + Package manager select placeholder -->
         <div class="flex items-center gap-2">
-          <SkeletonInline class="h-7 w-24 rounded" />
-          <SkeletonInline class="h-7 w-24 rounded" />
+          <SkeletonInline class="h-7 w-24 rounded-md" />
+          <SkeletonInline class="h-7 w-24 rounded-md" />
         </div>
       </div>
       <!-- Terminal-style install command — matches TerminalInstall.vue -->

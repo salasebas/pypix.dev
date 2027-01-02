@@ -12,7 +12,13 @@ const mode = defineModel<PaginationMode>('mode', { required: true })
 const pageSize = defineModel<PageSize>('pageSize', { required: true })
 const currentPage = defineModel<number>('currentPage', { required: true })
 
-const pageSizeSelectValue = computed(() => String(pageSize.value))
+const pageSizeSelectValue = computed({
+  get: () => String(pageSize.value),
+  set: value => {
+    pageSize.value = Number(value) as PageSize
+    currentPage.value = 1
+  },
+})
 
 // Whether we should show pagination controls (table view always uses pagination)
 const shouldShowControls = computed(() => props.viewMode === 'table' || mode.value === 'paginated')
@@ -99,15 +105,10 @@ const visiblePages = computed(() => {
   return pages
 })
 
-function handlePageSizeChange(event: Event) {
-  const target = event.target as HTMLSelectElement
-  const value = target.value
-
-  const newSize = Number(value) as PageSize
-  pageSize.value = newSize
-  // Reset to page 1 when changing page size
-  currentPage.value = 1
-}
+const modeOptions = computed(() => [
+  { value: 'infinite' as const, label: $t('filters.pagination.infinite') },
+  { value: 'paginated' as const, label: $t('filters.pagination.paginated') },
+])
 </script>
 
 <template>
@@ -119,31 +120,13 @@ function handlePageSizeChange(event: Event) {
     <!-- Left: Mode toggle and page size -->
     <div class="flex items-center gap-4">
       <!-- Pagination mode toggle (hidden in table view - tables always use pagination) -->
-      <div
+      <SegmentedControl
         v-if="showModeToggle"
-        class="inline-flex rounded-md border border-border p-0.5 bg-bg-subtle"
-        role="group"
-        :aria-label="$t('filters.pagination.mode_label')"
-      >
-        <button
-          type="button"
-          class="px-2.5 py-1 text-xs font-mono rounded-sm transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-1"
-          :class="mode === 'infinite' ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg'"
-          :aria-pressed="mode === 'infinite'"
-          @click="mode = 'infinite'"
-        >
-          {{ $t('filters.pagination.infinite') }}
-        </button>
-        <button
-          type="button"
-          class="px-2.5 py-1 text-xs font-mono rounded-sm transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-1"
-          :class="mode === 'paginated' ? 'bg-bg-muted text-fg' : 'text-fg-muted hover:text-fg'"
-          :aria-pressed="mode === 'paginated'"
-          @click="mode = 'paginated'"
-        >
-          {{ $t('filters.pagination.paginated') }}
-        </button>
-      </div>
+        v-model="mode"
+        :label="$t('filters.pagination.mode_label')"
+        :options="modeOptions"
+        compact
+      />
 
       <!-- Page size (shown when paginated or table view) -->
       <div v-if="effectiveMode === 'paginated'" class="relative shrink-0">
@@ -152,7 +135,6 @@ function handlePageSizeChange(event: Event) {
           hidden-label
           id="page-size"
           v-model="pageSizeSelectValue"
-          @change="handlePageSizeChange"
           :items="
             PAGE_SIZE_OPTIONS.map(size => ({
               label: $t('filters.pagination.per_page', { count: $n(size) }),

@@ -26,10 +26,6 @@ const accentColorLabels = computed<Record<AccentColorId, string>>(() => ({
   iris: 'Iris',
   sky: t('settings.accent_colors.sky'),
   coral: t('settings.accent_colors.coral'),
-  amber: t('settings.accent_colors.amber'),
-  emerald: t('settings.accent_colors.emerald'),
-  violet: t('settings.accent_colors.violet'),
-  magenta: t('settings.accent_colors.magenta'),
   neutral: t('settings.clear_accent'),
 }))
 

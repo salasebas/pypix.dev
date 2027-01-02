@@ -221,20 +221,13 @@
       "label": "Accentkleuren",
       "neutral": "Neutraal",
       "sky": "Hemelsblauw",
-      "coral": "Koraalrood",
-      "amber": "Ambergeel",
-      "emerald": "Smaragdgroen",
-      "violet": "Violet",
-      "magenta": "Magenta"
+      "coral": "Koraalrood"
     },
     "clear_accent": "Geen accentkleur",
     "translation_progress": "Voortgang vertaling",
     "background_themes": {
       "label": "Achtergrondkleur",
       "neutral": "Neutraal",
-      "stone": "Steen",
-      "zinc": "Zink",
-      "slate": "Leisteen",
       "black": "Zwart"
     },
     "keyboard_shortcuts_enabled": "toetsenbordnavigatie inschakelen",

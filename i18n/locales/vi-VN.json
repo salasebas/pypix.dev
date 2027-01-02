@@ -140,20 +140,13 @@
     "accent_colors": {
       "label": "Màu nổi",
       "sky": "Sky",
-      "coral": "Coral",
-      "amber": "Amber",
-      "emerald": "Emerald",
-      "violet": "Violet",
-      "magenta": "Magenta"
+      "coral": "Coral"
     },
     "clear_accent": "Đặt lại màu nổi",
     "translation_progress": "Tiến độ dịch",
     "background_themes": {
       "label": "Màu nền",
       "neutral": "Trung tính",
-      "stone": "Stone",
-      "zinc": "Zinc",
-      "slate": "Slate",
       "black": "Black"
     },
     "keyboard_shortcuts_enabled": "Phím tắt",

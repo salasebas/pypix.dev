@@ -222,20 +222,13 @@
       "label": "Акцентные цвета",
       "neutral": "Нейтральный",
       "sky": "Небесный",
-      "coral": "Коралловый",
-      "amber": "Янтарный",
-      "emerald": "Изумрудный",
-      "violet": "Фиолетовый",
-      "magenta": "Пурпурный"
+      "coral": "Коралловый"
     },
     "clear_accent": "Сбросить акцентный цвет",
     "translation_progress": "Прогресс перевода",
     "background_themes": {
       "label": "Оттенок фона",
       "neutral": "Нейтральный",
-      "stone": "Камень",
-      "zinc": "Цинк",
-      "slate": "Сланцевый",
       "black": "Чёрный"
     },
     "keyboard_shortcuts_enabled": "Использовать горячие клавиши",

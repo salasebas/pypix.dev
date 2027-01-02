@@ -471,7 +471,7 @@ describe('useCommandPaletteCommands', () => {
     expect(
       flatCommands.value.find(command => command.id === 'background-theme:python')?.active,
     ).toBe(true)
-    expect(flatCommands.value.find(command => command.id === 'background-theme:stone')).toBeTruthy()
+    expect(flatCommands.value.find(command => command.id === 'background-theme:black')).toBeTruthy()
 
     wrapper.unmount()
   })

@@ -140,20 +140,13 @@
     "accent_colors": {
       "label": "Akcent boje",
       "sky": "Nebeska",
-      "coral": "Koral",
-      "amber": "Ćilibar",
-      "emerald": "Smaragd",
-      "violet": "Ljubičasta",
-      "magenta": "Magenta"
+      "coral": "Koral"
     },
     "clear_accent": "Obrišite akcent boju",
     "translation_progress": "Napredak prevoda",
     "background_themes": {
       "label": "Nijansa pozadine",
       "neutral": "Neutralna",
-      "stone": "Kamena",
-      "zinc": "Cink",
-      "slate": "Škriljac",
       "black": "Crna"
     },
     "keyboard_shortcuts_enabled": "Omogućite prečice na tastaturi",

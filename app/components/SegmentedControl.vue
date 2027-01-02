@@ -3,23 +3,31 @@ defineProps<{
   label: string
   options: readonly { value: T; label: string; icon?: string }[]
   compact?: boolean
+  /** Shows only the icons. Labels stay available to screen readers and as tooltips. */
+  iconOnly?: boolean
 }>()
 
 const model = defineModel<T>({ required: true })
 </script>
 
 <template>
-  <div class="segments" :class="{ compact, 'text-xs': compact }" role="group" :aria-label="label">
+  <div
+    class="segments"
+    :class="{ compact, 'text-xs': compact, 'icon-only': iconOnly }"
+    role="group"
+    :aria-label="label"
+  >
     <button
       v-for="option in options"
       :key="option.value"
       type="button"
       :aria-pressed="model === option.value"
+      :title="iconOnly ? option.label : undefined"
       @click="model = option.value"
     >
       <SelectionIndicator v-if="model === option.value" class="bg-bg-elevated" />
       <span v-if="option.icon" class="icon w-4 h-4" :class="option.icon" aria-hidden="true" />
-      {{ option.label }}
+      <span :class="{ 'sr-only': iconOnly }">{{ option.label }}</span>
     </button>
   </div>
 </template>
@@ -31,7 +39,7 @@ const model = defineModel<T>({ required: true })
   gap: 0.1875rem;
   padding: 0.1875rem;
   border: 1px solid var(--border);
-  border-radius: 0.4375rem;
+  border-radius: var(--radius-md);
 }
 
 button {
@@ -42,7 +50,7 @@ button {
   gap: 0.375rem;
   min-block-size: 1.875rem;
   padding-inline: 0.5625rem;
-  border-radius: 0.25rem;
+  border-radius: calc(var(--radius-md) - 0.1875rem);
   color: var(--fg-muted);
   cursor: pointer;
   white-space: nowrap;
@@ -79,7 +87,7 @@ button {
     font-size: clamp(0.75rem, 4cqi, 0.8125rem);
   }
 
-  .icon {
+  .segments:not(.icon-only) .icon {
     display: none;
   }
 }

@@ -221,20 +221,13 @@
       "label": "强调色",
       "neutral": "中性色",
       "sky": "天空蓝",
-      "coral": "珊瑚橙",
-      "amber": "琥珀色",
-      "emerald": "翡翠绿",
-      "violet": "紫罗兰",
-      "magenta": "洋红"
+      "coral": "珊瑚橙"
     },
     "clear_accent": "清除强调色",
     "translation_progress": "翻译进度",
     "background_themes": {
       "label": "背景色调",
       "neutral": "中性灰",
-      "stone": "岩石灰",
-      "zinc": "锌灰色",
-      "slate": "板岩灰",
       "black": "黑色"
     },
     "keyboard_shortcuts_enabled": "启用快捷键",

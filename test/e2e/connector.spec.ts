@@ -10,6 +10,7 @@
 
 import type { Page } from '@playwright/test'
 import { test, expect } from './helpers/fixtures'
+import { chooseOption } from './helpers/select'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -180,8 +181,7 @@ test.describe.skip('Organization Management', () => {
     // Fill in the form
     await usernameInput.fill('newuser')
 
-    // Select role (SelectField renders id on the <select>, not name)
-    await orgManagement.locator('#new-member-role').selectOption('admin')
+    await chooseOption(orgManagement.locator('#new-member-role'), 'admin')
 
     // Submit
     await Promise.all([
@@ -227,7 +227,7 @@ test.describe.skip('Organization Management', () => {
     await expect(roleSelect).toBeVisible({ timeout: 5000 })
     await Promise.all([
       page.waitForResponse(resp => resp.url().includes('/operations') && resp.ok()),
-      roleSelect.selectOption('admin'),
+      chooseOption(roleSelect, 'admin'),
     ])
 
     const operations = await mockConnector.getOperations()
@@ -303,10 +303,12 @@ test.describe.skip('Package Access Controls', () => {
 
     const teamSelect = section.locator('#grant-team-select')
     await expect(teamSelect).toBeVisible()
-    await expect(teamSelect.locator('option')).toHaveCount(4, { timeout: 10_000 })
-    await teamSelect.selectOption({ label: 'nuxt:triage' })
+    await teamSelect.click()
+    const teams = page.getByRole('option')
+    await expect(teams).toHaveCount(4, { timeout: 10_000 })
+    await teams.filter({ hasText: 'nuxt:triage' }).click()
 
-    await section.locator('#grant-permission-select').selectOption('read-write')
+    await chooseOption(section.locator('#grant-permission-select'), 'read-write')
 
     await Promise.all([
       page.waitForResponse(resp => resp.url().includes('/operations') && resp.ok()),

@@ -149,10 +149,7 @@ function packageError() {
   })
 }
 
-if (import.meta.server) {
-  await packageRequest
-  if (!resolvedVersion.value || error.value) throw packageError()
-} else {
+if (import.meta.client) {
   watch(
     [packageStatus, resolvedVersion],
     ([status, version]) => {
@@ -260,7 +257,10 @@ const versionUrlPattern = computed(
 
 useCommandPaletteVersionCommands(commandPalettePackageContext, versionUrlPattern)
 
-const selectedPythonInstaller = useSelectedPackageManager()
+const selectedPythonInstaller = useAfterHydration(
+  useSelectedPackageManager(),
+  DEFAULT_SETTINGS.pythonInstaller,
+)
 const pythonInstallCommand = computed(() => {
   const version =
     requestedVersion.value && requestedVersion.value !== 'latest' ? resolvedVersion.value : null
@@ -295,6 +295,11 @@ useSeoMeta({
 })
 
 const showSkeleton = shallowRef(false)
+
+if (import.meta.server) {
+  await packageRequest
+  if (!resolvedVersion.value || error.value) throw packageError()
+}
 </script>
 
 <template>

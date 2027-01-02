@@ -222,20 +222,13 @@
       "label": "Couleurs d’accentuation",
       "neutral": "Neutre",
       "sky": "Ciel",
-      "coral": "Corail",
-      "amber": "Ambre",
-      "emerald": "Émeraude",
-      "violet": "Violet",
-      "magenta": "Magenta"
+      "coral": "Corail"
     },
     "clear_accent": "Supprimer la couleur d'accentuation",
     "translation_progress": "Progression de la traduction",
     "background_themes": {
       "label": "Teinte de fond",
       "neutral": "Neutre",
-      "stone": "Pierre",
-      "zinc": "Zinc",
-      "slate": "Ardoise",
       "black": "Noir"
     },
     "keyboard_shortcuts_enabled": "Activer les raccourcis clavier",

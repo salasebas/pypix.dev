@@ -88,15 +88,9 @@ export function useActiveTocItem(toc: Ref<TocItem[]>) {
     }
   }
 
-  // Set up observer when TOC changes
-  watch(
-    toc,
-    () => {
-      // Use nextTick to ensure DOM is updated
-      nextTick(setupObserver)
-    },
-    { immediate: true },
-  )
+  onMounted(() => {
+    watch(toc, setupObserver, { immediate: true, flush: 'post' })
+  })
 
   // Clean up on unmount
   onUnmounted(() => {

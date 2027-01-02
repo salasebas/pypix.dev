@@ -140,20 +140,13 @@
     "accent_colors": {
       "label": "Warna aksen",
       "sky": "Biru langit",
-      "coral": "Merah koral",
-      "amber": "Kuning jingga",
-      "emerald": "Hijau zamrud",
-      "violet": "Ungu",
-      "magenta": "Magenta"
+      "coral": "Merah koral"
     },
     "clear_accent": "Hapus warna aksen",
     "translation_progress": "Progres terjemahan",
     "background_themes": {
       "label": "Warna latar belakang",
       "neutral": "Netral",
-      "stone": "Stone",
-      "zinc": "Zinc",
-      "slate": "Slate",
       "black": "Hitam"
     },
     "keyboard_shortcuts_enabled": "Aktifkan pintasan papan ketik",

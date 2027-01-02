@@ -251,7 +251,7 @@ function focusSearchInput() {
 const keyboardShortcuts = useKeyboardShortcuts()
 
 function handleResultsKeydown(e: KeyboardEvent) {
-  if (!keyboardShortcuts.value) {
+  if (!keyboardShortcuts.value || isKeyTaken(e)) {
     return
   }
   // If the active element is an input, navigate to exact match or wait for results

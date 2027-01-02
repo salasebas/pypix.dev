@@ -15,8 +15,7 @@ const props = defineProps<{
   value: string
 }>()
 
-const uid = useId()
-const internalId = `${model.value}-${uid}`
+const internalId = useId()
 const checked = computed(() => model.value === props.value)
 /** Todo: This shouldn't be necessary, but using v-model on `input type=radio` doesn't work as expected in Vue */
 const onChange = () => {
@@ -36,8 +35,8 @@ const onChange = () => {
       class="peer sr-only"
     />
     <label
-      class="bg-bg-muted text-fg-muted border-border hover:(text-fg border-border-hover) inline-flex items-center px-2 py-0.5 text-xs font-mono border rounded transition-colors duration-200 peer-focus-visible:(outline-2 outline-accent/70 outline-offset-2) border-none peer-checked:(bg-fg text-bg border-fg hover:(text-text-bg/50)) peer-disabled:(opacity-50 pointer-events-none)"
-      :htmlFor="internalId"
+      class="bg-bg-muted text-fg-muted border-border hover:(text-fg border-border-hover) inline-flex items-center px-2 py-0.5 text-xs font-mono border rounded-md transition-colors duration-200 peer-focus-visible:(outline-2 outline-accent/70 outline-offset-2) border-none peer-checked:(bg-fg text-bg border-fg hover:(text-text-bg/50)) peer-disabled:(opacity-50 pointer-events-none)"
+      :for="internalId"
     >
       <slot />
     </label>

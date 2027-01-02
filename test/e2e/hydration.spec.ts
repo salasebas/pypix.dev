@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './test-utils'
+import { chooseOption } from './helpers/select'
 
 const PAGES = [
   '/',
@@ -9,6 +10,7 @@ const PAGES = [
   '/compare',
   '/search',
   '/package/nuxt',
+  '/package/requests',
   '/search?q=vue',
 ] as const
 
@@ -39,29 +41,16 @@ test.describe('Hydration', () => {
     expect(hydrationErrors).toEqual([])
   })
 
-  test('interface style updates fields and cards and survives navigation', async ({
-    page,
-    goto,
-    hydrationErrors,
-  }) => {
+  test('the theme choice survives a reload', async ({ page, goto, hydrationErrors }) => {
     await goto('/settings', { waitUntil: 'hydration' })
-    const style = page.getByRole('combobox', { name: /interface style/i })
-    const card = page.getByRole('group', { name: /appearance/i })
-    await expect(style).toHaveValue('original')
-    await expect(card).toHaveCSS('border-radius', '8px')
-
-    await style.selectOption('rounded')
-    await expect(style).toHaveCSS('border-radius', '18px')
-    await expect(card).toHaveCSS('border-radius', '24px')
+    const theme = page.getByRole('combobox', { name: 'Theme' })
+    await expect(theme).toHaveText('System')
+    await chooseOption(theme, 'Light')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
     await goto('/settings', { waitUntil: 'hydration' })
-    await expect(style).toHaveValue('rounded')
-    await expect(style).toHaveCSS('border-radius', '18px')
-    await expect(card).toHaveCSS('border-radius', '24px')
-
-    await style.selectOption('original')
-    await expect(style).toHaveCSS('border-radius', '6px')
-    await expect(card).toHaveCSS('border-radius', '8px')
+    await expect(theme).toHaveText('Light')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     expect(hydrationErrors).toEqual([])
   })
 
@@ -74,18 +63,37 @@ test.describe('Hydration', () => {
       'npmx-settings': JSON.stringify({
         colorPalette: 42,
         accentColorId: 'invalid',
-        preferredBackgroundTheme: 'stone',
-        uiStyle: 'missing',
+        preferredBackgroundTheme: 'black',
       }),
     })
     await goto('/settings', { waitUntil: 'hydration' })
-    await expect(page.getByRole('combobox', { name: /interface style/i })).toHaveValue('original')
     await expect(
       page.getByRole('group', { name: 'Accent colors' }).getByRole('radio', { name: 'Python' }),
     ).toBeChecked()
-    await expect(page.getByRole('radio', { name: 'Stone' })).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Black' })).toBeChecked()
     expect(hydrationErrors).toEqual([])
   })
+
+  for (const [saved, accent, background] of [
+    [{ accentColorId: 'emerald', preferredBackgroundTheme: 'slate' }, 'menta', 'neutral'],
+    [{ accentColorId: 'stone', preferredBackgroundTheme: 'amber' }, 'python', 'python'],
+  ] as const) {
+    test(`reads ${saved.accentColorId} on ${saved.preferredBackgroundTheme} the same before and after hydration`, async ({
+      page,
+      goto,
+    }) => {
+      await injectLocalStorage(page, { 'npmx-settings': JSON.stringify(saved) })
+      const html = page.locator('html')
+      await page.route('**/_nuxt/**', route => route.abort())
+      await page.goto('/settings')
+      await expect(html).toHaveAttribute('data-accent', accent)
+      await expect(html).toHaveAttribute('data-bg-theme', background)
+      await page.unroute('**/_nuxt/**')
+      await goto('/settings', { waitUntil: 'hydration' })
+      await expect(html).toHaveAttribute('data-accent', accent)
+      await expect(html).toHaveAttribute('data-bg-theme', background)
+    })
+  }
 
   test('settings restores the selected color palette', async ({ page, goto, hydrationErrors }) => {
     await goto('/settings', { waitUntil: 'hydration' })
@@ -123,12 +131,11 @@ test.describe('Hydration', () => {
     }
   })
 
-  // Default: null → test "violet"
-  test.describe('accent color: violet', () => {
+  test.describe('accent color: iris', () => {
     for (const page of PAGES) {
       test(`${page}`, async ({ page: pw, goto, hydrationErrors }) => {
         await injectLocalStorage(pw, {
-          'npmx-settings': JSON.stringify({ accentColorId: 'violet' }),
+          'npmx-settings': JSON.stringify({ accentColorId: 'iris' }),
         })
         await goto(page, { waitUntil: 'hydration' })
 
@@ -137,12 +144,11 @@ test.describe('Hydration', () => {
     }
   })
 
-  // Default: null → test "slate"
-  test.describe('background theme: slate', () => {
+  test.describe('background theme: black', () => {
     for (const page of PAGES) {
       test(`${page}`, async ({ page: pw, goto, hydrationErrors }) => {
         await injectLocalStorage(pw, {
-          'npmx-settings': JSON.stringify({ preferredBackgroundTheme: 'slate' }),
+          'npmx-settings': JSON.stringify({ preferredBackgroundTheme: 'black' }),
         })
         await goto(page, { waitUntil: 'hydration' })
 

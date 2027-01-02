@@ -263,6 +263,10 @@ import {
   Readme,
   ReadmeTocDropdown,
   SearchResultsSkeleton,
+  MenuBase,
+  MenuCheckboxItem,
+  MenuItem,
+  PopoverBase,
   SelectBase,
   SelectField,
   SettingsAccentColorPicker,
@@ -408,7 +412,7 @@ describe('component accessibility audits', () => {
     it('should have no accessibility violations in menu context', async () => {
       const component = await mountSuspended({
         components: { PyPIAdminActions },
-        template: '<div role="menu"><PyPIAdminActions /></div>',
+        template: '<PyPIAdminActions />',
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
@@ -417,8 +421,7 @@ describe('component accessibility audits', () => {
     it('should have no accessibility violations for package actions', async () => {
       const component = await mountSuspended({
         components: { PyPIAdminActions },
-        template:
-          '<div role="menu"><PyPIAdminActions package-name="requests" variant="contextual" /></div>',
+        template: '<PyPIAdminActions package-name="requests" variant="contextual" />',
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
@@ -3475,7 +3478,7 @@ describe('component accessibility audits', () => {
       expect(results.violations).toEqual([])
     })
 
-    it('only references the listbox while it is rendered', async () => {
+    it('only references the menu while it is rendered', async () => {
       const component = await mountSuspended(ReadmeTocDropdown, {
         props: { toc: mockToc },
       })
@@ -3486,7 +3489,9 @@ describe('component accessibility audits', () => {
       await button.trigger('click')
       await nextTick()
 
-      expect(button.attributes('aria-controls')).toMatch(/toc-listbox$/)
+      const menu = component.get('[role="menu"]')
+      expect(button.attributes('aria-controls')).toBe(menu.attributes('id'))
+      expect((await runAxe(component)).violations).toEqual([])
     })
 
     it('should have no accessibility violations with active item', async () => {
@@ -3582,92 +3587,72 @@ describe('component accessibility audits', () => {
   })
 
   describe('SelectBase', () => {
-    it('should have no accessibility violations with options and aria-label', async () => {
+    it('should have no accessibility violations closed, open and disabled', async () => {
       const component = await mountSuspended(SelectBase, {
-        attrs: { 'aria-label': 'Choose option' },
-        slots: {
-          default:
-            '<option value="option1">option 1</option><option value="option2">option 2</option>',
+        props: {
+          modelValue: 'option1',
+          items: [
+            { value: 'option1', label: 'Option 1' },
+            { value: 'option2', label: 'Option 2', disabled: true },
+          ],
         },
+        attrs: { 'aria-label': 'Choose option' },
       })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations when disabled', async () => {
-      const component = await mountSuspended(SelectBase, {
-        props: { disabled: true },
-        attrs: { 'aria-label': 'Disabled select' },
-        slots: { default: '<option value="option1">option 1</option>' },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations with size small', async () => {
-      const component = await mountSuspended(SelectBase, {
-        props: { size: 'sm' },
-        attrs: { 'aria-label': 'Small select' },
-        slots: { default: '<option value="option1">option 1</option>' },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
+      expect((await runAxe(component)).violations).toEqual([])
+      await component.get('[role="combobox"]').trigger('click')
+      expect(component.find('[role="option"]').exists()).toBe(true)
+      expect((await runAxe(component)).violations).toEqual([])
+      await component.setProps({ disabled: true })
+      expect((await runAxe(component)).violations).toEqual([])
     })
   })
 
   describe('SelectField', () => {
-    it('should have no accessibility violations with label and items', async () => {
-      const component = await mountSuspended(SelectField, {
-        props: {
-          id: 'a11y-select-1',
-          label: 'Choose one',
-          items: [
-            { label: 'Option 1', value: 'option1' },
-            { label: 'Option 2', value: 'option2' },
-          ],
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
+    it.each([false, true])(
+      'should have no accessibility violations with hiddenLabel %s',
+      async hiddenLabel => {
+        const component = await mountSuspended(SelectField, {
+          props: {
+            id: 'a11y-select',
+            label: 'Choose one',
+            hiddenLabel,
+            items: [{ label: 'Option 1', value: 'option1' }],
+          },
+        })
+        expect((await runAxe(component)).violations).toEqual([])
+      },
+    )
+  })
 
-    it('should have no accessibility violations with hiddenLabel', async () => {
-      const component = await mountSuspended(SelectField, {
-        props: {
-          id: 'a11y-select-2',
-          label: 'Hidden',
-          hiddenLabel: true,
-          items: [{ label: 'Option 1', value: 'option1' }],
-        },
+  describe('MenuBase', () => {
+    it('should have no accessibility violations while open', async () => {
+      const Example = defineComponent({
+        components: { ButtonBase, MenuBase, MenuItem, MenuCheckboxItem },
+        template: `<MenuBase label="Actions" open>
+          <template #trigger="{ props }"><ButtonBase v-bind="props">Actions</ButtonBase></template>
+          <MenuItem icon="i-lucide:copy">Copy</MenuItem>
+          <MenuItem to="https://pypi.org">PyPI</MenuItem>
+          <MenuCheckboxItem value="version" :checked="true">Version</MenuCheckboxItem>
+        </MenuBase>`,
       })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
+      const component = await mountSuspended(Example)
+      expect(component.findAll('[role^="menuitem"]')).toHaveLength(3)
+      expect((await runAxe(component)).violations).toEqual([])
     })
+  })
 
-    it('should have no accessibility violations when disabled', async () => {
-      const component = await mountSuspended(SelectField, {
-        props: {
-          id: 'a11y-select-3',
-          selectAttrs: { 'aria-label': 'Disabled select' },
-          items: [{ label: 'Option 1', value: 'option1' }],
-          disabled: true,
-        },
+  describe('PopoverBase', () => {
+    it('should have no accessibility violations while open', async () => {
+      const Example = defineComponent({
+        components: { ButtonBase, PopoverBase },
+        template: `<PopoverBase label="Options" open>
+          <template #trigger="{ props }"><ButtonBase v-bind="props">Options</ButtonBase></template>
+          <p>Panel</p>
+        </PopoverBase>`,
       })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations with size small', async () => {
-      const component = await mountSuspended(SelectField, {
-        props: {
-          id: 'a11y-select-4',
-          selectAttrs: { 'aria-label': 'Disabled select' },
-          items: [{ label: 'Option 1', value: 'option1' }],
-          size: 'sm',
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
+      const component = await mountSuspended(Example)
+      expect(component.find('[role="dialog"]').exists()).toBe(true)
+      expect((await runAxe(component)).violations).toEqual([])
     })
   })
 
@@ -4677,12 +4662,6 @@ describe('background theme accessibility', () => {
   const pairs = [
     ['light', 'neutral'],
     ['dark', 'neutral'],
-    ['light', 'stone'],
-    ['dark', 'stone'],
-    ['light', 'zinc'],
-    ['dark', 'zinc'],
-    ['light', 'slate'],
-    ['dark', 'slate'],
     ['light', 'black'],
     ['dark', 'black'],
   ] as const

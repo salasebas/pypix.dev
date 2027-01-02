@@ -221,20 +221,13 @@
       "label": "強調色",
       "neutral": "中性灰",
       "sky": "天空藍",
-      "coral": "珊瑚橘",
-      "amber": "琥珀色",
-      "emerald": "祖母綠",
-      "violet": "紫羅蘭",
-      "magenta": "洋紅色"
+      "coral": "珊瑚橘"
     },
     "clear_accent": "清除強調色",
     "translation_progress": "翻譯進度",
     "background_themes": {
       "label": "背景色調",
       "neutral": "中性灰",
-      "stone": "岩石灰",
-      "zinc": "鋅灰色",
-      "slate": "板岩灰",
       "black": "黑色"
     },
     "keyboard_shortcuts_enabled": "啟用鍵盤快速鍵",

@@ -1201,15 +1201,6 @@
         "theme_dark": {
           "type": "string"
         },
-        "ui_style": {
-          "type": "string"
-        },
-        "style_original": {
-          "type": "string"
-        },
-        "style_rounded": {
-          "type": "string"
-        },
         "color_palette": {
           "type": "string"
         },
@@ -1239,18 +1230,6 @@
             },
             "coral": {
               "type": "string"
-            },
-            "amber": {
-              "type": "string"
-            },
-            "emerald": {
-              "type": "string"
-            },
-            "violet": {
-              "type": "string"
-            },
-            "magenta": {
-              "type": "string"
             }
           },
           "additionalProperties": false
@@ -1268,15 +1247,6 @@
               "type": "string"
             },
             "neutral": {
-              "type": "string"
-            },
-            "stone": {
-              "type": "string"
-            },
-            "zinc": {
-              "type": "string"
-            },
-            "slate": {
               "type": "string"
             },
             "black": {
@@ -3307,6 +3277,9 @@
         "markdown_view_mode": {
           "type": "object",
           "properties": {
+            "label": {
+              "type": "string"
+            },
             "preview": {
               "type": "string"
             },

@@ -1,11 +1,11 @@
-export const SELECT_SIZES = {
-  none: '',
-  sm: 'text-xs px-2 py-1.75 rounded-md',
-  md: 'text-sm px-3 py-2.25 rounded-lg',
-  lg: 'text-base px-6 py-4 rounded-xl',
+export interface SelectItem {
+  label: string
+  value: string
+  disabled?: boolean
 }
 
-export type SelectBaseProps = {
+export interface SelectBaseProps {
+  items: readonly SelectItem[]
   disabled?: boolean
-  size?: keyof typeof SELECT_SIZES
+  size?: 'sm' | 'md' | 'lg'
 }

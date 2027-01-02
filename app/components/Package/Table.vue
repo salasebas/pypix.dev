@@ -263,25 +263,25 @@ function getColumnLabel(id: ColumnId): string {
         <template v-if="isLoading && results.length === 0">
           <tr v-for="i in 5" :key="`skeleton-${i}`" class="border-b border-border">
             <td class="py-3 px-3">
-              <div class="h-4 w-32 bg-bg-muted rounded animate-pulse" />
+              <SkeletonBlock class="h-4 w-32" />
             </td>
             <td v-if="isColumnVisible('version')" class="py-3 px-3">
-              <div class="h-4 w-12 bg-bg-muted rounded animate-pulse" />
+              <SkeletonBlock class="h-4 w-12" />
             </td>
             <td v-if="isColumnVisible('description')" class="py-3 px-3">
-              <div class="h-4 w-48 bg-bg-muted rounded animate-pulse" />
+              <SkeletonBlock class="h-4 w-48" />
             </td>
             <td v-if="isColumnVisible('downloads')" class="py-3 px-3">
-              <div class="h-4 w-16 bg-bg-muted rounded animate-pulse ms-auto" />
+              <SkeletonBlock class="h-4 w-16 ms-auto" />
             </td>
             <td v-if="isColumnVisible('updated')" class="py-3 px-3">
-              <div class="h-4 w-20 bg-bg-muted rounded animate-pulse ms-auto" />
+              <SkeletonBlock class="h-4 w-20 ms-auto" />
             </td>
             <td v-if="isColumnVisible('maintainers')" class="py-3 px-3">
-              <div class="h-4 w-24 bg-bg-muted rounded animate-pulse ms-auto" />
+              <SkeletonBlock class="h-4 w-24 ms-auto" />
             </td>
             <td v-if="isColumnVisible('keywords')" class="py-3 px-3">
-              <div class="h-4 w-32 bg-bg-muted rounded animate-pulse ms-auto" />
+              <SkeletonBlock class="h-4 w-32 ms-auto" />
             </td>
           </tr>
         </template>

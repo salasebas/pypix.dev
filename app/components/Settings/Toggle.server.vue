@@ -15,6 +15,7 @@ const props = withDefaults(
     reverseOrder: false,
   },
 )
+const id = useId()
 </script>
 
 <template>
@@ -28,7 +29,7 @@ const props = withDefaults(
     "
   >
     <template v-if="props.reverseOrder">
-      <SkeletonBlock class="h-6 w-11 shrink-0 rounded-full" style="grid-area: toggle" />
+      <SkeletonBlock :id class="h-6 w-11 shrink-0 rounded-full" style="grid-area: toggle" />
       <span
         v-if="label"
         class="text-sm text-fg font-medium text-start"
@@ -46,6 +47,7 @@ const props = withDefaults(
         {{ label }}
       </span>
       <SkeletonBlock
+        :id
         class="h-6 w-11 shrink-0 rounded-full"
         style="grid-area: toggle; justify-self: end"
       />

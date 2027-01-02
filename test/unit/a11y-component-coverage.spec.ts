@@ -22,6 +22,9 @@ import { assert, describe, it } from 'vitest'
  */
 const SKIPPED_COMPONENTS: Record<string, string> = {
   'SearchResults/TableRow.vue': 'Table row, audited inside SearchResults/Table.vue',
+  'Gallery/Section.vue': 'Layout of the development-only component gallery',
+  'Select/Options.vue': 'List of a select, audited open inside Select/Base.vue',
+  'Select/Option.vue': 'Option of a select, audited open inside Select/Base.vue',
   'Compare/ProjectRow.vue': 'List item, audited inside Compare/PackageSelector.vue',
   // OG image components are server-side rendered images, not interactive UI
   'OgBrand.vue': 'OG Image component - server-rendered image, not interactive UI',

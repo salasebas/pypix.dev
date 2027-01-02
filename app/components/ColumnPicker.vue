@@ -3,40 +3,12 @@ import type { ColumnConfig, ColumnId } from '#shared/types/preferences'
 
 const props = defineProps<{
   columns: ColumnConfig[]
-  alignEnd?: boolean
 }>()
 
 const emit = defineEmits<{
   toggle: [columnId: ColumnId]
   reset: []
 }>()
-
-const isOpen = shallowRef(false)
-const buttonRef = useTemplateRef('buttonRef')
-const menuRef = useTemplateRef('menuRef')
-const menuId = useId()
-
-// Close on click outside (check both button and menu)
-onClickOutside(
-  menuRef,
-  () => {
-    isOpen.value = false
-  },
-  {
-    ignore: [buttonRef],
-  },
-)
-
-useEventListener(
-  'keydown',
-  event => {
-    if (event.key !== 'Escape' || !isOpen.value) return
-    event.preventDefault()
-    isOpen.value = false
-    buttonRef.value?.focus()
-  },
-  { capture: true },
-)
 
 // Columns that can be toggled (name is always visible)
 const toggleableColumns = computed(() => props.columns.filter(col => col.id !== 'name'))
@@ -58,96 +30,32 @@ function getColumnLabel(id: ColumnId): string {
   const key = columnLabels.value[id]
   return key ?? id
 }
-
-function handleReset() {
-  emit('reset')
-  isOpen.value = false
-}
 </script>
 
 <template>
-  <div v-if="toggleableColumns.length" class="relative">
-    <ButtonBase
-      ref="buttonRef"
-      :aria-expanded="isOpen"
-      aria-haspopup="true"
-      :aria-controls="menuId"
-      @click.stop="isOpen = !isOpen"
-      classicon="i-lucide:columns-3-cog"
+  <MenuBase v-if="toggleableColumns.length" align="end" :label="$t('filters.columns.show')">
+    <template #trigger="{ props: trigger }">
+      <ButtonBase v-bind="trigger" classicon="i-lucide:columns-3-cog">
+        <span class="max-sm:sr-only">{{ $t('filters.columns.title') }}</span>
+      </ButtonBase>
+    </template>
+    <div class="popup-label font-mono" aria-hidden="true">{{ $t('filters.columns.show') }}</div>
+    <MenuCheckboxItem
+      v-for="column in toggleableColumns"
+      :key="column.id"
+      :value="column.id"
+      :checked="column.visible"
+      :disabled="column.disabled"
+      @update:checked="emit('toggle', column.id)"
     >
-      <span class="max-sm:sr-only">{{ $t('filters.columns.title') }}</span>
-    </ButtonBase>
-
-    <Transition name="dropdown">
-      <div
-        v-if="isOpen"
-        ref="menuRef"
-        :id="menuId"
-        class="absolute top-full sm:inset-ie-0 mt-2 w-60 bg-bg-subtle border border-border rounded-lg shadow-lg z-20"
-        :class="{ 'inset-ie-0': alignEnd }"
-        role="group"
-        :aria-label="$t('filters.columns.show')"
-      >
-        <div class="py-1">
-          <div
-            class="px-3 py-2 text-xs font-mono text-fg-subtle uppercase tracking-wider border-b border-border"
-            aria-hidden="true"
-          >
-            {{ $t('filters.columns.show') }}
-          </div>
-
-          <div class="py-1 max-h-64 overflow-y-auto">
-            <label
-              v-for="column in toggleableColumns"
-              :key="column.id"
-              class="flex gap-2 items-center px-3 py-2 transition-colors duration-200"
-              :class="column.disabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-bg-muted'"
-            >
-              <input
-                type="checkbox"
-                :checked="column.visible"
-                :disabled="column.disabled"
-                :aria-describedby="column.disabled ? `${column.id}-disabled-reason` : undefined"
-                class="w-4 h-4 accent-fg bg-bg-muted border-border rounded disabled:opacity-50"
-                @change="!column.disabled && emit('toggle', column.id)"
-              />
-              <span class="text-sm text-fg-muted font-mono flex-1">
-                {{ getColumnLabel(column.id) }}
-              </span>
-              <TooltipApp
-                v-if="column.disabled"
-                :id="`${column.id}-disabled-reason`"
-                class="text-fg-subtle"
-                :text="$t('filters.columns.coming_soon')"
-                position="left"
-              >
-                <span class="size-4 flex justify-center items-center text-xs border rounded-full"
-                  >i</span
-                >
-              </TooltipApp>
-            </label>
-          </div>
-
-          <div class="border-t border-border p-2 pb-1">
-            <ButtonBase @click="handleReset">
-              {{ $t('filters.columns.reset') }}
-            </ButtonBase>
-          </div>
-        </div>
-      </div>
-    </Transition>
-  </div>
+      {{ getColumnLabel(column.id) }}
+      <span v-if="column.disabled" class="ms-auto text-2xs text-fg-subtle">
+        {{ $t('filters.columns.coming_soon') }}
+      </span>
+    </MenuCheckboxItem>
+    <div role="separator" class="popup-separator" />
+    <MenuItem icon="i-lucide:rotate-ccw" @select="emit('reset')">
+      {{ $t('filters.columns.reset') }}
+    </MenuItem>
+  </MenuBase>
 </template>
-
-<style scoped>
-.dropdown-enter-active,
-.dropdown-leave-active {
-  transition: all 0.15s ease;
-}
-
-.dropdown-enter-from,
-.dropdown-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-</style>

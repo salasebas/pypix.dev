@@ -1,11 +1,26 @@
 <script setup lang="ts">
 import type { LocaleObject } from '@nuxtjs/i18n'
+import type { AppSettings } from '~/composables/useSettings'
 
 const router = useRouter()
 const { settings } = useSettings()
 const selectedPythonInstaller = useSelectedPackageManager()
 const { locale, locales, setLocale: setNuxti18nLocale } = useI18n()
 const colorMode = useColorMode()
+const theme = useAfterHydration(toRef(colorMode, 'preference'), 'system')
+const savedSetting = <K extends keyof AppSettings>(key: K) =>
+  useAfterHydration(
+    computed<AppSettings[K]>({
+      get: () => settings.value[key],
+      set: value => {
+        settings.value[key] = value
+      },
+    }),
+    DEFAULT_SETTINGS[key],
+  )
+const installer = useAfterHydration(selectedPythonInstaller, DEFAULT_SETTINGS.pythonInstaller)
+const versionStyle = savedSetting('pythonVersionStyle')
+const filePreference = savedSetting('pypiFilePreference')
 const { currentLocaleStatus, isSourceLocale } = useI18nStatus()
 const keyboardShortcutsEnabled = useKeyboardShortcuts()
 const { toggleCodeLigatures } = useCodeLigatures()
@@ -34,6 +49,7 @@ onKeyStroke(
   e =>
     keyboardShortcutsEnabled.value &&
     isKeyWithoutModifiers(e, 'Escape') &&
+    !isKeyTaken(e) &&
     !isEditableElement(e.target) &&
     !document.documentElement.matches('html:has(:modal)'),
   e => {
@@ -59,7 +75,7 @@ useSeoMeta({
       <!-- Header -->
       <header class="mb-12">
         <div class="flex items-baseline justify-between gap-4 mb-4">
-          <h1 class="font-mono text-3xl sm:text-4xl font-medium">
+          <h1 class="min-w-0 font-mono text-3xl sm:text-4xl font-medium [overflow-wrap:anywhere]">
             {{ $t('settings.title') }}
           </h1>
           <BackButton />
@@ -81,29 +97,17 @@ useSeoMeta({
             aria-labelledby="appearance-heading"
             class="bg-bg-subtle border border-border rounded-lg p-4 sm:p-6 space-y-6"
           >
-            <div class="grid grid-cols-2 gap-4 max-w-100">
+            <div class="max-w-48">
               <SelectField
                 id="theme-select"
                 :label="$t('settings.theme')"
-                v-model="colorMode.preference"
+                v-model="theme"
                 block
                 size="sm"
                 :items="[
                   { label: $t('settings.theme_system'), value: 'system' },
                   { label: $t('settings.theme_light'), value: 'light' },
                   { label: $t('settings.theme_dark'), value: 'dark' },
-                ]"
-              />
-
-              <SelectField
-                id="ui-style"
-                v-model="settings.uiStyle"
-                :label="$t('settings.ui_style')"
-                block
-                size="sm"
-                :items="[
-                  { label: $t('settings.style_original'), value: 'original' },
-                  { label: $t('settings.style_rounded'), value: 'rounded' },
                 ]"
               />
             </div>
@@ -167,7 +171,11 @@ useSeoMeta({
           </h2>
           <div class="bg-bg-subtle border border-border rounded-lg p-4 sm:p-6 space-y-6">
             <div class="space-y-2">
-              <label for="python-installer-select" class="block text-sm text-fg font-medium">
+              <label
+                id="python-installer-select-label"
+                for="python-installer-select"
+                class="block text-sm text-fg font-medium"
+              >
                 {{ $t('settings.python_installer') }}
               </label>
               <p class="text-xs text-fg-muted mb-3">
@@ -175,7 +183,7 @@ useSeoMeta({
               </p>
               <SelectField
                 id="python-installer-select"
-                v-model="selectedPythonInstaller"
+                v-model="installer"
                 block
                 size="sm"
                 class="max-w-48"
@@ -190,7 +198,11 @@ useSeoMeta({
             </div>
 
             <div class="space-y-2">
-              <label for="python-version-style-select" class="block text-sm text-fg font-medium">
+              <label
+                id="python-version-style-select-label"
+                for="python-version-style-select"
+                class="block text-sm text-fg font-medium"
+              >
                 {{ $t('settings.python_version_style') }}
               </label>
               <p class="text-xs text-fg-muted mb-3">
@@ -198,7 +210,7 @@ useSeoMeta({
               </p>
               <SelectField
                 id="python-version-style-select"
-                v-model="settings.pythonVersionStyle"
+                v-model="versionStyle"
                 block
                 size="sm"
                 class="max-w-48"
@@ -217,7 +229,11 @@ useSeoMeta({
             {{ $t('settings.sections.pypi_files') }}
           </h2>
           <div class="bg-bg-subtle border border-border rounded-lg p-4 sm:p-6 space-y-2">
-            <label for="pypi-file-preference-select" class="block text-sm text-fg font-medium">
+            <label
+              id="pypi-file-preference-select-label"
+              for="pypi-file-preference-select"
+              class="block text-sm text-fg font-medium"
+            >
               {{ $t('settings.pypi_file_preference') }}
             </label>
             <p class="text-xs text-fg-muted mb-3">
@@ -225,7 +241,7 @@ useSeoMeta({
             </p>
             <SelectField
               id="pypi-file-preference-select"
-              v-model="settings.pypiFilePreference"
+              v-model="filePreference"
               block
               size="sm"
               class="max-w-48"
@@ -261,7 +277,11 @@ useSeoMeta({
           <div class="bg-bg-subtle border border-border rounded-lg p-4 sm:p-6 space-y-4">
             <!-- Language selector -->
             <div class="space-y-2">
-              <label for="language-select" class="block text-sm text-fg font-medium">
+              <label
+                id="language-select-label"
+                for="language-select"
+                class="block text-sm text-fg font-medium"
+              >
                 {{ $t('settings.language') }}
               </label>
 

@@ -1,3 +1,4 @@
+import { userEvent } from 'vitest/browser'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { PackageVersionInfo } from '#shared/types/npm-registry'
@@ -31,7 +32,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       expect(button.exists()).toBe(true)
       expect(button.text()).toContain('1.0.0')
     })
@@ -61,7 +62,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       // The button itself shouldn't have the latest badge
       expect(button.text()).not.toContain('latest')
     })
@@ -77,7 +78,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       expect(button.attributes('aria-expanded')).toBe('false')
     })
   })
@@ -94,7 +95,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       expect(button.attributes('aria-expanded')).toBe('true')
@@ -112,7 +113,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
       expect(button.attributes('aria-expanded')).toBe('true')
 
@@ -134,7 +135,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const listbox = component.find('[role="listbox"]')
@@ -153,7 +154,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       expect(component.text()).toContain('View all 3 versions')
@@ -176,7 +177,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('keydown', { key: 'ArrowDown' })
 
       expect(button.attributes('aria-expanded')).toBe('true')
@@ -191,14 +192,16 @@ describe('VersionSelector', () => {
           distTags: { latest: '1.0.0' },
           urlPattern: '/package/test-package/v/{version}',
         },
+        attachTo: document.body,
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
       expect(button.attributes('aria-expanded')).toBe('true')
 
-      await button.trigger('keydown', { key: 'Escape' })
+      await userEvent.keyboard('{Escape}')
       expect(button.attributes('aria-expanded')).toBe('false')
+      component.unmount()
     })
 
     it('navigates with arrow keys in listbox', async () => {
@@ -215,7 +218,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const listbox = component.find('[role="listbox"]')
@@ -241,7 +244,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const listbox = component.find('[role="listbox"]')
@@ -265,7 +268,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const listbox = component.find('[role="listbox"]')
@@ -296,7 +299,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       // Click on the version link
@@ -322,7 +325,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const versionLink = component.findAll('a').find(a => a.text().includes('1.0.0'))
@@ -344,7 +347,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       // Find expand button within the dropdown
@@ -368,7 +371,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       // Find and click expand button
@@ -397,7 +400,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       // Expand
@@ -446,7 +449,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const expandButton = component.find('[role="listbox"] button[aria-expanded="false"]')
@@ -490,7 +493,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const trigger = component.find('button[aria-haspopup="listbox"]')
+      const trigger = component.find('[data-testid="version-selector-button"]')
       await trigger.trigger('click')
 
       const expandButton = component.find('[role="listbox"] button[aria-expanded="false"]')
@@ -534,7 +537,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const trigger = component.find('button[aria-haspopup="listbox"]')
+      const trigger = component.find('[data-testid="version-selector-button"]')
       await trigger.trigger('click')
 
       await component.find('[role="listbox"] button[aria-expanded="false"]').trigger('click')
@@ -567,7 +570,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const trigger = component.find('button[aria-haspopup="listbox"]')
+      const trigger = component.find('[data-testid="version-selector-button"]')
       await trigger.trigger('click')
       await component.find('[role="listbox"] button[aria-expanded="false"]').trigger('click')
 
@@ -599,7 +602,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const trigger = component.find('button[aria-haspopup="listbox"]')
+      const trigger = component.find('[data-testid="version-selector-button"]')
       await trigger.trigger('click')
 
       const expandButton = component.find('[role="listbox"] button[aria-expanded]')
@@ -631,7 +634,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       // Expand the group
@@ -670,7 +673,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const listbox = component.find('[role="listbox"]')
@@ -689,7 +692,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       // Find the latest tag span
@@ -716,7 +719,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       // Click expand
@@ -735,7 +738,7 @@ describe('VersionSelector', () => {
   })
 
   describe('accessibility', () => {
-    it('has aria-haspopup="listbox" on trigger button', async () => {
+    it('announces the panel that holds the list and the link to all versions', async () => {
       const component = await mountSuspended(VersionSelector, {
         props: {
           packageName: 'test-package',
@@ -747,7 +750,7 @@ describe('VersionSelector', () => {
       })
 
       const button = component.find('button[aria-haspopup]')
-      expect(button.attributes('aria-haspopup')).toBe('listbox')
+      expect(button.attributes('aria-haspopup')).toBe('dialog')
     })
 
     it('has role="listbox" on dropdown', async () => {
@@ -761,7 +764,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       expect(component.find('[role="listbox"]').exists()).toBe(true)
@@ -778,7 +781,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       expect(component.find('[role="option"]').exists()).toBe(true)
@@ -795,7 +798,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const selectedOption = component.find('[role="option"][aria-selected="true"]')
@@ -816,7 +819,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const listbox = component.find('[role="listbox"]')
@@ -834,7 +837,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const expandButton = component.find('[role="listbox"] button[aria-expanded]')
@@ -853,7 +856,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       const expandButton = component.find('[role="listbox"] button[aria-label]')
@@ -894,7 +897,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       // Click expand
@@ -930,7 +933,7 @@ describe('VersionSelector', () => {
         },
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
 
       // Expand first group
@@ -971,7 +974,7 @@ describe('VersionSelector', () => {
         attachTo: document.body,
       })
 
-      const button = component.find('button[aria-haspopup="listbox"]')
+      const button = component.find('[data-testid="version-selector-button"]')
       await button.trigger('click')
       expect(button.attributes('aria-expanded')).toBe('true')
 

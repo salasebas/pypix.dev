@@ -347,7 +347,7 @@ onMounted(async () => {
           :label="$t('compare.scatter_chart.x_axis')"
           size="sm"
           block
-          @change="step += 1"
+          @update:model-value="step += 1"
           @mouseenter="toggleAxisHighlight('x')"
           @mouseleave="toggleAxisHighlight(null)"
           @focusin="toggleAxisHighlight('x')"
@@ -361,7 +361,7 @@ onMounted(async () => {
           :label="$t('compare.scatter_chart.y_axis')"
           size="sm"
           block
-          @change="step += 1"
+          @update:model-value="step += 1"
           @mouseenter="toggleAxisHighlight('y')"
           @mouseleave="toggleAxisHighlight(null)"
           @focusin="toggleAxisHighlight('y')"

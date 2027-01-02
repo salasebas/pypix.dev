@@ -225,20 +225,13 @@
       "label": "Cores de destaque",
       "neutral": "Neutro",
       "sky": "Celeste",
-      "coral": "Coral",
-      "amber": "Âmbar",
-      "emerald": "Esmeralda",
-      "violet": "Violeta",
-      "magenta": "Magenta"
+      "coral": "Coral"
     },
     "clear_accent": "Limpar cor de destaque",
     "translation_progress": "Progresso de tradução",
     "background_themes": {
       "label": "Tom de fundo",
       "neutral": "Neutro",
-      "stone": "Pedra",
-      "zinc": "Zinco",
-      "slate": "Ardósia",
       "black": "Preto"
     },
     "keyboard_shortcuts_enabled": "Ativar atalhos de teclado",

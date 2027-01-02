@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Directions } from '@nuxtjs/i18n'
 import { useEventListener, onKeyDown, onKeyUp } from '@vueuse/core'
-import { isEditableElement } from '~/utils/input'
+import { isEditableElement, isKeyTaken } from '~/utils/input'
 
 const route = useRoute()
 const router = useRouter()
@@ -55,7 +55,6 @@ if (import.meta.client) {
   const { selectedBackgroundTheme } = useBackgroundTheme()
   watchEffect(() => {
     const { dataset } = document.documentElement
-    dataset.uiStyle = settings.value.uiStyle
     dataset.accent = selectedAccentColor.value
     dataset.bgTheme = selectedBackgroundTheme.value
   })
@@ -76,7 +75,7 @@ onKeyDown(
       return
     }
 
-    if (!keyboardShortcuts.value || isEditableElement(e.target)) return
+    if (!keyboardShortcuts.value || isKeyTaken(e) || isEditableElement(e.target)) return
     e.preventDefault()
 
     const searchInput = document.querySelector<HTMLInputElement>(
@@ -96,7 +95,7 @@ onKeyDown(
 onKeyDown(
   '?',
   e => {
-    if (!keyboardShortcuts.value || isEditableElement(e.target)) return
+    if (!keyboardShortcuts.value || isKeyTaken(e) || isEditableElement(e.target)) return
     e.preventDefault()
     showKbdHints.value = true
   },
@@ -106,7 +105,7 @@ onKeyDown(
 onKeyUp(
   '?',
   e => {
-    if (!keyboardShortcuts.value || isEditableElement(e.target)) return
+    if (!keyboardShortcuts.value || isKeyTaken(e) || isEditableElement(e.target)) return
     e.preventDefault()
     showKbdHints.value = false
   },

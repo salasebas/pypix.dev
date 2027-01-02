@@ -56,32 +56,17 @@ export const NPMX_DEV_DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
 export const TID_CLOCK_ID = 3
 
 // Theming
-export const ACCENT_COLOR_IDS = [
-  'python',
-  'menta',
-  'iris',
-  'sky',
-  'coral',
-  'amber',
-  'emerald',
-  'violet',
-  'magenta',
-  'neutral',
-] as const
+export const ACCENT_COLOR_IDS = ['python', 'menta', 'iris', 'sky', 'coral', 'neutral'] as const
 
 export type AccentColorId = (typeof ACCENT_COLOR_IDS)[number]
 
 export const ACCENT_COLORS = {
   light: {
-    python: 'oklch(0.46806 0.12142 253.66756)',
+    python: 'oklch(0.51678 0.13018 245.03686)',
     menta: 'oklch(0.45977 0.09201 169.02155)',
     iris: 'oklch(0.4739 0.1931 292.50667)',
     coral: 'oklch(0.50734 0.15202 30.50941)',
     sky: 'oklch(0.53 0.16 247.27)',
-    amber: 'oklch(0.58 0.18 46.34)',
-    emerald: 'oklch(0.51 0.13 162.4)',
-    violet: 'oklch(0.56 0.13 282.067)',
-    magenta: 'oklch(0.56 0.14 325)',
     neutral: 'oklch(0.145 0 0)',
   },
   dark: {
@@ -90,10 +75,6 @@ export const ACCENT_COLORS = {
     iris: 'oklch(0.76148 0.14214 298.80481)',
     coral: 'oklch(0.76861 0.13864 34.26696)',
     sky: 'oklch(0.787 0.128 230.318)',
-    amber: 'oklch(0.828 0.165 84.429)',
-    emerald: 'oklch(0.792 0.153 166.95)',
-    violet: 'oklch(0.78 0.148 286.067)',
-    magenta: 'oklch(0.78 0.15 330)',
     neutral: 'oklch(1 0 0)',
   },
 } as const satisfies Record<'light' | 'dark', Record<AccentColorId, string>>
@@ -104,11 +85,22 @@ export const BACKGROUND_THEMES = {
   iris: 'oklch(0.49726 0.09798 295.22465)',
   coral: 'oklch(0.50368 0.09098 30.52761)',
   neutral: 'oklch(0.555 0 0)',
-  stone: 'oklch(0.555 0.013 58.123)',
-  zinc: 'oklch(0.555 0.016 285.931)',
-  slate: 'oklch(0.555 0.046 257.407)',
   black: 'oklch(0.4 0 0)',
 } as const
+
+/** Saved choices that no longer exist, and the closest one that does. */
+export const RETIRED_ACCENT_COLORS: Record<string, AccentColorId> = {
+  amber: 'coral',
+  emerald: 'menta',
+  violet: 'iris',
+  magenta: 'iris',
+}
+
+export const RETIRED_BACKGROUND_THEMES: Record<string, keyof typeof BACKGROUND_THEMES> = {
+  stone: 'neutral',
+  zinc: 'neutral',
+  slate: 'neutral',
+}
 
 // INFO: Regex for capture groups
 export const BLUESKY_URL_EXTRACT_REGEX = /profile\/([^/]+)\/post\/([^/]+)/

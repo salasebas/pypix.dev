@@ -196,6 +196,7 @@ function handleClick(event: MouseEvent) {
   display: block;
   width: 100%;
   position: relative;
+  border-radius: var(--radius-lg);
 }
 
 .readme :deep(.readme-copy-button) {

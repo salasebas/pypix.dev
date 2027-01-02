@@ -5,6 +5,7 @@ import FacetRow from '~/components/Compare/FacetRow.vue'
 import Compare from '~/pages/compare.vue'
 import { transformPypiProject } from '../../../server/utils/pypi-package'
 import requests from '../../fixtures/pypi/requests-2.32.5.json'
+import { chooseOption } from '~~/test/nuxt/helpers/select'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -51,9 +52,9 @@ it('reloads the selected versions and exports their facts in column order', asyn
     route:
       '/compare?packages=requests@2.32.5,requests@2.32.4&facets=engines,extras,vulnerabilities',
   })
-  const second = wrapper.get('select[aria-label="Version for requests, column 2"]')
-  await vi.waitFor(() => expect(second.text()).toContain('2.32.3'))
-  await second.setValue('2.32.3')
+  await vi.waitFor(() =>
+    chooseOption(wrapper, '[aria-label="Version for requests, column 2"]', '2.32.3'),
+  )
   const router = wrapper.vm.$router
   await vi.waitFor(() =>
     expect(router.currentRoute.value.query).toMatchObject({
@@ -114,17 +115,18 @@ it('can replace an unavailable pin without another column supplying its history'
   const wrapper = await mountSuspended(Compare, {
     route: '/compare?packages=__no_dependency__,pywin32@9999&packages=requests@2.32.5',
   })
-  const select = wrapper.get('select[aria-label="Version for pywin32, column 1"]')
+  const select = '[aria-label="Version for pywin32, column 1"]'
   await vi.waitFor(() => expect(wrapper.get('[role="alert"]').text()).toContain('pywin32@9999'))
-  expect(select.element).toHaveProperty('value', '9999')
-  await vi.waitFor(() => expect(select.text()).toContain('311'))
-  expect(select.findAll('option').map(option => option.text())).toEqual([
+  await vi.waitFor(() => expect(wrapper.get(select).text()).toBe('9999 · Unavailable'))
+  await wrapper.get(select).trigger('click')
+  expect(wrapper.findAll('[role="option"]').map(option => option.text())).toEqual([
     'Latest',
     '9999 · Unavailable',
     '311',
     '308',
   ])
-  await select.setValue('311')
+  await wrapper.get(select).trigger('click')
+  await chooseOption(wrapper, select, '311')
   await vi.waitFor(() =>
     expect(wrapper.vm.$router.currentRoute.value.query.packages).toBe(
       'pywin32@311,requests@2.32.5,__no_dependency__',

@@ -399,9 +399,6 @@
     "theme": "Theme",
     "theme_light": "Light",
     "theme_dark": "Dark",
-    "ui_style": "Interface style",
-    "style_original": "Original",
-    "style_rounded": "Rounded",
     "color_palette": "Color palette",
     "theme_system": "System",
     "language": "Language",
@@ -411,20 +408,13 @@
       "label": "Accent colors",
       "neutral": "Neutral",
       "sky": "Sky",
-      "coral": "Coral",
-      "amber": "Amber",
-      "emerald": "Emerald",
-      "violet": "Violet",
-      "magenta": "Magenta"
+      "coral": "Coral"
     },
     "clear_accent": "Clear accent color",
     "translation_progress": "Translation progress",
     "background_themes": {
       "label": "Background shade",
       "neutral": "Neutral",
-      "stone": "Stone",
-      "zinc": "Zinc",
-      "slate": "Slate",
       "black": "Black"
     },
     "keyboard_shortcuts_enabled": "Enable keyboard shortcuts",
@@ -1101,6 +1091,7 @@
       "size": "Size"
     },
     "markdown_view_mode": {
+      "label": "Markdown view",
       "preview": "Preview",
       "code": "Code"
     },

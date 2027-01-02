@@ -35,7 +35,7 @@ export default defineNuxtConfig({
     storageKey: 'pypix-color-mode',
   },
 
-  css: ['~/assets/main.css'],
+  css: ['@ui-sdk/core/layer.css', '~/assets/main.css', '~/assets/popup.css'],
 
   runtimeConfig: {
     imageProxySecret: '',
@@ -170,6 +170,15 @@ export default defineNuxtConfig({
   },
 
   compatibilityDate: '2026-01-31',
+
+  $production: {
+    hooks: {
+      'pages:extend'(pages) {
+        const gallery = pages.findIndex(page => page.path === '/_ui')
+        if (gallery >= 0) pages.splice(gallery, 1)
+      },
+    },
+  },
 
   nitro: {
     ...(amplify ? { serveStatic: false } : {}),
@@ -363,7 +372,10 @@ export default defineNuxtConfig({
         'shiki/engine/javascript',
         'valibot',
         '@ui-sdk/vue/collapsible',
+        '@ui-sdk/vue/menu',
+        '@ui-sdk/vue/popover',
         '@ui-sdk/vue/scroll-area',
+        '@ui-sdk/vue/select',
       ],
     },
   },

@@ -221,20 +221,13 @@
       "label": "Akzentfarben",
       "neutral": "Neutral",
       "sky": "Himmelblau",
-      "coral": "Koralle",
-      "amber": "Bernstein",
-      "emerald": "Smaragd",
-      "violet": "Violett",
-      "magenta": "Magenta"
+      "coral": "Koralle"
     },
     "clear_accent": "Akzentfarbe zurücksetzen",
     "translation_progress": "Übersetzungsfortschritt",
     "background_themes": {
       "label": "Hintergrundschattierung",
       "neutral": "Neutral",
-      "stone": "Stein",
-      "zinc": "Zink",
-      "slate": "Schiefer",
       "black": "Schwarz"
     },
     "keyboard_shortcuts_enabled": "Tastenkombinationen aktivieren",

@@ -176,7 +176,7 @@ const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
         ref="listRef"
         role="listbox"
         :aria-label="label ?? $t('user.combobox.suggestions_label')"
-        class="absolute z-50 w-full mt-1 py-1 bg-bg-elevated border border-border rounded shadow-lg max-h-48 overflow-y-auto"
+        class="popup max-w-none absolute z-50 w-full mt-1 max-h-48 overflow-y-auto"
       >
         <!-- Suggestions from org -->
         <li
@@ -185,12 +185,8 @@ const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
           :key="username"
           role="option"
           :aria-selected="highlightedIndex === index"
-          class="px-2 py-1 font-mono text-sm transition-colors duration-100"
-          :class="
-            highlightedIndex === index
-              ? 'bg-bg-muted text-fg'
-              : 'text-fg-muted hover:bg-bg-subtle hover:text-fg'
-          "
+          class="popup-item font-mono"
+          :data-focused="highlightedIndex === index"
           @mouseenter="highlightedIndex = index"
           @click="selectSuggestion(username)"
         >

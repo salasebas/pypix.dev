@@ -225,20 +225,13 @@
       "label": "Aksentfarger",
       "neutral": "Nøytral",
       "sky": "Himmel",
-      "coral": "Korall",
-      "amber": "Rav",
-      "emerald": "Smaragd",
-      "violet": "Fiolett",
-      "magenta": "Magenta"
+      "coral": "Korall"
     },
     "clear_accent": "Fjern aksentfarge",
     "translation_progress": "Oversettelsesfremdrift",
     "background_themes": {
       "label": "Bakgrunnsnyanse",
       "neutral": "Nøytral",
-      "stone": "Stein",
-      "zinc": "Sink",
-      "slate": "Skifer",
       "black": "Svart"
     },
     "keyboard_shortcuts_enabled": "Aktiver tastatursnarveier",

@@ -9,7 +9,7 @@ describe('HeaderAccountMenu', () => {
     })
 
     try {
-      await wrapper.get('button[aria-haspopup="true"]').trigger('click')
+      await wrapper.get('button[aria-haspopup="menu"]').trigger('click')
 
       expect(wrapper.text()).toContain('Manage projects')
       expect(wrapper.text()).toContain('Publishing guide')

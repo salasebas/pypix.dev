@@ -140,20 +140,13 @@
     "accent_colors": {
       "label": "Колірні акценти",
       "sky": "Небесний",
-      "coral": "Коралевий",
-      "amber": "Бурштиновий",
-      "emerald": "Смарагдовий",
-      "violet": "Фіолетовий",
-      "magenta": "Маджента"
+      "coral": "Коралевий"
     },
     "clear_accent": "Очистити колір акценту",
     "translation_progress": "Статус перекладу",
     "background_themes": {
       "label": "Колір фону",
       "neutral": "Нейтральний",
-      "stone": "Кам'яний",
-      "zinc": "Цинковий",
-      "slate": "Сланцевий",
       "black": "Чорний"
     },
     "keyboard_shortcuts_enabled": "Увімкнути гарячі клавіші",

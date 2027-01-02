@@ -221,20 +221,13 @@
       "label": "Akcentová barva",
       "neutral": "Neutrální",
       "sky": "Obloha",
-      "coral": "Korál",
-      "amber": "Jantar",
-      "emerald": "Smaragd",
-      "violet": "Fialová",
-      "magenta": "Magenta"
+      "coral": "Korál"
     },
     "clear_accent": "Vymazat barvu akcentu",
     "translation_progress": "Pokrok překladu",
     "background_themes": {
       "label": "Odstín pozadí",
       "neutral": "Neutrální",
-      "stone": "Kámen",
-      "zinc": "Zinek",
-      "slate": "Břidlice",
       "black": "Černá"
     },
     "keyboard_shortcuts_enabled": "Povolit klávesové zkratky",

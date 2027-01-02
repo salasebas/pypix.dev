@@ -1,184 +1,41 @@
 <script setup lang="ts">
-import { onClickOutside, useEventListener } from '@vueuse/core'
-
-withDefaults(
-  defineProps<{
-    teleport?: boolean
-  }>(),
-  {
-    teleport: true,
-  },
-)
+import { Select, SelectTrigger } from '@ui-sdk/vue/select'
 
 const selectedPM = useSelectedPackageManager()
 
-const listRef = useTemplateRef('listRef')
-const triggerRef = useTemplateRef('triggerRef')
-const isOpen = shallowRef(false)
-const highlightedIndex = shallowRef(-1)
+const current = useAfterHydration(selectedPM, DEFAULT_SETTINGS.pythonInstaller)
 
-const dropdownPosition = shallowRef<{ top: number; left: number } | null>(null)
+const items = packageManagers.map(({ id, label }) => ({ value: id, label }))
 
-function getDropdownStyle(): Record<string, string> {
-  if (!dropdownPosition.value) return {}
-  return {
-    top: `${dropdownPosition.value.top}px`,
-    left: `${dropdownPosition.value.left}px`,
-  }
-}
-
-useEventListener('scroll', close, true)
-
-// Generate unique ID for accessibility
-const inputId = useId()
-const listboxId = `${inputId}-listbox`
-
-function toggle() {
-  if (isOpen.value) {
-    close()
-  } else {
-    if (triggerRef.value) {
-      const rect = triggerRef.value.getBoundingClientRect()
-      dropdownPosition.value = {
-        top: rect.bottom + 4,
-        left: rect.left,
-      }
-    }
-    isOpen.value = true
-    highlightedIndex.value = packageManagers.findIndex(pm => pm.id === selectedPM.value)
-  }
-}
-
-function close() {
-  isOpen.value = false
-  highlightedIndex.value = -1
-}
-
-function select(id: PackageManagerId) {
-  selectedPM.value = id
-  close()
-  triggerRef.value?.focus()
-}
-
-// Check for reduced motion preference
-const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-
-onClickOutside(listRef, close, { ignore: [triggerRef] })
-function handleKeydown(event: KeyboardEvent) {
-  if (!isOpen.value) return
-
-  switch (event.key) {
-    case 'ArrowDown':
-      event.preventDefault()
-      highlightedIndex.value = (highlightedIndex.value + 1) % packageManagers.length
-      break
-    case 'ArrowUp':
-      event.preventDefault()
-      highlightedIndex.value =
-        highlightedIndex.value <= 0 ? packageManagers.length - 1 : highlightedIndex.value - 1
-      break
-    case 'Enter': {
-      event.preventDefault()
-      const pm = packageManagers[highlightedIndex.value]
-      if (pm) {
-        select(pm.id)
-      }
-      break
-    }
-    case 'Escape':
-      close()
-      triggerRef.value?.focus()
-      break
-  }
+function select(value: unknown) {
+  const manager = packageManagers.find(({ id }) => id === value)
+  if (manager) selectedPM.value = manager.id
 }
 </script>
 
 <template>
-  <button
-    ref="triggerRef"
-    type="button"
-    class="cursor-pointer flex items-center gap-1.5 px-2 py-2 font-mono text-xs text-fg-muted bg-bg-subtle border border-border-subtle border-solid rounded-md transition-colors duration-150 hover:(text-fg border-border-hover) active:scale-95 focus:border-border-hover focus-visible:outline-accent/70"
-    :aria-expanded="isOpen"
-    aria-haspopup="listbox"
-    :aria-controls="listboxId"
-    @click="toggle"
-    @keydown="handleKeydown"
-  >
-    <span class="sr-only">{{ $t('package.get_started.pm_label') }}</span>
-    <template v-for="pmOption in packageManagers" :key="pmOption.id">
-      <span
-        class="inline-block h-3 w-3 pm-select-content"
-        :class="pmOption.icon"
-        :data-pm-select="pmOption.id"
-        aria-hidden="true"
-      />
-      <span
-        class="pm-select-content"
-        :data-pm-select="pmOption.id"
-        :aria-hidden="pmOption.id !== selectedPM"
-        >{{ pmOption.label }}</span
-      >
-    </template>
-    <span
-      class="i-lucide:chevron-down w-3 h-3"
-      :class="[
-        { 'rotate-180': isOpen },
-        prefersReducedMotion ? '' : 'transition-transform duration-200',
-      ]"
-      aria-hidden="true"
-    />
-  </button>
-
-  <!-- Dropdown menu (teleported to body to avoid clipping) -->
-  <Teleport to="body" :disabled="!teleport">
-    <Transition
-      :enter-active-class="prefersReducedMotion ? '' : 'transition-opacity duration-150'"
-      :enter-from-class="prefersReducedMotion ? '' : 'opacity-0'"
-      enter-to-class="opacity-100"
-      :leave-active-class="prefersReducedMotion ? '' : 'transition-opacity duration-100'"
-      leave-from-class="opacity-100"
-      :leave-to-class="prefersReducedMotion ? '' : 'opacity-0'"
+  <Select :items :value="current" @value-change="select">
+    <SelectTrigger
+      class="cursor-pointer flex items-center gap-1.5 px-2 py-2 font-mono text-xs text-fg-muted bg-bg-subtle border border-border-subtle border-solid rounded-md transition-colors duration-150 hover:(text-fg border-border-hover)"
+      :aria-label="$t('package.get_started.pm_label')"
     >
-      <ul
-        v-if="isOpen"
-        :id="listboxId"
-        ref="listRef"
-        role="listbox"
-        data-testid="package-manager-dropdown"
-        :aria-activedescendant="
-          highlightedIndex >= 0
-            ? `${listboxId}-${packageManagers[highlightedIndex]?.id}`
-            : undefined
-        "
-        :aria-label="$t('package.get_started.pm_label')"
-        :style="getDropdownStyle()"
-        class="fixed bg-bg-subtle border border-border rounded-md shadow-lg z-50"
-      >
-        <li
-          v-for="(pm, index) in packageManagers"
-          :id="`${listboxId}-${pm.id}`"
-          :key="pm.id"
-          role="option"
-          :aria-selected="selectedPM === pm.id"
-          class="cursor-pointer flex items-center gap-2 px-3 py-1.5 font-mono text-xs transition-colors duration-150"
-          :class="[
-            selectedPM === pm.id ? 'text-fg' : 'text-fg-subtle',
-            highlightedIndex === index ? 'bg-bg-elevated' : 'hover:bg-bg-elevated',
-          ]"
-          @click="select(pm.id)"
-          @mouseenter="highlightedIndex = index"
-        >
-          <span class="inline-block h-3 w-3" :class="pm.icon" aria-hidden="true" />
-          <span>{{ pm.label }}</span>
-          <span
-            v-if="selectedPM === pm.id"
-            class="i-lucide:check w-3 h-3 text-accent ms-auto"
-            aria-hidden="true"
-          />
-        </li>
-      </ul>
-    </Transition>
-  </Teleport>
+      <template v-for="pmOption in packageManagers" :key="pmOption.id">
+        <span
+          class="inline-block h-3 w-3 pm-select-content"
+          :class="pmOption.icon"
+          :data-pm-select="pmOption.id"
+          aria-hidden="true"
+        />
+        <span class="pm-select-content" :data-pm-select="pmOption.id">{{ pmOption.label }}</span>
+      </template>
+      <span class="popup-chevron i-lucide:chevron-down" aria-hidden="true" />
+    </SelectTrigger>
+    <SelectOptions data-testid="package-manager-dropdown">
+      <SelectOption v-for="pm in packageManagers" :key="pm.id" :value="pm.id" :label="pm.label">
+        <span class="size-3.5 shrink-0" :class="pm.icon" aria-hidden="true" />
+      </SelectOption>
+    </SelectOptions>
+  </Select>
 </template>
 
 <style>

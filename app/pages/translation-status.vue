@@ -49,11 +49,11 @@ ${template}`
 </script>
 
 <template>
-  <main class="container flex-1 py-12 sm:py-16 overflow-x-hidden">
+  <main class="container w-full flex-1 py-12 sm:py-16">
     <article class="max-w-2xl mx-auto">
       <header class="mb-12">
         <div class="flex items-baseline justify-between gap-4 mb-4">
-          <h1 class="font-mono text-3xl sm:text-4xl font-medium">
+          <h1 class="min-w-0 font-mono text-3xl sm:text-4xl font-medium [overflow-wrap:anywhere]">
             {{ $t('translation_status.title') }}
           </h1>
           <button
@@ -68,7 +68,7 @@ ${template}`
         </div>
         <p class="text-fg-muted text-lg">
           <template v-if="isLoading || !generatedAt">
-            <SkeletonInline class="h-6 w-96" />
+            <SkeletonInline class="h-6 w-96 max-w-full" />
           </template>
           <i18n-t v-else keypath="translation_status.generated_at" tag="span" scope="global">
             <template #date>
@@ -131,15 +131,15 @@ ${template}`
           {{ $t('translation_status.by_locale') }}
         </h2>
         <div v-if="fetchStatus !== 'success'" class="space-y-2">
-          <SkeletonBlock class="h-20 w-full mb-4" />
-          <SkeletonBlock class="h-20 w-full mb-4" />
-          <SkeletonBlock class="h-20 w-full mb-4" />
+          <SkeletonBlock class="h-20 w-full mb-4 rounded-lg" />
+          <SkeletonBlock class="h-20 w-full mb-4 rounded-lg" />
+          <SkeletonBlock class="h-20 w-full mb-4 rounded-lg" />
         </div>
         <template v-else-if="fetchStatus === 'success'">
           <div
             v-for="localeEntry in localeEntries"
             :key="localeEntry.lang"
-            class="rounded bg-bg-subtle border border-border p-4 mb-4"
+            class="rounded-lg bg-bg-subtle border border-border p-4 mb-4"
             :lang="localeEntry.lang"
             :dir="localeEntry.dir === 'rtl' ? 'rtl' : 'auto'"
           >

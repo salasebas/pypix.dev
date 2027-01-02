@@ -20,10 +20,6 @@ export function initPreferencesOnPrehydrate() {
       'iris',
       'sky',
       'coral',
-      'amber',
-      'emerald',
-      'violet',
-      'magenta',
       'neutral',
     ] satisfies typeof ACCENT_COLOR_IDS)
 
@@ -35,24 +31,23 @@ export function initPreferencesOnPrehydrate() {
       JSON.parse(localStorage.getItem('npmx-settings') || '{}') ?? {}
 
     const { dataset } = document.documentElement
-    dataset.uiStyle = settings.uiStyle === 'rounded' ? 'rounded' : 'original'
     const palette =
       ['Python', 'Menta', 'Coral', 'Iris', 'Original']
         .find(name => name === settings.colorPalette)
         ?.toLowerCase() ?? 'python'
-    const accent = settings.accentColorId
-    const background = settings.preferredBackgroundTheme
-    const backgrounds = [
-      'python',
-      'menta',
-      'iris',
-      'coral',
-      'neutral',
-      'stone',
-      'zinc',
-      'slate',
-      'black',
-    ]
+    // Must match RETIRED_ACCENT_COLORS and RETIRED_BACKGROUND_THEMES
+    const retiredAccents = new Map<string, string>([
+      ['amber', 'coral'],
+      ['emerald', 'menta'],
+      ['violet', 'iris'],
+      ['magenta', 'iris'],
+    ])
+    const retiredBackgrounds = new Set<string>(['stone', 'zinc', 'slate'])
+    const savedAccent: string = settings.accentColorId ?? ''
+    const accent = retiredAccents.get(savedAccent) ?? savedAccent
+    const savedBackground: string = settings.preferredBackgroundTheme ?? ''
+    const background = retiredBackgrounds.has(savedBackground) ? 'neutral' : savedBackground
+    const backgrounds = ['python', 'menta', 'iris', 'coral', 'neutral', 'black']
     dataset.accent =
       accent && accentColorIds.has(accent) ? accent : palette === 'original' ? 'sky' : palette
     dataset.bgTheme =

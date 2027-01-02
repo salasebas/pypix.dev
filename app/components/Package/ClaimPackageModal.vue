@@ -336,16 +336,11 @@ const previewPackageJson = computed(() => {
           </p>
 
           <!-- Expandable package.json preview -->
-          <details class="border border-border rounded-md overflow-hidden">
-            <summary
-              class="px-3 py-2 text-sm text-fg-muted bg-bg-subtle hover:text-fg transition-colors select-none"
-            >
-              {{ $t('claim.modal.preview_json') }}
-            </summary>
-            <pre class="p-3 text-xs font-mono text-fg-muted bg-bg-muted overflow-x-auto">{{
-              JSON.stringify(previewPackageJson, null, 2)
-            }}</pre>
-          </details>
+          <Disclosure :title="$t('claim.modal.preview_json')">
+            <pre
+              class="p-3 rounded-md border border-border text-xs font-mono text-fg-muted bg-bg-muted overflow-x-auto"
+              >{{ JSON.stringify(previewPackageJson, null, 2) }}</pre>
+          </Disclosure>
 
           <button
             type="button"

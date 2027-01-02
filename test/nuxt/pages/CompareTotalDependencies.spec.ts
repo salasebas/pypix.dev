@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import FacetRow from '~/components/Compare/FacetRow.vue'
 import Compare from '~/pages/compare.vue'
+import { chooseOption } from '~~/test/nuxt/helpers/select'
 
 const WHEELS: Record<string, { platform?: string; requirements?: string[] }> = {
   app: { requirements: ['shared', 'web', "proxy; extra == 'socks'"] },
@@ -102,9 +103,9 @@ it('discards totals when the environment changes and restores the choice from th
   await wrapper.get('form').trigger('submit')
   await vi.waitFor(() => expect(readTotals()).toEqual(['2', 'No solution']))
 
-  await wrapper.get('#resolution-platform').setValue('windows')
+  await chooseOption(wrapper, '#resolution-platform', 'Windows x86-64')
   await vi.waitFor(() => expect(readTotals()).toEqual(['Not calculated', 'Not calculated']))
-  await wrapper.get('form button[aria-expanded="false"]').trigger('click')
+  await wrapper.get('form [data-slot="collapsible-trigger"]').trigger('click')
   await wrapper.get('form input[type="checkbox"]').setValue(true)
   await vi.waitFor(() =>
     expect(wrapper.vm.$router.currentRoute.value.query).toMatchObject({
@@ -118,7 +119,7 @@ it('discards totals when the environment changes and restores the choice from th
   wrapper.unmount()
 
   const reloaded = await mountComparison(fullPath.split('?')[1]!)
-  expect(reloaded.wrapper.get('#resolution-platform').element).toHaveProperty('value', 'windows')
+  expect(reloaded.wrapper.get('#resolution-platform').text()).toBe('Windows x86-64')
   expect(reloaded.wrapper.get('form input[type="checkbox"]').element).toHaveProperty(
     'checked',
     true,

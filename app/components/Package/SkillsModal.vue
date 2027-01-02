@@ -24,6 +24,10 @@ function toggleSkill(dirName: string) {
 
 type InstallMethod = 'skills-npm' | 'skills-cli'
 const selectedMethod = ref<InstallMethod>('skills-npm')
+const methodOptions = computed(() => [
+  { value: 'skills-npm' as const, label: 'skills-npm' },
+  { value: 'skills-cli' as const, label: $t('package.skills.skills_cli') },
+])
 
 const baseUrl = computed(() =>
   typeof window !== 'undefined' ? window.location.origin : 'https://npmx.dev',
@@ -50,42 +54,12 @@ function getWarningTooltip(skill: SkillListItem): string | undefined {
       <h3 class="text-xs text-fg-subtle uppercase tracking-wider">
         {{ $t('package.skills.install') }}
       </h3>
-      <div
-        class="isolate flex items-center gap-1 p-0.5 bg-bg-subtle border border-border-subtle rounded-md"
-        role="tablist"
-        :aria-label="$t('package.skills.installation_method')"
-      >
-        <button
-          role="tab"
-          :aria-selected="selectedMethod === 'skills-npm'"
-          :tabindex="selectedMethod === 'skills-npm' ? 0 : -1"
-          type="button"
-          class="relative px-2 py-1 font-mono text-xs rounded transition-colors duration-150 border border-solid border-transparent focus-visible:outline-accent/70"
-          :class="selectedMethod === 'skills-npm' ? 'text-fg' : 'text-fg-subtle hover:text-fg'"
-          @click="selectedMethod = 'skills-npm'"
-        >
-          <SelectionIndicator
-            v-if="selectedMethod === 'skills-npm'"
-            class="-m-px border border-solid border-border bg-bg shadow-sm"
-          />
-          skills-npm
-        </button>
-        <button
-          role="tab"
-          :aria-selected="selectedMethod === 'skills-cli'"
-          :tabindex="selectedMethod === 'skills-cli' ? 0 : -1"
-          type="button"
-          class="relative px-2 py-1 font-mono text-xs rounded transition-colors duration-150 border border-solid border-transparent focus-visible:outline-accent/70"
-          :class="selectedMethod === 'skills-cli' ? 'text-fg' : 'text-fg-subtle hover:text-fg'"
-          @click="selectedMethod = 'skills-cli'"
-        >
-          <SelectionIndicator
-            v-if="selectedMethod === 'skills-cli'"
-            class="-m-px border border-solid border-border bg-bg shadow-sm"
-          />
-          {{ $t('package.skills.skills_cli') }}
-        </button>
-      </div>
+      <SegmentedControl
+        v-model="selectedMethod"
+        :label="$t('package.skills.installation_method')"
+        :options="methodOptions"
+        compact
+      />
     </div>
 
     <!-- skills-npm: compatible -->

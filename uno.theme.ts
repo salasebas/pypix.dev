@@ -2,6 +2,13 @@ import type { Theme } from '@unocss/preset-wind4/theme'
 
 export const theme = {
   spacing: { DEFAULT: '4px' },
+  radius: {
+    DEFAULT: '0.5rem',
+    sm: '0.375rem',
+    md: '1.125rem',
+    lg: '1.5rem',
+    xl: '1.5rem',
+  },
   font: {
     mono: "'Geist Mono', 'IBM Plex Sans Arabic', monospace",
     sans: "'Geist', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif",

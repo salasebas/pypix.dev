@@ -13,7 +13,7 @@ test('dragging the drawn scrollbar scrolls a long version list', async ({ page, 
     })
   })
   await goto('/package/requests', { waitUntil: 'hydration' })
-  await page.locator('button[aria-haspopup="listbox"]').first().click()
+  await page.getByTestId('version-selector-button').click()
   const listbox = page.getByRole('listbox')
   await listbox.getByRole('button', { name: 'Expand' }).first().click()
   const thumb = page.locator('[data-slot="scroll-area-thumb"]')

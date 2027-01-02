@@ -1,6 +1,11 @@
 import type { RemovableRef } from '@vueuse/core'
 import { useLocalStorage } from '@vueuse/core'
-import { ACCENT_COLORS, type AccentColorId } from '#shared/utils/constants'
+import {
+  ACCENT_COLORS,
+  RETIRED_ACCENT_COLORS,
+  RETIRED_BACKGROUND_THEMES,
+  type AccentColorId,
+} from '#shared/utils/constants'
 import type { LocaleObject } from '@nuxtjs/i18n'
 import { BACKGROUND_THEMES } from '#shared/utils/constants'
 
@@ -29,7 +34,6 @@ export interface AppSettings {
   relativeDates: boolean
   /** Include @types/* package in install command for packages without built-in types */
   includeTypesInInstall: boolean
-  uiStyle: 'original' | 'rounded'
   /** Accent color theme */
   accentColorId: AccentColorId
   /** Preferred background shade */
@@ -69,10 +73,9 @@ export interface AppSettings {
   }
 }
 
-const DEFAULT_SETTINGS: AppSettings = {
+export const DEFAULT_SETTINGS: Readonly<AppSettings> = {
   relativeDates: false,
   includeTypesInInstall: true,
-  uiStyle: 'original',
   accentColorId: 'python',
   hidePlatformPackages: true,
   enableGraphPulseLooping: false,
@@ -99,6 +102,18 @@ const DEFAULT_SETTINGS: AppSettings = {
   },
 }
 
+function savedChoice<K extends string>(
+  value: unknown,
+  choices: Record<K, string>,
+  retired: Record<string, K>,
+  fallback: K,
+) {
+  if (typeof value !== 'string') return fallback
+  const isChoice = (name: string): name is K => Object.hasOwn(choices, name)
+  if (isChoice(value)) return value
+  return Object.hasOwn(retired, value) ? (retired[value] ?? fallback) : fallback
+}
+
 const STORAGE_KEY = 'npmx-settings'
 
 // Shared settings instance (singleton per app)
@@ -110,26 +125,27 @@ let settingsRef: RemovableRef<AppSettings> | null = null
  */
 export function useSettings() {
   if (!settingsRef) {
-    settingsRef = useLocalStorage<AppSettings>(STORAGE_KEY, DEFAULT_SETTINGS, {
+    settingsRef = useLocalStorage<AppSettings>(STORAGE_KEY, structuredClone(DEFAULT_SETTINGS), {
       serializer: {
         read(raw) {
-          const { colorPalette, ...stored } = JSON.parse(raw) ?? {}
+          const { colorPalette, uiStyle: _, ...stored } = JSON.parse(raw) ?? {}
           const palette = COLOR_PALETTES.find(name => name === colorPalette) ?? 'Python'
           const defaults = PALETTE_COLORS[palette]
           return {
             ...DEFAULT_SETTINGS,
             ...stored,
-            uiStyle: stored.uiStyle === 'rounded' ? 'rounded' : 'original',
-            accentColorId:
-              typeof stored.accentColorId === 'string' &&
-              Object.hasOwn(ACCENT_COLORS.dark, stored.accentColorId)
-                ? stored.accentColorId
-                : defaults.accent,
-            preferredBackgroundTheme:
-              typeof stored.preferredBackgroundTheme === 'string' &&
-              Object.hasOwn(BACKGROUND_THEMES, stored.preferredBackgroundTheme)
-                ? stored.preferredBackgroundTheme
-                : defaults.background,
+            accentColorId: savedChoice(
+              stored.accentColorId,
+              ACCENT_COLORS.dark,
+              RETIRED_ACCENT_COLORS,
+              defaults.accent,
+            ),
+            preferredBackgroundTheme: savedChoice(
+              stored.preferredBackgroundTheme,
+              BACKGROUND_THEMES,
+              RETIRED_BACKGROUND_THEMES,
+              defaults.background,
+            ),
           }
         },
         write: JSON.stringify,
@@ -190,10 +206,6 @@ export function useAccentColor() {
     iris: 'Iris',
     sky: t('settings.accent_colors.sky'),
     coral: t('settings.accent_colors.coral'),
-    amber: t('settings.accent_colors.amber'),
-    emerald: t('settings.accent_colors.emerald'),
-    violet: t('settings.accent_colors.violet'),
-    magenta: t('settings.accent_colors.magenta'),
     neutral: t('settings.clear_accent'),
   }))
 
@@ -228,9 +240,6 @@ export function useBackgroundTheme() {
     iris: 'Iris',
     coral: t('settings.accent_colors.coral'),
     neutral: t('settings.background_themes.neutral'),
-    stone: t('settings.background_themes.stone'),
-    zinc: t('settings.background_themes.zinc'),
-    slate: t('settings.background_themes.slate'),
     black: t('settings.background_themes.black'),
   }))
 

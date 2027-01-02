@@ -54,17 +54,10 @@
     "translation_status": "حالة الترجمة",
     "accent_colors": {
       "sky": "سماوي",
-      "coral": "مرجاني",
-      "amber": "كهرماني",
-      "emerald": "زمرّدي",
-      "violet": "بنفسجي",
-      "magenta": "قرمزي"
+      "coral": "مرجاني"
     },
     "background_themes": {
       "neutral": "محايد",
-      "stone": "حجري",
-      "zinc": "رصاصي",
-      "slate": "أردوازي",
       "black": "أسود"
     },
     "keyboard_shortcuts_enabled": "تفعيل اختصارات لوحة المفاتيح",

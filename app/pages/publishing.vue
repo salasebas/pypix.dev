@@ -16,9 +16,9 @@ const workflow = createTrustedPublishingWorkflow({ environment: 'pypi' })
 </script>
 
 <template>
-  <main class="container mx-auto px-4 py-8 max-w-4xl">
+  <main class="container w-full py-8 max-w-4xl">
     <header class="mb-8">
-      <h1 class="font-mono text-2xl text-fg">
+      <h1 class="font-mono text-2xl text-fg [overflow-wrap:anywhere]">
         {{ t('pypi_admin.guide.title') }}
       </h1>
       <p class="mt-3 text-sm text-fg-muted max-w-2xl">
@@ -42,37 +42,37 @@ const workflow = createTrustedPublishingWorkflow({ environment: 'pypi' })
       <div class="mt-4 grid gap-2 sm:grid-cols-2">
         <LinkBase
           :to="getPyPIProjectsUrl()"
-          class="p-3 rounded border border-border hover:bg-bg-subtle"
+          class="p-3 rounded-lg border border-border hover:bg-bg-subtle"
         >
           {{ t('pypi_admin.actions.manage_projects') }}
         </LinkBase>
         <LinkBase
           :to="getPyPIAccountPublishingUrl()"
-          class="p-3 rounded border border-border hover:bg-bg-subtle"
+          class="p-3 rounded-lg border border-border hover:bg-bg-subtle"
         >
           {{ t('pypi_admin.actions.pending_publisher') }}
         </LinkBase>
         <LinkBase
           :to="getPyPIOrganizationsUrl()"
-          class="p-3 rounded border border-border hover:bg-bg-subtle"
+          class="p-3 rounded-lg border border-border hover:bg-bg-subtle"
         >
           {{ t('pypi_admin.actions.organizations') }}
         </LinkBase>
         <LinkBase
           :to="getTrustedPublishingDocsUrl()"
-          class="p-3 rounded border border-border hover:bg-bg-subtle"
+          class="p-3 rounded-lg border border-border hover:bg-bg-subtle"
         >
           {{ t('pypi_admin.actions.trusted_publisher') }}
         </LinkBase>
         <LinkBase
           :to="getTrustedPublishingExistingProjectDocsUrl()"
-          class="p-3 rounded border border-border hover:bg-bg-subtle"
+          class="p-3 rounded-lg border border-border hover:bg-bg-subtle"
         >
           Existing project docs
         </LinkBase>
         <LinkBase
           :to="getTrustedPublishingPendingProjectDocsUrl()"
-          class="p-3 rounded border border-border hover:bg-bg-subtle"
+          class="p-3 rounded-lg border border-border hover:bg-bg-subtle"
         >
           Pending project docs
         </LinkBase>
@@ -80,7 +80,7 @@ const workflow = createTrustedPublishingWorkflow({ environment: 'pypi' })
     </section>
 
     <section>
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-mono text-lg text-fg">
             {{ t('pypi_admin.guide.github_workflow') }}
@@ -94,7 +94,7 @@ const workflow = createTrustedPublishingWorkflow({ environment: 'pypi' })
         </ButtonBase>
       </div>
       <pre
-        class="mt-4 overflow-auto rounded border border-border bg-bg-subtle p-4 text-xs"
+        class="mt-4 overflow-auto rounded-lg border border-border bg-bg-subtle p-4 text-xs"
       ><code>{{ workflow }}</code></pre>
     </section>
   </main>
