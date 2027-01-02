@@ -121,3 +121,52 @@ export function buildCompareScatterChartDataset(
     return acc
   }, [])
 }
+
+const MONOSPACE_WIDTH_RATIO = 0.62
+
+/** Places a centered label near each point, moving it until it fits and covers no other label or marker. */
+export function placeScatterLabels(
+  points: { id: string; x: number; y: number; text: string }[],
+  {
+    fontSize,
+    left,
+    right,
+    radius,
+  }: { fontSize: number; left: number; right: number; radius: number },
+) {
+  const offset = radius * 2
+  const placed: { id: string; x: number; y: number; text: string; halfWidth: number }[] = []
+  const lineHeight = fontSize * 1.2
+  const descent = fontSize * 0.2
+  const characterWidth = fontSize * MONOSPACE_WIDTH_RATIO
+  const maxCharacters = Math.floor((right - left) / characterWidth)
+
+  for (const { id, x: pointX, y: pointY, text: fullText } of points) {
+    const text =
+      fullText.length > maxCharacters ? `${fullText.slice(0, maxCharacters - 1)}…` : fullText
+    const halfWidth = (text.length * characterWidth) / 2
+    const x = Math.max(left + halfWidth, Math.min(pointX, right - halfWidth))
+    const isFree = (y: number) =>
+      placed.every(
+        label =>
+          Math.abs(label.y - y) >= lineHeight ||
+          Math.abs(label.x - x) >= label.halfWidth + halfWidth,
+      ) &&
+      points.every(
+        marker =>
+          Math.abs(marker.x - x) >= halfWidth + radius ||
+          y + descent <= marker.y - radius ||
+          y - fontSize >= marker.y + radius,
+      )
+
+    let y = pointY - offset
+    while (y >= fontSize && !isFree(y)) y -= 1
+    if (y < fontSize) {
+      y = pointY + offset + fontSize
+      while (!isFree(y)) y += 1
+    }
+    placed.push({ id, x, y, text, halfWidth })
+  }
+
+  return placed.map(({ id, x, y, text }) => ({ id, x, y, text }))
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { buildCompareScatterChartDataset } from '~/utils/compare-scatter-chart'
+import { buildCompareScatterChartDataset, placeScatterLabels } from '~/utils/compare-scatter-chart'
 
 vi.mock('~/utils/charts', () => ({
   applyEllipsis: vi.fn((value: string, limit: number) => `ellipsis(${value},${limit})`),
@@ -1080,5 +1080,56 @@ describe('buildCompareScatterChartDataset', () => {
     )
 
     expect(result).toEqual([])
+  })
+})
+
+describe('placeScatterLabels', () => {
+  const options = { fontSize: 12, left: 42, right: 512, radius: 6 }
+
+  it('separates the labels of packages with the same values', () => {
+    const points = ['requests@2.32.5', 'httpx@0.28.1', 'aiohttp@3.13.2'].map(text => ({
+      id: text,
+      x: 250,
+      y: 400,
+      text,
+    }))
+    const heights = placeScatterLabels(points, options)
+      .map(label => label.y)
+      .toSorted((a, b) => a - b)
+    expect(heights[1]! - heights[0]!).toBeGreaterThanOrEqual(12)
+    expect(heights[2]! - heights[1]!).toBeGreaterThanOrEqual(12)
+  })
+
+  it('keeps labels inside the chart at its corners', () => {
+    const [left, right] = placeScatterLabels(
+      [
+        { id: 'a', x: 0, y: 0, text: 'x'.repeat(20) },
+        { id: 'b', x: 512, y: 0, text: 'x'.repeat(20) },
+      ],
+      options,
+    )
+    expect(left!.x).toBeGreaterThanOrEqual(42 + 70)
+    expect(right!.x).toBeLessThanOrEqual(512 - 70)
+    expect(left!.y).toBeGreaterThanOrEqual(12)
+  })
+
+  it('shortens a label that is wider than the chart', () => {
+    const [label] = placeScatterLabels([{ id: 'a', x: 50, y: 200, text: 'x'.repeat(200) }], options)
+    const halfWidth = (label!.text.length * 12 * 0.6) / 2
+    expect(label!.text).toMatch(/…$/)
+    expect(label!.x - halfWidth).toBeGreaterThanOrEqual(42)
+    expect(label!.x + halfWidth).toBeLessThanOrEqual(512)
+  })
+
+  it('does not draw a label across the marker above it', () => {
+    const [, lower] = placeScatterLabels(
+      [
+        { id: 'upper', x: 250, y: 384, text: 'httpx' },
+        { id: 'lower', x: 250, y: 400, text: 'requests' },
+      ],
+      options,
+    )
+    const top = lower!.y - options.fontSize
+    expect(lower!.y <= 384 - 6 || top >= 384 + 6).toBe(true)
   })
 })
