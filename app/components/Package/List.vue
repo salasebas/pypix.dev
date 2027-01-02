@@ -63,6 +63,9 @@ const columns = computed(() => {
 const paginationMode = computed(() =>
   viewMode.value === 'table' ? 'paginated' : (props.paginationMode ?? 'infinite'),
 )
+const isShortList = computed(
+  () => !props.hasMore && props.results.length > 0 && props.results.length <= SSR_COUNT,
+)
 const currentPage = computed(() => props.currentPage ?? 1)
 const pageSize = computed(() => props.pageSize ?? 25)
 // Numeric page size for virtual scroll and arithmetic (use 25 as default)
@@ -182,7 +185,7 @@ defineExpose({
     </template>
 
     <!-- Card View with Infinite Scroll -->
-    <template v-else-if="paginationMode === 'infinite'">
+    <template v-else-if="paginationMode === 'infinite' && !isShortList">
       <!-- SSR: Render static list for first page, replaced by virtual list on client -->
       <ClientOnly>
         <WindowVirtualizer
@@ -240,7 +243,7 @@ defineExpose({
       </ClientOnly>
     </template>
 
-    <!-- Card View with Pagination -->
+    <!-- Card View with Pagination, or a short complete list -->
     <template v-else>
       <!-- Loading state when fetching page data -->
       <ol v-if="isLoading && displayedResults.length === 0" class="list-none m-0 p-0">

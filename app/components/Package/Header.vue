@@ -235,7 +235,7 @@ useShortcuts({
       class="w-full container flex flex-col md:flex-row-reverse items-baseline justify-between gap-x-2 gap-y-1 flex-wrap"
     >
       <div
-        class="flex items-center max-md:justify-between max-md:w-full max-md:flex-row-reverse gap-2"
+        class="flex items-center max-md:justify-between max-md:w-full max-md:flex-row-reverse md:justify-end lg:min-w-56 gap-2"
       >
         <ButtonBase
           variant="secondary"
@@ -309,14 +309,6 @@ useShortcuts({
           {{ $t('package.links.main') }}
         </LinkBase>
         <LinkBase
-          v-if="pkg?.documentation"
-          :to="pkg.documentation"
-          aria-keyshortcuts="d"
-          class="decoration-none border-b-2 border-transparent p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
-        >
-          {{ $t('package.links.docs') }}
-        </LinkBase>
-        <LinkBase
           v-if="codeLink"
           :to="codeLink"
           aria-keyshortcuts="."
@@ -324,6 +316,15 @@ useShortcuts({
           :class="page === 'code' ? 'border-accent text-accent!' : 'border-transparent'"
         >
           {{ $t('package.links.code') }}
+        </LinkBase>
+        <LinkBase
+          v-if="timelineLink"
+          :to="timelineLink"
+          aria-keyshortcuts="t"
+          class="decoration-none border-b-2 p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
+          :class="page === 'timeline' ? 'border-accent text-accent!' : 'border-transparent'"
+        >
+          {{ $t('package.links.timeline') }}
         </LinkBase>
         <LinkBase
           v-if="diffLink"
@@ -336,13 +337,12 @@ useShortcuts({
           {{ $t('compare.compare_versions') }}
         </LinkBase>
         <LinkBase
-          v-if="timelineLink"
-          :to="timelineLink"
-          aria-keyshortcuts="t"
-          class="decoration-none border-b-2 p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
-          :class="page === 'timeline' ? 'border-accent text-accent!' : 'border-transparent'"
+          v-if="pkg?.documentation"
+          :to="pkg.documentation"
+          aria-keyshortcuts="d"
+          class="decoration-none border-b-2 border-transparent p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
         >
-          {{ $t('package.links.timeline') }}
+          {{ $t('package.links.docs') }}
         </LinkBase>
       </nav>
     </div>

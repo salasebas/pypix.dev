@@ -59,6 +59,10 @@ if (import.meta.client) {
     dataset.accent = selectedAccentColor.value
     dataset.bgTheme = selectedBackgroundTheme.value
   })
+
+  if (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    document.documentElement.dataset.platform = 'apple'
+  }
 }
 
 initKeyShortcuts()
@@ -157,7 +161,7 @@ defineOgImage('Page.takumi', {}, { alt: 'npmx — a fast, modern browser for the
       {{ route.name === 'search' ? `${$t('search.title_packages')} - npmx` : message }}
     </NuxtRouteAnnouncer>
 
-    <div id="main-content" class="flex-1 flex flex-col" tabindex="-1">
+    <div id="main-content" class="flex-1 flex flex-col min-h-[calc(100lvh-3.5rem)]" tabindex="-1">
       <NuxtPage />
     </div>
 

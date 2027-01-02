@@ -216,17 +216,22 @@ export default defineNuxtConfig({
     providers: {
       fontshare: false,
     },
+    local: {
+      dirs: ['assets/fonts'],
+    },
     families: [
       {
         name: 'Geist',
         weights: ['400', '500', '600'],
-        preload: true,
+        display: 'optional',
+        preload: { weights: ['400', '500', '600'] },
         global: true,
       },
       {
         name: 'Geist Mono',
         weights: ['400', '500'],
-        preload: true,
+        display: 'optional',
+        preload: { weights: ['400', '500'] },
         global: true,
       },
       {
