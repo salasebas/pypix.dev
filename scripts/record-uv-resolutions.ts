@@ -82,7 +82,7 @@ async function recordPackage(pin: string) {
   }
 }
 
-const cases = CASES.map(item => ({ ...item, uv: resolveWithUv(item) }))
+const cases = CASES.map(item => Object.assign(item, { uv: resolveWithUv(item) }))
 const pins = new Set(cases.flatMap(item => [item.requirement, ...(item.uv ?? [])]))
 await Promise.all(Array.from(pins, recordPackage))
 

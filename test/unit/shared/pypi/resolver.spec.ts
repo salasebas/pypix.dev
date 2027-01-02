@@ -47,11 +47,10 @@ describe('recorded uv resolutions', () => {
 function createIndex(releases: Record<string, string[]>): LoadCandidates {
   return async name =>
     Object.entries(releases)
-      .map(([pin, requirements]) => ({ ...parsePin(pin), requirements }))
-      .filter(item => item.name === name)
-      .map(({ version, requirements }) => ({
-        version,
-        isPrerelease: /[ab]\d/.test(version),
+      .filter(([pin]) => parsePin(pin).name === name)
+      .map(([pin, requirements]) => ({
+        version: parsePin(pin).version,
+        isPrerelease: /==.*[ab]\d/.test(pin),
         isYanked: false,
         loadRequirements: async () => requirements,
       }))
