@@ -86,8 +86,8 @@ jobs:
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  test:
-    name: 🧪 Component tests
+  nuxt:
+    name: 🧪 Nuxt tests
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -103,7 +103,7 @@ jobs:
       - name: 🌐 Install browser
         run: vp exec playwright install chromium-headless-shell
 
-      - name: 🧪 Component tests
+      - name: 🧪 Nuxt tests
         run: vp test --project nuxt --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml
 
       - name: ⬆︎ Upload coverage reports to Codecov

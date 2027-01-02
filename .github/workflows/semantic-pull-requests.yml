@@ -1,4 +1,4 @@
-name: PR title
+name: pr-title
 
 on:
   pull_request:
@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   title:
-    name: Validate PR title
+    name: 🏷️ Validate PR title
     runs-on: ubuntu-slim
     steps:
       - name: Validate conventional title
