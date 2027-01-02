@@ -46,7 +46,7 @@ const counts = computed(() => {
       </ul>
       <p class="py-1 text-xs text-fg-muted text-pretty">{{ t('pypi_wheels.note') }}</p>
       <p v-if="!coverage.published.wheels" class="py-2">
-        {{ t(coverage.published.sources ? 'pypi_wheels.source_only' : 'pypi_wheels.no_wheels') }}
+        {{ coverage.published.sources ? t('pypi_wheels.source_only') : t('pypi_wheels.no_wheels') }}
       </p>
       <div
         v-else

@@ -132,7 +132,7 @@ const crossesCountingChange = computed(
 )
 
 function dayCount({ downloads, incomplete }: { downloads: number | null; incomplete: boolean }) {
-  if (downloads === null) return t(incomplete ? 'pypi_stats.incomplete' : 'pypi_stats.missing')
+  if (downloads === null) return incomplete ? t('pypi_stats.incomplete') : t('pypi_stats.missing')
   return incomplete ? `${n(downloads)} · ${t('pypi_stats.incomplete')}` : n(downloads)
 }
 
