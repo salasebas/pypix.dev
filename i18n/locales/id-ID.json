@@ -1065,10 +1065,6 @@
           "label": "Diterbitkan",
           "description": "Kapan versi ini diterbitkan"
         },
-        "deprecated": {
-          "label": "Usang?",
-          "description": "Apakah paket tersebut sudah usang"
-        },
         "types": {
           "label": "Tipe",
           "description": "Definisi tipe TypeScript"
@@ -1092,8 +1088,6 @@
       "values": {
         "none": "Tidak Ada",
         "unknown": "Tidak Diketahui",
-        "deprecated": "Usang",
-        "not_deprecated": "Tidak",
         "types_included": "Tersedia",
         "types_none": "Tidak Ada",
         "up_to_you": "Terserah Anda!"

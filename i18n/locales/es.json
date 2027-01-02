@@ -1223,6 +1223,12 @@
       "bar_chart_nav_hint": "Usa ↑ ↓",
       "line_chart_nav_hint": "Usa ← →"
     },
+    "projects": {
+      "weekly": "{count} / semana",
+      "status_unknown": "Estado desconocido",
+      "downloads_unknown": "Descargas desconocidas",
+      "note": "El estado y las descargas corresponden a todo el proyecto, no a una versión fijada. Los recuentos de {source} incluyen descargas automáticas y excluyen las réplicas conocidas."
+    },
     "selector": {
       "version": "Versión de {package}, columna {column}",
       "latest": "Última",
@@ -1293,10 +1299,6 @@
           "label": "Publicado",
           "description": "Cuándo se publicó esta versión"
         },
-        "deprecated": {
-          "label": "¿Obsoleto?",
-          "description": "Si el paquete está obsoleto"
-        },
         "extras": {
           "label": "Extras",
           "description": "Grupos de dependencias opcionales declarados por esta versión"
@@ -1328,8 +1330,6 @@
       "values": {
         "none": "Ninguna",
         "unknown": "Desconocido",
-        "deprecated": "Obsoleto",
-        "not_deprecated": "No",
         "types_included": "Incluido",
         "types_none": "Ninguno",
         "incompatible": "No comparable",

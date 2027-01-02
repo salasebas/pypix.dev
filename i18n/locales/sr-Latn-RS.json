@@ -1061,10 +1061,6 @@
           "label": "Objavljen",
           "description": "Kada je ova verzija objavljena"
         },
-        "deprecated": {
-          "label": "Zastareo?",
-          "description": "Da li je paket zastareo"
-        },
         "types": {
           "label": "Tipovi",
           "description": "TypeScript definicije tipova"
@@ -1088,8 +1084,6 @@
       "values": {
         "none": "Nema",
         "unknown": "Nepoznato",
-        "deprecated": "Zastarelo",
-        "not_deprecated": "Ne",
         "types_included": "Uključeni",
         "types_none": "Nema",
         "up_to_you": "Na vama je!"

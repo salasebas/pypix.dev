@@ -16,7 +16,6 @@ export type ComparisonFacet =
   | 'license'
   | 'dependencies'
   | 'totalDependencies'
-  | 'deprecated'
   | 'totalLikes'
   | 'githubStars'
   | 'githubIssues'
@@ -59,10 +58,6 @@ export const FACET_INFO: Record<ComparisonFacet, Omit<FacetInfo, 'id'>> = {
   },
   lastUpdated: {
     category: 'health',
-  },
-  deprecated: {
-    category: 'health',
-    unsupported: true,
   },
   githubStars: {
     category: 'health',

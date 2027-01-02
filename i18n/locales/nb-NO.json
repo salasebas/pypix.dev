@@ -1191,10 +1191,6 @@
           "label": "Publisert",
           "description": "Når denne versjonen ble publisert"
         },
-        "deprecated": {
-          "label": "Utfaset?",
-          "description": "Om pakken er utfaset (deprecated)"
-        },
         "types": {
           "label": "Typer",
           "description": "TypeScript typedefinisjoner"
@@ -1227,8 +1223,6 @@
       "values": {
         "none": "Ingen",
         "unknown": "Ukjent",
-        "deprecated": "Utfaset",
-        "not_deprecated": "Nei",
         "types_included": "Inkludert",
         "types_none": "Ingen",
         "up_to_you": "Opp til deg!"

@@ -1048,10 +1048,6 @@
           "label": "प्रकाशित",
           "description": "यह संस्करण कब प्रकाशित हुआ"
         },
-        "deprecated": {
-          "label": "डेप्रीकेटेड?",
-          "description": "क्या यह पैकेज डेप्रीकेटेड है"
-        },
         "types": {
           "label": "टाइप्स",
           "description": "TypeScript प्रकार परिभाषाएँ"
@@ -1075,8 +1071,6 @@
       "values": {
         "none": "कोई नहीं",
         "unknown": "अज्ञात",
-        "deprecated": "डेप्रीकेटेड",
-        "not_deprecated": "नहीं",
         "types_included": "शामिल",
         "types_none": "कोई नहीं",
         "up_to_you": "यह आप पर है!"

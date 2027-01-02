@@ -1155,10 +1155,6 @@
           "label": "Publikováno",
           "description": "Kdy byla tato verze publikována"
         },
-        "deprecated": {
-          "label": "Zastaralé?",
-          "description": "Zda byl balíček označen jako zastaralý"
-        },
         "types": {
           "label": "Typy",
           "description": "Definice typů TypeScript"
@@ -1182,8 +1178,6 @@
       "values": {
         "none": "Žádné",
         "unknown": "Neznámé",
-        "deprecated": "Zastaralé",
-        "not_deprecated": "Ne",
         "types_included": "Zahrnuté",
         "types_none": "Žádné",
         "up_to_you": "To je na vás!"

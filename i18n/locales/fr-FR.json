@@ -1180,10 +1180,6 @@
           "label": "Publié",
           "description": "Quand cette version a été publiée"
         },
-        "deprecated": {
-          "label": "Déprécié ?",
-          "description": "Si le paquet est déprécié"
-        },
         "types": {
           "label": "Types",
           "description": "Définitions de types TypeScript"
@@ -1216,8 +1212,6 @@
       "values": {
         "none": "Aucun",
         "unknown": "Inconnu",
-        "deprecated": "Déprécié",
-        "not_deprecated": "Non",
         "types_included": "Inclus",
         "types_none": "Aucun",
         "up_to_you": "À vous de décider !"

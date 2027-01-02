@@ -4093,6 +4093,24 @@
           },
           "additionalProperties": false
         },
+        "projects": {
+          "type": "object",
+          "properties": {
+            "weekly": {
+              "type": "string"
+            },
+            "status_unknown": {
+              "type": "string"
+            },
+            "downloads_unknown": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
         "selector": {
           "type": "object",
           "properties": {
@@ -4327,18 +4345,6 @@
                   },
                   "additionalProperties": false
                 },
-                "deprecated": {
-                  "type": "object",
-                  "properties": {
-                    "label": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    }
-                  },
-                  "additionalProperties": false
-                },
                 "extras": {
                   "type": "object",
                   "properties": {
@@ -4457,12 +4463,6 @@
                   "type": "string"
                 },
                 "unknown": {
-                  "type": "string"
-                },
-                "deprecated": {
-                  "type": "string"
-                },
-                "not_deprecated": {
                   "type": "string"
                 },
                 "types_included": {

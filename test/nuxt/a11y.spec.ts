@@ -1702,6 +1702,22 @@ describe('component accessibility audits', () => {
     })
   })
 
+  describe('ComparePackageSelector with project data', () => {
+    it('has no accessibility violations for an archived project', async ({ onTestFinished }) => {
+      onTestFinished(
+        registerEndpoint('/api/pypi/status/old', () => ({
+          status: { status: 'archived', reason: 'Use new instead' },
+        })),
+      )
+      const component = await mountSuspended(ComparePackageSelector, {
+        props: { modelValue: ['old@1.0', 'old@2.0'] },
+      })
+      onTestFinished(() => component.unmount())
+      await vi.waitFor(() => expect(component.text()).toContain('Use new instead'))
+      expect((await runAxe(component)).violations).toEqual([])
+    })
+  })
+
   describe('PyPI download statistics', () => {
     it('exposes the summary, chart and scrollable daily counts', async ({ onTestFinished }) => {
       const refreshedAt = Date.UTC(2026, 0, 3)

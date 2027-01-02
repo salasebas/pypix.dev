@@ -1153,10 +1153,6 @@
           "label": "Veröffentlicht",
           "description": "Wann diese Version veröffentlicht wurde"
         },
-        "deprecated": {
-          "label": "Veraltet?",
-          "description": "Ob das Paket als veraltet markiert ist"
-        },
         "types": {
           "label": "Typen",
           "description": "TypeScript-Typdefinitionen"
@@ -1180,8 +1176,6 @@
       "values": {
         "none": "Keine",
         "unknown": "Unbekannt",
-        "deprecated": "Veraltet",
-        "not_deprecated": "Nein",
         "types_included": "Enthalten",
         "types_none": "Keine",
         "up_to_you": "Deine Entscheidung!"

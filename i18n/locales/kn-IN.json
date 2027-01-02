@@ -1,5 +1,8 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
   "pypi_distributions": {
     "metadata": {}
   },
@@ -11,6 +14,7 @@
     }
   },
   "built_at": "{0} ನಿರ್ಮಿಸಲಾಗಿದೆ",
+  "release_notes": {},
   "pypi_release": {},
   "alt_logo": "npmx ಲೋಗೋ",
   "tagline": "npm ರಿಜಿಸ್ಟ್ರಿಗೆ ಉತ್ತಮ ಬ್ರೌಸರ್",
@@ -747,6 +751,8 @@
       "empty_title": "ಹೋಲಿಸಲು ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ",
       "empty_description": "ಅವುಗಳ ಮೆಟ್ರಿಕ್‌ಗಳನ್ನು ಪಕ್ಕಪಕ್ಕದಲ್ಲಿ ಹೋಲಿಸಲು ಕನಿಷ್ಠ 2 ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಹುಡುಕಿ ಸೇರಿಸಿ."
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "ಪ್ಯಾಕೇಜ್ ಹುಡುಕಿ",
       "search_first": "ಪ್ಯಾಕೇಜ್ ಹುಡುಕಿ...",
@@ -779,7 +785,7 @@
         "downloads": {},
         "totalLikes": {},
         "lastUpdated": {},
-        "deprecated": {},
+        "extras": {},
         "engines": {},
         "types": {},
         "moduleFormat": {},

@@ -21,6 +21,7 @@ import { assert, describe, it } from 'vitest'
  * from #components, it counts as testing `SomeComponent.client.vue` if it exists.
  */
 const SKIPPED_COMPONENTS: Record<string, string> = {
+  'Compare/ProjectRow.vue': 'List item, audited inside Compare/PackageSelector.vue',
   // OG image components are server-side rendered images, not interactive UI
   'OgBrand.vue': 'OG Image component - server-rendered image, not interactive UI',
   'OgLayout.vue': 'OG Image component - server-rendered image, not interactive UI',

@@ -952,10 +952,6 @@
           "label": "Публикуван",
           "description": "Кога е публикувана тази версия"
         },
-        "deprecated": {
-          "label": "Остарял?",
-          "description": "Дали пакетът е остарял"
-        },
         "types": {
           "label": "Типове",
           "description": "TypeScript дефиниции на типове"
@@ -979,8 +975,6 @@
       "values": {
         "none": "Няма",
         "unknown": "Неизвестен",
-        "deprecated": "Остарял",
-        "not_deprecated": "Не",
         "types_included": "Включени",
         "types_none": "Няма",
         "up_to_you": "Зависи от вас!"

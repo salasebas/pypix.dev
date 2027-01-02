@@ -1024,10 +1024,6 @@
           "label": "प्रकाशित",
           "description": "ही आवृत्ती कधी प्रकाशित झाली"
         },
-        "deprecated": {
-          "label": "कालबाह्य?",
-          "description": "हे पॅकेज कालबाह्य घोषित केले आहे का"
-        },
         "types": {
           "label": "प्रकार",
           "description": "TypeScript type definitions"
@@ -1051,8 +1047,6 @@
       "values": {
         "none": "काहीही नाही",
         "unknown": "अज्ञात",
-        "deprecated": "कालबाह्य",
-        "not_deprecated": "नाही",
         "types_included": "समाविष्ट",
         "types_none": "काहीही नाही",
         "up_to_you": "निर्णय तुमचा!"
