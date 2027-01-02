@@ -70,6 +70,8 @@
     "@shikijs/themes": "4.6.1",
     "@takumi-rs/core": "2.23.2",
     "@takumi-rs/wasm": "2.23.2",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/vue": "0.1.0-beta.26",
     "@unocss/nuxt": "66.14.0",
     "@unocss/preset-wind4": "66.14.0",
     "@upstash/redis": "1.41.1",

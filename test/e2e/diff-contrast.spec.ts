@@ -45,6 +45,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     for (const badge of ['major', 'minor', 'patch']) {
       await expect(page.getByText(badge, { exact: true })).toBeVisible()
     }
+    const panel = page.getByRole('button', { name: 'Dependencies (5)' }).locator('xpath=../../..')
+    await expect
+      .poll(() => panel.evaluate(node => node.getAnimations({ subtree: true }).length))
+      .toBe(0)
 
     await page.evaluate(axe.source)
     const failures = await page.evaluate(async () => {

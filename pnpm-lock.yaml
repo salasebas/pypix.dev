@@ -118,6 +118,12 @@ importers:
       '@takumi-rs/wasm':
         specifier: 2.23.2
         version: 2.23.2(csstype@3.2.4)(react@19.2.4)
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.26
+        version: 0.1.0-beta.26
+      '@ui-sdk/vue':
+        specifier: 0.1.0-beta.26
+        version: 0.1.0-beta.26(@nuxt/kit@4.7.1)(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.26)(nuxt@4.7.1)(vue@3.5.47)
       '@unocss/nuxt':
         specifier: 66.14.0
         version: 66.14.0(@nuxt/schema@4.7.1)(@voidzero-dev/vite-plus-core@8.4.2000)(cac@7.1.1)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.2.0)(jiti@2.7.0)(magic-string@1.5.0)(mlly@1.8.2)(oxc-parser@0.153.0)(rolldown@1.5.0)(rollup@4.71.1)(srvx@1.0.10)(unplugin@3.8.0)(webpack@5.104.1)
@@ -5592,6 +5598,25 @@ packages:
 
   '@types/ws@8.18.1':
     resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
+
+  '@ui-sdk/core@0.1.0-beta.26':
+    resolution: {integrity: sha512-VP0AQxU2PBtFuVSXFUew4p80KVy0HuQY9rDKTgqO6C3ipRDeVSEsG7gX/nT3pJmm0Lb0ecXF6aJnURHsvcUuqw==}
+
+  '@ui-sdk/vue@0.1.0-beta.26':
+    resolution: {integrity: sha512-Fp1/C2/Djt/lDI9DtuH2p5mHCFhi2EB7lXVPS/5Yz3447I2KlkYyVIOTL9SZ8Ctr1cBrbwntYDfznqsGa1TRGw==}
+    peerDependencies:
+      '@nuxt/kit': ^4.0.0 || ^5.0.0-0
+      '@nuxt/schema': ^4.0.0 || ^5.0.0-0
+      '@ui-sdk/core': ^0.1.0-beta.26
+      nuxt: ^4.0.0 || ^5.0.0-0
+      vue: '>=3.5'
+    peerDependenciesMeta:
+      '@nuxt/kit':
+        optional: true
+      '@nuxt/schema':
+        optional: true
+      nuxt:
+        optional: true
 
   '@ungap/structured-clone@1.3.0':
     resolution: {integrity: sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g==}
@@ -17579,6 +17604,17 @@ snapshots:
     dependencies:
       '@types/node': 24.19.5
     optional: true
+
+  '@ui-sdk/core@0.1.0-beta.26': {}
+
+  '@ui-sdk/vue@0.1.0-beta.26(@nuxt/kit@4.7.1)(@nuxt/schema@4.7.1)(@ui-sdk/core@0.1.0-beta.26)(nuxt@4.7.1)(vue@3.5.47)':
+    dependencies:
+      '@ui-sdk/core': 0.1.0-beta.26
+      vue: 3.5.47(typescript@6.0.3)
+    optionalDependencies:
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.2.0)(jiti@2.7.0)(magic-string@1.5.0)(mlly@1.8.2)(oxc-parser@0.153.0)(rolldown@1.5.0)(unplugin@3.8.0)
+      '@nuxt/schema': 4.7.1
+      nuxt: 4.7.1(@babel/plugin-syntax-jsx@7.28.6)(@babel/plugin-syntax-typescript@7.29.17)(@nuxt/devtools@3.2.4)(@oxc-project/types@0.162.0)(@parcel/watcher@2.5.6)(@types/node@24.19.5)(@upstash/redis@1.41.1)(@voidzero-dev/vite-plus-core@8.4.2000)(@volar/typescript@2.4.33)(@vue/compiler-sfc@3.5.47)(@vue/language-core@3.4.1)(acorn@8.19.2)(better-sqlite3@13.2.0)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(encoding@0.1.14)(esbuild@0.28.2)(eslint@9.39.2)(giget@3.2.0)(ioredis@5.10.1)(lightningcss@1.33.0)(mlly@1.8.2)(optionator@0.9.4)(oxc-parser@0.153.0)(oxlint@1.97.0)(rolldown@1.5.0)(rollup-plugin-visualizer@7.3.0)(rollup@4.71.1)(srvx@1.0.10)(terser@5.51.4)(tsx@4.21.0)(typescript@6.0.3)(unrun@0.2.36)(vue-tsc@3.4.1)(webpack@5.104.1)(yaml@2.9.1)
 
   '@ungap/structured-clone@1.3.0': {}
 

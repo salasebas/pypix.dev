@@ -31,6 +31,12 @@ const generatedAt = computed(() => status.value?.generatedAt)
 
 const localeEntries = computed<I18nLocaleStatus[]>(() => status.value?.locales || [])
 
+const openLocales = ref(new Set<string>())
+
+function toggleLocale(lang: string) {
+  if (!openLocales.value.delete(lang)) openLocales.value.add(lang)
+}
+
 function copyMissingKeys(localeEntry: I18nLocaleStatus) {
   const template = localeEntry.missingKeys.map(key => `  "${key}": ""`).join(',\n')
   const fullTemplate = `// Missing translations for ${localeEntry.label} (${localeEntry.lang})
@@ -130,19 +136,26 @@ ${template}`
           <SkeletonBlock class="h-20 w-full mb-4" />
         </div>
         <template v-else-if="fetchStatus === 'success'">
-          <details
+          <div
             v-for="localeEntry in localeEntries"
             :key="localeEntry.lang"
-            class="group rounded bg-bg-subtle border border-border p-4 mb-4"
+            class="rounded bg-bg-subtle border border-border p-4 mb-4"
             :lang="localeEntry.lang"
             :dir="localeEntry.dir === 'rtl' ? 'rtl' : 'auto'"
           >
-            <summary class="max-w-full list-none cursor-pointer select-none">
+            <button
+              type="button"
+              class="w-full text-start cursor-pointer select-none"
+              :aria-expanded="openLocales.has(localeEntry.lang)"
+              @click="toggleLocale(localeEntry.lang)"
+            >
               <span class="flex flex-col gap-2">
                 <span class="flex items-center justify-between">
                   <span class="flex items-center gap-2">
                     <span
-                      class="i-lucide:arrow-right icon-rtl w-4 h-4 transition-transform group-open:rotate-90 text-fg-muted"
+                      class="i-lucide:arrow-right icon-rtl w-4 h-4 motion-safe:transition-transform motion-safe:duration-250 text-fg-muted"
+                      :class="{ 'rotate-90': openLocales.has(localeEntry.lang) }"
+                      aria-hidden="true"
                     ></span>
                     <span class="text-fg">{{ localeEntry.label }}</span>
                     <span class="text-fg-muted font-normal ps-2">{{ localeEntry.lang }}</span>
@@ -174,53 +187,55 @@ ${template}`
                   />
                 </span>
               </span>
-            </summary>
+            </button>
 
-            <div class="ps-6 max-md:ps-3 mt-6">
-              <template v-if="localeEntry.missingKeys.length > 0">
-                <div class="flex items-center justify-between mb-3">
-                  <h4 class="text-sm font-medium text-fg my-0">
-                    {{ $t('translation_status.missing_keys', {}, { locale: localeEntry.lang }) }}
-                  </h4>
-                  <ButtonBase type="button" size="sm" @click="copyMissingKeys(localeEntry)">
-                    {{
-                      copied
-                        ? $t('common.copied', {}, { locale: localeEntry.lang })
-                        : $t('i18n.copy_keys', {}, { locale: localeEntry.lang })
-                    }}
-                  </ButtonBase>
-                </div>
-                <div class="max-w-full">
-                  <ul
-                    class="text-xs font-mono bg-bg rounded-md max-h-64 overflow-y-auto overflow-x-auto space-y-1 p-2 mt-0"
-                  >
-                    <li
-                      v-for="key in localeEntry.missingKeys"
-                      :key="key"
-                      class="text-fg-muted break-all whitespace-normal border-b border-border/10 last:border-0 pb-1"
-                      :title="key"
+            <CollapsiblePanel :open="openLocales.has(localeEntry.lang)">
+              <div class="ps-6 max-md:ps-3 mt-6">
+                <template v-if="localeEntry.missingKeys.length > 0">
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-sm font-medium text-fg my-0">
+                      {{ $t('translation_status.missing_keys', {}, { locale: localeEntry.lang }) }}
+                    </h4>
+                    <ButtonBase type="button" size="sm" @click="copyMissingKeys(localeEntry)">
+                      {{
+                        copied
+                          ? $t('common.copied', {}, { locale: localeEntry.lang })
+                          : $t('i18n.copy_keys', {}, { locale: localeEntry.lang })
+                      }}
+                    </ButtonBase>
+                  </div>
+                  <div class="max-w-full">
+                    <ul
+                      class="text-xs font-mono bg-bg rounded-md max-h-64 overflow-y-auto overflow-x-auto space-y-1 p-2 mt-0"
                     >
-                      {{ key }}
-                    </li>
-                  </ul>
+                      <li
+                        v-for="key in localeEntry.missingKeys"
+                        :key="key"
+                        class="text-fg-muted break-all whitespace-normal border-b border-border/10 last:border-0 pb-1"
+                        :title="key"
+                      >
+                        {{ key }}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="mt-4">
+                    <LinkBase :to="localeEntry.githubEditUrl" variant="button-secondary" size="md">
+                      {{ $t('i18n.edit_on_github', {}, { locale: localeEntry.lang }) }}
+                    </LinkBase>
+                  </div>
+                </template>
+                <div
+                  v-else
+                  class="p-4 rounded bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-900/30 text-green-800 dark:text-green-200 flex items-start gap-2"
+                >
+                  <span>{{
+                    $t('translation_status.complete_text', {}, { locale: localeEntry.lang })
+                  }}</span>
+                  <span aria-hidden="true">🎉</span>
                 </div>
-                <div class="mt-4">
-                  <LinkBase :to="localeEntry.githubEditUrl" variant="button-secondary" size="md">
-                    {{ $t('i18n.edit_on_github', {}, { locale: localeEntry.lang }) }}
-                  </LinkBase>
-                </div>
-              </template>
-              <div
-                v-else
-                class="p-4 rounded bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-900/30 text-green-800 dark:text-green-200 flex items-start gap-2"
-              >
-                <span>{{
-                  $t('translation_status.complete_text', {}, { locale: localeEntry.lang })
-                }}</span>
-                <span aria-hidden="true">🎉</span>
               </div>
-            </div>
-          </details>
+            </CollapsiblePanel>
+          </div>
         </template>
       </section>
     </article>

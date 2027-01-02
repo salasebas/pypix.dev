@@ -54,13 +54,18 @@ watch(
       <!-- Directory -->
       <template v-if="node.type === 'directory'">
         <ButtonBase
-          class="w-full justify-start! rounded-none! border-none! transition-[color,background-color]! duration-100!"
+          class="cursor-pointer w-full justify-start! rounded-none! border-none! transition-[color,background-color]! duration-100!"
           block
           :aria-pressed="isNodeActive(node)"
           :style="{ paddingLeft: `${depth * 12 + 12}px` }"
           @click="toggleDir(node.path)"
-          :classicon="isExpanded(node.path) ? 'i-lucide:chevron-down' : 'i-lucide:chevron-right'"
+          :aria-expanded="isExpanded(node.path)"
         >
+          <span
+            class="i-lucide:chevron-right size-[1em] shrink-0 motion-safe:transition-transform motion-safe:duration-250"
+            :class="{ 'rotate-90': isExpanded(node.path) }"
+            aria-hidden="true"
+          />
           <svg
             class="size-[1em] me-1 shrink-0"
             :class="isExpanded(node.path) ? 'text-yellow-500' : 'text-yellow-600'"
@@ -73,14 +78,15 @@ watch(
           </svg>
           <span class="truncate">{{ node.name }}</span>
         </ButtonBase>
-        <CodeFileTree
-          v-if="isExpanded(node.path) && node.children"
-          :tree="node.children"
-          :current-path="currentPath"
-          :base-url="baseUrl"
-          :base-route="baseRoute"
-          :depth="depth + 1"
-        />
+        <CollapsiblePanel v-if="node.children" :open="isExpanded(node.path)">
+          <CodeFileTree
+            :tree="node.children"
+            :current-path="currentPath"
+            :base-url="baseUrl"
+            :base-route="baseRoute"
+            :depth="depth + 1"
+          />
+        </CollapsiblePanel>
       </template>
 
       <!-- File -->

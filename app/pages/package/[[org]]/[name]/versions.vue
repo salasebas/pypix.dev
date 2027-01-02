@@ -99,6 +99,7 @@ function getVersionTime(version: string | undefined): string | undefined {
 // ─── Version groups ───────────────────────────────────────────────────────────
 
 const expandedGroups = ref(new Set<string>())
+const openingGroups = ref(new Set<string>())
 
 const versionGroups = computed(() => {
   const byKey = new Map<string, string[]>()
@@ -131,8 +132,10 @@ const deprecatedGroupKeys = computed(() => {
 function toggleGroup(groupKey: string) {
   if (expandedGroups.value.has(groupKey)) {
     expandedGroups.value.delete(groupKey)
+    openingGroups.value.delete(groupKey)
   } else {
     expandedGroups.value.add(groupKey)
+    if (!isFilterActive.value) openingGroups.value.add(groupKey)
   }
 }
 
@@ -170,28 +173,27 @@ const filteredGroups = computed(() => {
 
 // ─── Flat list for virtual rendering ──────────────────────────────────────────
 
-type FlatItem =
-  | { type: 'header'; key: string; groupKey: string; label: string; versions: string[] }
-  | { type: 'version'; key: string; version: string; groupKey: string }
+const ANIMATED_ROWS = 50
+const ROW_HEIGHT = 41
 
-const flatItems = computed<FlatItem[]>(() => {
-  const items: FlatItem[] = []
+interface HistoryItem {
+  key: string
+  group?: (typeof versionGroups.value)[number]
+  versions: string[]
+}
+
+function isGroupOpen(groupKey: string) {
+  return expandedGroups.value.has(groupKey) || isFilterActive.value
+}
+
+const historyItems = computed<HistoryItem[]>(() => {
+  const items: HistoryItem[] = []
   for (const group of filteredGroups.value) {
-    items.push({
-      type: 'header',
-      key: `header:${group.groupKey}`,
-      groupKey: group.groupKey,
-      label: group.label,
-      versions: group.versions,
-    })
-    if (expandedGroups.value.has(group.groupKey) || isFilterActive.value) {
-      for (const version of group.versions) {
-        items.push({
-          type: 'version',
-          key: `version:${version}`,
-          version,
-          groupKey: group.groupKey,
-        })
+    const { groupKey, versions } = group
+    items.push({ key: `group:${groupKey}`, group, versions: versions.slice(0, ANIMATED_ROWS) })
+    if (isGroupOpen(groupKey) && !openingGroups.value.has(groupKey)) {
+      for (const version of versions.slice(ANIMATED_ROWS)) {
+        items.push({ key: `version:${version}`, versions: [version] })
       }
     }
   }
@@ -433,17 +435,16 @@ const flatItems = computed<FlatItem[]>(() => {
           class="flex-1 min-w-0 self-start border-y sm:border border-border sm:rounded-lg sm:overflow-hidden"
         >
           <ClientOnly>
-            <WindowVirtualizer :data="flatItems">
+            <WindowVirtualizer :data="historyItems" :item-size="ROW_HEIGHT">
               <template #default="{ item, index }">
-                <div :key="item.key">
+                <div :key="item.key" :class="{ 'border-t border-border': item.group && index > 0 }">
                   <!-- ── Group header ── -->
                   <button
-                    v-if="item.type === 'header'"
+                    v-if="item.group"
                     type="button"
-                    class="flex items-center gap-3 px-4 py-2.5 w-full text-start hover:bg-bg-subtle transition-colors"
-                    :class="index < flatItems.length - 1 ? 'border-b border-border' : ''"
-                    :aria-expanded="expandedGroups.has(item.groupKey)"
-                    @click="toggleGroup(item.groupKey)"
+                    class="flex items-center gap-3 px-4 py-2.5 w-full text-start cursor-pointer hover:bg-bg-subtle transition-colors"
+                    :aria-expanded="isGroupOpen(item.group.groupKey)"
+                    @click="toggleGroup(item.group.groupKey)"
                   >
                     <span class="w-4 h-4 flex items-center justify-center text-fg-subtle shrink-0">
                       <Transition name="icon-swap" mode="out-in">
@@ -456,39 +457,41 @@ const flatItems = computed<FlatItem[]>(() => {
                         <span
                           v-else
                           key="chevron"
-                          class="i-lucide:chevron-right w-3 h-3 transition-transform duration-200 rtl-flip"
-                          :class="expandedGroups.has(item.groupKey) ? 'rotate-90' : ''"
+                          class="i-lucide:chevron-right w-3 h-3 motion-safe:transition-transform motion-safe:duration-250 rtl-flip"
+                          :class="expandedGroups.has(item.group.groupKey) ? 'rotate-90' : ''"
                           aria-hidden="true"
                         />
                       </Transition>
                     </span>
-                    <span class="text-sm font-medium">{{ item.label }}</span>
+                    <span class="text-sm font-medium">{{ item.group.label }}</span>
                     <span
-                      v-if="deprecatedGroupKeys.has(item.groupKey)"
+                      v-if="deprecatedGroupKeys.has(item.group.groupKey)"
                       class="text-3xs font-medium text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded"
                       >{{ $t('package.timeline.yanked') }}</span
                     >
-                    <span class="text-xs text-fg-subtle">({{ item.versions.length }})</span>
-                    <span class="text-xs text-fg-muted" :title="item.versions[0]" dir="ltr"
-                      >v{{ item.versions[0] }}</span
+                    <span class="text-xs text-fg-subtle">({{ item.group.versions.length }})</span>
+                    <span class="text-xs text-fg-muted" :title="item.group.versions[0]" dir="ltr"
+                      >v{{ item.group.versions[0] }}</span
                     >
                     <span
-                      v-if="groupDownloadsMap.has(item.groupKey)"
+                      v-if="groupDownloadsMap.has(item.group.groupKey)"
                       class="ms-auto w-28 grid grid-flow-col auto-cols-max items-center justify-end gap-1 text-xs text-fg-muted tabular-nums shrink-0"
-                      :aria-label="getDownloadsAriaLabel(groupDownloadsMap.get(item.groupKey)!)"
+                      :aria-label="
+                        getDownloadsAriaLabel(groupDownloadsMap.get(item.group.groupKey)!)
+                      "
                       dir="ltr"
-                      :title="getDownloadsAriaLabel(groupDownloadsMap.get(item.groupKey)!)"
+                      :title="getDownloadsAriaLabel(groupDownloadsMap.get(item.group.groupKey)!)"
                     >
                       <span>{{
-                        numberFormatter.format(groupDownloadsMap.get(item.groupKey)!)
+                        numberFormatter.format(groupDownloadsMap.get(item.group.groupKey)!)
                       }}</span>
                       <span class="i-lucide:chart-line" aria-hidden="true"></span>
                     </span>
                     <span v-else class="ms-auto w-28 shrink-0" />
                     <span class="flex items-center gap-3 shrink-0">
                       <DateTime
-                        v-if="getVersionTime(item.versions[0])"
-                        :datetime="getVersionTime(item.versions[0])!"
+                        v-if="getVersionTime(item.group.versions[0])"
+                        :datetime="getVersionTime(item.group.versions[0])!"
                         class="text-xs text-fg-subtle hidden sm:block whitespace-nowrap w-24 text-end"
                         year="numeric"
                         month="short"
@@ -497,99 +500,103 @@ const flatItems = computed<FlatItem[]>(() => {
                     </span>
                   </button>
 
-                  <!-- ── Version row ── -->
-                  <div
-                    v-else
-                    class="transition-colors"
-                    :class="index < flatItems.length - 1 ? 'border-b border-border' : ''"
+                  <!-- ── Version rows ── -->
+                  <CollapsiblePanel
+                    :open="!item.group || isGroupOpen(item.group.groupKey)"
+                    unmount-on-close
+                    @opened="item.group && openingGroups.delete(item.group.groupKey)"
                   >
                     <div
-                      class="flex items-center gap-3 px-4 ps-11 py-2.5 group relative hover:bg-bg-subtle"
+                      v-for="version in item.versions"
+                      :key="version"
+                      class="border-t border-border"
                     >
-                      <!-- Version + badges -->
-                      <div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
-                        <LinkBase
-                          :to="packageRoute(packageName, item.version)"
-                          :prefetch="false"
-                          class="text-sm after:absolute after:inset-0 after:content-['']"
-                          :class="
-                            fullVersionMap?.get(item.version)?.deprecated
-                              ? 'text-red-700 dark:text-red-400'
-                              : ''
-                          "
-                          :classicon="
-                            fullVersionMap?.get(item.version)?.deprecated
-                              ? 'i-lucide:octagon-alert'
-                              : undefined
-                          "
-                          :title="
-                            fullVersionMap?.get(item.version)?.deprecated
-                              ? item.version + ' · ' + $t('package.timeline.yanked')
-                              : item.version
-                          "
-                          dir="ltr"
-                        >
-                          v{{ item.version }}
-                        </LinkBase>
-                        <ProvenanceBadge
-                          v-if="fullVersionMap?.get(item.version)?.hasProvenance"
-                          :package-name="packageName"
-                          :version="item.version"
-                          compact
-                          :linked="false"
-                          class="relative z-10"
-                        />
-                        <div
-                          v-if="versionToTagsMap.get(item.version)?.length"
-                          class="flex items-center gap-1 flex-wrap relative z-10"
-                        >
-                          <span
-                            v-for="tag in versionToTagsMap.get(item.version)"
-                            :key="tag"
-                            class="text-4xs font-semibold uppercase tracking-wide"
-                            :class="tag === 'latest' ? 'text-accent' : 'text-fg-subtle'"
-                            :title="tag"
+                      <div
+                        class="flex items-center gap-3 px-4 ps-11 py-2.5 group relative hover:bg-bg-subtle"
+                      >
+                        <!-- Version + badges -->
+                        <div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
+                          <LinkBase
+                            :to="packageRoute(packageName, version)"
+                            :prefetch="false"
+                            class="text-sm after:absolute after:inset-0 after:content-['']"
+                            :class="
+                              fullVersionMap?.get(version)?.deprecated
+                                ? 'text-red-700 dark:text-red-400'
+                                : ''
+                            "
+                            :classicon="
+                              fullVersionMap?.get(version)?.deprecated
+                                ? 'i-lucide:octagon-alert'
+                                : undefined
+                            "
+                            :title="
+                              fullVersionMap?.get(version)?.deprecated
+                                ? version + ' · ' + $t('package.timeline.yanked')
+                                : version
+                            "
+                            dir="ltr"
                           >
-                            {{ tag }}
+                            v{{ version }}
+                          </LinkBase>
+                          <ProvenanceBadge
+                            v-if="fullVersionMap?.get(version)?.hasProvenance"
+                            :package-name="packageName"
+                            :version="version"
+                            compact
+                            :linked="false"
+                            class="relative z-10"
+                          />
+                          <div
+                            v-if="versionToTagsMap.get(version)?.length"
+                            class="flex items-center gap-1 flex-wrap relative z-10"
+                          >
+                            <span
+                              v-for="tag in versionToTagsMap.get(version)"
+                              :key="tag"
+                              class="text-4xs font-semibold uppercase tracking-wide"
+                              :class="tag === 'latest' ? 'text-accent' : 'text-fg-subtle'"
+                              :title="tag"
+                            >
+                              {{ tag }}
+                            </span>
+                          </div>
+                          <span
+                            v-if="fullVersionMap?.get(version)?.deprecated"
+                            class="text-3xs font-medium text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded relative z-10"
+                            :title="fullVersionMap.get(version)!.deprecated"
+                          >
+                            {{ $t('package.timeline.yanked') }}
                           </span>
                         </div>
+
+                        <!-- Downloads -->
                         <span
-                          v-if="fullVersionMap?.get(item.version)?.deprecated"
-                          class="text-3xs font-medium text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded relative z-10"
-                          :title="fullVersionMap.get(item.version)!.deprecated"
+                          v-if="getVersionDownloads(version)"
+                          class="w-28 grid grid-flow-col auto-cols-max items-center justify-end gap-1 text-xs text-fg-muted tabular-nums shrink-0 relative z-10"
+                          :aria-label="getDownloadsAriaLabel(getVersionDownloads(version)!)"
+                          :title="getDownloadsAriaLabel(getVersionDownloads(version)!)"
+                          dir="ltr"
                         >
-                          {{ $t('package.timeline.yanked') }}
+                          <span>{{ numberFormatter.format(getVersionDownloads(version)!) }}</span>
+                          <span class="i-lucide:chart-line" aria-hidden="true"></span>
                         </span>
-                      </div>
+                        <span v-else class="w-28 shrink-0" />
 
-                      <!-- Downloads -->
-                      <span
-                        v-if="getVersionDownloads(item.version)"
-                        class="w-28 grid grid-flow-col auto-cols-max items-center justify-end gap-1 text-xs text-fg-muted tabular-nums shrink-0 relative z-10"
-                        :aria-label="getDownloadsAriaLabel(getVersionDownloads(item.version)!)"
-                        :title="getDownloadsAriaLabel(getVersionDownloads(item.version)!)"
-                        dir="ltr"
-                      >
-                        <span>{{
-                          numberFormatter.format(getVersionDownloads(item.version)!)
-                        }}</span>
-                        <span class="i-lucide:chart-line" aria-hidden="true"></span>
-                      </span>
-                      <span v-else class="w-28 shrink-0" />
-
-                      <!-- Date -->
-                      <div class="flex items-center gap-2 shrink-0 relative z-10">
-                        <DateTime
-                          v-if="getVersionTime(item.version)"
-                          :datetime="getVersionTime(item.version)!"
-                          class="text-xs text-fg-subtle hidden sm:block whitespace-nowrap w-24 text-end"
-                          year="numeric"
-                          month="short"
-                          day="numeric"
-                        />
+                        <!-- Date -->
+                        <div class="flex items-center gap-2 shrink-0 relative z-10">
+                          <DateTime
+                            v-if="getVersionTime(version)"
+                            :datetime="getVersionTime(version)!"
+                            class="text-xs text-fg-subtle hidden sm:block whitespace-nowrap w-24 text-end"
+                            year="numeric"
+                            month="short"
+                            day="numeric"
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </CollapsiblePanel>
                 </div>
               </template>
             </WindowVirtualizer>

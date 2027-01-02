@@ -104,3 +104,52 @@ test('keeps both chart labels when the second release arrives late on mobile', a
   await expect(charts).toContainText('requests@2.32.4')
   expect(errors).toEqual([])
 })
+
+test('reopening the requirements at the end of the page keeps their button in place', async ({
+  page,
+  goto,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.route('**/api/pypi/package/**', route => {
+    const url = new URL(route.request().url())
+    const version = url.searchParams.get('version')
+    return route.fulfill({
+      json: {
+        name: url.pathname.split('/').at(-1),
+        requestedVersion: { version, engines: { python: '>=3.8' } },
+        time: {},
+        versions: { [version!]: { version } },
+        pypi: {
+          extras: ['socks'],
+          requirements: Array.from({ length: 12 }, (_, index) => ({
+            name: `demo-${index}`,
+            raw: `demo-${index}>=1`,
+            optional: false,
+          })),
+          advisories: [],
+        },
+      },
+    })
+  })
+  await goto('/compare?packages=requests@2.32.5,flask@3.0.0', { waitUntil: 'hydration' })
+  const toggle = page.getByRole('button', { name: 'Release requirements' })
+  const requirements = page.getByText('Declared extras').first()
+  const disclosure = page.locator('.disclosure').filter({ has: toggle })
+  const panelSettles = () =>
+    expect
+      .poll(() => disclosure.evaluate(element => element.getAnimations({ subtree: true }).length))
+      .toBe(0)
+  await toggle.click()
+  await expect(requirements).toBeVisible()
+  await panelSettles()
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+  )
+  await toggle.click()
+  await expect(requirements).toBeHidden()
+  const before = await toggle.boundingBox()
+  await toggle.click()
+  await expect(requirements).toBeVisible()
+  await panelSettles()
+  expect((await toggle.boundingBox())?.y).toBeCloseTo(before!.y, 0)
+})

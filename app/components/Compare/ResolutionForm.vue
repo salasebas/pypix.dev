@@ -18,6 +18,13 @@ const today = new Date().toISOString().slice(0, 10)
 const extras = computed(() =>
   [...new Set([...props.availableExtras, ...environment.value.extras])].sort(),
 )
+const extrasOpen = shallowRef(environment.value.extras.length > 0)
+watch(
+  () => environment.value.extras.length > 0,
+  hasSelection => {
+    if (hasSelection) extrasOpen.value = true
+  },
+)
 const isCurrent = computed(() =>
   props.releases.every(({ resolution }) =>
     ['resolved', 'unsatisfiable'].includes(resolution?.status ?? ''),
@@ -101,14 +108,15 @@ function submit() {
       </ButtonBase>
     </div>
 
-    <details v-if="extras.length" :open="environment.extras.length > 0">
-      <summary class="w-fit cursor-pointer text-sm">
-        {{
-          environment.extras.length
-            ? $t('compare.resolution.extras_selected', { count: environment.extras.length })
-            : $t('compare.resolution.extras')
-        }}
-      </summary>
+    <Disclosure
+      v-if="extras.length"
+      v-model:open="extrasOpen"
+      :title="
+        environment.extras.length
+          ? $t('compare.resolution.extras_selected', { count: environment.extras.length })
+          : $t('compare.resolution.extras')
+      "
+    >
       <fieldset class="flex flex-wrap gap-x-4 max-h-40 overflow-y-auto py-1">
         <legend class="sr-only">{{ $t('compare.resolution.extras') }}</legend>
         <label
@@ -125,7 +133,7 @@ function submit() {
           {{ extra }}
         </label>
       </fieldset>
-    </details>
+    </Disclosure>
 
     <p class="text-xs text-fg-muted">{{ $t('compare.resolution.scope') }}</p>
     <div role="status" class="text-sm [overflow-wrap:anywhere]">

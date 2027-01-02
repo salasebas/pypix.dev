@@ -187,6 +187,7 @@ import {
   CodeSkeletonLoader,
   CodeViewer,
   CopyToClipboardButton,
+  CollapsiblePanel,
   CollapsibleSection,
   ColumnPicker,
   CompareComparisonGrid,
@@ -238,7 +239,10 @@ import {
   PackageTableRow,
   PackageTimelineSkeleton,
   PackageVersions,
+  Disclosure,
+  ScrollArea,
   PypiDistributions,
+  PypiInspection,
   PypiReleaseDetails,
   PypiRequirements,
   PypiStats,
@@ -1519,6 +1523,96 @@ describe('component accessibility audits', () => {
     })
   })
 
+  describe('CollapsiblePanel', () => {
+    it('keeps collapsed content out of reach', async ({ onTestFinished }) => {
+      const panel = await mountSuspended(CollapsiblePanel, {
+        props: { open: true },
+        slots: { default: () => h('a', { href: '/' }, 'Home') },
+        attachTo: document.body,
+      })
+      onTestFinished(() => panel.unmount())
+      const link = panel.get('a').element
+      expect(link.checkVisibility()).toBe(true)
+      expect((await runAxe(panel)).violations).toEqual([])
+      await panel.setProps({ open: false })
+      await vi.waitFor(() => expect(link.checkVisibility()).toBe(false))
+    })
+
+    it('keeps its content while a reversed opening closes, then drops it', async ({
+      onTestFinished,
+    }) => {
+      const panel = await mountSuspended(CollapsiblePanel, {
+        props: { open: false, unmountOnClose: true },
+        slots: { default: () => 'Releases' },
+        attachTo: document.body,
+      })
+      onTestFinished(() => panel.unmount())
+      await panel.setProps({ open: true })
+      await new Promise(resolve => setTimeout(resolve, 80))
+      await panel.setProps({ open: false })
+      expect(panel.text()).toBe('Releases')
+      await vi.waitFor(() => expect(panel.text()).toBe(''))
+      expect(panel.emitted('opened')).toBeUndefined()
+    })
+
+    it('pauses scroll anchoring until every panel on the page settles', async () => {
+      const panels = await Promise.all(
+        [1, 2].map(() => mountSuspended(CollapsiblePanel, { props: { open: false } })),
+      )
+      const page = document.documentElement.style
+      await panels[0]!.setProps({ open: true })
+      await panels[1]!.setProps({ open: true })
+      expect(page.overflowAnchor).toBe('none')
+      panels[0]!.unmount()
+      expect(page.overflowAnchor).toBe('none')
+      panels[1]!.unmount()
+      await vi.waitFor(() => expect(page.overflowAnchor).toBe(''))
+    })
+  })
+
+  describe('ScrollArea', () => {
+    it('draws the scrollbar over the content and hides it from assistive tech', async ({
+      onTestFinished,
+    }) => {
+      const area = await mountSuspended(ScrollArea, {
+        props: { 'role': 'region', 'aria-label': 'Releases', 'style': 'height: 100px' },
+        slots: { default: () => h('p', { style: 'height: 1000px; margin: 0' }, 'Releases') },
+        attachTo: document.body,
+      })
+      onTestFinished(() => area.unmount())
+      const region = area.get('[role="region"]').element
+      expect(region.scrollHeight).toBeGreaterThan(region.clientHeight)
+      expect(region.clientWidth).toBe(area.element.clientWidth)
+      expect((await runAxe(area)).violations).toEqual([])
+
+      const thumb = area.get('[data-slot="scroll-area-thumb"]').element
+      expect(thumb.closest('[aria-hidden="true"]')).not.toBeNull()
+    })
+  })
+
+  describe('Disclosure', () => {
+    it('mounts its content on first open, keeps it, and names the state for assistive tech', async () => {
+      const disclosure = await mountSuspended(Disclosure, {
+        props: { title: 'Files', headingLevel: 2 },
+        slots: { default: () => h('input', { 'aria-label': 'Filter' }) },
+      })
+      const button = disclosure.get('h2 button')
+      expect(button.attributes('aria-expanded')).toBe('false')
+      expect(disclosure.find('input').exists()).toBe(false)
+
+      await button.trigger('click')
+      expect(button.attributes('aria-expanded')).toBe('true')
+      const panel = disclosure.get('#' + CSS.escape(button.attributes('aria-controls')!))
+      await panel.get('input').setValue('wheel')
+      expect((await runAxe(disclosure)).violations).toEqual([])
+
+      await button.trigger('click')
+      expect(button.attributes('aria-expanded')).toBe('false')
+      expect(panel.get('input').element.value).toBe('wheel')
+      expect((await runAxe(disclosure)).violations).toEqual([])
+    })
+  })
+
   describe('PyPI release information', () => {
     it('exposes accessible release and distribution disclosures', async () => {
       const name = 'requests'
@@ -1535,6 +1629,26 @@ describe('component accessibility audits', () => {
       expect((await runAxe(details)).violations).toEqual([])
       const distributions = await mountSuspended(PypiDistributions, { props: { name, version } })
       expect((await runAxe(distributions)).violations).toEqual([])
+    })
+
+    it('exposes accessible distribution metadata', async ({ onTestFinished }) => {
+      onTestFinished(
+        registerEndpoint('/api/pypi/inspection/requests/v/2.32.5', () => ({
+          metadata: { status: 'checked', python: '>=3.9', requirements: ['idna<4'] },
+          provenance: [],
+        })),
+      )
+      const inspection = await mountSuspended(PypiInspection, {
+        props: {
+          open: true,
+          name: 'requests',
+          version: '2.32.5',
+          filename: 'requests.whl',
+          hashes: {},
+        },
+      })
+      await vi.waitFor(() => expect(inspection.text()).toContain('idna<4'))
+      expect((await runAxe(inspection)).violations).toEqual([])
     })
 
     it('exposes accessible links for conditional requirements', async () => {
