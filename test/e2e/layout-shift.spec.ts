@@ -182,19 +182,27 @@ for (const viewport of VIEWPORTS) {
 test.describe('layout shift with long translated tabs', () => {
   test.use({ viewport: { width: 800, height: 800 }, userAgent: LINUX_USER_AGENT })
 
-  test('keeps the package tabs in place when metadata adds more', async ({ page, goto }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem('npmx-settings', JSON.stringify({ selectedLocale: 'es-ES' }))
-    })
-    await goto('/package/requests/v/2.32.4', { waitUntil: 'hydration' })
-    await page.waitForLoadState('networkidle')
-    await navigateFromScript(page, '/diff/requests/v/2.32.4...2.32.5')
+  for (const { locale, docs } of [
+    { locale: 'es-ES', docs: 'documentación' },
+    { locale: 'pt-BR', docs: 'documentação' },
+  ]) {
+    test(`keeps the ${locale} package tabs in place when metadata adds more`, async ({
+      page,
+      goto,
+    }) => {
+      await page.addInitScript(selectedLocale => {
+        localStorage.setItem('npmx-settings', JSON.stringify({ selectedLocale }))
+      }, locale)
+      await goto('/package/requests/v/2.32.4', { waitUntil: 'hydration' })
+      await page.waitForLoadState('networkidle')
+      await navigateFromScript(page, '/diff/requests/v/2.32.4...2.32.5')
 
-    expect(await collectLayoutShifts(page, 'what?.txt')).toEqual([])
-    await expect(page.getByTestId('package-subheader').getByRole('navigation')).toContainText(
-      'documentación',
-    )
-  })
+      expect(await collectLayoutShifts(page, 'what?.txt')).toEqual([])
+      await expect(page.getByTestId('package-subheader').getByRole('navigation')).toContainText(
+        docs,
+      )
+    })
+  }
 })
 
 test.describe('layout shift on macOS', () => {
@@ -262,7 +270,9 @@ test('a repeat visit reuses the cached fonts without layout shifts', async ({
   expect(await collectLayoutShifts(page, 'Select packages to compare')).toEqual([])
   expect(await fontTransfers()).toEqual(first.map(() => 0))
 
-  for (const font of await page.locator('link[rel="preload"][as="font"]').all()) {
+  const preloads = await page.locator('link[rel="preload"][as="font"]').all()
+  expect(preloads.length).toBeGreaterThan(0)
+  for (const font of preloads) {
     const response = await page.request.get((await font.getAttribute('href'))!)
     expect(response.headers()['cache-control']).toContain('immutable')
   }

@@ -295,7 +295,7 @@ useShortcuts({
       <nav
         v-if="resolvedVersion"
         :aria-label="$t('package.navigation')"
-        class="flex gap-4 me-auto -mb-px max-w-full overflow-x-auto"
+        class="flex gap-4 me-auto -mb-px max-w-full overflow-x-auto whitespace-nowrap"
         :style="navExtraOffsetStyle"
         :class="$style.packageNav"
       >
