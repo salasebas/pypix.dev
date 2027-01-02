@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GIT_PROVIDER_NAMES } from '#shared/utils/git-providers'
 import type { IconClass } from '~/types'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 
@@ -42,6 +43,8 @@ const PROVIDER_ICONS: Record<string, IconClass> = {
   tangled: 'i-custom:tangled',
   radicle: 'i-lucide:network', // Radicle is a P2P network, using network icon
 }
+
+const providerName = computed(() => repoRef.value && GIT_PROVIDER_NAMES[repoRef.value.provider])
 
 const repoProviderIcon = computed((): IconClass => {
   const provider = repoRef.value?.provider
@@ -112,6 +115,17 @@ useCommandPaletteContextCommands(
       })
     }
 
+    if (props.pkg.changelog) {
+      commands.push({
+        id: 'package-link-changelog',
+        group: 'links',
+        label: $t('package.links.changelog'),
+        keywords: [...packageKeywords, $t('package.links.changelog')],
+        iconClass: 'i-lucide:scroll-text',
+        href: props.pkg.changelog,
+      })
+    }
+
     if (displayVersion.value?.bugs?.url) {
       commands.push({
         id: 'package-link-issues',
@@ -168,12 +182,20 @@ useCommandPaletteContextCommands(
       </LinkBase>
     </li>
     <li v-if="repositoryUrl && repoMeta && starsLink">
-      <LinkBase :to="starsLink" classicon="i-lucide:star">
+      <LinkBase
+        :to="starsLink"
+        classicon="i-lucide:star"
+        :title="$t('release_notes.stars_on', { provider: providerName })"
+      >
         {{ compactNumberFormatter.format(stars) }}
       </LinkBase>
     </li>
     <li v-if="forks && forksLink">
-      <LinkBase :to="forksLink" classicon="i-lucide:git-fork">
+      <LinkBase
+        :to="forksLink"
+        classicon="i-lucide:git-fork"
+        :title="$t('release_notes.forks_on', { provider: providerName })"
+      >
         {{ compactNumberFormatter.format(forks) }}
       </LinkBase>
     </li>
@@ -181,6 +203,11 @@ useCommandPaletteContextCommands(
     <li v-if="homepageUrl">
       <LinkBase :to="homepageUrl" classicon="i-lucide:link">
         {{ $t('package.links.homepage') }}
+      </LinkBase>
+    </li>
+    <li v-if="pkg.changelog">
+      <LinkBase :to="pkg.changelog" classicon="i-lucide:scroll-text">
+        {{ $t('package.links.changelog') }}
       </LinkBase>
     </li>
     <li v-if="displayVersion?.bugs?.url">

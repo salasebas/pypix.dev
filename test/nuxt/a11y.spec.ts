@@ -244,6 +244,7 @@ import {
   PypiDistributions,
   PypiInspection,
   PypiReleaseDetails,
+  PypiReleaseNotes,
   PypiRequirements,
   PypiStats,
   PypiStatsChart,
@@ -1662,6 +1663,37 @@ describe('component accessibility audits', () => {
           },
         },
       })
+      expect((await runAxe(component)).violations).toEqual([])
+    })
+  })
+
+  describe('PypiReleaseNotes', () => {
+    it('has no violations with the notes open', async ({ onTestFinished }) => {
+      onTestFinished(
+        registerEndpoint('/api/pypi/release-notes/demo/v/1.0', () => ({
+          status: 'matched',
+          provider: 'github',
+          tag: 'v1.0',
+          url: 'https://github.com/acme/demo/releases/tag/v1.0',
+          markdown: '# Fixes',
+          html: '<h3 id="release-notes-fixes"><a href="#release-notes-fixes">Fixes</a></h3>',
+        })),
+      )
+      const component = await mountSuspended(PypiReleaseNotes, {
+        props: {
+          version: '1.0',
+          pkg: {
+            '_id': 'demo',
+            'name': 'demo',
+            'dist-tags': {},
+            'time': {},
+            'versions': {},
+            'requestedVersion': null,
+          },
+        },
+      })
+      await component.get('button[aria-expanded]').trigger('click')
+      await vi.waitFor(() => expect(component.find('article h3').exists()).toBe(true))
       expect((await runAxe(component)).violations).toEqual([])
     })
   })

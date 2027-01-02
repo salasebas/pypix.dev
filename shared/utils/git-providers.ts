@@ -12,6 +12,19 @@ export type ProviderId =
   | 'tangled'
   | 'radicle'
 
+export const GIT_PROVIDER_NAMES: Record<ProviderId, string> = {
+  github: 'GitHub',
+  gitlab: 'GitLab',
+  bitbucket: 'Bitbucket',
+  gitea: 'Gitea',
+  forgejo: 'Forgejo',
+  codeberg: 'Codeberg',
+  sourcehut: 'SourceHut',
+  gitee: 'Gitee',
+  tangled: 'Tangled',
+  radicle: 'Radicle',
+}
+
 export interface RepoRef {
   provider: ProviderId
   owner: string
@@ -76,7 +89,9 @@ const providers: ProviderConfig[] = [
   {
     id: 'gitlab',
     matchHost: host => GITLAB_HOSTS.some(h => host === h || host === `www.${h}`),
-    parsePath: parts => {
+    parsePath: path => {
+      const [root = ''] = path.join('/').split('/-/', 1)
+      const parts = root.split('/')
       if (parts.length < 2) return null
       // GitLab supports nested groups
       const repo = decodeURIComponent(parts[parts.length - 1] ?? '')

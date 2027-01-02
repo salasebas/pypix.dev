@@ -468,6 +468,7 @@ const showSkeleton = shallowRef(false)
             :key="pkg.name + '@' + resolvedVersion"
             class="overflow-x-clip"
           >
+            <PypiReleaseNotes :pkg :version="resolvedVersion" />
             <PypiReleaseDetails :pkg :version="resolvedVersion" />
             <PypiDistributions :name="pkg.name" :version="resolvedVersion" />
           </div>

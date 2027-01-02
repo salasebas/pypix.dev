@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   normalizeGitUrl,
   parseRepositoryInfo,
+  parseRepoUrl,
   type RepositoryInfo,
 } from '#shared/utils/git-providers'
 
@@ -180,6 +181,15 @@ describe('parseRepositoryInfo', () => {
         provider: 'gitlab',
         owner: 'hyper-expanse/open-source',
         repo: 'semantic-release-gitlab',
+        host: 'gitlab.com',
+      })
+    })
+
+    it('drops GitLab page paths from the repository name', () => {
+      expect(parseRepoUrl('https://gitlab.com/acme/tools/demo/-/tree/main/python')).toEqual({
+        provider: 'gitlab',
+        owner: 'acme/tools',
+        repo: 'demo',
         host: 'gitlab.com',
       })
     })

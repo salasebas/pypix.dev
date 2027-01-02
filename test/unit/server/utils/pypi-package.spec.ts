@@ -57,6 +57,33 @@ describe('transformPypiProject', () => {
     expect(transformPypiProject(project, '2', 'recent', release).documentation).toBe(expected)
   })
 
+  it.each([
+    ['Changelog', 'https://example.org/changes'],
+    ['Release notes', 'https://example.org/changes'],
+    ["What's New", 'https://example.org/changes'],
+  ])('exposes the changelog published as %s', (label, url) => {
+    const result = transformPypiProject({
+      info: { name: 'demo', version: '1', project_urls: { [label]: url } },
+      urls: [{}],
+    })
+    expect(result.changelog).toBe(url)
+  })
+
+  it.each([
+    [{ Homepage: 'https://codeberg.org/acme/demo' }, 'https://codeberg.org/acme/demo'],
+    [{ Homepage: 'https://demo.example.org/' }, undefined],
+    [
+      { Homepage: 'https://github.com/acme/site', Source: 'https://hg.example.org/demo' },
+      'https://hg.example.org/demo',
+    ],
+  ])('resolves the source repository from %o', (project_urls, expected) => {
+    const result = transformPypiProject({
+      info: { name: 'demo', version: '1', project_urls },
+      urls: [{}],
+    })
+    expect(result.repository?.url).toBe(expected)
+  })
+
   it('preserves nested extras and conditional constraints from FastAPI', () => {
     const result = transformPypiProject(fastapi)
     expect(result.pypi?.extras).toEqual(['standard', 'all'])

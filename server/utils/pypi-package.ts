@@ -192,13 +192,33 @@ function projectUrls(info: PypiProjectJson['info']): Record<string, string> {
 const repositoryLabels = ['Repository', 'Source', 'Source Code', 'Code', 'GitHub']
 const homepageLabels = ['Homepage', 'Home']
 
+const changelogLabels = [
+  'Changelog',
+  'Change Log',
+  'Changes',
+  'Release Notes',
+  'Releases',
+  'History',
+  "What's New",
+  'News',
+]
+
+export function findPypiRepositoryUrl(info: PypiProjectJson['info']): string | undefined {
+  const urls = projectUrls(info)
+  const sources = [...matchingProjectUrls(urls, repositoryLabels)]
+  const homepages = [
+    ...matchingProjectUrls(urls, [...homepageLabels, 'Project']),
+    getSafeHttpUrl(info.home_page) ?? '',
+  ]
+  return (
+    sources.find(url => parseRepositoryInfo(url)) ??
+    sources[0] ??
+    homepages.find(url => parseRepositoryInfo(url))
+  )
+}
+
 export function getPypiRepositoryInfo(info: PypiProjectJson['info']) {
-  const labels = [...repositoryLabels, ...homepageLabels, 'Project']
-  for (const url of matchingProjectUrls(projectUrls(info), labels)) {
-    const repository = parseRepositoryInfo(url)
-    if (repository) return repository
-  }
-  return parseRepositoryInfo(getSafeHttpUrl(info.home_page) ?? undefined)
+  return parseRepositoryInfo(findPypiRepositoryUrl(info))
 }
 
 function releaseMetadata(
@@ -284,10 +304,11 @@ export function transformPypiProject(
       ? releaseMetadata(selected, project.ownership ?? null, selectedFile)
       : undefined
   const maintainer = createPerson(info.maintainer, info.maintainer_email)
-  const [repository] = matchingProjectUrls(pypi?.urls, repositoryLabels)
+  const repository = pypi && findPypiRepositoryUrl(info)
   const repositoryUrl = normalizeRepositoryUrl(repository)
   const [homepage] = matchingProjectUrls(pypi?.urls, homepageLabels)
   const [documentation] = matchingProjectUrls(pypi?.urls, ['Documentation', 'Docs'])
+  const [changelog] = matchingProjectUrls(pypi?.urls, changelogLabels)
   const [bugsUrl] = matchingProjectUrls(pypi?.urls, ['Issues', 'Tracker', 'Bug Tracker'])
   const keywords = normalizeKeywords(info.keywords)
 
@@ -327,6 +348,7 @@ export function transformPypiProject(
     'license': info.license_expression || info.license || undefined,
     homepage,
     documentation,
+    changelog,
     keywords,
     'repository': repositoryUrl ? { type: 'git', url: repositoryUrl } : undefined,
     'bugs': bugsUrl ? { url: bugsUrl } : undefined,

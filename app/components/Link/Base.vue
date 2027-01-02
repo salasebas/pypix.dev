@@ -117,7 +117,7 @@ const keyboardShortcutsEnabled = useKeyboardShortcuts()
       aria-hidden="true"
     />
     <span
-      v-else-if="isLinkAnchor && isLink"
+      v-else-if="isLinkAnchor && isLink && !classicon"
       class="i-lucide:link size-[1em] opacity-0 group-hover/link:opacity-100 transition-opacity duration-200"
       aria-hidden="true"
     />

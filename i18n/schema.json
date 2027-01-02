@@ -319,6 +319,39 @@
     "built_at": {
       "type": "string"
     },
+    "release_notes": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "stars_on": {
+          "type": "string"
+        },
+        "forks_on": {
+          "type": "string"
+        },
+        "failed": {
+          "type": "string"
+        },
+        "unsupported": {
+          "type": "string"
+        },
+        "unmatched": {
+          "type": "string"
+        },
+        "latest": {
+          "type": "string"
+        },
+        "empty": {
+          "type": "string"
+        },
+        "copy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "pypi_release": {
       "type": "object",
       "properties": {
@@ -1571,6 +1604,9 @@
               "type": "string"
             },
             "homepage": {
+              "type": "string"
+            },
+            "changelog": {
               "type": "string"
             },
             "issues": {

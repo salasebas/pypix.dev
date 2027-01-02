@@ -105,6 +105,17 @@
     }
   },
   "built_at": "built {0}",
+  "release_notes": {
+    "title": "Release notes",
+    "stars_on": "Stars on {provider}",
+    "forks_on": "Forks on {provider}",
+    "failed": "Couldn’t load the release notes.",
+    "unsupported": "PyPix can’t load release notes for this project.",
+    "unmatched": "No release on {provider} matches version {version}.",
+    "latest": "Latest release:",
+    "empty": "This release has no notes.",
+    "copy": "Copy release notes"
+  },
   "pypi_release": {
     "requirements": "Requirements and extras",
     "advisories": "Release advisories",
@@ -523,6 +534,7 @@
       "main": "main",
       "repo": "repo",
       "homepage": "homepage",
+      "changelog": "changelog",
       "issues": "issues",
       "jsr": "jsr",
       "code": "code",
