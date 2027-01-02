@@ -149,3 +149,73 @@ test('retrying a failed trend keeps the project summary available', async ({ pag
   await expect(downloads).toContainText('54,321')
   expect(calls.toSorted()).toEqual(['overall', 'overall', 'recent'])
 })
+
+test('a ClickPy outage leaves the other trends usable and release downloads recover on retry', async ({
+  page,
+  goto,
+}) => {
+  let isDown = true
+  await page.route('**/api/pypi/stats/**', route => {
+    const series = new URL(route.request().url()).pathname.split('/').at(-1)
+    if (series === 'version' && isDown) return route.fulfill({ status: 503 })
+    if (series === 'recent')
+      return route.fulfill({
+        json: {
+          series,
+          refreshedAt: Date.now(),
+          stale: false,
+          data: { last_day: 321, last_week: 4321, last_month: 54321 },
+        },
+      })
+    const data =
+      series === 'version'
+        ? [
+            { category: 'other', date: yesterday(), downloads: 900 },
+            { category: '2.32.5', date: yesterday(), downloads: 77 },
+          ]
+        : [{ category: 'without_mirrors', date: yesterday(), downloads: 977 }]
+    return route.fulfill({ json: { series, refreshedAt: Date.now(), stale: false, data } })
+  })
+  await goto('/package/requests', { waitUntil: 'hydration' })
+  const downloads = page.locator('#downloads')
+  await downloads.getByRole('button', { name: 'Versions', exact: true }).click()
+  const retry = downloads.locator('.trends').getByRole('button', { name: /retry/i })
+  await expect(retry).toBeVisible()
+  await expect(downloads).toContainText('54,321')
+  await downloads.getByRole('button', { name: 'All', exact: true }).click()
+  await expect(downloads).toContainText('977 downloads')
+  await downloads.getByRole('button', { name: 'Versions', exact: true }).click()
+  isDown = false
+  await retry.click()
+  await expect(downloads.getByRole('heading', { level: 3 })).toContainText('2.32.5')
+  await downloads.getByRole('button', { name: /Other versions/ }).click()
+  await expect(downloads.getByRole('heading', { level: 3 })).toContainText('900 downloads')
+  await expect(downloads.getByRole('link', { name: 'ClickPy' })).toHaveAttribute(
+    'href',
+    'https://clickpy.clickhouse.com/dashboard/requests',
+  )
+})
+
+test('a full outage shows one message and retry restores the summary and chart', async ({
+  page,
+  goto,
+}) => {
+  let isDown = true
+  await page.route('**/api/pypi/stats/**', route => {
+    if (isDown) return route.fulfill({ status: 503 })
+    const series = new URL(route.request().url()).pathname.split('/').at(-1)
+    const data =
+      series === 'recent'
+        ? { last_day: 321, last_week: 4321, last_month: 54321 }
+        : [{ category: 'without_mirrors', date: yesterday(), downloads: 321 }]
+    return route.fulfill({ json: { series, refreshedAt: Date.now(), stale: false, data } })
+  })
+  await goto('/package/requests', { waitUntil: 'hydration' })
+  const downloads = page.locator('#downloads')
+  await expect(downloads.getByRole('status')).toHaveText(/available right now/)
+  await expect(downloads.getByText('Last month')).toHaveCount(0)
+  isDown = false
+  await downloads.getByRole('button', { name: /retry/i }).click()
+  await expect(downloads).toContainText('54,321')
+  await expect(downloads.getByRole('slider')).toBeVisible()
+})

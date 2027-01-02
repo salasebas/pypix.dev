@@ -2,6 +2,7 @@ import type { PypiStats } from '#shared/types/pypi-stats'
 
 type History = Exclude<PypiStats, { series: 'recent' }>
 
+export const METADATA_COUNTING_END = '2026-08-24'
 export const statsPeriods = [7, 30, 90, 180] as const
 
 export function downloadTrends({
@@ -28,11 +29,25 @@ export function downloadTrends({
     groups.set(category, counts)
   }
 
+  if (history.series === 'version') {
+    const reported = new Set(Array.from(groups.values()).flatMap(counts => [...counts.keys()]))
+    if (!reported.size) return []
+    for (const category of new Set(history.data.map(row => row.category))) {
+      const counts = groups.get(category) ?? new Map<string, number>()
+      for (const date of reported) if (!counts.has(date)) counts.set(date, 0)
+      groups.set(category, counts)
+    }
+  }
+  const isRemainder = (category: string) => history.series === 'version' && category === 'other'
+
   return Array.from(groups, ([category, counts]) => ({
     category,
     total: Array.from(counts.values()).reduce((sum, count) => sum + count, 0),
     reported: counts.size,
     peak: Math.max(...counts.values()),
     daily: dates.map(date => ({ date, downloads: counts.get(date) ?? null })),
-  })).sort((a, b) => b.total - a.total)
+  })).sort(
+    (a, b) =>
+      Number(isRemainder(a.category)) - Number(isRemainder(b.category)) || b.total - a.total,
+  )
 }

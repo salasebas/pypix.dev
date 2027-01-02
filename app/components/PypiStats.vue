@@ -31,40 +31,42 @@ onMounted(() => {
         PyPI Stats
       </LinkBase>
     </div>
-    <div role="status">
-      <div v-if="status === 'error'" class="flex flex-wrap items-center gap-2">
-        {{ t('pypi_stats.unavailable') }}
-        <ButtonBase size="sm" class="min-h-11 sm:min-h-8" @click="execute()">{{
-          t('common.retry')
-        }}</ButtonBase>
-      </div>
-      <template v-else>
-        <dl class="grid gap-x-2 gap-y-1 py-1">
-          <div
-            v-for="(label, period) in periods"
-            :key="period"
-            class="flex justify-between items-baseline"
-          >
-            <dt class="text-xs text-fg-muted uppercase tracking-wider">{{ label }}</dt>
-            <dd class="font-mono font-medium tracking-tight">
-              {{ data?.series === 'recent' ? $n(data.data[period]) : '…' }}
-            </dd>
-          </div>
-        </dl>
-        <div class="text-xs py-1 text-fg-muted">
-          <PypiStatsRefresh v-if="data" :stats="data" />
-          <span v-else>{{ t('common.loading') }}…</span>
+    <div v-if="status !== 'error'" role="status" class="totals">
+      <dl class="grid">
+        <div
+          v-for="(label, period) in periods"
+          :key="period"
+          class="flex justify-between items-baseline"
+        >
+          <dt class="text-xs text-fg-muted uppercase tracking-wider">{{ label }}</dt>
+          <dd class="font-mono font-medium tracking-tight">
+            {{ data?.series === 'recent' ? $n(data.data[period]) : '…' }}
+          </dd>
         </div>
-      </template>
+      </dl>
+      <p class="text-xs text-fg-muted">
+        <PypiStatsRefresh v-if="data" :stats="data" />
+        <span v-else>{{ t('common.loading') }}…</span>
+      </p>
     </div>
     <p class="text-xs text-fg-muted text-pretty">{{ t('pypi_stats.note') }}</p>
-    <PypiStatsTrends :name />
+    <PypiStatsTrends :name @retry="status === 'error' && execute()" />
   </section>
 </template>
 
 <style scoped>
 section {
   container-type: inline-size;
+  padding-block-start: 0.75rem;
+}
+
+.totals {
+  margin-block: 0.75rem 0.25rem;
+}
+
+dl {
+  gap: 0.75rem 1.5rem;
+  margin-block-end: 1.25rem;
 }
 
 dd {
@@ -77,7 +79,8 @@ dd {
   }
 
   dl > div {
-    display: block;
+    display: grid;
+    gap: 0.25rem;
   }
 
   dd {

@@ -73,6 +73,48 @@ describe('PyPI download stats', () => {
     expect(upstream.mock.calls[0]?.[0]).toBe(`https://pypistats.org/api/packages/httpx/${series}`)
   })
 
+  it('reads release downloads from ClickPy for the normalized project', async () => {
+    const data = [
+      { date: '2026-12-29', category: '4.16.0', downloads: 61540233 },
+      { date: '2026-12-29', category: 'other', downloads: 12 },
+    ]
+    upstream.mockResolvedValueOnce(Response.json({ data, rows: data.length }))
+    expect((await fetchPypiStats('Typing_Extensions', 'version')).data).toEqual(data)
+    const url = new URL(String(upstream.mock.calls[0]?.[0]))
+    expect(url.origin).toBe('https://sql-clickhouse.clickhouse.com')
+    expect(url.searchParams.get('param_project')).toBe('typing-extensions')
+    expect(url.searchParams.get('read_overflow_mode')).toBe('throw')
+  })
+
+  it.each([
+    {
+      name: 'a missing ClickPy table',
+      response: () => new Response('UNKNOWN_TABLE', { status: 404 }),
+    },
+    {
+      name: 'a partial ClickPy result',
+      response: () =>
+        Response.json({
+          data: [{ date: '2026-12-29', category: '0.29.0', downloads: 1 }],
+          exception: 'Code: 158. DB::Exception: TOO_MANY_ROWS',
+        }),
+    },
+  ])('keeps the last release downloads after $name', async ({ response }) => {
+    const data = [{ date: '2026-12-28', category: '0.29.0', downloads: 35 }]
+    upstream.mockResolvedValueOnce(Response.json({ data })).mockResolvedValueOnce(response())
+    await fetchPypiStats('httpx', 'version')
+    vi.advanceTimersByTime(DAY)
+    expect(await fetchPypiStats('httpx', 'version')).toMatchObject({ data, stale: true })
+  })
+
+  it('keeps PyPI Stats available while ClickPy is throttled', async () => {
+    upstream.mockResolvedValueOnce(throttle('120')).mockResolvedValueOnce(recent())
+    await expect(fetchPypiStats('httpx', 'version')).rejects.toMatchObject({ statusCode: 503 })
+    expect((await fetchPypiStats('httpx', 'recent')).data).toEqual(recentData)
+    await expect(fetchPypiStats('flask', 'version')).rejects.toMatchObject({ statusCode: 503 })
+    expect(upstream).toHaveBeenCalledTimes(2)
+  })
+
   it('shares one lookup between concurrent aliases and visitors for a day', async () => {
     upstream.mockImplementation(async () => recent('my-demo'))
     const [first, second] = await Promise.all([

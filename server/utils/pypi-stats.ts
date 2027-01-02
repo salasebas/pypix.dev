@@ -3,6 +3,7 @@ import * as v from 'valibot'
 import type { PypiStats, PypiStatsSeries } from '#shared/types/pypi-stats'
 import { CACHE_MAX_AGE_ONE_DAY, PYPISTATS_API } from '#shared/utils/constants'
 import { normalizePypiName } from '#shared/utils/pypi'
+import { requestVersionDownloads } from '#server/utils/clickpy'
 
 type CachedStats = PypiStats | { refreshedAt: number; data: null }
 
@@ -10,11 +11,13 @@ const FRESH_MS = CACHE_MAX_AGE_ONE_DAY * 1000
 const STALE_TTL = CACHE_MAX_AGE_ONE_DAY * 7
 const RETRY_DELAY_MS = 60_000
 const CACHE_PREFIX = 'pypi-stats:v1:'
-const PROVIDER_RETRY_KEY = `${CACHE_PREFIX}retry`
+const PYPISTATS_RETRY_KEY = `${CACHE_PREFIX}retry`
+const CLICKPY_RETRY_KEY = `${CACHE_PREFIX}clickpy:retry`
 
 const SeriesSchema = v.picklist([
   'recent',
   'overall',
+  'version',
   'python_major',
   'python_minor',
   'system',
@@ -36,6 +39,7 @@ const DailySchema = v.array(
     downloads: DownloadsSchema,
   }),
 )
+const ClickPySchema = v.object({ data: DailySchema, exception: v.optional(v.never()) })
 
 const pending = new Map<string, Promise<PypiStats>>()
 
@@ -75,7 +79,8 @@ async function refreshStats(
   hasSnapshot: boolean,
 ): Promise<CachedStats | undefined> {
   const retryKey = `${key}:retry`
-  if ((await isPaused(cache, PROVIDER_RETRY_KEY)) || (await isPaused(cache, retryKey))) return
+  const providerRetryKey = series === 'version' ? CLICKPY_RETRY_KEY : PYPISTATS_RETRY_KEY
+  if ((await isPaused(cache, providerRetryKey)) || (await isPaused(cache, retryKey))) return
 
   const claimed = await cache.setIfAbsent?.(key + ':refresh', '1', 15).catch(() => true)
   if (claimed === false) {
@@ -89,24 +94,28 @@ async function refreshStats(
   }
 
   try {
-    const response = await fetch(`${PYPISTATS_API}/packages/${project}/${series}`, {
+    const init = {
       headers: { 'Accept': 'application/json', 'User-Agent': 'pypix.dev package page' },
       signal: AbortSignal.timeout(10_000),
-    })
-    if (!response.ok && response.status !== 404) {
+    }
+    const response =
+      series === 'version'
+        ? await requestVersionDownloads(project, init)
+        : await fetch(`${PYPISTATS_API}/packages/${project}/${series}`, init)
+    const isUnknownProject = response.status === 404 && series !== 'version'
+    if (!response.ok && !isUnknownProject) {
       if (response.status === 429 || response.headers.has('Retry-After'))
-        await pause(cache, PROVIDER_RETRY_KEY, getRetryDelay(response))
+        await pause(cache, providerRetryKey, getRetryDelay(response))
       await pause(cache, retryKey, RETRY_DELAY_MS)
       return
     }
-    const stats: CachedStats =
-      response.status === 404
-        ? { refreshedAt: Date.now(), data: null }
-        : {
-            ...parseStats(project, series, await response.json()),
-            refreshedAt: Date.now(),
-            stale: false,
-          }
+    const stats: CachedStats = isUnknownProject
+      ? { refreshedAt: Date.now(), data: null }
+      : {
+          ...parseStats(project, series, await response.json()),
+          refreshedAt: Date.now(),
+          stale: false,
+        }
     await writeCache(cache, key, stats, stats.data ? STALE_TTL : CACHE_MAX_AGE_ONE_DAY)
     return stats
   } catch (error) {
@@ -116,6 +125,7 @@ async function refreshStats(
 }
 
 function parseStats(project: string, series: PypiStatsSeries, payload: unknown) {
+  if (series === 'version') return { series, data: v.parse(ClickPySchema, payload).data }
   const envelope = {
     package: v.pipe(v.string(), v.transform(normalizePypiName), v.literal(project)),
     type: v.literal(`${series}_downloads`),
@@ -139,7 +149,8 @@ let localPause = Promise.resolve()
 
 async function pause(cache: CacheAdapter, key: string, delay: number) {
   const deadline = Date.now() + delay
-  if (key !== PROVIDER_RETRY_KEY) return writeCache(cache, key, deadline, Math.ceil(delay / 1000))
+  if (key !== PYPISTATS_RETRY_KEY && key !== CLICKPY_RETRY_KEY)
+    return writeCache(cache, key, deadline, Math.ceil(delay / 1000))
 
   if (cache.extendDeadline) {
     const saved = await cache.extendDeadline(key, deadline).then(

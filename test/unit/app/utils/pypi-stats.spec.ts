@@ -56,4 +56,31 @@ describe('downloadTrends', () => {
       { date: '2026-12-29', downloads: null },
     ])
   })
+
+  it('counts an absent release as zero only on reported days and lists the remainder last', () => {
+    const rows = downloadTrends({
+      now,
+      days: 7,
+      history: {
+        series: 'version',
+        refreshedAt: now,
+        stale: false,
+        data: [
+          { category: '0.27.2', date: '2026-12-20', downloads: 8 },
+          { category: '0.28.1', date: '2026-12-27', downloads: 5 },
+          { category: 'other', date: '2026-12-27', downloads: 90 },
+          { category: '0.28.1', date: '2026-12-29', downloads: 3 },
+          { category: '0.29.0', date: '2026-12-29', downloads: 20 },
+        ],
+      },
+    })
+    expect(rows.map(row => row.category)).toEqual(['0.29.0', '0.28.1', '0.27.2', 'other'])
+    expect(rows[2]).toMatchObject({ total: 0, reported: 2, peak: 0 })
+    expect(rows[0]).toMatchObject({ total: 20, reported: 2 })
+    expect(rows[0]?.daily.slice(-3)).toEqual([
+      { date: '2026-12-27', downloads: 0 },
+      { date: '2026-12-28', downloads: null },
+      { date: '2026-12-29', downloads: 20 },
+    ])
+  })
 })

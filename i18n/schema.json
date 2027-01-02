@@ -31,6 +31,9 @@
         "unavailable": {
           "type": "string"
         },
+        "version_unavailable": {
+          "type": "string"
+        },
         "overall": {
           "type": "string"
         },
@@ -41,6 +44,24 @@
           "type": "string"
         },
         "system": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "version_short": {
+          "type": "string"
+        },
+        "other_versions": {
+          "type": "string"
+        },
+        "counting_change": {
+          "type": "string"
+        },
+        "counting_change_link": {
+          "type": "string"
+        },
+        "version_source": {
           "type": "string"
         },
         "all_short": {
