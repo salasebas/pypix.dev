@@ -336,7 +336,6 @@
       "weekly_downloads": "Завантажень на тиждень",
       "keywords": "Ключові слова",
       "license": "Ліцензія",
-      "select": "Обрати пакет",
       "select_maximum": "Можна обрати не більше {count} пакетів"
     },
     "versions": {
@@ -850,8 +849,6 @@
       "secure": "Без попереджень",
       "insecure": "З попередженнями"
     },
-    "view_selected": "Переглянути вибране",
-    "clear_selected_label": "Очистити вибране",
     "sort": {
       "label": "Сортувати пакети",
       "toggle_direction": "Переключити напрямок сортування",
@@ -1306,10 +1303,7 @@
     }
   },
   "action_bar": {
-    "title": "панель дій",
-    "selection": "0 вибрано | 1 вибрано | {count} вибрано",
-    "shortcut": "Натисніть \"{key}\" для фокусу на діях",
-    "button_close_aria_label": "Закрити панель дій"
+    "selection": "0 вибрано | 1 вибрано | {count} вибрано"
   },
   "logo_menu": {
     "copy_svg": "Копіювати логотип як SVG",

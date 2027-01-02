@@ -457,7 +457,10 @@ onPrehydrate(el => {
     </div>
 
     <!-- Loading state -->
-    <CodePageSkeleton v-else-if="treeStatus === 'pending' || treeStatus === 'idle'" />
+    <CodePageSkeleton
+      v-else-if="treeStatus === 'pending' || treeStatus === 'idle'"
+      :file-path="filePath"
+    />
 
     <!-- Error state -->
     <div v-else-if="treeStatus === 'error'" class="container py-20 text-center" role="alert">

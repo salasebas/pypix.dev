@@ -121,7 +121,6 @@
       "compare_this_package": "مقارنة هذه الحزمة"
     },
     "card": {
-      "select": "تحديد",
       "select_maximum": "وصلت للحد الأقصى من التحديدات"
     },
     "versions": {
@@ -214,8 +213,6 @@
     "binary_rendering_warning": "لا يمكن عرض هذا الملف الثنائي في المتصفح"
   },
   "filters": {
-    "view_selected": "عرض المحدد",
-    "clear_selected_label": "مسح التحديد",
     "columns": {
       "selection": "التحديد"
     }
@@ -351,10 +348,7 @@
     }
   },
   "action_bar": {
-    "title": "شريط الإجراءات",
-    "selection": "غير محدد | محدد واحد | محددان | {count} محددات | {count} محددًا | {count} محدد",
-    "shortcut": "الاختصار",
-    "button_close_aria_label": "إغلاق شريط الإجراءات"
+    "selection": "غير محدد | محدد واحد | محددان | {count} محددات | {count} محددًا | {count} محدد"
   },
   "logo_menu": {
     "copy_svg": "نسخ الشعار بصيغة SVG",

@@ -421,7 +421,6 @@
       "weekly_downloads": "每周下载量",
       "keywords": "关键词",
       "license": "许可证",
-      "select": "选择软件包",
       "select_maximum": "最多可选择 {count} 个软件包"
     },
     "versions": {
@@ -942,8 +941,6 @@
       "secure": "没有警告",
       "insecure": "有警告"
     },
-    "view_selected": "查看选中项",
-    "clear_selected_label": "清除选中项",
     "sort": {
       "label": "排序包",
       "toggle_direction": "切换排序方向",
@@ -1416,10 +1413,7 @@
     }
   },
   "action_bar": {
-    "title": "操作栏",
-    "selection": "没选中任何项目 | 选中了 1 个项目 | 选中了 {count} 个项目",
-    "shortcut": "按“{key}”快捷键执行操作",
-    "button_close_aria_label": "关闭操作面板"
+    "selection": "没选中任何项目 | 选中了 1 个项目 | 选中了 {count} 个项目"
   },
   "logo_menu": {
     "copy_svg": "复制 SVG 格式的 Logo",

@@ -22,95 +22,51 @@ const rowWidths = ['w-34', 'w-42', 'w-30', 'w-48', 'w-38', 'w-44', 'w-32', 'w-46
 
 <template>
   <div class="mb-6" aria-hidden="true">
-    <div data-testid="search-skeleton-toolbar" class="space-y-4 mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-        <SkeletonBlock class="h-5 w-36 rounded" />
-        <div class="flex-1" />
-        <div class="flex flex-wrap items-center gap-3">
-          <SkeletonBlock class="h-10 w-40 rounded-md" />
-          <SkeletonBlock class="h-10 w-32 rounded-md" />
-          <div class="inline-flex rounded-md border border-border bg-bg-subtle p-0.5">
-            <SkeletonBlock class="h-8 w-10 rounded-sm" />
-            <SkeletonBlock class="ms-1 h-8 w-10 rounded-sm" />
-          </div>
-        </div>
+    <div data-testid="search-skeleton-toolbar" class="mb-2">
+      <div class="h-10 mb-2 flex items-center justify-between sm:justify-end gap-3">
+        <SkeletonBlock class="h-10 w-36 rounded-md" />
+        <SkeletonBlock class="h-10 w-20 rounded-md" />
       </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <SkeletonBlock class="h-8 w-44 rounded-md" />
-        <SkeletonBlock class="h-8 w-32 rounded-md" />
-        <SkeletonBlock class="h-8 w-28 rounded-md" />
+      <div class="h-14 flex items-center justify-between gap-3">
+        <SkeletonBlock class="h-4 w-44 rounded" />
+        <SkeletonBlock class="h-9 w-28 rounded-md" />
       </div>
     </div>
 
-    <div v-if="showTable" class="overflow-x-auto">
-      <table class="w-full text-start">
-        <thead class="border-b border-border">
-          <tr>
-            <th scope="col" class="w-8 py-3 px-3">
-              <SkeletonBlock class="h-4 w-4 rounded-sm" />
-            </th>
-            <th scope="col" class="py-3 px-3">
-              <SkeletonBlock class="h-4 w-16 rounded" />
-            </th>
-            <th scope="col" class="py-3 px-3">
-              <SkeletonBlock class="h-4 w-18 rounded" />
-            </th>
-            <th scope="col" class="py-3 px-3">
-              <SkeletonBlock class="h-4 w-30 rounded" />
-            </th>
-            <th scope="col" class="py-3 px-3">
-              <SkeletonBlock class="ms-auto h-4 w-28 rounded" />
-            </th>
-            <th scope="col" class="py-3 px-3">
-              <SkeletonBlock class="ms-auto h-4 w-30 rounded" />
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(width, index) in rowWidths"
-            :key="index"
-            data-testid="search-skeleton-row"
-            class="border-b border-border"
-          >
-            <td class="py-4 px-3">
-              <SkeletonBlock class="h-4 w-4 rounded-sm" />
-            </td>
-            <td class="py-4 px-3">
-              <SkeletonBlock class="h-5 rounded" :class="width" />
-            </td>
-            <td class="py-4 px-3">
-              <SkeletonBlock class="h-4 w-14 rounded" />
-            </td>
-            <td class="py-4 px-3">
-              <SkeletonBlock class="h-4 w-[min(32rem,42vw)] rounded" />
-            </td>
-            <td class="py-4 px-3">
-              <SkeletonBlock class="ms-auto h-4 w-18 rounded" />
-            </td>
-            <td class="py-4 px-3">
-              <SkeletonBlock class="ms-auto h-4 w-24 rounded" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div v-if="showTable">
+      <div class="h-10 border-b border-border px-3 flex items-center">
+        <SkeletonBlock class="h-3 w-16 rounded" />
+      </div>
+      <div
+        v-for="(width, index) in rowWidths"
+        :key="index"
+        data-testid="search-skeleton-row"
+        class="h-12 border-b border-border px-3 flex items-center justify-between gap-4"
+      >
+        <SkeletonBlock class="h-4 rounded" :class="width" />
+        <SkeletonBlock class="h-4 w-4 rounded-sm" />
+      </div>
     </div>
 
     <ol v-else class="list-none m-0 p-0">
       <li
-        v-for="(width, index) in rowWidths.slice(0, 6)"
+        v-for="(width, index) in rowWidths.slice(0, 8)"
         :key="index"
         data-testid="search-skeleton-row"
         class="pb-4"
       >
-        <div class="rounded-lg border border-border bg-bg-subtle p-4">
-          <div class="flex items-start justify-between gap-4 mb-4">
-            <SkeletonBlock class="h-5 rounded" :class="width" />
-            <SkeletonBlock class="h-5 w-5 rounded-sm" />
+        <div
+          class="rounded-lg border border-border bg-bg-subtle p-4 flex items-center justify-between gap-4"
+        >
+          <div class="flex-1 min-w-0">
+            <div class="h-6 flex items-center">
+              <SkeletonBlock class="h-4 rounded" :class="width" />
+            </div>
+            <div class="mt-1 h-5 flex items-center">
+              <SkeletonBlock class="h-3.5 w-3/5 rounded" />
+            </div>
           </div>
-          <SkeletonBlock class="h-4 w-full max-w-xl rounded mb-3" />
-          <SkeletonBlock class="h-4 w-3/5 rounded" />
+          <SkeletonBlock class="h-9 w-9 sm:w-36 rounded-md" />
         </div>
       </li>
     </ol>

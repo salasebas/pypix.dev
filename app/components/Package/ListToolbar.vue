@@ -43,7 +43,6 @@ const pageSize = defineModel<PageSize>('pageSize', { required: true })
 
 const emit = defineEmits<{
   'toggleColumn': [columnId: ColumnId]
-  'toggleSelection': []
   'resetColumns': []
   'clearFilter': [chip: FilterChip]
   'clearAllFilters': []
@@ -109,8 +108,6 @@ const sortKeyLabelKeys = computed<Record<SortKey, string>>(() => ({
 function getSortKeyLabelKey(key: SortKey): string {
   return sortKeyLabelKeys.value[key]
 }
-
-const { selectedPackages, clearSelectedPackages } = usePackageSelection()
 </script>
 
 <template>
@@ -156,9 +153,12 @@ const { selectedPackages, clearSelectedPackages } = usePackageSelection()
         }}
       </div>
 
-      <div class="flex-1" />
+      <div class="max-sm:hidden flex-1" />
 
-      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <div
+        class="flex sm:flex-row sm:items-center gap-3"
+        :class="searchContext ? 'items-center justify-between' : 'flex-col items-start'"
+      >
         <!-- Sort controls -->
         <div class="flex items-center gap-1 shrink-0">
           <!-- Sort key dropdown -->
@@ -206,31 +206,12 @@ const { selectedPackages, clearSelectedPackages } = usePackageSelection()
           <ColumnPicker
             v-if="viewMode === 'table'"
             :columns="columns"
+            :align-end="searchContext"
             @toggle="emit('toggleColumn', $event)"
             @reset="emit('resetColumns')"
           />
 
           <ViewModeToggle v-model="viewMode" />
-        </div>
-
-        <div
-          class="flex items-center order-3 sm:border-is sm:border-fg-subtle/20 sm:ps-3"
-          v-if="selectedPackages.length"
-        >
-          <ButtonBase
-            variant="secondary"
-            @click="emit('toggleSelection')"
-            classicon="i-lucide:package-check"
-          >
-            {{ t('filters.view_selected') }} ({{ selectedPackages.length }})
-          </ButtonBase>
-          <button
-            @click="clearSelectedPackages"
-            :aria-label="$t('filters.clear_selected_label')"
-            class="flex items-center ms-2"
-          >
-            <span class="i-lucide:x text-sm" />
-          </button>
         </div>
       </div>
     </div>

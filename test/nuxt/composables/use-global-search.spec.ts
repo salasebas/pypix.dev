@@ -19,10 +19,15 @@ describe('useGlobalSearch', () => {
     vi.restoreAllMocks()
   })
 
-  it('does not persist the inherited npm provider marker for PyPI search URLs', async () => {
+  it('drops the npm provider marker, and the page when the query changes', async () => {
     expect(buildGlobalSearchQuery({ p: 'npm', q: 'django', page: '2' }, 'requests')).toEqual({
       p: undefined,
       q: 'requests',
+      page: undefined,
+    })
+    expect(buildGlobalSearchQuery({ p: 'npm', q: 'django', page: '2' }, 'django')).toEqual({
+      p: undefined,
+      q: 'django',
       page: '2',
     })
   })

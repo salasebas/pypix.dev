@@ -93,6 +93,7 @@ export default defineNuxtConfig({
     // API routes
     '/api/**': { isr: 300 },
     '/api/pypi/package/**': { isr: 86400 },
+    '/api/pypi/summary/**': { isr: 86400 },
     '/api/pypi/version/**': { isr: 86400 },
     '/api/pypi/timeline/**': { isr: 86400 },
     '/api/pypi/readme/markdown/**': { isr: 86400 },

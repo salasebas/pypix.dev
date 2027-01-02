@@ -440,7 +440,6 @@
       "weekly_downloads": "Ukentlige nedlastinger",
       "keywords": "Nøkkelord",
       "license": "Lisens",
-      "select": "Velg pakke",
       "select_maximum": "Maksimalt {count} pakker kan velges"
     },
     "versions": {
@@ -971,8 +970,6 @@
       "secure": "Uten advarsler",
       "insecure": "Med advarsler"
     },
-    "view_selected": "Vis valgte",
-    "clear_selected_label": "Fjern valgte",
     "sort": {
       "label": "Sorter pakker",
       "toggle_direction": "Veksle sorteringsrekkefølge",
@@ -1445,10 +1442,7 @@
     }
   },
   "action_bar": {
-    "title": "handlingslinje",
-    "selection": "0 valgt | 1 valgt | {count} valgt",
-    "shortcut": "Trykk «{key}» for å fokusere handlinger",
-    "button_close_aria_label": "Lukk handlingslinje"
+    "selection": "0 valgt | 1 valgt | {count} valgt"
   },
   "logo_menu": {
     "copy_svg": "Kopier logo som SVG",

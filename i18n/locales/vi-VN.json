@@ -336,7 +336,6 @@
       "weekly_downloads": "Lượt tải hàng tuần",
       "keywords": "Từ khóa",
       "license": "Giấy phép",
-      "select": "Chọn gói",
       "select_maximum": "Chỉ có thể chọn tối đa {count} gói"
     },
     "versions": {
@@ -850,8 +849,6 @@
       "secure": "Không có cảnh báo",
       "insecure": "Có cảnh báo"
     },
-    "view_selected": "Xem các mục đã chọn",
-    "clear_selected_label": "Xóa các mục đã chọn",
     "sort": {
       "label": "Sắp xếp package",
       "toggle_direction": "Đổi chiều sắp xếp",
@@ -1308,10 +1305,7 @@
     }
   },
   "action_bar": {
-    "title": "thanh thao tác",
-    "selection": "Đã chọn 0 | Đã chọn 1 | Đã chọn {count}",
-    "shortcut": "Nhấn \"{key}\" để tập trung vào các thao tác",
-    "button_close_aria_label": "Đóng thanh thao tác"
+    "selection": "Đã chọn 0 | Đã chọn 1 | Đã chọn {count}"
   },
   "logo_menu": {
     "copy_svg": "Sao chép SVG",

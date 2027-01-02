@@ -336,7 +336,6 @@
       "weekly_downloads": "Total unduhan mingguan",
       "keywords": "Kata kunci",
       "license": "Lisensi",
-      "select": "Pilih paket",
       "select_maximum": "Maksimum {count} paket dapat dipilih"
     },
     "versions": {
@@ -853,8 +852,6 @@
       "secure": "Tanpa peringatan",
       "insecure": "Dengan peringatan"
     },
-    "view_selected": "Lihat yang dipilih",
-    "clear_selected_label": "Hapus yang dipilih",
     "sort": {
       "label": "Urutkan paket",
       "toggle_direction": "Ganti arah urutan",
@@ -1310,10 +1307,7 @@
     }
   },
   "action_bar": {
-    "title": "bar aksi",
-    "selection": "0 dipilih | 1 dipilih | {count} dipilih",
-    "shortcut": "Tekan \"{key}\" untuk memfokuskan aksi",
-    "button_close_aria_label": "Tutup bar aksi"
+    "selection": "0 dipilih | 1 dipilih | {count} dipilih"
   },
   "logo_menu": {
     "copy_svg": "Salin logo sebagai SVG",

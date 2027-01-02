@@ -10,13 +10,10 @@ definePageMeta({
 
 const route = useRoute()
 
-const { selectedPackages, showSelectionView, openSelectionView, closeSelectionView } =
-  usePackageSelection()
-
-watch(selectedPackages, packages => {
-  if (packages.length === 0) {
-    closeSelectionView()
-  }
+const { selectedPackages } = usePackageSelection()
+const isComparing = shallowRef(false)
+onMounted(() => {
+  isComparing.value = selectedPackages.value.length > 0
 })
 
 // Preferences (persisted to localStorage)
@@ -29,7 +26,7 @@ const {
   resetColumns,
 } = usePackageListPreferences()
 
-const PYPI_SEARCH_COLUMN_IDS = new Set(['name'])
+const PYPI_SEARCH_COLUMN_IDS = new Set(['name', 'version', 'description'])
 
 // Debounced URL update for page (less aggressive to avoid too many URL changes)
 //Use History API directly to update URL without triggering Router's scroll-to-top
@@ -117,7 +114,7 @@ const displayColumns = computed<ColumnConfig[]>(() => {
     .map(column => ({
       id: column.id,
       width: column.width,
-      visible: true,
+      visible: column.id === 'name' || column.visible,
       sortable: false,
     }))
 })
@@ -174,18 +171,29 @@ watch(
   { flush: 'sync' },
 )
 
-// Reset page when query changes
+function isNewQuery(newQuery: string, oldQuery: string) {
+  return newQuery.trim() !== oldQuery.trim() && (!!oldQuery || newQuery !== route.query.q)
+}
+
 watch(query, (newQuery, oldQuery) => {
-  if (newQuery.trim() === (oldQuery || '').trim() || (!oldQuery && newQuery === route.query.q))
-    return
-  currentPage.value = 1
-  hasInteracted.value = true
+  if (isNewQuery(newQuery, oldQuery)) hasInteracted.value = true
 })
+watch(
+  committedQuery,
+  (newQuery, oldQuery) => {
+    if (!isNewQuery(newQuery, oldQuery)) return
+    updateUrlPage.cancel()
+    currentPage.value = 1
+  },
+  { flush: 'sync' },
+)
 
 const isVisible = (el: HTMLElement) => el.getClientRects().length > 0
 
 function getFocusableElements(): HTMLElement[] {
-  const packages = Array.from(document.querySelectorAll<HTMLElement>('[data-result-index]'))
+  const packages = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-result-index]:enabled, a[data-result-index]'),
+  )
     .filter(isVisible)
     .sort((a, b) => {
       const aIdx = Number.parseInt(a.dataset.resultIndex ?? '0', 10)
@@ -247,9 +255,14 @@ function handleResultsKeydown(e: KeyboardEvent) {
     return
   }
   // If the active element is an input, navigate to exact match or wait for results
-  if (e.key === 'Enter' && document.activeElement?.tagName === 'INPUT') {
+  const activeElement = document.activeElement
+  if (
+    e.key === 'Enter' &&
+    activeElement instanceof HTMLInputElement &&
+    activeElement.type !== 'checkbox'
+  ) {
     // Get value directly from input; route updates can lag behind the active keystroke
-    const inputValue = (document.activeElement as HTMLInputElement).value.trim()
+    const inputValue = activeElement.value.trim()
     if (!inputValue) return
 
     // When instantSearch is off, commit the query so search starts
@@ -440,32 +453,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <PackageActionBar v-if="!showSelectionView" />
-
-  <main class="flex-1 py-8 search-page" :class="{ 'overflow-x-hidden': viewMode !== 'table' }">
+  <main class="flex-1 py-8 search-page" :class="{ 'overflow-x-clip': viewMode !== 'table' }">
     <div class="container-sm">
-      <div class="flex items-center justify-between gap-4 mb-4">
-        <h1 class="font-mono text-2xl sm:text-3xl font-medium">
-          {{ $t('search.title') }}
-        </h1>
-        <button
-          v-if="showSelectionView"
-          type="button"
-          class="cursor-pointer inline-flex items-center gap-2 font-mono text-sm text-fg-muted hover:text-fg transition-colors duration-200 rounded focus-visible:outline-accent/70 shrink-0"
-          @click="closeSelectionView"
-          :aria-label="$t('nav.back')"
-        >
-          <span class="i-lucide:arrow-left rtl-flip w-4 h-4" aria-hidden="true" />
-          <span class="hidden sm:inline">{{ $t('nav.back') }}</span>
-        </button>
-      </div>
+      <h1 class="font-mono text-2xl sm:text-3xl font-medium mb-4">
+        {{ $t('search.title') }}
+      </h1>
 
-      <PackageSelectionView
-        v-if="showSelectionView && selectedPackages.length"
-        :view-mode="viewMode"
+      <SearchResultsCompareBar
+        v-if="isComparing && displayResults.length === 0"
+        v-model:selecting="isComparing"
       />
 
-      <section v-else-if="committedQuery" class="results-layout">
+      <section v-if="committedQuery" class="results-layout">
         <SearchResultsSkeleton
           v-if="showSearching"
           :view-mode="viewMode"
@@ -480,8 +479,9 @@ onBeforeUnmount(() => {
             <ButtonBase @click="retry">{{ $t('common.retry') }}</ButtonBase>
           </div>
 
-          <div v-else-if="visibleResults && displayResults.length > 0" class="mb-6">
+          <template v-else-if="displayResults.length > 0">
             <PackageListToolbar
+              class="mb-2!"
               :filters="filters"
               v-model:sort-option="sortOption"
               v-model:view-mode="viewMode"
@@ -495,7 +495,6 @@ onBeforeUnmount(() => {
               :disabled-sort-keys="disabledSortKeys"
               search-context
               @toggle-column="toggleColumn"
-              @toggle-selection="openSelectionView"
               @reset-columns="resetColumns"
               @clear-filter="handleClearFilter"
               @clear-all-filters="clearAllFilters"
@@ -506,44 +505,30 @@ onBeforeUnmount(() => {
               @update:updated-within="setUpdatedWithin"
               @toggle-keyword="toggleKeyword"
             />
-            <p
-              v-if="viewMode === 'cards' && paginationMode === 'infinite'"
-              class="text-fg-muted text-sm mt-4 font-mono"
-            >
-              <template v-if="isRelevanceSort">
+            <SearchResultsCompareBar v-model:selecting="isComparing">
+              <template v-if="viewMode === 'table' || paginationMode === 'paginated'">
                 {{
                   $t(
-                    'search.found_packages',
-                    { count: $n(visibleResults.total) },
-                    visibleResults.total,
+                    'filters.count.showing_paginated',
+                    { pageSize: $n(displayResults.length), count: $n(effectiveTotal) },
+                    effectiveTotal,
                   )
                 }}
               </template>
               <template v-else>
                 {{
-                  $t('search.found_packages_sorted', { count: $n(effectiveTotal) }, effectiveTotal)
+                  $t(
+                    isRelevanceSort ? 'search.found_packages' : 'search.found_packages_sorted',
+                    { count: $n(effectiveTotal) },
+                    effectiveTotal,
+                  )
                 }}
+                <span aria-hidden="true" v-if="status === 'pending'" class="text-fg-subtle">
+                  {{ $t('search.updating') }}
+                </span>
               </template>
-              <span aria-hidden="true" v-if="status === 'pending'" class="text-fg-subtle">
-                {{ $t('search.updating') }}
-              </span>
-            </p>
-            <p
-              v-if="viewMode === 'table' || paginationMode === 'paginated'"
-              class="text-fg-muted text-sm mt-4 font-mono"
-            >
-              {{
-                $t(
-                  'filters.count.showing_paginated',
-                  {
-                    pageSize: $n(displayResults.length),
-                    count: $n(effectiveTotal),
-                  },
-                  effectiveTotal,
-                )
-              }}
-            </p>
-          </div>
+            </SearchResultsCompareBar>
+          </template>
 
           <div v-else-if="status === 'success'" class="py-12">
             <p class="text-fg-muted font-mono mb-6 text-center">
@@ -557,8 +542,7 @@ onBeforeUnmount(() => {
             :search-query="query"
             :filters="filters"
             search-context
-            heading-level="h2"
-            show-publisher
+            :selecting="isComparing"
             :has-more="hasMore"
             :is-loading="isLoadingMore"
             :page-size="preferredPageSize"

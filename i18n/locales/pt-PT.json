@@ -435,7 +435,6 @@
       "weekly_downloads": "Transferências semanais",
       "keywords": "Palavras-chave",
       "license": "Licença",
-      "select": "Selecionar pacote",
       "select_maximum": "Podem ser selecionados {count} pacotes no máximo"
     },
     "versions": {
@@ -959,8 +958,6 @@
       "secure": "Sem avisos",
       "insecure": "Com avisos"
     },
-    "view_selected": "Ver selecionados",
-    "clear_selected_label": "Limpar seleção",
     "sort": {
       "label": "Ordenar pacotes",
       "toggle_direction": "Alternar direção de ordenação",
@@ -1433,10 +1430,7 @@
     }
   },
   "action_bar": {
-    "title": "Barra de ações",
-    "selection": "0 selecionadas | 1 selecionado | {count} selecionadas",
-    "shortcut": "Prime \"{key}\" para focar nas ações",
-    "button_close_aria_label": "Fechar barra de ações"
+    "selection": "0 selecionadas | 1 selecionado | {count} selecionadas"
   },
   "logo_menu": {
     "copy_svg": "Copiar logótipo como SVG",
