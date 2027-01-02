@@ -48,14 +48,14 @@ useSeoMeta({
       :version-url-pattern="versionUrlPattern"
       page="stats"
     />
-    <div class="container w-full py-8">
+    <div class="container w-full pt-4 pb-8">
       <div v-if="error?.statusCode === 404" class="py-20 text-center" role="alert">
         <p class="text-fg-muted mb-4">{{ $t('pypi_stats.load_error') }}</p>
         <LinkBase variant="button-secondary" :to="packageRoute(packageName)">
           {{ $t('code.back_to_package') }}
         </LinkBase>
       </div>
-      <div v-else class="max-w-4xl space-y-8">
+      <div v-else class="max-w-4xl">
         <PypiStats :key="projectName" :name="projectName" trends />
         <PypiWheelCoverage
           v-if="release"
@@ -75,6 +75,7 @@ useSeoMeta({
               $t('common.retry')
             }}</ButtonBase>
           </template>
+          <template v-else-if="pkg">{{ $t('pypi_distributions.empty') }}</template>
           <template v-else>{{ $t('common.loading') }}</template>
         </div>
       </div>

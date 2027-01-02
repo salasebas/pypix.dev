@@ -199,6 +199,33 @@ for (const viewport of VIEWPORTS) {
       expect(await collectLayoutShifts(page, 'Data available for 1 of 180 days')).toEqual([])
     })
 
+    test('loading an empty download history', async ({ page, goto }) => {
+      await page.route('**/api/pypi/stats/requests/*', route =>
+        route.fulfill({
+          json: { series: 'overall', refreshedAt: Date.now(), stale: false, data: [] },
+        }),
+      )
+      await delayResponses(page, '**/api/pypi/stats/**')
+      await goto('/package-stats/requests/v/2.32.5', { waitUntil: 'hydration' })
+      expect(await collectLayoutShifts(page, 'No data for this period')).toEqual([])
+    })
+
+    test('a breakdown that fails late', async ({ page, goto }) => {
+      const failure = Promise.withResolvers<void>()
+      await page.route('**/api/pypi/stats/requests/*', async route => {
+        if (route.request().url().endsWith('/system')) await failure.promise
+        await route.fulfill({ status: 503 })
+      })
+      await goto('/package-stats/requests/v/2.32.5', { waitUntil: 'hydration' })
+      await page.getByRole('button', { name: 'OS', exact: true }).click()
+      const wheels = page.locator('#wheels')
+      await expect(wheels).toContainText('source distribution')
+      const before = await wheels.boundingBox()
+      failure.resolve()
+      await expect(page.getByText(/available right now/)).toBeVisible()
+      expect(await wheels.boundingBox()).toEqual(before)
+    })
+
     for (const { from, to, content } of NAVIGATIONS) {
       test(`navigating from ${from} to ${to}`, async ({ page, goto }) => {
         await goto(from, { waitUntil: 'hydration' })

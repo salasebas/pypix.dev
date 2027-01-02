@@ -106,9 +106,7 @@ function handleKey(event: KeyboardEvent) {
 <template>
   <figure class="flex flex-col gap-1.5 text-xs text-fg-muted" dir="ltr">
     <div class="readout relative flex items-center h-7" :class="{ inspecting }">
-      <span class="summary">{{
-        hasData ? $t('pypi_stats.peak', { count: $n(peak) }) : $t('pypi_stats.missing')
-      }}</span>
+      <span v-if="hasData" class="summary">{{ $t('pypi_stats.peak', { count: $n(peak) }) }}</span>
       <span class="summary hint ms-auto">{{ $t('chart_tools.hint') }}</span>
       <output
         aria-hidden="true"

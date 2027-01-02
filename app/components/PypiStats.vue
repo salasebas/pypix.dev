@@ -20,9 +20,13 @@ onMounted(() => {
 <template>
   <section
     id="downloads"
-    class="border-t border-border text-sm tabular-nums [overflow-wrap:anywhere]"
+    class="text-sm tabular-nums [overflow-wrap:anywhere]"
+    :class="{ 'border-t border-border pt-3': !trends }"
   >
-    <div class="flex flex-wrap items-center justify-between gap-x-3">
+    <div
+      class="flex flex-wrap items-center justify-between gap-x-3"
+      :class="{ 'sm:-mt-2.5': trends }"
+    >
       <h2 class="text-base font-semibold tracking-tight">{{ t('pypi_stats.title', { name }) }}</h2>
       <LinkBase
         class="min-h-11 text-xs"
@@ -67,7 +71,6 @@ onMounted(() => {
 <style scoped>
 section {
   container-type: inline-size;
-  padding-block-start: 0.75rem;
 }
 
 .totals {

@@ -43,6 +43,38 @@ test('the overview loads only the summary and links to the statistics of the rel
   expect(hydrationErrors).toEqual([])
 })
 
+test('a slow summary leaves the download history usable', async ({ page, goto }) => {
+  const recent = Promise.withResolvers<void>()
+  await page.route('**/api/pypi/stats/**', async route => {
+    const series = new URL(route.request().url()).pathname.split('/').at(-1)
+    if (series === 'recent') await recent.promise
+    const data =
+      series === 'recent'
+        ? { last_day: 321, last_week: 4321, last_month: 54321 }
+        : [{ category: 'without_mirrors', date: yesterday(), downloads: 321 }]
+    await route.fulfill({ json: { series, refreshedAt: Date.now(), stale: false, data } })
+  })
+  await goto('/package-stats/requests/v/2.32.5', { waitUntil: 'hydration' })
+  const downloads = page.locator('#downloads')
+  await expect(downloads.getByRole('slider')).toBeVisible()
+  await expect(downloads).not.toContainText('54,321')
+  recent.resolve()
+  await expect(downloads).toContainText('54,321')
+})
+
+test('a release without files says so instead of loading forever', async ({ page, goto }) => {
+  await page.route('**/api/pypi/stats/**', route => route.fulfill({ status: 503 }))
+  await goto('/package-stats/requests/v/2.32.5', { waitUntil: 'hydration' })
+  await page.route(/\/api\/pypi\/package\/requests\?.*version=2\.32\.4/, async route => {
+    const response = await route.fetch()
+    await route.fulfill({ json: { ...(await response.json()), requestedVersion: null } })
+  })
+  await page.getByRole('button', { name: /^2\.32\.5/ }).click()
+  await page.getByRole('button', { name: 'Expand' }).click()
+  await page.getByRole('option', { name: '2.32.4', exact: true }).click()
+  await expect(page.getByText('No files were published for this release.')).toBeVisible()
+})
+
 test('heatmap, chart and table distinguish missing days from zero and exclude mirrors', async ({
   page,
   goto,
