@@ -3838,6 +3838,63 @@
         "requirements": {
           "type": "string"
         },
+        "resolution": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "python": {
+              "type": "string"
+            },
+            "platform": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "date_hint": {
+              "type": "string"
+            },
+            "extras": {
+              "type": "string"
+            },
+            "extras_selected": {
+              "type": "string"
+            },
+            "calculate": {
+              "type": "string"
+            },
+            "calculating": {
+              "type": "string"
+            },
+            "calculated": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            },
+            "not_calculated": {
+              "type": "string"
+            },
+            "no_solution": {
+              "type": "string"
+            },
+            "incomplete": {
+              "type": "string"
+            },
+            "no_solution_detail": {
+              "type": "string"
+            },
+            "incomplete_detail": {
+              "type": "string"
+            },
+            "command": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
         "selector": {
           "type": "object",
           "properties": {

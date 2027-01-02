@@ -1,4 +1,5 @@
 import type { SlimPackument, SlimVersion } from '#shared/types/npm-registry'
+import type { ResolutionState } from './useDependencyResolution'
 import { NO_DEPENDENCY_ID, comparisonRelease } from './useComparisonSelection'
 
 /**
@@ -26,9 +27,9 @@ export interface PackageComparisonData {
   installSize?: {
     selfSize: number
     totalSize: number
-    /** Total dependency count */
-    dependencyCount: number
   }
+  /** Resolved dependency graph, absent until the visitor requests it */
+  resolution?: ResolutionState
   analysis?: PackageAnalysisResponse
   vulnerabilities?: {
     count: number
@@ -66,7 +67,10 @@ function distributionFormat(filename?: string) {
   )
 }
 
-export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
+export function usePackageComparison(
+  packageNames: MaybeRefOrGetter<string[]>,
+  resolutions?: ReadonlyMap<string, ResolutionState>,
+) {
   const { t } = useI18n()
   const numberFormatter = useNumberFormatter()
   const compactNumberFormatter = useCompactNumberFormatter()
@@ -82,7 +86,11 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
   })
 
   const packagesData = computed(() => {
-    const columns = packages.value.map(spec => cache.get(spec) ?? null)
+    const columns = packages.value.map(spec => {
+      const data = cache.get(spec) ?? null
+      const resolution = data && resolutions?.get(releaseKey(data.package))
+      return resolution ? { ...data, resolution } : data
+    })
     const formats = new Set(
       columns.flatMap(data =>
         data?.packageSize != null && !data.isNoDependency
@@ -254,8 +262,8 @@ function createNoDependencyData(): PackageComparisonData {
     installSize: {
       selfSize: 0,
       totalSize: 0,
-      dependencyCount: 0,
     },
+    resolution: { status: 'resolved', packages: [] },
     analysis: undefined,
     vulnerabilities: undefined,
     metadata: {
@@ -492,12 +500,21 @@ function computeFacetValue(
       }
     }
     case 'totalDependencies': {
-      if (!data.installSize) return null
-      const totalDepCount = data.installSize.dependencyCount
-      return {
-        raw: totalDepCount,
-        display: formatNumber(totalDepCount),
-        status: totalDepCount > 50 ? 'warning' : 'neutral',
+      switch (data.resolution?.status) {
+        case 'resolved': {
+          const count = data.resolution.packages.length
+          return {
+            raw: count,
+            display: formatNumber(count),
+            status: count > 50 ? 'warning' : 'neutral',
+          }
+        }
+        case 'unsatisfiable':
+          return { raw: null, display: t('compare.resolution.no_solution'), status: 'muted' }
+        case 'incomplete':
+          return { raw: null, display: t('compare.resolution.incomplete'), status: 'muted' }
+        default:
+          return { raw: null, display: t('compare.resolution.not_calculated'), status: 'muted' }
       }
     }
     case 'githubStars': {
