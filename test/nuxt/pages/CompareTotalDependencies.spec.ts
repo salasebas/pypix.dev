@@ -104,6 +104,7 @@ it('discards totals when the environment changes and restores the choice from th
 
   await wrapper.get('#resolution-platform').setValue('windows')
   await vi.waitFor(() => expect(readTotals()).toEqual(['Not calculated', 'Not calculated']))
+  await wrapper.get('form button[aria-expanded="false"]').trigger('click')
   await wrapper.get('form input[type="checkbox"]').setValue(true)
   await vi.waitFor(() =>
     expect(wrapper.vm.$router.currentRoute.value.query).toMatchObject({

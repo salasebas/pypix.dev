@@ -179,11 +179,13 @@ output {
 }
 
 .bars {
+  padding-block-start: 0.75rem;
   background: linear-gradient(
-    transparent calc(50% - 0.5px),
-    var(--border-subtle) 50%,
-    transparent calc(50% + 0.5px)
-  );
+      transparent calc(50% - 0.5px),
+      var(--border-subtle) 50%,
+      transparent calc(50% + 0.5px)
+    )
+    content-box;
 }
 
 .bars:has(:focus-visible) {

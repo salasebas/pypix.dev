@@ -28,7 +28,8 @@ const props = withDefaults(
 
 const isOpen = shallowRef(false)
 const dropdownRef = useTemplateRef('dropdownRef')
-const listboxRef = useTemplateRef('listboxRef')
+const scrollArea = useTemplateRef('scrollArea')
+const listboxRef = computed(() => scrollArea.value?.viewport)
 const focusedIndex = shallowRef(-1)
 
 onClickOutside(dropdownRef, () => {
@@ -81,13 +82,11 @@ const latestVersion = computed(() => props.distTags.latest)
 
 const versionToTags = computed(() => buildVersionToTagsMap(props.distTags))
 
-const visibleVersionGroups = computed(() => {
-  if (!hasLoadedAll.value || showAllGroups.value) {
-    return versionGroups.value
-  }
+function isGroupVisible(group: VersionGroup) {
+  return !hasLoadedAll.value || showAllGroups.value || !!group.primaryVersion.tags?.length
+}
 
-  return versionGroups.value.filter(group => group.primaryVersion.tags?.length)
-})
+const visibleVersionGroups = computed(() => versionGroups.value.filter(isGroupVisible))
 
 const hasAdditionalGroups = computed(() =>
   versionGroups.value.some(group => !group.primaryVersion.tags?.length),
@@ -344,6 +343,7 @@ async function toggleGroup(groupId: string) {
   try {
     const allVersions = await loadAllVersions()
     processLoadedVersions(allVersions)
+    await nextTick()
 
     // Find the group again after processing (it may have moved)
     const updatedGroup = versionGroups.value.find(g => g.id === groupId)
@@ -466,6 +466,10 @@ function handleListboxKeydown(event: KeyboardEvent) {
   }
 }
 
+function isListboxFocused() {
+  return document.activeElement === listboxRef.value
+}
+
 function scrollToFocused() {
   nextTick(() => {
     const focused = listboxRef.value?.querySelector('[data-focused="true"]')
@@ -561,138 +565,153 @@ watch(
     >
       <div
         v-if="isOpen"
-        ref="listboxRef"
-        role="listbox"
-        tabindex="0"
-        :aria-activedescendant="
-          focusedIndex >= 0 ? `version-${flatItems[focusedIndex]?.version?.version}` : undefined
-        "
-        class="absolute top-full mt-2 min-w-[220px] max-w-[calc(100vw-40px)] bg-bg-subtle/80 backdrop-blur-sm border border-border-subtle rounded-lg shadow-lg shadow-fg-subtle/10 z-50 py-1 max-h-[400px] overflow-y-auto overscroll-contain focus-visible:outline-none"
+        class="absolute top-full mt-2 min-w-[220px] max-w-[calc(100vw-40px)] bg-bg-subtle/80 backdrop-blur-sm border border-border-subtle rounded-lg shadow-lg shadow-fg-subtle/10 z-50 overflow-hidden"
         :class="positionClass"
-        @keydown="handleListboxKeydown"
       >
-        <!-- Version groups -->
-        <div v-for="group in visibleVersionGroups" :key="group.id">
-          <!-- Group header (primary version) -->
-          <div
-            :id="`version-${group.primaryVersion.version}`"
-            role="option"
-            :aria-selected="group.primaryVersion.isCurrent"
-            :data-focused="
-              flatItems[focusedIndex]?.groupId === group.id &&
-              flatItems[focusedIndex]?.type === 'group'
-            "
-            class="flex items-center gap-2 px-3 py-2 text-sm font-mono hover:bg-bg-muted transition-[color,background-color] focus-visible:outline-none"
-            :class="[
-              group.primaryVersion.isCurrent ? 'text-fg bg-bg-muted' : 'text-fg-muted',
-              flatItems[focusedIndex]?.groupId === group.id &&
-              flatItems[focusedIndex]?.type === 'group'
-                ? 'bg-bg-muted'
-                : '',
-            ]"
+        <ScrollArea
+          ref="scrollArea"
+          role="listbox"
+          tabindex="0"
+          :aria-activedescendant="
+            focusedIndex >= 0 ? `version-${flatItems[focusedIndex]?.version?.version}` : undefined
+          "
+          class="py-1 max-h-[400px] focus-visible:outline-none"
+          @keydown="handleListboxKeydown"
+        >
+          <!-- Version groups -->
+          <CollapsiblePanel
+            v-for="group in versionGroups"
+            :key="group.id"
+            :open="isGroupVisible(group)"
+            unmount-on-close
           >
-            <!-- Expand button -->
-            <button
-              v-if="canToggleGroup(group)"
-              type="button"
-              class="w-4 h-4 flex items-center justify-center text-fg-subtle hover:text-fg transition-colors shrink-0"
-              :aria-expanded="isGroupOpen(group)"
-              :aria-label="isGroupOpen(group) ? $t('common.collapse') : $t('common.expand')"
-              @click.stop="toggleGroup(group.id)"
+            <!-- Group header (primary version) -->
+            <div
+              :id="`version-${group.primaryVersion.version}`"
+              role="option"
+              :aria-selected="group.primaryVersion.isCurrent"
+              :data-focused="
+                flatItems[focusedIndex]?.groupId === group.id &&
+                flatItems[focusedIndex]?.type === 'group'
+              "
+              class="flex items-center gap-2 px-3 py-2 text-sm font-mono hover:bg-bg-muted transition-[color,background-color] focus-visible:outline-none"
+              :class="[
+                group.primaryVersion.isCurrent ? 'text-fg bg-bg-muted' : 'text-fg-muted',
+                flatItems[focusedIndex]?.groupId === group.id &&
+                flatItems[focusedIndex]?.type === 'group'
+                  ? 'bg-bg-muted'
+                  : '',
+              ]"
             >
-              <span
-                v-if="group.isLoading"
-                class="i-svg-spinners:ring-resize w-3 h-3"
-                aria-hidden="true"
-              />
-              <span
-                v-else
-                class="w-3 h-3 transition-transform duration-200 rtl-flip"
-                :class="isGroupOpen(group) ? 'i-lucide:chevron-down' : 'i-lucide:chevron-right'"
-                aria-hidden="true"
-              />
-            </button>
-            <span v-else class="w-4 h-4 shrink-0" />
-
-            <!-- Version link -->
-            <NuxtLink
-              :to="getVersionUrl(group.primaryVersion.version)"
-              class="flex-1 truncate hover:text-fg transition-colors"
-              @click="isOpen = false"
-            >
-              <span dir="ltr">
-                {{ group.primaryVersion.version }}
-              </span>
-            </NuxtLink>
-
-            <!-- Tags -->
-            <span v-if="group.primaryVersion.tags?.length" class="flex items-center gap-1 shrink-0">
-              <span
-                v-for="tag in group.primaryVersion.tags"
-                :key="tag"
-                class="text-xs px-1.5 py-0.5 rounded font-sans font-medium"
-                :class="tag === 'latest' ? 'badge-accent' : 'badge-subtle'"
+              <!-- Expand button -->
+              <button
+                v-if="canToggleGroup(group)"
+                type="button"
+                class="w-4 h-4 flex items-center justify-center text-fg-subtle cursor-pointer hover:text-fg transition-colors shrink-0"
+                :aria-expanded="isGroupOpen(group)"
+                :aria-label="isGroupOpen(group) ? $t('common.collapse') : $t('common.expand')"
+                @click.stop="toggleGroup(group.id)"
               >
-                {{ tag }}
-              </span>
-            </span>
-          </div>
+                <span
+                  v-if="group.isLoading"
+                  class="i-svg-spinners:ring-resize w-3 h-3"
+                  aria-hidden="true"
+                />
+                <span
+                  v-else
+                  class="i-lucide:chevron-right w-3 h-3 motion-safe:transition-transform motion-safe:duration-250 rtl-flip"
+                  :class="{ 'rotate-90': isGroupOpen(group) }"
+                  aria-hidden="true"
+                />
+              </button>
+              <span v-else class="w-4 h-4 shrink-0" />
 
-          <!-- Expanded versions -->
-          <div
-            v-if="group.isExpanded && group.versions.length > 1"
-            class="ms-6 border-is border-border"
-          >
-            <template v-for="v in group.versions.slice(1)" :key="v.version">
+              <!-- Version link -->
               <NuxtLink
-                :id="`version-${v.version}`"
-                :to="getVersionUrl(v.version)"
-                role="option"
-                :aria-selected="v.isCurrent"
-                :data-focused="
-                  flatItems[focusedIndex]?.groupId === group.id &&
-                  flatItems[focusedIndex]?.type === 'version' &&
-                  flatItems[focusedIndex]?.version?.version === v.version
-                "
-                class="flex items-center justify-between gap-2 ps-4 pe-3 py-1.5 text-xs font-mono hover:bg-bg-muted transition-[color,background-color] focus-visible:outline-none"
-                :class="[
-                  v.isCurrent ? 'text-fg bg-bg-muted' : 'text-fg-subtle',
-                  flatItems[focusedIndex]?.version?.version === v.version ? 'bg-bg-muted' : '',
-                ]"
+                :to="getVersionUrl(group.primaryVersion.version)"
+                class="flex-1 truncate hover:text-fg transition-colors"
                 @click="isOpen = false"
               >
-                <span class="truncate" dir="ltr">{{ v.version }}</span>
-                <span v-if="v.tags?.length" class="flex items-center gap-1 shrink-0">
-                  <span
-                    v-for="tag in v.tags"
-                    :key="tag"
-                    class="text-4xs px-1 py-0.5 rounded font-sans font-medium"
-                    :class="tag === 'latest' ? 'badge-accent' : 'badge-subtle'"
-                  >
-                    {{ tag }}
-                  </span>
+                <span dir="ltr">
+                  {{ group.primaryVersion.version }}
                 </span>
               </NuxtLink>
-            </template>
-          </div>
-        </div>
 
-        <!-- Link to package page for full version list -->
-        <div class="border-t border-border mt-1 pt-1 px-3 py-2">
-          <NuxtLink
-            :to="packageVersionsRoute(packageName, currentVersion)"
-            class="text-xs text-fg-subtle hover:text-fg transition-[color] focus-visible:outline-none focus-visible:text-fg"
-            @click="isOpen = false"
-          >
-            {{
-              $t(
-                'package.versions.view_all',
-                { count: Object.keys(versions).length },
-                Object.keys(versions).length,
-              )
-            }}
-          </NuxtLink>
-        </div>
+              <!-- Tags -->
+              <span
+                v-if="group.primaryVersion.tags?.length"
+                class="flex items-center gap-1 shrink-0"
+              >
+                <span
+                  v-for="tag in group.primaryVersion.tags"
+                  :key="tag"
+                  class="text-xs px-1.5 py-0.5 rounded font-sans font-medium"
+                  :class="tag === 'latest' ? 'badge-accent' : 'badge-subtle'"
+                >
+                  {{ tag }}
+                </span>
+              </span>
+            </div>
+
+            <!-- Expanded versions -->
+            <CollapsiblePanel
+              :open="group.isExpanded && group.versions.length > 1"
+              @opened="isListboxFocused() && scrollToFocused()"
+              unmount-on-close
+            >
+              <div class="ms-6 border-is border-border">
+                <template v-for="v in group.versions.slice(1)" :key="v.version">
+                  <NuxtLink
+                    :id="`version-${v.version}`"
+                    :to="getVersionUrl(v.version)"
+                    role="option"
+                    :aria-selected="v.isCurrent"
+                    :data-focused="
+                      flatItems[focusedIndex]?.groupId === group.id &&
+                      flatItems[focusedIndex]?.type === 'version' &&
+                      flatItems[focusedIndex]?.version?.version === v.version
+                    "
+                    class="flex items-center justify-between gap-2 ps-4 pe-3 py-1.5 text-xs font-mono hover:bg-bg-muted transition-[color,background-color] focus-visible:outline-none"
+                    :class="[
+                      v.isCurrent ? 'text-fg bg-bg-muted' : 'text-fg-subtle',
+                      flatItems[focusedIndex]?.version?.version === v.version ? 'bg-bg-muted' : '',
+                    ]"
+                    @click="isOpen = false"
+                  >
+                    <span class="truncate" dir="ltr">{{ v.version }}</span>
+                    <span v-if="v.tags?.length" class="flex items-center gap-1 shrink-0">
+                      <span
+                        v-for="tag in v.tags"
+                        :key="tag"
+                        class="text-4xs px-1 py-0.5 rounded font-sans font-medium"
+                        :class="tag === 'latest' ? 'badge-accent' : 'badge-subtle'"
+                      >
+                        {{ tag }}
+                      </span>
+                    </span>
+                  </NuxtLink>
+                </template>
+              </div>
+            </CollapsiblePanel>
+          </CollapsiblePanel>
+
+          <!-- Link to package page for full version list -->
+          <div class="border-t border-border mt-1 pt-1 px-3 py-2">
+            <NuxtLink
+              :to="packageVersionsRoute(packageName, currentVersion)"
+              class="text-xs text-fg-subtle hover:text-fg transition-[color] focus-visible:outline-none focus-visible:text-fg"
+              @click="isOpen = false"
+            >
+              {{
+                $t(
+                  'package.versions.view_all',
+                  { count: Object.keys(versions).length },
+                  Object.keys(versions).length,
+                )
+              }}
+            </NuxtLink>
+          </div>
+        </ScrollArea>
       </div>
     </Transition>
   </div>

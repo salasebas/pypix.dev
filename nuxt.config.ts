@@ -361,6 +361,8 @@ export default defineNuxtConfig({
         'shiki/core',
         'shiki/engine/javascript',
         'valibot',
+        '@ui-sdk/vue/collapsible',
+        '@ui-sdk/vue/scroll-area',
       ],
     },
   },

@@ -466,7 +466,7 @@ const showSkeleton = shallowRef(false)
           <div
             v-if="pkg.releaseCounts && resolvedVersion"
             :key="pkg.name + '@' + resolvedVersion"
-            class="overflow-x-hidden"
+            class="overflow-x-clip"
           >
             <PypiReleaseDetails :pkg :version="resolvedVersion" />
             <PypiDistributions :name="pkg.name" :version="resolvedVersion" />

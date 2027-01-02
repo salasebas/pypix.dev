@@ -38,6 +38,7 @@ const sectionList = computed(() => {
     .sort((a, b) => a.order - b.order)
 })
 
+const filesOpen = shallowRef(true)
 const fileSearch = ref('')
 
 const filteredChanges = computed(() => {
@@ -119,16 +120,11 @@ function handleFileSelect(file: FileChange) {
       </div>
 
       <div v-if="compare.dependencyChanges.length > 0" class="px-3 py-2.5 space-y-2">
-        <details v-for="section in sectionList" :key="section.key" class="group">
-          <summary
-            class="cursor-pointer list-none flex items-center gap-2 text-xs font-medium mb-2 hover:text-fg transition-colors"
-          >
-            <span
-              class="i-lucide:chevron-right w-3.5 h-3.5 transition-transform group-open:rotate-90"
-            />
-            <span :class="section.icon" class="w-3.5 h-3.5" />
+        <Disclosure v-for="section in sectionList" :key="section.key" size="sm">
+          <template #title>
+            <span :class="section.icon" class="w-3.5 h-3.5" aria-hidden="true" />
             {{ section.label }} ({{ section.changes.length }})
-          </summary>
+          </template>
 
           <div class="space-y-1 ms-5 max-h-40 overflow-y-auto">
             <div
@@ -176,7 +172,7 @@ function handleFileSelect(file: FileChange) {
               </span>
             </div>
           </div>
-        </details>
+        </Disclosure>
       </div>
 
       <div
@@ -188,78 +184,86 @@ function handleFileSelect(file: FileChange) {
     </div>
 
     <!-- File browser -->
-    <details class="flex-1 group min-h-0 overflow-y-auto" open>
-      <summary
-        class="border-b border-border px-3 py-2 shrink-0 cursor-pointer list-none flex items-center justify-between gap-2"
+    <div class="flex-1 min-h-0 overflow-y-auto">
+      <button
+        type="button"
+        :aria-expanded="filesOpen"
+        @click="filesOpen = !filesOpen"
+        class="w-full text-start border-b border-border px-3 py-2 shrink-0 cursor-pointer flex items-center justify-between gap-2"
       >
         <span class="text-xs font-medium flex items-center gap-1.5">
           <span class="i-lucide:file-text w-3.5 h-3.5" />
           {{ $t('compare.file_changes') }}
         </span>
         <span
-          class="i-lucide:chevron-right w-3.5 h-3.5 transition-transform group-open:rotate-90"
+          class="i-lucide:chevron-right w-3.5 h-3.5 motion-safe:transition-transform motion-safe:duration-250"
+          :class="{ 'rotate-90': filesOpen }"
+          aria-hidden="true"
         />
-      </summary>
+      </button>
+      <CollapsiblePanel :open="filesOpen">
+        <div class="sticky top-0 z-1 bg-bg-subtle border-b border-border px-3 py-2 space-y-2">
+          <div class="relative">
+            <span
+              class="absolute inset-is-2 top-1/2 -translate-y-1/2 i-lucide:search w-3 h-3 text-fg-subtle pointer-events-none"
+            />
+            <input
+              v-model="fileSearch"
+              type="search"
+              :placeholder="$t('compare.search_files_placeholder')"
+              :aria-label="$t('compare.search_files_placeholder')"
+              class="w-full text-2xs ps-6.5 pe-2 py-1 bg-bg-subtle border border-border rounded font-mono placeholder:text-fg-subtle transition-colors hover:border-border-hover focus:border-accent focus:outline-none"
+            />
+          </div>
+          <div class="flex items-center justify-end">
+            <select
+              v-model="fileFilter"
+              :aria-label="$t('compare.filter_files_label')"
+              class="text-3xs px-2 py-1 bg-bg-subtle border border-border rounded font-mono cursor-pointer hover:border-border-hover transition-colors"
+            >
+              <option value="all">
+                {{ $t('compare.file_filter_option.all', { count: allChanges.length }) }}
+              </option>
+              <option value="added">
+                {{ $t('compare.file_filter_option.added', { count: compare.stats.filesAdded }) }}
+              </option>
+              <option value="removed">
+                {{
+                  $t('compare.file_filter_option.removed', { count: compare.stats.filesRemoved })
+                }}
+              </option>
+              <option value="modified">
+                {{
+                  $t('compare.file_filter_option.modified', { count: compare.stats.filesModified })
+                }}
+              </option>
+            </select>
+          </div>
+        </div>
 
-      <div class="sticky top-0 z-1 bg-bg-subtle border-b border-border px-3 py-2 space-y-2">
-        <div class="relative">
-          <span
-            class="absolute inset-is-2 top-1/2 -translate-y-1/2 i-lucide:search w-3 h-3 text-fg-subtle pointer-events-none"
+        <div>
+          <div v-if="filteredChanges.length === 0" class="p-8 text-center text-xs text-fg-muted">
+            {{
+              fileSearch.trim()
+                ? $t('compare.no_files_search', { query: fileSearch.trim() })
+                : fileFilter === 'all'
+                  ? $t('compare.no_files_all')
+                  : fileFilter === 'added'
+                    ? $t('compare.no_files_filtered', { filter: $t('compare.filter.added') })
+                    : fileFilter === 'removed'
+                      ? $t('compare.no_files_filtered', { filter: $t('compare.filter.removed') })
+                      : $t('compare.no_files_filtered', { filter: $t('compare.filter.modified') })
+            }}
+          </div>
+
+          <DiffFileTree
+            v-else
+            :files="filteredChanges"
+            :selected-path="selectedFile?.path ?? null"
+            @select="handleFileSelect"
           />
-          <input
-            v-model="fileSearch"
-            type="search"
-            :placeholder="$t('compare.search_files_placeholder')"
-            :aria-label="$t('compare.search_files_placeholder')"
-            class="w-full text-2xs ps-6.5 pe-2 py-1 bg-bg-subtle border border-border rounded font-mono placeholder:text-fg-subtle transition-colors hover:border-border-hover focus:border-accent focus:outline-none"
-          />
         </div>
-        <div class="flex items-center justify-end">
-          <select
-            v-model="fileFilter"
-            :aria-label="$t('compare.filter_files_label')"
-            class="text-3xs px-2 py-1 bg-bg-subtle border border-border rounded font-mono cursor-pointer hover:border-border-hover transition-colors"
-          >
-            <option value="all">
-              {{ $t('compare.file_filter_option.all', { count: allChanges.length }) }}
-            </option>
-            <option value="added">
-              {{ $t('compare.file_filter_option.added', { count: compare.stats.filesAdded }) }}
-            </option>
-            <option value="removed">
-              {{ $t('compare.file_filter_option.removed', { count: compare.stats.filesRemoved }) }}
-            </option>
-            <option value="modified">
-              {{
-                $t('compare.file_filter_option.modified', { count: compare.stats.filesModified })
-              }}
-            </option>
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <div v-if="filteredChanges.length === 0" class="p-8 text-center text-xs text-fg-muted">
-          {{
-            fileSearch.trim()
-              ? $t('compare.no_files_search', { query: fileSearch.trim() })
-              : fileFilter === 'all'
-                ? $t('compare.no_files_all')
-                : fileFilter === 'added'
-                  ? $t('compare.no_files_filtered', { filter: $t('compare.filter.added') })
-                  : fileFilter === 'removed'
-                    ? $t('compare.no_files_filtered', { filter: $t('compare.filter.removed') })
-                    : $t('compare.no_files_filtered', { filter: $t('compare.filter.modified') })
-          }}
-        </div>
-
-        <DiffFileTree
-          v-else
-          :files="filteredChanges"
-          :selected-path="selectedFile?.path ?? null"
-          @select="handleFileSelect"
-        />
-      </div>
-    </details>
+      </CollapsiblePanel>
+    </div>
   </div>
 </template>

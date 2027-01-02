@@ -498,10 +498,11 @@ useSeoMeta({
                   :headers="tableHeaders"
                 />
               </div>
-              <details v-if="packagesData.some(data => data?.release)" class="py-4">
-                <summary class="cursor-pointer text-sm font-medium">
-                  {{ $t('compare.requirements') }}
-                </summary>
+              <Disclosure
+                v-if="packagesData.some(data => data?.release)"
+                class="py-4"
+                :title="$t('compare.requirements')"
+              >
                 <div class="grid gap-6 py-4 sm:grid-cols-2 text-sm">
                   <template v-for="(data, index) in packagesData" :key="packages[index]">
                     <section v-if="data?.release" class="min-w-0 space-y-2">
@@ -510,7 +511,7 @@ useSeoMeta({
                     </section>
                   </template>
                 </div>
-              </details>
+              </Disclosure>
             </TabPanel>
 
             <!-- Charts: per-facet bars & scatter -->

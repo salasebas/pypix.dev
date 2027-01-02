@@ -132,14 +132,16 @@ function handleFileClick(node: DiffTreeNode) {
       <template v-if="node.type === 'directory'">
         <button
           type="button"
-          class="w-full flex items-center gap-1.5 py-1.5 px-3 text-start font-mono text-sm transition-colors hover:bg-bg-muted"
+          class="w-full flex items-center gap-1.5 cursor-pointer py-1.5 px-3 text-start font-mono text-sm transition-colors hover:bg-bg-muted"
           :class="isNodeActive(node) ? 'text-fg' : 'text-fg-muted'"
           :style="{ paddingLeft: `${depth * 12 + 12}px` }"
+          :aria-expanded="isExpanded(node.path)"
           @click="toggleDir(node.path)"
         >
           <span
-            class="w-4 h-4 shrink-0 transition-transform"
-            :class="[isExpanded(node.path) ? 'i-lucide:chevron-down' : 'i-lucide:chevron-right']"
+            class="i-lucide:chevron-right w-4 h-4 shrink-0 motion-safe:transition-transform motion-safe:duration-250"
+            :class="{ 'rotate-90': isExpanded(node.path) }"
+            aria-hidden="true"
           />
           <span
             class="w-4 h-4 shrink-0"
@@ -151,21 +153,22 @@ function handleFileClick(node: DiffTreeNode) {
           />
           <span class="truncate">{{ node.name }}</span>
         </button>
-        <FileTree
-          v-if="isExpanded(node.path) && node.children"
-          :files="files"
-          :tree-nodes="node.children"
-          :selected-path="selectedPath"
-          :depth="depth + 1"
-          @select="emit('select', $event)"
-        />
+        <CollapsiblePanel v-if="node.children" :open="isExpanded(node.path)">
+          <FileTree
+            :files="files"
+            :tree-nodes="node.children"
+            :selected-path="selectedPath"
+            :depth="depth + 1"
+            @select="emit('select', $event)"
+          />
+        </CollapsiblePanel>
       </template>
 
       <!-- File -->
       <template v-else>
         <button
           type="button"
-          class="w-full flex items-center gap-1.5 py-1.5 px-3 font-mono text-sm transition-colors hover:bg-bg-muted text-start"
+          class="w-full flex items-center gap-1.5 cursor-pointer py-1.5 px-3 font-mono text-sm transition-colors hover:bg-bg-muted text-start"
           :class="selectedPath === node.path ? 'bg-bg-muted text-fg' : 'text-fg-muted'"
           :style="{ paddingLeft: `${depth * 12 + 32}px` }"
           @click="handleFileClick(node)"
