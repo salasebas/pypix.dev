@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   code:
-    name: 🤖 Autofix code
+    name: Autofix
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -31,13 +31,13 @@ jobs:
           node-version-file: .node-version
           cache: true
 
-      - name: 🎨 Check for non-RTL/non-a11y CSS classes
+      - name: Check for non-RTL/non-a11y CSS classes
         run: vp run lint:css
 
-      - name: 🌐 Compare translations
+      - name: Compare translations
         run: vp run i18n:check
 
-      - name: 🔠 Fix lint errors
+      - name: Fix lint errors
         run: vp run lint:fix
 
       - uses: autofix-ci/action@635ffb0c9798bd160680f18fd73371e355b85f27 # v1.3.2

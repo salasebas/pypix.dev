@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   lint:
-    name: 🔠 Lint project
+    name: Lint
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -35,14 +35,14 @@ jobs:
           node-version-file: .node-version
           run-install: false
 
-      - name: 📦 Install dependencies (root only, no scripts)
+      - name: Install dependencies (root only, no scripts)
         run: vp install --filter . --ignore-scripts
 
-      - name: 🔠 Lint project
+      - name: Lint project
         run: vp run lint
 
   types:
-    name: 💪 Type check
+    name: Type check
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -55,11 +55,11 @@ jobs:
           node-version-file: .node-version
           cache: true
 
-      - name: 💪 Type check
+      - name: Type check
         run: vp run test:types
 
   unit:
-    name: 🧪 Unit tests
+    name: Unit tests
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -72,10 +72,10 @@ jobs:
           node-version-file: .node-version
           cache: true
 
-      - name: 🧪 Unit tests
+      - name: Unit tests
         run: vp test --project unit --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml
 
-      - name: ⬆︎ Upload test results to Codecov
+      - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/test-results-action@0fa95f0e1eeaafde2c782583b36b28ad0d8c77d3 # v1
         with:
@@ -86,8 +86,8 @@ jobs:
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  test:
-    name: 🧪 Component tests
+  nuxt:
+    name: Nuxt tests
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -100,26 +100,26 @@ jobs:
           node-version-file: .node-version
           cache: true
 
-      - name: 🌐 Install browser
+      - name: Install browser
         run: vp exec playwright install chromium-headless-shell
 
-      - name: 🧪 Component tests
+      - name: Nuxt tests
         run: vp test --project nuxt --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml
 
-      - name: ⬆︎ Upload coverage reports to Codecov
+      - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
         with:
           report_type: test_results
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-      - name: ⬆︎ Upload coverage reports to Codecov
+      - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   browser:
-    name: 🖥️ Browser tests
+    name: Browser tests
     runs-on: ubuntu-24.04-arm
     container:
       image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
@@ -129,7 +129,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: 👑 Fix Git ownership
+      - name: Fix Git ownership
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - uses: voidzero-dev/setup-vp@8ecb39174989ce55af90f45cf55b02738599831d # v1.6.0
@@ -137,16 +137,16 @@ jobs:
           node-version-file: .node-version
           cache: true
 
-      - name: 🏗️ Build project
+      - name: Build project
         run: vp run build:test
         env:
           VALIDATE_HTML: true
 
-      - name: 🖥️ Test project (browser)
+      - name: Test project (browser)
         run: vp run test:browser:prebuilt
 
   a11y:
-    name: ♿ Accessibility audit
+    name: Accessibility
     runs-on: ubuntu-latest # See https://github.com/GoogleChrome/lighthouse/discussions/16834
     strategy:
       matrix:
@@ -162,17 +162,17 @@ jobs:
           node-version-file: .node-version
           cache: true
 
-      - name: 🏗️ Build project
+      - name: Build project
         run: vp run build:test
 
-      - name: ♿ Accessibility audit (Lighthouse - ${{ matrix.mode }} mode)
+      - name: Accessibility audit (Lighthouse - ${{ matrix.mode }} mode)
         run: vp run test:a11y:prebuilt
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
           LIGHTHOUSE_COLOR_MODE: ${{ matrix.mode }}
 
   knip:
-    name: 🧹 Unused code check
+    name: Unused code
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -185,11 +185,11 @@ jobs:
           node-version-file: .node-version
           cache: true
 
-      - name: 🧹 Check for unused code
+      - name: Check for unused code
         run: vp run knip
 
   i18n:
-    name: 🌐 i18n validation
+    name: Translations
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -202,13 +202,13 @@ jobs:
           node-version-file: .node-version
           run-install: false
 
-      - name: 📦 Install dependencies (root only, no scripts)
+      - name: Install dependencies (root only, no scripts)
         run: vp install --filter . --ignore-scripts
 
-      - name: 🌐 Check for missing or dynamic i18n keys
+      - name: Check for missing or dynamic i18n keys
         run: vp run i18n:report
 
-      - name: 🌐 Check i18n schema is up to date
+      - name: Check i18n schema is up to date
         run: |
           vp run i18n:schema
           git diff --exit-code i18n/schema.json
