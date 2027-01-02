@@ -21,7 +21,7 @@ async function stop() {
 }
 
 useEventListener('keydown', event => {
-  if (event.key !== 'Escape' || event.defaultPrevented || !selecting.value) return
+  if (event.key !== 'Escape' || isKeyTaken(event) || !selecting.value) return
   const target = event.target as HTMLElement
   if (target.closest('[role="dialog"], dialog, input:not([type="checkbox"])')) return
   stop()

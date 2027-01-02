@@ -6,9 +6,10 @@ import type { Ref } from 'vue'
  * Uses IntersectionObserver to detect which heading is at the top of the viewport.
  *
  * @param toc - Reactive array of TOC items
+ * @param content - Template ref of the element or component that renders the headings
  * @returns Object containing activeId
  */
-export function useActiveTocItem(toc: Ref<TocItem[]>) {
+export function useActiveTocItem(toc: Ref<TocItem[]>, content: Ref<unknown>) {
   const activeId = shallowRef<string | null>(null)
 
   // Only run observer logic on client
@@ -25,6 +26,7 @@ export function useActiveTocItem(toc: Ref<TocItem[]>) {
       observer.disconnect()
     }
     headingElements.clear()
+    if (!content.value) return
 
     // Find all heading elements that match TOC IDs
     const ids = toc.value.map(item => item.id)
@@ -89,7 +91,7 @@ export function useActiveTocItem(toc: Ref<TocItem[]>) {
   }
 
   onMounted(() => {
-    watch(toc, setupObserver, { immediate: true, flush: 'post' })
+    watch([toc, content], setupObserver, { immediate: true, flush: 'post' })
   })
 
   // Clean up on unmount

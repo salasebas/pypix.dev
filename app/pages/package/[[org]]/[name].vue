@@ -138,7 +138,7 @@ function prefetchReadmeMarkdown() {
 // Track active TOC item based on scroll position
 const readmeData = computed(() => (readmeStatus.value === 'success' ? readmeResponse.value : null))
 const tocItems = computed(() => readmeData.value?.toc ?? [])
-const { activeId: activeTocId } = useActiveTocItem(tocItems)
+const { activeId: activeTocId } = useActiveTocItem(tocItems, useTemplateRef('readme'))
 
 function packageError() {
   if (error.value && error.value.statusCode !== 404) return error.value
@@ -571,7 +571,7 @@ if (import.meta.server) {
           </div>
 
           <!-- eslint-disable vue/no-v-html -- HTML is sanitized server-side -->
-          <Readme v-if="readmeData?.html" :html="readmeData.html" />
+          <Readme v-if="readmeData?.html" ref="readme" :html="readmeData.html" />
           <p
             v-else-if="readmeStatus === 'pending'"
             class="flex items-center gap-2 text-fg-subtle italic"

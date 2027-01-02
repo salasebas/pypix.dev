@@ -69,13 +69,14 @@ initKeyShortcuts()
 onKeyDown(
   '/',
   e => {
+    if (isKeyTaken(e)) return
     if (e.ctrlKey) {
       e.preventDefault()
       settings.value.instantSearch = !settings.value.instantSearch
       return
     }
 
-    if (!keyboardShortcuts.value || isKeyTaken(e) || isEditableElement(e.target)) return
+    if (!keyboardShortcuts.value || isEditableElement(e.target)) return
     e.preventDefault()
 
     const searchInput = document.querySelector<HTMLInputElement>(
@@ -104,9 +105,7 @@ onKeyDown(
 
 onKeyUp(
   '?',
-  e => {
-    if (!keyboardShortcuts.value || isKeyTaken(e) || isEditableElement(e.target)) return
-    e.preventDefault()
+  () => {
     showKbdHints.value = false
   },
   { dedupe: true },

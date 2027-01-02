@@ -35,7 +35,7 @@ export default defineNuxtConfig({
     storageKey: 'pypix-color-mode',
   },
 
-  css: ['@ui-sdk/core/layer.css', '~/assets/main.css', '~/assets/popup.css'],
+  css: ['~/assets/main.css', '~/assets/popup.css'],
 
   runtimeConfig: {
     imageProxySecret: '',

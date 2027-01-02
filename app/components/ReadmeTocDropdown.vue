@@ -47,7 +47,9 @@ const INDENTS = ['', 'ps-6', 'ps-9']
 const menuId = useId()
 
 function focusActiveItem() {
-  document.getElementById(menuId)?.querySelector<HTMLElement>('[aria-current]')?.focus()
+  const menu = document.getElementById(menuId)
+  const hasMoved = menu?.querySelector('[role="menuitem"]') !== document.activeElement
+  if (!hasMoved) menu?.querySelector<HTMLElement>('[aria-current]')?.focus()
 }
 </script>
 

@@ -56,7 +56,6 @@ export default defineConfig({
   shortcuts: [
     // Layout
     ['container', 'max-w-6xl mx-auto px-4 sm:px-6'],
-    ['container-sm', 'max-w-5xl mx-auto px-4 sm:px-6'],
     ['flex-split', 'flex items-center justify-between'],
 
     // Focus states - subtle but accessible

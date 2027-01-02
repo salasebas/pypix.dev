@@ -13,6 +13,9 @@ test('keys used inside a select do not trigger page shortcuts', async ({ page, g
   await expect(page).toHaveURL(/\/settings$/)
 
   await installer.press('Enter')
+  await expect(page.getByRole('listbox')).toBeVisible()
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(page.getByRole('dialog')).toBeHidden()
   await page.keyboard.press('c')
   await page.keyboard.press('Enter')
   await expect(installer).toHaveText('Conda')

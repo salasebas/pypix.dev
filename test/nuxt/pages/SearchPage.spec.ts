@@ -147,10 +147,11 @@ describe('search page', () => {
       { route: '/search?q=fast&selection=fast-0,fast-1', attachTo: document.body },
     )
     await vi.waitFor(() => expect(wrapper.text()).toContain('2 selected'))
-    const menu = wrapper.find('button[aria-haspopup="true"]')
+    const menu = wrapper.find('button[aria-haspopup="menu"]')
     await menu.trigger('click')
     expect(menu.attributes('aria-expanded')).toBe('true')
-    menu.element.dispatchEvent(
+    await vi.waitFor(() => expect(document.activeElement?.closest('[role="menu"]')).toBeTruthy())
+    document.activeElement!.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
     )
     await vi.waitFor(() => expect(menu.attributes('aria-expanded')).toBe('false'))

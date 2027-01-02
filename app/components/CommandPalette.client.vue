@@ -164,7 +164,7 @@ function handleGlobalKeydown(event: KeyboardEvent) {
     !event.shiftKey
 
   if (isToggleShortcut) {
-    if (!keyboardShortcuts.value) return
+    if (!keyboardShortcuts.value || isKeyTaken(event)) return
 
     event.preventDefault()
     toggle()

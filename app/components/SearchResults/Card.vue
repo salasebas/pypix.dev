@@ -26,11 +26,7 @@ const isExactMatch = computed(
         <h2 class="min-w-0 truncate font-mono text-base font-medium">
           <SearchResultsName :name="name" :index="index" :selecting="selecting" />
         </h2>
-        <span
-          v-if="isExactMatch"
-          class="shrink-0 text-xs px-1.5 py-0.5 rounded bg-bg-elevated border border-border-hover text-fg"
-          >{{ $t('search.exact_match') }}</span
-        >
+        <TagStatic v-if="isExactMatch" class="shrink-0">{{ $t('search.exact_match') }}</TagStatic>
         <SkeletonInline v-if="status === 'pending'" class="h-3 w-12 shrink-0" />
         <span
           v-else-if="summary"
