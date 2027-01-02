@@ -20,20 +20,11 @@ defineSlots<{
   default: () => unknown
 }>()
 
-const emit = defineEmits<{
-  /** The menu finished opening, and its first item has the focus. */
-  opened: []
-}>()
-
 const open = defineModel<boolean>('open', { default: false })
 </script>
 
 <template>
-  <Menu
-    v-model:open="open"
-    :modal="false"
-    @open-change-complete="isOpen => isOpen && emit('opened')"
-  >
+  <Menu v-model:open="open" :modal="false">
     <MenuTrigger>
       <template #render="{ props }"><slot name="trigger" :props :open /></template>
     </MenuTrigger>

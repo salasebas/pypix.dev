@@ -7,7 +7,6 @@ export const CACHE_MAX_AGE_ONE_YEAR = 60 * 60 * 24 * 365
 
 // API Strings
 export const NPMX_SITE = 'https://pypix.dev'
-export const NPMX_DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
 export const PYPI_BASE = 'https://pypi.org'
 export const PYPI_JSON_API = 'https://pypi.org/pypi'
 export const PYPISTATS_API = 'https://pypistats.org/api'

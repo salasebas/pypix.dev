@@ -44,22 +44,19 @@ const items = computed(() => {
 
 const INDENTS = ['', 'ps-6', 'ps-9']
 
-const menuId = useId()
-
-function focusActiveItem() {
-  const menu = document.getElementById(menuId)
-  const hasMoved = menu?.querySelector('[role="menuitem"]') !== document.activeElement
-  if (!hasMoved) menu?.querySelector<HTMLElement>('[aria-current]')?.focus()
+function startOnActiveItem(event: FocusEvent) {
+  const menu = event.currentTarget as HTMLElement
+  const isOpening = !menu.contains(event.relatedTarget as Node | null)
+  if (isOpening) menu.querySelector<HTMLElement>('[aria-current]')?.focus()
 }
 </script>
 
 <template>
   <MenuBase
-    :id="menuId"
     align="end"
     :label="$t('package.readme.toc_title')"
     class="w-64"
-    @opened="focusActiveItem"
+    @focusin="startOnActiveItem"
   >
     <template #trigger="{ props: trigger }">
       <ButtonBase
