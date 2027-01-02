@@ -1,5 +1,4 @@
 import { defineNuxtModule, useNuxt } from 'nuxt/kit'
-import { BLUESKY_API } from '#shared/utils/constants'
 import { ALL_KNOWN_GIT_API_ORIGINS } from '#shared/utils/git-providers'
 import { TRUSTED_IMAGE_DOMAINS } from '#server/utils/image-proxy'
 
@@ -29,13 +28,10 @@ export default defineNuxtModule({
       (devtools == null || typeof devtools !== 'object' || devtools.enabled !== false) &&
       !process.env.TEST
 
-    // These assets are embedded directly on blog pages and should not affect image-proxy trust.
-    const cspOnlyImgOrigins = ['https://api.star-history.com', 'https://cdn.bsky.app']
     const imgSrc = [
       "'self'",
       'data:',
       ...TRUSTED_IMAGE_DOMAINS.map(domain => `https://${domain}`),
-      ...cspOnlyImgOrigins,
     ].join(' ')
 
     const connectSrc = [
@@ -45,7 +41,6 @@ export default defineNuxtModule({
       'https://registry.npmjs.org',
       'https://api.npmjs.org',
       'https://npm.antfu.dev',
-      BLUESKY_API,
       ...ALL_KNOWN_GIT_API_ORIGINS,
       // Local CLI connector (npmx CLI communicates via localhost)
       'http://127.0.0.1:*',
@@ -53,12 +48,7 @@ export default defineNuxtModule({
       ...(isDevtoolsRuntime ? ['ws://localhost:*'] : []),
     ].join(' ')
 
-    const frameSrc = [
-      'https://bsky.app',
-      'https://pdsmoover.com',
-      'https://www.youtube-nocookie.com/',
-      ...(isDevtoolsRuntime ? ["'self'"] : []),
-    ].join(' ')
+    const frameSrc = isDevtoolsRuntime ? "'self'" : "'none'"
 
     const securityHeaders = {
       'X-Content-Type-Options': 'nosniff',

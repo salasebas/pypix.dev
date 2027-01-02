@@ -535,12 +535,6 @@
         "about": {
           "type": "string"
         },
-        "blog": {
-          "type": "string"
-        },
-        "docs": {
-          "type": "string"
-        },
         "source": {
           "type": "string"
         },
@@ -554,9 +548,6 @@
           "type": "string"
         },
         "features": {
-          "type": "string"
-        },
-        "other": {
           "type": "string"
         }
       },
@@ -1024,87 +1015,6 @@
       },
       "additionalProperties": false
     },
-    "blog": {
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string"
-        },
-        "heading": {
-          "type": "string"
-        },
-        "meta_description": {
-          "type": "string"
-        },
-        "author": {
-          "type": "object",
-          "properties": {
-            "view_profile": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        },
-        "draft_badge": {
-          "type": "string"
-        },
-        "draft_banner": {
-          "type": "string"
-        },
-        "empty_title": {
-          "type": "string"
-        },
-        "no_posts": {
-          "type": "string"
-        },
-        "atproto": {
-          "type": "object",
-          "properties": {
-            "view_on_bluesky": {
-              "type": "string"
-            },
-            "reply_on_bluesky": {
-              "type": "string"
-            },
-            "likes_on_bluesky": {
-              "type": "string"
-            },
-            "like_or_reply_on_bluesky": {
-              "type": "string"
-            },
-            "no_comments_yet": {
-              "type": "string"
-            },
-            "could_not_load_comments": {
-              "type": "string"
-            },
-            "comments": {
-              "type": "string"
-            },
-            "loading_comments": {
-              "type": "string"
-            },
-            "updating": {
-              "type": "string"
-            },
-            "reply_count": {
-              "type": "string"
-            },
-            "like_count": {
-              "type": "string"
-            },
-            "repost_count": {
-              "type": "string"
-            },
-            "more_replies": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        }
-      },
-      "additionalProperties": false
-    },
     "settings": {
       "type": "object",
       "properties": {
@@ -1201,15 +1111,6 @@
         "theme_dark": {
           "type": "string"
         },
-        "ui_style": {
-          "type": "string"
-        },
-        "style_original": {
-          "type": "string"
-        },
-        "style_rounded": {
-          "type": "string"
-        },
         "color_palette": {
           "type": "string"
         },
@@ -1239,18 +1140,6 @@
             },
             "coral": {
               "type": "string"
-            },
-            "amber": {
-              "type": "string"
-            },
-            "emerald": {
-              "type": "string"
-            },
-            "violet": {
-              "type": "string"
-            },
-            "magenta": {
-              "type": "string"
             }
           },
           "additionalProperties": false
@@ -1268,15 +1157,6 @@
               "type": "string"
             },
             "neutral": {
-              "type": "string"
-            },
-            "stone": {
-              "type": "string"
-            },
-            "zinc": {
-              "type": "string"
-            },
-            "slate": {
               "type": "string"
             },
             "black": {
@@ -3307,6 +3187,9 @@
         "markdown_view_mode": {
           "type": "object",
           "properties": {
+            "label": {
+              "type": "string"
+            },
             "preview": {
               "type": "string"
             },
@@ -4647,48 +4530,6 @@
         },
         "word_wrap": {
           "type": "string"
-        }
-      },
-      "additionalProperties": false
-    },
-    "pds": {
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string"
-        },
-        "meta_description": {
-          "type": "string"
-        },
-        "status": {
-          "type": "object",
-          "properties": {
-            "title": {
-              "type": "string"
-            },
-            "description": {
-              "type": "string"
-            },
-            "future": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
-        },
-        "moover": {
-          "type": "object",
-          "properties": {
-            "title": {
-              "type": "string"
-            },
-            "description": {
-              "type": "string"
-            },
-            "note": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
         }
       },
       "additionalProperties": false

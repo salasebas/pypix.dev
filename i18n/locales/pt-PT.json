@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Navegador de Pacotes para o Registo npm",
@@ -7,20 +14,19 @@
     }
   },
   "built_at": "compilado {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "logótipo do npmx",
   "tagline": "um navegador rápido e moderno para o registo npm",
   "non_affiliation_disclaimer": "não é afiliado à npm, Inc.",
   "trademark_disclaimer": "npm é uma marca registada da npm, Inc. Este site não é afiliado à npm, Inc.",
   "footer": {
     "about": "sobre",
-    "blog": "blog",
-    "docs": "documentação",
     "source": "código-fonte",
     "keyboard_shortcuts": "atalhos de teclado",
     "brand": "marca",
     "resources": "Recursos",
-    "features": "Funcionalidades",
-    "other": "Outros"
+    "features": "Funcionalidades"
   },
   "shortcuts": {
     "section": {
@@ -172,32 +178,6 @@
     "links": "Ligações",
     "tap_to_search": "Toca para pesquisar"
   },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Artigos e novidades da comunidade npmx",
-    "author": {
-      "view_profile": "Vê o perfil de {name} no Bluesky"
-    },
-    "draft_badge": "Rascunho",
-    "draft_banner": "Este é um rascunho não publicado. Pode estar incompleto ou conter imprecisões.",
-    "no_posts": "Nenhum artigo encontrado.",
-    "atproto": {
-      "view_on_bluesky": "Ver no Bluesky",
-      "reply_on_bluesky": "Responder no Bluesky",
-      "likes_on_bluesky": "Gostos no Bluesky",
-      "like_or_reply_on_bluesky": "Gosta desta publicação ou adiciona o teu comentário no Bluesky",
-      "no_comments_yet": "Nenhum comentário ainda.",
-      "could_not_load_comments": "Não foi possível carregar comentários.",
-      "comments": "Comentários",
-      "loading_comments": "A carregar comentários...",
-      "updating": "A atualizar...",
-      "reply_count": "{count} resposta | {count} respostas",
-      "like_count": "{count} gosto | {count} gostos",
-      "repost_count": "{count} partilha | {count} partilhas",
-      "more_replies": "mais {count} resposta... | mais {count} respostas..."
-    }
-  },
   "settings": {
     "title": "definições",
     "tagline": "personaliza a tua experiência npmx",
@@ -225,20 +205,13 @@
       "label": "Cores de destaque",
       "neutral": "Neutro",
       "sky": "Celeste",
-      "coral": "Coral",
-      "amber": "Âmbar",
-      "emerald": "Esmeralda",
-      "violet": "Violeta",
-      "magenta": "Magenta"
+      "coral": "Coral"
     },
     "clear_accent": "Limpar cor de destaque",
     "translation_progress": "Progresso de tradução",
     "background_themes": {
       "label": "Tom de fundo",
       "neutral": "Neutro",
-      "stone": "Pedra",
-      "zinc": "Zinco",
-      "slate": "Ardósia",
       "black": "Preto"
     },
     "keyboard_shortcuts_enabled": "Ativar atalhos de teclado",
@@ -1106,6 +1079,8 @@
       "bar_chart_nav_hint": "Usa ↑ ↓",
       "line_chart_nav_hint": "Usa ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Pesquisar por pacotes",
       "search_first": "Pesquisar por um pacote...",
@@ -1152,6 +1127,7 @@
         "security": "Segurança e Conformidade"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Tamanho da Instalação",
           "description": "Tamanho total da instalação, incluindo todas as dependências"
@@ -1176,6 +1152,8 @@
           "label": "Publicado",
           "description": "Quando esta versão foi publicada"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Tipos",
           "description": "Definições de tipos TypeScript"
@@ -1267,12 +1245,6 @@
     "view_file": "Ver ficheiro",
     "view_in_code_browser": "Ver código no navegador",
     "word_wrap": "Quebra de linha"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "O AT Protocol Personal Data Server (PDS) oficial para a comunidade npmx.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "política de privacidade",

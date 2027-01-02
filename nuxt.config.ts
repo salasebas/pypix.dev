@@ -35,7 +35,7 @@ export default defineNuxtConfig({
     storageKey: 'pypix-color-mode',
   },
 
-  css: ['~/assets/main.css'],
+  css: ['~/assets/main.css', '~/assets/popup.css'],
 
   runtimeConfig: {
     imageProxySecret: '',
@@ -112,7 +112,6 @@ export default defineNuxtConfig({
     '/:scope/:pkg/.well-known/skills/**': { isr: 3600 },
     '/_avatar/**': { isr: 3600, proxy: 'https://www.gravatar.com/avatar/**' },
     '/opensearch.xml': { isr: true },
-    '/.well-known/site.standard.publication': { prerender: true },
     // never cache
     '/api/social/**': {
       isr: false,
@@ -120,14 +119,6 @@ export default defineNuxtConfig({
       headers: { 'Cache-Control': 'private, no-store' },
     },
     '/api/leaderboard/likes': { isr: false, cache: false },
-    '/api/atproto/bluesky-comments': {
-      isr: 60 * 60,
-      cache: { maxAge: 3600 },
-    },
-    '/api/atproto/bluesky-author-profiles': {
-      isr: 60 * 60,
-      cache: { maxAge: 3600 },
-    },
     // pages
     '/leaderboard/likes': { isr: 900 },
     '/package/**': { isr: 86400 },
@@ -150,8 +141,6 @@ export default defineNuxtConfig({
     '/settings': { prerender: true },
     '/translation-status': { prerender: true },
     '/recharging': { prerender: true },
-    '/pds': { isr: 86400 }, // revalidate daily
-    '/blog/**': { prerender: true },
     // lunaria status.json
     '/lunaria/status.json': {
       headers: {
@@ -170,6 +159,15 @@ export default defineNuxtConfig({
   },
 
   compatibilityDate: '2026-01-31',
+
+  $production: {
+    hooks: {
+      'pages:extend'(pages) {
+        const gallery = pages.findIndex(page => page.path === '/_ui')
+        if (gallery >= 0) pages.splice(gallery, 1)
+      },
+    },
+  },
 
   nitro: {
     ...(amplify ? { serveStatic: false } : {}),
@@ -363,7 +361,10 @@ export default defineNuxtConfig({
         'shiki/engine/javascript',
         'valibot',
         '@ui-sdk/vue/collapsible',
+        '@ui-sdk/vue/menu',
+        '@ui-sdk/vue/popover',
         '@ui-sdk/vue/scroll-area',
+        '@ui-sdk/vue/select',
       ],
     },
   },

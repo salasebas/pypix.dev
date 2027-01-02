@@ -206,7 +206,6 @@ function getSortKeyLabelKey(key: SortKey): string {
           <ColumnPicker
             v-if="viewMode === 'table'"
             :columns="columns"
-            :align-end="searchContext"
             @toggle="emit('toggleColumn', $event)"
             @reset="emit('resetColumns')"
           />

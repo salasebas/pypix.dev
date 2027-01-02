@@ -251,7 +251,7 @@ function focusSearchInput() {
 const keyboardShortcuts = useKeyboardShortcuts()
 
 function handleResultsKeydown(e: KeyboardEvent) {
-  if (!keyboardShortcuts.value) {
+  if (!keyboardShortcuts.value || isKeyTaken(e)) {
     return
   }
   // If the active element is an input, navigate to exact match or wait for results
@@ -454,7 +454,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="flex-1 py-8 search-page" :class="{ 'overflow-x-clip': viewMode !== 'table' }">
-    <div class="container-sm">
+    <div class="container">
       <h1 class="font-mono text-2xl sm:text-3xl font-medium mb-4">
         {{ $t('search.title') }}
       </h1>

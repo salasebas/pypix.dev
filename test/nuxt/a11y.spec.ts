@@ -162,16 +162,8 @@ import {
   AppMark,
   AboutLogoImg,
   AboutLogoList,
-  AuthorAvatar,
-  AuthorList,
   BackButton,
-  BlogPostFederatedArticles,
-  BlogPostListCard,
-  BlogPostWrapper,
-  BlueskyComment,
-  BlueskyComments,
   BaseCard,
-  BlueskyPostEmbed,
   BuildEnvironment,
   ButtonBase,
   LandingIntroHeader,
@@ -263,6 +255,10 @@ import {
   Readme,
   ReadmeTocDropdown,
   SearchResultsSkeleton,
+  MenuBase,
+  MenuCheckboxItem,
+  MenuItem,
+  PopoverBase,
   SelectBase,
   SelectField,
   SettingsAccentColorPicker,
@@ -408,7 +404,7 @@ describe('component accessibility audits', () => {
     it('should have no accessibility violations in menu context', async () => {
       const component = await mountSuspended({
         components: { PyPIAdminActions },
-        template: '<div role="menu"><PyPIAdminActions /></div>',
+        template: '<PyPIAdminActions />',
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
@@ -417,8 +413,7 @@ describe('component accessibility audits', () => {
     it('should have no accessibility violations for package actions', async () => {
       const component = await mountSuspended({
         components: { PyPIAdminActions },
-        template:
-          '<div role="menu"><PyPIAdminActions package-name="requests" variant="contextual" /></div>',
+        template: '<PyPIAdminActions package-name="requests" variant="contextual" />',
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
@@ -3207,155 +3202,6 @@ describe('component accessibility audits', () => {
     })
   })
 
-  describe('AuthorAvatar', () => {
-    it('should have no accessibility violations with fallback text', async () => {
-      const component = await mountSuspended(AuthorAvatar, {
-        props: {
-          author: {
-            name: 'Daniel Roe',
-            blueskyHandle: 'danielroe.dev',
-            avatar: null,
-            profileUrl: 'https://bsky.app/profile/danielroe.dev',
-          },
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('AuthorList', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(AuthorList, {
-        props: {
-          authors: [
-            {
-              name: 'Daniel Roe',
-              blueskyHandle: 'danielroe.dev',
-              avatar: null,
-              profileUrl: 'https://bsky.app/profile/danielroe.dev',
-            },
-            { name: 'Salma Alam-Naylor', avatar: null, profileUrl: null },
-          ],
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('BlogPostWrapper', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(BlogPostWrapper, {
-        props: {
-          frontmatter: {
-            authors: [{ name: 'Daniel Roe', blueskyHandle: 'danielroe.dev' }],
-            title: 'Building Accessible Vue Components',
-            date: '2024-06-15',
-            description: 'A guide to building accessible components in Vue.js applications.',
-            path: '/blog/building-accessible-vue-components',
-            slug: 'building-accessible-vue-components',
-          },
-        },
-        slots: { default: '<p>Blog post content here.</p>' },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('BlueskyComment', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(BlueskyComment, {
-        props: {
-          comment: {
-            uri: 'at://did:plc:2gkh62xvzokhlf6li4ol3b3d/app.bsky.feed.post/3mcg7k75fdc2k',
-            cid: 'bafyreigincphooxt7zox3blbocf6hnczzv36fkuj2zi5iuzpjgq6gk6pju',
-            author: {
-              did: 'did:plc:2gkh62xvzokhlf6li4ol3b3d',
-              handle: 'patak.cat',
-              displayName: 'patak',
-              avatar:
-                'https://cdn.bsky.app/img/avatar/plain/did:plc:2gkh62xvzokhlf6li4ol3b3d/bafkreifgzl4e5jqlakd77ajvnilsb5tufsv24h2sxfwmitkzxrh3sk6mhq@jpeg',
-            },
-            text: 'our kids will need these new stories, thanks for writing this Daniel',
-            createdAt: '2026-01-14T23:22:05.257Z',
-            likeCount: 13,
-            replyCount: 0,
-            repostCount: 0,
-            replies: [],
-          },
-          depth: 0,
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('BlueskyComments', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(BlueskyComments, {
-        props: {
-          postUri: 'at://did:plc:jbeaa5kdaladzwq3r7f5xgwe/app.bsky.feed.post/3mcg6svsgsm2k',
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('BlogPostListCard', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(BlogPostListCard, {
-        props: {
-          authors: [
-            {
-              name: 'Daniel Roe',
-              blueskyHandle: 'danielroe.dev',
-              avatar: null,
-              profileUrl: 'https://bsky.app/profile/danielroe.dev',
-            },
-          ],
-          title: 'Building Accessible Vue Components',
-          topics: ['accessibility', 'vue'],
-          excerpt: 'A guide to building accessible components in Vue.js applications.',
-          published: '2024-06-15',
-          path: 'alpha-release',
-          index: 0,
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('BlogPostFederatedArticles', () => {
-    it('should have no accessibility violations', async () => {
-      const component = await mountSuspended(BlogPostFederatedArticles, {
-        props: {
-          headline: 'Read more on Bluesky',
-          articles: [
-            {
-              url: 'https://example.com/post-1',
-              title: 'Federated Testing Patterns',
-              description: 'How to keep accessibility checks simple and maintainable.',
-              authorHandle: 'danielroe.dev',
-            },
-            {
-              url: 'https://example.com/post-2',
-              title: 'Composable Data in Vue',
-              description: 'Practical patterns for data composition in Vue components.',
-              authorHandle: 'salma.dev',
-            },
-          ],
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
   describe('PackageReplacement', () => {
     it('should have no accessibility violations for native replacement', async () => {
       const component = await mountSuspended(PackageReplacement, {
@@ -3475,7 +3321,7 @@ describe('component accessibility audits', () => {
       expect(results.violations).toEqual([])
     })
 
-    it('only references the listbox while it is rendered', async () => {
+    it('only references the menu while it is rendered', async () => {
       const component = await mountSuspended(ReadmeTocDropdown, {
         props: { toc: mockToc },
       })
@@ -3486,7 +3332,9 @@ describe('component accessibility audits', () => {
       await button.trigger('click')
       await nextTick()
 
-      expect(button.attributes('aria-controls')).toMatch(/toc-listbox$/)
+      const menu = component.get('[role="menu"]')
+      expect(button.attributes('aria-controls')).toBe(menu.attributes('id'))
+      expect((await runAxe(component)).violations).toEqual([])
     })
 
     it('should have no accessibility violations with active item', async () => {
@@ -3582,92 +3430,72 @@ describe('component accessibility audits', () => {
   })
 
   describe('SelectBase', () => {
-    it('should have no accessibility violations with options and aria-label', async () => {
+    it('should have no accessibility violations closed, open and disabled', async () => {
       const component = await mountSuspended(SelectBase, {
-        attrs: { 'aria-label': 'Choose option' },
-        slots: {
-          default:
-            '<option value="option1">option 1</option><option value="option2">option 2</option>',
+        props: {
+          modelValue: 'option1',
+          items: [
+            { value: 'option1', label: 'Option 1' },
+            { value: 'option2', label: 'Option 2', disabled: true },
+          ],
         },
+        attrs: { 'aria-label': 'Choose option' },
       })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations when disabled', async () => {
-      const component = await mountSuspended(SelectBase, {
-        props: { disabled: true },
-        attrs: { 'aria-label': 'Disabled select' },
-        slots: { default: '<option value="option1">option 1</option>' },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations with size small', async () => {
-      const component = await mountSuspended(SelectBase, {
-        props: { size: 'sm' },
-        attrs: { 'aria-label': 'Small select' },
-        slots: { default: '<option value="option1">option 1</option>' },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
+      expect((await runAxe(component)).violations).toEqual([])
+      await component.get('[role="combobox"]').trigger('click')
+      expect(component.find('[role="option"]').exists()).toBe(true)
+      expect((await runAxe(component)).violations).toEqual([])
+      await component.setProps({ disabled: true })
+      expect((await runAxe(component)).violations).toEqual([])
     })
   })
 
   describe('SelectField', () => {
-    it('should have no accessibility violations with label and items', async () => {
-      const component = await mountSuspended(SelectField, {
-        props: {
-          id: 'a11y-select-1',
-          label: 'Choose one',
-          items: [
-            { label: 'Option 1', value: 'option1' },
-            { label: 'Option 2', value: 'option2' },
-          ],
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
+    it.each([false, true])(
+      'should have no accessibility violations with hiddenLabel %s',
+      async hiddenLabel => {
+        const component = await mountSuspended(SelectField, {
+          props: {
+            id: 'a11y-select',
+            label: 'Choose one',
+            hiddenLabel,
+            items: [{ label: 'Option 1', value: 'option1' }],
+          },
+        })
+        expect((await runAxe(component)).violations).toEqual([])
+      },
+    )
+  })
 
-    it('should have no accessibility violations with hiddenLabel', async () => {
-      const component = await mountSuspended(SelectField, {
-        props: {
-          id: 'a11y-select-2',
-          label: 'Hidden',
-          hiddenLabel: true,
-          items: [{ label: 'Option 1', value: 'option1' }],
-        },
+  describe('MenuBase', () => {
+    it('should have no accessibility violations while open', async () => {
+      const Example = defineComponent({
+        components: { ButtonBase, MenuBase, MenuItem, MenuCheckboxItem },
+        template: `<MenuBase label="Actions" open>
+          <template #trigger="{ props }"><ButtonBase v-bind="props">Actions</ButtonBase></template>
+          <MenuItem icon="i-lucide:copy">Copy</MenuItem>
+          <MenuItem to="https://pypi.org">PyPI</MenuItem>
+          <MenuCheckboxItem value="version" :checked="true">Version</MenuCheckboxItem>
+        </MenuBase>`,
       })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
+      const component = await mountSuspended(Example)
+      expect(component.findAll('[role^="menuitem"]')).toHaveLength(3)
+      expect((await runAxe(component)).violations).toEqual([])
     })
+  })
 
-    it('should have no accessibility violations when disabled', async () => {
-      const component = await mountSuspended(SelectField, {
-        props: {
-          id: 'a11y-select-3',
-          selectAttrs: { 'aria-label': 'Disabled select' },
-          items: [{ label: 'Option 1', value: 'option1' }],
-          disabled: true,
-        },
+  describe('PopoverBase', () => {
+    it('should have no accessibility violations while open', async () => {
+      const Example = defineComponent({
+        components: { ButtonBase, PopoverBase },
+        template: `<PopoverBase label="Options" open>
+          <template #trigger="{ props }"><ButtonBase v-bind="props">Options</ButtonBase></template>
+          <p>Panel</p>
+        </PopoverBase>`,
       })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-
-    it('should have no accessibility violations with size small', async () => {
-      const component = await mountSuspended(SelectField, {
-        props: {
-          id: 'a11y-select-4',
-          selectAttrs: { 'aria-label': 'Disabled select' },
-          items: [{ label: 'Option 1', value: 'option1' }],
-          size: 'sm',
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
+      const component = await mountSuspended(Example)
+      expect(component.find('[role="dialog"]').exists()).toBe(true)
+      expect((await runAxe(component)).violations).toEqual([])
     })
   })
 
@@ -3763,18 +3591,6 @@ describe('component accessibility audits', () => {
           versions: mockVersions,
           distTags: mockDistTags,
           urlPattern: '/package/vue/v/{version}',
-        },
-      })
-      const results = await runAxe(component)
-      expect(results.violations).toEqual([])
-    })
-  })
-
-  describe('BlueskyPostEmbed', () => {
-    it('should have no accessibility violations in pending state', async () => {
-      const component = await mountSuspended(BlueskyPostEmbed, {
-        props: {
-          uri: 'at://did:plc:u5zp7npt5kpueado77kuihyz/app.bsky.feed.post/3mejzn5mrcc2g',
         },
       })
       const results = await runAxe(component)
@@ -4677,12 +4493,6 @@ describe('background theme accessibility', () => {
   const pairs = [
     ['light', 'neutral'],
     ['dark', 'neutral'],
-    ['light', 'stone'],
-    ['dark', 'stone'],
-    ['light', 'zinc'],
-    ['dark', 'zinc'],
-    ['light', 'slate'],
-    ['dark', 'slate'],
     ['light', 'black'],
     ['dark', 'black'],
   ] as const

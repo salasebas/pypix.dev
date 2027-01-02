@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Браузър за npm регистъра",
@@ -7,13 +14,14 @@
     }
   },
   "built_at": "изградено {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx лого",
   "tagline": "бърз, модерен браузър за npm регистъра",
   "non_affiliation_disclaimer": "не е свързан с npm, Inc.",
   "trademark_disclaimer": "npm е регистрирана търговска марка на npm, Inc. Този сайт не е свързан с npm, Inc.",
   "footer": {
     "about": "за нас",
-    "docs": "документация",
     "source": "код",
     "keyboard_shortcuts": "клавишни комбинации"
   },
@@ -77,10 +85,6 @@
     "open_menu": "Отваряне на меню",
     "links": "Връзки",
     "tap_to_search": "Докоснете за търсене"
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
   },
   "settings": {
     "title": "настройки",
@@ -894,6 +898,8 @@
       "empty_title": "Изберете пакети за сравнение",
       "empty_description": "Търсете и добавете поне 2 пакета по-горе, за да видите сравнение на техните метрики един до друг."
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Търсене на пакети",
       "search_first": "Търсене на пакет...",
@@ -928,6 +934,7 @@
         "security": "Сигурност и съответствие"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Размер на инсталацията",
           "description": "Общ размер на инсталацията, включително всички зависимости"
@@ -952,6 +959,8 @@
           "label": "Публикуван",
           "description": "Кога е публикувана тази версия"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Типове",
           "description": "TypeScript дефиниции на типове"
@@ -1014,10 +1023,6 @@
     "select_file_prompt": "Изберете файл от страничната лента за преглед на разликите",
     "close_files_panel": "Затваряне на панела с файлове",
     "filter_files_label": "Филтриране на файлове по тип на промяна"
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "политика за поверителност",

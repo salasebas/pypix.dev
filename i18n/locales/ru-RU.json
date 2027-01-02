@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx — Браузер пакетов для реестра npm",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "собран {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "логотип npmx",
   "tagline": "быстрый и современный браузер для реестра npm",
   "non_affiliation_disclaimer": "не аффилирован с npm, Inc.",
   "trademark_disclaimer": "npm является зарегистрированной торговой маркой npm, Inc. Этот сайт не аффилирован с npm, Inc.",
   "footer": {
     "about": "о проекте",
-    "blog": "блог",
-    "docs": "документация",
     "source": "исходный код",
     "keyboard_shortcuts": "горячие клавиши",
     "brand": "бренд"
@@ -169,32 +176,6 @@
     "links": "Ссылки",
     "tap_to_search": "Нажмите для поиска"
   },
-  "blog": {
-    "title": "Блог",
-    "heading": "Блог",
-    "meta_description": "Инсайты и обновления от сообщества npmx",
-    "author": {
-      "view_profile": "Посмотреть профиль {name} в Bluesky"
-    },
-    "draft_badge": "Черновик",
-    "draft_banner": "Это неопубликованный черновик. Он может быть неполным или содержать неточности.",
-    "no_posts": "Записей не найдено.",
-    "atproto": {
-      "view_on_bluesky": "Посмотреть в Bluesky",
-      "reply_on_bluesky": "Ответить в Bluesky",
-      "likes_on_bluesky": "Лайки в Bluesky",
-      "like_or_reply_on_bluesky": "Поставить лайк или оставить комментарий в Bluesky",
-      "no_comments_yet": "Пока нет комментариев.",
-      "could_not_load_comments": "Не удалось загрузить комментарии.",
-      "comments": "Комментарии",
-      "loading_comments": "Загрузка комментариев…",
-      "updating": "Обновление…",
-      "reply_count": "{count} ответ | {count} ответа | {count} ответов",
-      "like_count": "{count} лайк | {count} лайка | {count} лайков",
-      "repost_count": "{count} репост | {count} репоста | {count} репостов",
-      "more_replies": "ещё {count} ответ... | ещё {count} ответа... | ещё {count} ответов..."
-    }
-  },
   "settings": {
     "title": "настройки",
     "tagline": "сделайте npmx удобным для себя",
@@ -222,20 +203,13 @@
       "label": "Акцентные цвета",
       "neutral": "Нейтральный",
       "sky": "Небесный",
-      "coral": "Коралловый",
-      "amber": "Янтарный",
-      "emerald": "Изумрудный",
-      "violet": "Фиолетовый",
-      "magenta": "Пурпурный"
+      "coral": "Коралловый"
     },
     "clear_accent": "Сбросить акцентный цвет",
     "translation_progress": "Прогресс перевода",
     "background_themes": {
       "label": "Оттенок фона",
       "neutral": "Нейтральный",
-      "stone": "Камень",
-      "zinc": "Цинк",
-      "slate": "Сланцевый",
       "black": "Чёрный"
     },
     "keyboard_shortcuts_enabled": "Использовать горячие клавиши",
@@ -1095,6 +1069,8 @@
       "bar_chart_nav_hint": "↑ ↓",
       "line_chart_nav_hint": "← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Поиск пакетов",
       "search_first": "Найти пакет...",
@@ -1141,6 +1117,7 @@
         "security": "Безопасность и соответствие"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Размер при установке",
           "description": "Общий размер при установке, включая все зависимости"
@@ -1165,6 +1142,8 @@
           "label": "Опубликовано",
           "description": "Когда была опубликована эта версия"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Типы",
           "description": "Определения типов TypeScript"
@@ -1256,12 +1235,6 @@
     "view_file": "Открыть файл",
     "view_in_code_browser": "В браузере кода",
     "word_wrap": "Перенос строк"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "Официальный сервер персональных данных (PDS) AT-протокола для сообщества npmx.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "политика конфиденциальности",

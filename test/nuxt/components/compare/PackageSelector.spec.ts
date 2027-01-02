@@ -2,6 +2,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import PackageSelector from '~/components/Compare/PackageSelector.vue'
+import { chooseOption } from '~~/test/nuxt/helpers/select'
 
 describe('PackageSelector', () => {
   beforeEach(() => {
@@ -32,11 +33,14 @@ describe('PackageSelector', () => {
           ]),
         },
       })
-      const second = component.get('select[aria-label="Version for requests, column 2"]')
-      expect(second.text()).toContain('3.0rc1 · Prerelease')
-      expect(second.text()).toContain('2.32.0 · Yanked')
-      expect(second.text()).toContain('missing · Unavailable')
-      await second.setValue('3.0rc1')
+      const second = '[aria-label="Version for requests, column 2"]'
+      expect(component.get(second).text()).toBe('missing · Unavailable')
+      await component.get(second).trigger('click')
+      expect(component.findAll('[role="option"]').map(option => option.text())).toContain(
+        '2.32.0 · Yanked',
+      )
+      await component.get(second).trigger('click')
+      await chooseOption(component, second, '3.0rc1 · Prerelease')
       expect(component.emitted('update:modelValue')?.[0]?.[0]).toEqual([
         'requests@2.32.5',
         'requests@3.0rc1',

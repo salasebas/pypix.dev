@@ -1,57 +1,12 @@
 <script setup lang="ts">
-import {
-  getPublishingGuidePath,
-  getPyPIProjectManageUrl,
-  getPyPIProjectsUrl,
-} from '~/utils/pypi-admin'
-
 const props = defineProps<{
   packageName?: string | null
   variant?: 'menu' | 'contextual'
 }>()
 
-const { t } = useI18n()
-
-const projectName = computed(() => props.packageName?.trim() || null)
-const variant = computed(() => props.variant ?? 'menu')
-
-const actions = computed(() => {
-  if (variant.value === 'contextual' && projectName.value) {
-    return [
-      {
-        id: 'manage-project',
-        label: t('pypi_admin.actions.manage_project'),
-        description: t('pypi_admin.descriptions.manage_project'),
-        icon: 'i-lucide:settings',
-        href: getPyPIProjectManageUrl(projectName.value),
-      },
-      {
-        id: 'publishing-guide',
-        label: t('pypi_admin.actions.publishing_guide'),
-        description: t('pypi_admin.descriptions.publishing_guide'),
-        icon: 'i-lucide:book-open',
-        to: getPublishingGuidePath(),
-      },
-    ]
-  }
-
-  return [
-    {
-      id: 'manage-projects',
-      label: t('pypi_admin.actions.manage_projects'),
-      description: t('pypi_admin.descriptions.manage_projects'),
-      icon: 'i-simple-icons:pypi',
-      href: getPyPIProjectsUrl(),
-    },
-    {
-      id: 'publishing-guide',
-      label: t('pypi_admin.actions.publishing_guide'),
-      description: t('pypi_admin.descriptions.publishing_guide'),
-      icon: 'i-lucide:book-open',
-      to: getPublishingGuidePath(),
-    },
-  ]
-})
+const actions = usePypiAdminActions(() =>
+  props.variant === 'contextual' ? props.packageName?.trim() || null : null,
+)
 </script>
 
 <template>
@@ -59,8 +14,7 @@ const actions = computed(() => {
     <LinkBase
       v-for="action in actions"
       :key="action.id"
-      :to="'to' in action ? action.to : action.href"
-      role="menuitem"
+      :to="action.to"
       no-underline
       class="w-full flex items-center gap-x-3 px-3 py-2 rounded-md hover:bg-bg-muted transition-colors duration-200"
     >

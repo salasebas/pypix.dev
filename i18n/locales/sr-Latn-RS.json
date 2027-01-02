@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Pretraživač paketa za npm registar",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "napravljeno {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logo",
   "tagline": "brz, moderan pretraživač za npm registar",
   "non_affiliation_disclaimer": "nije povezano sa npm, Inc.",
   "trademark_disclaimer": "npm je registrovani zaštitni znak kompanije npm, Inc. Ovaj sajt nije povezan sa kompanijom npm, Inc.",
   "footer": {
     "about": "o nama",
-    "blog": "blog",
-    "docs": "dokumentacija",
     "source": "izvor",
     "keyboard_shortcuts": "prečice na tastaturi",
     "brand": "brend"
@@ -88,32 +95,6 @@
     "links": "Linkovi",
     "tap_to_search": "Dodirnite za pretragu"
   },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Uvidi i novosti iz npmx zajednice",
-    "author": {
-      "view_profile": "Pogledajte profil {name} na Bluesky-u"
-    },
-    "draft_badge": "Nacrt",
-    "draft_banner": "Ovo je neobjavljeni nacrt. Može biti nepotpun ili sadržati netačnosti.",
-    "no_posts": "Nema pronađenih objava.",
-    "atproto": {
-      "view_on_bluesky": "Pogledajte na Bluesky-u",
-      "reply_on_bluesky": "Odgovorite na Bluesky-u",
-      "likes_on_bluesky": "Sviđanja na Bluesky-u",
-      "like_or_reply_on_bluesky": "Lajkujte ovu objavu ili dodajte komentar na Bluesky-u",
-      "no_comments_yet": "Još nema komentara.",
-      "could_not_load_comments": "Nije moguće učitati komentare.",
-      "comments": "Komentari",
-      "loading_comments": "Učitavanje komentara...",
-      "updating": "Ažuriranje...",
-      "reply_count": "{count} odgovor | {count} odgovora | {count} odgovora",
-      "like_count": "{count} sviđanje | {count} sviđanja | {count} sviđanja",
-      "repost_count": "{count} prosleđivanje | {count} prosleđivanja | {count} prosleđivanja",
-      "more_replies": "{count} još odgovor... | {count} još odgovora... | {count} još odgovora..."
-    }
-  },
   "settings": {
     "title": "podešavanja",
     "tagline": "prilagodite svoje npmx iskustvo",
@@ -140,20 +121,13 @@
     "accent_colors": {
       "label": "Akcent boje",
       "sky": "Nebeska",
-      "coral": "Koral",
-      "amber": "Ćilibar",
-      "emerald": "Smaragd",
-      "violet": "Ljubičasta",
-      "magenta": "Magenta"
+      "coral": "Koral"
     },
     "clear_accent": "Obrišite akcent boju",
     "translation_progress": "Napredak prevoda",
     "background_themes": {
       "label": "Nijansa pozadine",
       "neutral": "Neutralna",
-      "stone": "Kamena",
-      "zinc": "Cink",
-      "slate": "Škriljac",
       "black": "Crna"
     },
     "keyboard_shortcuts_enabled": "Omogućite prečice na tastaturi",
@@ -996,6 +970,8 @@
       "bar_chart_nav_hint": "Koristite ↑ ↓",
       "line_chart_nav_hint": "Koristite ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Pretražite pakete",
       "search_first": "Pretražite paket...",
@@ -1034,6 +1010,7 @@
         "security": "Bezbednost i usaglašenost"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Veličina instalacije",
           "description": "Ukupna veličina instalacije uključujući sve zavisnosti"
@@ -1058,6 +1035,8 @@
           "label": "Objavljen",
           "description": "Kada je ova verzija objavljena"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Tipovi",
           "description": "TypeScript definicije tipova"
@@ -1140,12 +1119,6 @@
     "view_file": "Pogledajte datoteku",
     "view_in_code_browser": "Pogledajte u pregledaču koda",
     "word_wrap": "Prelamanje reči"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "Zvanični AT Protocol Personal Data Server (PDS) za npmx zajednicu.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "politika privatnosti",

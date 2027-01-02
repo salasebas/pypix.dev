@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm 仓库的包浏览器",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "构建于 {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx 标志",
   "tagline": "npm 仓库的快速、现代浏览器工具",
   "non_affiliation_disclaimer": "不与 npm, Inc. 有任何隶属关系",
   "trademark_disclaimer": "npm 是 npm, Inc. 的注册商标。本网站不与 npm, Inc. 有任何隶属关系。",
   "footer": {
     "about": "关于",
-    "blog": "博客",
-    "docs": "文档",
     "source": "源码",
     "keyboard_shortcuts": "键盘快捷键",
     "brand": "品牌"
@@ -168,32 +175,6 @@
     "links": "链接",
     "tap_to_search": "点击搜索"
   },
-  "blog": {
-    "title": "博客",
-    "heading": "博客",
-    "meta_description": "来自 npmx 社区的见解与更新",
-    "author": {
-      "view_profile": "在 Bluesky 上查看 {name} 的资料"
-    },
-    "draft_badge": "草稿",
-    "draft_banner": "这是一篇未发布的草稿。内容可能不完整或包含不准确的信息。",
-    "no_posts": "没有找到帖子。",
-    "atproto": {
-      "view_on_bluesky": "在 Bluesky 上查看",
-      "reply_on_bluesky": "在 Bluesky 上回复",
-      "likes_on_bluesky": "Bluesky 上的点赞",
-      "like_or_reply_on_bluesky": "在 Bluesky 上点赞此帖子或发表评论",
-      "no_comments_yet": "暂无评论。",
-      "could_not_load_comments": "无法加载评论。",
-      "comments": "评论",
-      "loading_comments": "正在加载评论...",
-      "updating": "更新中...",
-      "reply_count": "{count} 条回复 | {count} 条回复",
-      "like_count": "{count} 个赞 | {count} 个赞",
-      "repost_count": "{count} 次转发 | {count} 次转发",
-      "more_replies": "还有 {count} 条回复..."
-    }
-  },
   "settings": {
     "title": "设置",
     "tagline": "定制你的 npmx 体验",
@@ -221,20 +202,13 @@
       "label": "强调色",
       "neutral": "中性色",
       "sky": "天空蓝",
-      "coral": "珊瑚橙",
-      "amber": "琥珀色",
-      "emerald": "翡翠绿",
-      "violet": "紫罗兰",
-      "magenta": "洋红"
+      "coral": "珊瑚橙"
     },
     "clear_accent": "清除强调色",
     "translation_progress": "翻译进度",
     "background_themes": {
       "label": "背景色调",
       "neutral": "中性灰",
-      "stone": "岩石灰",
-      "zinc": "锌灰色",
-      "slate": "板岩灰",
       "black": "黑色"
     },
     "keyboard_shortcuts_enabled": "启用快捷键",
@@ -1089,6 +1063,8 @@
       "bar_chart_nav_hint": "使用 ↑ ↓",
       "line_chart_nav_hint": "使用 ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "搜索包",
       "search_first": "搜索包…",
@@ -1135,6 +1111,7 @@
         "security": "安全与合规"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "安装大小",
           "description": "包括所有依赖项的总安装大小"
@@ -1159,6 +1136,8 @@
           "label": "发布日期",
           "description": "此版本的发布日期"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "类型",
           "description": "TypeScript 类型定义"
@@ -1250,12 +1229,6 @@
     "view_file": "查看文件",
     "view_in_code_browser": "在代码浏览器中查看",
     "word_wrap": "自动换行"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "npmx 社区的官方 AT Protocol 个人数据服务器 (PDS)。",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "隐私政策",

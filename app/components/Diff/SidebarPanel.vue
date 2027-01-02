@@ -20,6 +20,25 @@ const fileFilter = defineModel<'all' | 'added' | 'removed' | 'modified'>('fileFi
 
 const sectionOrder = ['dependencies', 'optionalDependencies']
 const { t } = useI18n()
+
+const fileFilterItems = computed(() => [
+  {
+    value: 'all',
+    label: t('compare.file_filter_option.all', { count: props.allChanges.length }),
+  },
+  {
+    value: 'added',
+    label: t('compare.file_filter_option.added', { count: props.compare.stats.filesAdded }),
+  },
+  {
+    value: 'removed',
+    label: t('compare.file_filter_option.removed', { count: props.compare.stats.filesRemoved }),
+  },
+  {
+    value: 'modified',
+    label: t('compare.file_filter_option.modified', { count: props.compare.stats.filesModified }),
+  },
+])
 const sectionMeta = computed<Record<string, { label: string; icon: IconClass }>>(() => ({
   dependencies: { label: t('compare.dependencies'), icon: 'i-lucide:box' },
   optionalDependencies: { label: t('compare.optional_dependencies'), icon: 'i-lucide:circle-help' },
@@ -205,40 +224,24 @@ function handleFileSelect(file: FileChange) {
         <div class="sticky top-0 z-1 bg-bg-subtle border-b border-border px-3 py-2 space-y-2">
           <div class="relative">
             <span
-              class="absolute inset-is-2 top-1/2 -translate-y-1/2 i-lucide:search w-3 h-3 text-fg-subtle pointer-events-none"
+              class="absolute z-1 inset-is-2.5 top-1/2 -translate-y-1/2 i-lucide:search w-3 h-3 text-fg-subtle pointer-events-none"
             />
-            <input
+            <InputBase
               v-model="fileSearch"
+              size="sm"
               type="search"
               :placeholder="$t('compare.search_files_placeholder')"
               :aria-label="$t('compare.search_files_placeholder')"
-              class="w-full text-2xs ps-6.5 pe-2 py-1 bg-bg-subtle border border-border rounded font-mono placeholder:text-fg-subtle transition-colors hover:border-border-hover focus:border-accent focus:outline-none"
+              class="w-full ps-7"
             />
           </div>
-          <div class="flex items-center justify-end">
-            <select
-              v-model="fileFilter"
-              :aria-label="$t('compare.filter_files_label')"
-              class="text-3xs px-2 py-1 bg-bg-subtle border border-border rounded font-mono cursor-pointer hover:border-border-hover transition-colors"
-            >
-              <option value="all">
-                {{ $t('compare.file_filter_option.all', { count: allChanges.length }) }}
-              </option>
-              <option value="added">
-                {{ $t('compare.file_filter_option.added', { count: compare.stats.filesAdded }) }}
-              </option>
-              <option value="removed">
-                {{
-                  $t('compare.file_filter_option.removed', { count: compare.stats.filesRemoved })
-                }}
-              </option>
-              <option value="modified">
-                {{
-                  $t('compare.file_filter_option.modified', { count: compare.stats.filesModified })
-                }}
-              </option>
-            </select>
-          </div>
+          <SelectBase
+            v-model="fileFilter"
+            :aria-label="$t('compare.filter_files_label')"
+            :items="fileFilterItems"
+            size="sm"
+            class="w-full"
+          />
         </div>
 
         <div>

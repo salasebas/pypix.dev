@@ -56,7 +56,6 @@ export default defineConfig({
   shortcuts: [
     // Layout
     ['container', 'max-w-6xl mx-auto px-4 sm:px-6'],
-    ['container-sm', 'max-w-5xl mx-auto px-4 sm:px-6'],
     ['flex-split', 'flex items-center justify-between'],
 
     // Focus states - subtle but accessible
@@ -74,7 +73,7 @@ export default defineConfig({
     ['badge-purple', 'bg-badge-purple/10 text-badge-purple'],
     ['badge-pink', 'bg-badge-pink/10 text-badge-pink'],
     ['badge-subtle', 'bg-bg-subtle text-fg-subtle'],
-    ['badge-accent', 'bg-accent/10 text-accent'],
+    ['badge-accent', 'bg-accent/10 text-[color-mix(in_oklab,var(--accent)_80%,var(--fg))]'],
   ],
   rules: [
     // Custom scale for active states

@@ -390,16 +390,12 @@ watch(isExecuting, executing => {
     </div>
 
     <!-- Completed operations log (collapsed by default) -->
-    <details v-if="hasCompletedOperations" class="mt-4 border-t border-border pt-4">
-      <summary
-        class="flex items-center gap-2 font-mono text-xs text-fg-muted hover:text-fg transition-colors duration-200 select-none"
-      >
-        <span
-          class="i-lucide:chevron-right rtl-flip w-3 h-3 transition-transform duration-200 [[open]>&]:rotate-90"
-          aria-hidden="true"
-        />
-        {{ $t('operations.queue.log') }} ({{ completedOperations.length }})
-      </summary>
+    <Disclosure
+      v-if="hasCompletedOperations"
+      class="mt-4 border-t border-border pt-2"
+      size="sm"
+      :title="`${$t('operations.queue.log')} (${completedOperations.length})`"
+    >
       <ul class="mt-2 space-y-1" :aria-label="$t('operations.queue.log_label')">
         <li
           v-for="op in completedOperations"
@@ -434,6 +430,6 @@ watch(isExecuting, executing => {
           </button>
         </li>
       </ul>
-    </details>
+    </Disclosure>
   </div>
 </template>

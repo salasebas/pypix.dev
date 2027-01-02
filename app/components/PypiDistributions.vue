@@ -81,15 +81,14 @@ const filtered = computed(() => {
         <p v-else-if="!files" role="status">{{ t('common.loading') }}</p>
         <p v-else-if="!files.length">{{ t('pypi_distributions.empty') }}</p>
         <template v-else>
-          <input
+          <InputBase
             v-model="filter"
             type="search"
             name="distribution"
             autocomplete="off"
-            :spellcheck="false"
             :aria-label="t('pypi_distributions.filter')"
             :placeholder="t('pypi_distributions.filter')"
-            class="w-full rounded border border-border bg-bg px-3 py-2 text-base sm:text-sm"
+            class="w-full"
           />
           <p v-if="!filtered.size" role="status">{{ t('pypi_distributions.no_matches') }}</p>
           <table

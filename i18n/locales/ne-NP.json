@@ -22,7 +22,6 @@
   "trademark_disclaimer": "npm, npm, Inc. को दर्ता गरिएको ट्रेडमार्क हो। यो साइट npm, Inc. सँग सम्बद्ध छैन।",
   "footer": {
     "about": "बारेमा",
-    "docs": "डकुमेन्टेसन",
     "source": "स्रोत"
   },
   "shortcuts": {
@@ -65,10 +64,6 @@
     "open_menu": "मेनु खोल्नुहोस्",
     "links": "लिङ्कहरू",
     "tap_to_search": "खोज्न ट्याप गर्नुहोस्"
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
   },
   "settings": {
     "title": "सेटिङ्स",
@@ -787,10 +782,6 @@
     "version_invalid_url_format": {},
     "file_filter_option": {},
     "filter": {}
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "cookies": {

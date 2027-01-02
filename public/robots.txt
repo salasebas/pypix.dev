@@ -2,9 +2,7 @@ User-agent: *
 Allow: /$
 Allow: /about$
 Allow: /accessibility$
-Allow: /blog
 Allow: /brand$
-Allow: /pds$
 Allow: /privacy$
 Allow: /translation-status$
 Allow: /recharging$

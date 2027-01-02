@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm Kayıt Defteri için Paket Tarayıcısı",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "{0} tarihinde oluşturuldu",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logosu",
   "tagline": "npm kayıt defteri için hızlı, modern tarayıcı",
   "non_affiliation_disclaimer": "npm, Inc. ile bağlantılı değildir.",
   "trademark_disclaimer": "npm, npm, Inc.'in tescilli ticari markasıdır. Bu site npm, Inc. ile bağlantılı değildir.",
   "footer": {
     "about": "hakkında",
-    "blog": "blog",
-    "docs": "belgeler",
     "source": "kaynak",
     "keyboard_shortcuts": "klavye kısayolları"
   },
@@ -84,31 +91,6 @@
     "open_menu": "Menüyü aç",
     "links": "Bağlantılar",
     "tap_to_search": "Aramak için dokunun"
-  },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "npmx topluluğundan içgörüler ve güncellemeler",
-    "author": {
-      "view_profile": "{name}'in Bluesky profilini görüntüle"
-    },
-    "draft_badge": "Taslak",
-    "draft_banner": "Bu yayınlanmamış bir taslaktır. Eksik veya hatalı bilgiler içerebilir.",
-    "atproto": {
-      "view_on_bluesky": "Bluesky'da görüntüle",
-      "reply_on_bluesky": "Bluesky'da yanıtla",
-      "likes_on_bluesky": "Bluesky'daki beğeniler",
-      "like_or_reply_on_bluesky": "Bu gönderiyi beğenin veya Bluesky'da yorum ekleyin",
-      "no_comments_yet": "Henüz yorum yok.",
-      "could_not_load_comments": "Yorumlar yüklenemedi.",
-      "comments": "Yorumlar",
-      "loading_comments": "Yorumlar yükleniyor...",
-      "updating": "Güncelleniyor...",
-      "reply_count": "{count} yanıt",
-      "like_count": "{count} beğeni",
-      "repost_count": "{count} yeniden paylaşım",
-      "more_replies": "{count} yanıt daha... | {count} yanıt daha..."
-    }
   },
   "settings": {
     "title": "ayarlar",
@@ -932,6 +914,8 @@
       "empty_title": "Karşılaştırmak için paket ekleyin",
       "empty_description": "Başlamak için yukarıdan paket arayın"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Paket ara",
       "search_first": "İlk paketi ara...",
@@ -966,6 +950,7 @@
         "security": "Güvenlik"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Kurulum boyutu",
           "description": "Tüm bağımlılıklarla birlikte açılmış boyut"
@@ -990,6 +975,8 @@
           "label": "Son güncelleme",
           "description": "Son yayınlanma tarihi"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "TypeScript tipleri",
           "description": "TypeScript tip tanımları dahil mi"
@@ -1052,12 +1039,6 @@
     "select_file_prompt": "Görüntülemek için bir dosya seçin",
     "close_files_panel": "Dosya panelini kapat",
     "filter_files_label": "Dosyaları filtrele"
-  },
-  "pds": {
-    "title": "PDS",
-    "meta_description": "npmx PDS - Kişisel Veri Sunucusu",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "Gizlilik Politikası",

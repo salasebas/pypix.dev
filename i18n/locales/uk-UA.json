@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Браузер пакетів для реєстру npm",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "збірка {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "лого npmx",
   "tagline": "швидкий сучасний браузер для реєстру npm",
   "non_affiliation_disclaimer": "не пов'язаний з npm, Inc.",
   "trademark_disclaimer": "npm є зареєстрованою торговою маркою npm, Inc. Цей сайт не пов'язаний з npm, Inc.",
   "footer": {
     "about": "про проект",
-    "blog": "блог",
-    "docs": "документація",
     "source": "код",
     "keyboard_shortcuts": "гарячі клавіші",
     "brand": "бренд"
@@ -88,32 +95,6 @@
     "links": "Посилання",
     "tap_to_search": "Натисніть для пошуку"
   },
-  "blog": {
-    "title": "Блог",
-    "heading": "блог",
-    "meta_description": "Думки та оновлення від спільноти npmx",
-    "author": {
-      "view_profile": "Переглянути профіль {name} у Bluesky"
-    },
-    "draft_badge": "Чернетка",
-    "draft_banner": "Це неопублікована чернетка. Вона може бути неповною або містити неточності.",
-    "no_posts": "Немає публікацій.",
-    "atproto": {
-      "view_on_bluesky": "Переглянути у Bluesky",
-      "reply_on_bluesky": "Відповісти у Bluesky",
-      "likes_on_bluesky": "Вподобайки у Bluesky",
-      "like_or_reply_on_bluesky": "Вподобайте цей пост або залиште коментар у Bluesky",
-      "no_comments_yet": "Коментарів поки немає.",
-      "could_not_load_comments": "Не вдалося завантажити коментарі.",
-      "comments": "Коментарі",
-      "loading_comments": "Завантаження коментарів...",
-      "updating": "Оновлення...",
-      "reply_count": "{count} відповідь | {count} відповіді | {count} відповідей",
-      "like_count": "{count} вподобайка | {count} вподобайки | {count} вподобайок",
-      "repost_count": "{count} репост | {count} репости | {count} репостів",
-      "more_replies": "ще {count} відповідь... | ще {count} відповіді... | ще {count} відповідей..."
-    }
-  },
   "settings": {
     "title": "налаштування",
     "tagline": "налаштуйте ваше середовище npmx",
@@ -140,20 +121,13 @@
     "accent_colors": {
       "label": "Колірні акценти",
       "sky": "Небесний",
-      "coral": "Коралевий",
-      "amber": "Бурштиновий",
-      "emerald": "Смарагдовий",
-      "violet": "Фіолетовий",
-      "magenta": "Маджента"
+      "coral": "Коралевий"
     },
     "clear_accent": "Очистити колір акценту",
     "translation_progress": "Статус перекладу",
     "background_themes": {
       "label": "Колір фону",
       "neutral": "Нейтральний",
-      "stone": "Кам'яний",
-      "zinc": "Цинковий",
-      "slate": "Сланцевий",
       "black": "Чорний"
     },
     "keyboard_shortcuts_enabled": "Увімкнути гарячі клавіші",
@@ -996,6 +970,8 @@
       "bar_chart_nav_hint": "Використовуйте ↑ ↓",
       "line_chart_nav_hint": "Використовуйте ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Пошук пакетів",
       "search_first": "Знайти пакет...",
@@ -1034,6 +1010,7 @@
         "security": "Безпека та відповідність"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Розмір встановлення",
           "description": "Загальний розмір встановлення включаючи всі залежності"
@@ -1058,6 +1035,8 @@
           "label": "Опубліковано",
           "description": "Коли була опублікована ця версія"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Типи",
           "description": "Визначення типів TypeScript"
@@ -1140,12 +1119,6 @@
     "view_file": "Переглянути файл",
     "view_in_code_browser": "Переглянути в браузері коду",
     "word_wrap": "Перенесення рядків"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "Офіційний сервер особистих даних AT Protocol (PDS) для спільноти npmx.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "політика конфіденційності",

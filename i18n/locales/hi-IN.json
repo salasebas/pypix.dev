@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npm रजिस्ट्री के लिए पैकेज ब्राउज़र",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "{0} को बनाया गया",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx लोगो",
   "tagline": "npm रजिस्ट्री के लिए एक तेज़ और आधुनिक ब्राउज़र",
   "non_affiliation_disclaimer": "npm, Inc. से संबद्ध नहीं है।",
   "trademark_disclaimer": "npm, npm, Inc. का पंजीकृत ट्रेडमार्क है। यह साइट npm, Inc. से संबद्ध नहीं है।",
   "footer": {
     "about": "हमारे बारे में जानकारी",
-    "blog": "ब्लॉग",
-    "docs": "दस्तावेज़",
     "source": "स्रोत",
     "keyboard_shortcuts": "कीबोर्ड शॉर्टकट"
   },
@@ -87,32 +94,6 @@
     "links": "लिंक",
     "tap_to_search": "खोजने के लिए टैप करें"
   },
-  "blog": {
-    "title": "ब्लॉग",
-    "heading": "ब्लॉग",
-    "meta_description": "npmx समुदाय से अंतर्दृष्टि और अपडेट",
-    "author": {
-      "view_profile": "Bluesky पर {name} की प्रोफ़ाइल देखें"
-    },
-    "draft_badge": "मसौदा",
-    "draft_banner": "यह एक अप्रकाशित मसौदा है। यह अधूरा हो सकता है या इसमें अशुद्धियाँ हो सकती हैं।",
-    "no_posts": "कोई पोस्ट नहीं मिली।",
-    "atproto": {
-      "view_on_bluesky": "Bluesky पर देखें",
-      "reply_on_bluesky": "Bluesky पर जवाब दें",
-      "likes_on_bluesky": "Bluesky पर लाइक्स",
-      "like_or_reply_on_bluesky": "इस पोस्ट को लाइक करें या Bluesky पर अपनी टिप्पणी जोड़ें",
-      "no_comments_yet": "अभी तक कोई टिप्पणी नहीं।",
-      "could_not_load_comments": "टिप्पणियाँ लोड नहीं हो सकीं।",
-      "comments": "टिप्पणियाँ",
-      "loading_comments": "टिप्पणियाँ लोड हो रही हैं...",
-      "updating": "अपडेट हो रहा है...",
-      "reply_count": "{count} जवाब | {count} जवाब",
-      "like_count": "{count} लाइक | {count} लाइक्स",
-      "repost_count": "{count} रिपोस्ट | {count} रिपोस्ट",
-      "more_replies": "{count} और जवाब... | {count} और जवाब..."
-    }
-  },
   "settings": {
     "title": "सेटिंग्स",
     "tagline": "अपने npmx अनुभव को अनुकूलित करें",
@@ -139,20 +120,13 @@
     "accent_colors": {
       "label": "एक्सेंट रंग",
       "sky": "आसमानी",
-      "coral": "कोरल",
-      "amber": "अंबर",
-      "emerald": "एमराल्ड",
-      "violet": "वायलेट",
-      "magenta": "मैजेंटा"
+      "coral": "कोरल"
     },
     "clear_accent": "एक्सेंट रंग साफ़ करें",
     "translation_progress": "अनुवाद प्रगति",
     "background_themes": {
       "label": "पृष्ठभूमि शेड",
       "neutral": "न्यूट्रल",
-      "stone": "स्टोन",
-      "zinc": "जिंक",
-      "slate": "स्लेट",
       "black": "काला"
     },
     "keyboard_shortcuts_enabled": "कीबोर्ड शॉर्टकट सक्षम करें",
@@ -987,6 +961,8 @@
       "bar_chart_nav_hint": "↑ ↓ का उपयोग करें",
       "line_chart_nav_hint": "← → का उपयोग करें"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "पैकेज खोजें",
       "search_first": "पैकेज खोजें...",
@@ -1021,6 +997,7 @@
         "security": "सुरक्षा और अनुपालन"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "इंस्टॉल आकार",
           "description": "सभी निर्भरताओं सहित कुल इंस्टॉल आकार"
@@ -1045,6 +1022,8 @@
           "label": "प्रकाशित",
           "description": "यह संस्करण कब प्रकाशित हुआ"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "टाइप्स",
           "description": "TypeScript प्रकार परिभाषाएँ"
@@ -1127,12 +1106,6 @@
     "view_file": "फ़ाइल देखें",
     "view_in_code_browser": "कोड ब्राउज़र में देखें",
     "word_wrap": "वर्ड रैप"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "npmx समुदाय के लिए आधिकारिक AT Protocol Personal Data Server (PDS)।",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "गोपनीयता नीति",

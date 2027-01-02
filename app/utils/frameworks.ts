@@ -66,11 +66,6 @@ export const SHOWCASED_FRAMEWORKS = [
     package: 'httpx',
     color: 'oklch(60.9% .126 221.723)',
   },
-  {
-    name: 'better-auth-py',
-    package: 'better-auth-py',
-    color: 'oklch(67.88% 0.2222 5.18)',
-  },
 ]
 
 export type FrameworkPackageName = (typeof SHOWCASED_FRAMEWORKS)[number]['package']

@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - npmレジストリのためのパッケージブラウザ",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "ビルド {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmxロゴ",
   "tagline": "高速でモダンなnpmレジストリブラウザ",
   "non_affiliation_disclaimer": "npm, Inc.とは関係ありません。",
   "trademark_disclaimer": "npmはnpm, Inc.の登録商標です。当サイトはnpm, Inc.とは関係ありません。",
   "footer": {
     "about": "npmxについて",
-    "blog": "ブログ",
-    "docs": "ドキュメント",
     "source": "ソースコード",
     "keyboard_shortcuts": "キーボードショートカット"
   },
@@ -84,31 +91,6 @@
     "open_menu": "メニューを開く",
     "links": "リンク",
     "tap_to_search": "タップして検索"
-  },
-  "blog": {
-    "title": "ブログ",
-    "heading": "ブログ",
-    "meta_description": "npmxコミュニティからの知見やアップデート",
-    "author": {
-      "view_profile": "Blueskyで {name} のプロフィールを表示"
-    },
-    "draft_badge": "下書き",
-    "draft_banner": "これは未公開の下書きです。内容が不完全であったり、不正確な情報が含まれている可能性があります。",
-    "atproto": {
-      "view_on_bluesky": "Blueskyで表示",
-      "reply_on_bluesky": "Blueskyでリプライ",
-      "likes_on_bluesky": "Blueskyでいいねする",
-      "like_or_reply_on_bluesky": "Blueskyでこの投稿にいいねまたはコメントを追加",
-      "no_comments_yet": "コメントはまだありません。",
-      "could_not_load_comments": "コメントを読み込めませんでした。",
-      "comments": "コメント",
-      "loading_comments": "コメントを読み込み中...",
-      "updating": "更新中...",
-      "reply_count": "{count} 件の返信",
-      "like_count": "{count} 件のいいね",
-      "repost_count": "{count} 件のリポスト",
-      "more_replies": "さらに{count}件の返信…"
-    }
   },
   "settings": {
     "title": "設定",
@@ -948,6 +930,8 @@
       "table_view": "テーブル",
       "charts_view": "グラフ"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "パッケージを検索",
       "search_first": "パッケージを検索...",
@@ -982,6 +966,7 @@
         "security": "セキュリティとコンプライアンス"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "インストールサイズ",
           "description": "すべての依存関係を含む総インストールサイズ"
@@ -1006,6 +991,8 @@
           "label": "公開日",
           "description": "このバージョンが公開された日付"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "型定義",
           "description": "TypeScriptの型定義"
@@ -1069,12 +1056,6 @@
     "select_file_prompt": "サイドバーからファイルを選択してdiffを表示",
     "close_files_panel": "ファイルパネルを閉じる",
     "filter_files_label": "変更タイプでファイルをフィルタリング"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "npmxコミュニティ向けのnpmx公式ATプロトコル パーソナルデータサーバー（PDS）",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "プライバシーポリシー",

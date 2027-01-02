@@ -117,6 +117,21 @@
     "workflow": "Flujo de trabajo",
     "environment": "Entorno"
   },
+  "pypi_overview": {
+    "direct": "Dep. directas",
+    "status": "Estado del proyecto",
+    "unknown": "Desconocido",
+    "yanked": "Versión retirada",
+    "files": "Distribuciones",
+    "copy": "Copiar README"
+  },
+  "seo": {
+    "home": {
+      "title": "npmx - Explorador de Paquetes para el Registro npm",
+      "description": "Un navegador rápido y moderno para el registro npm. Busca, navega y explora paquetes con una interfaz moderna."
+    }
+  },
+  "built_at": "construido {0}",
   "release_notes": {
     "title": "Notas de la versión",
     "stars_on": "Estrellas en {provider}",
@@ -156,29 +171,12 @@
     "no_fixes": "No se indica ninguna versión corregida.",
     "withdrawn": "Retirado"
   },
-  "pypi_overview": {
-    "direct": "Dep. directas",
-    "status": "Estado del proyecto",
-    "unknown": "Desconocido",
-    "yanked": "Versión retirada",
-    "files": "Distribuciones",
-    "copy": "Copiar README"
-  },
-  "seo": {
-    "home": {
-      "title": "npmx - Explorador de Paquetes para el Registro npm",
-      "description": "Un navegador rápido y moderno para el registro npm. Busca, navega y explora paquetes con una interfaz moderna."
-    }
-  },
-  "built_at": "construido {0}",
   "alt_logo": "logotipo de npmx",
   "tagline": "un navegador rápido y moderno para el registro npm",
   "non_affiliation_disclaimer": "no afiliado con npm, Inc.",
   "trademark_disclaimer": "npm es una marca registrada de npm, Inc. Este sitio no está afiliado con npm, Inc.",
   "footer": {
     "about": "acerca de",
-    "blog": "blog",
-    "docs": "documentación",
     "source": "código fuente",
     "keyboard_shortcuts": "atajos de teclado",
     "brand": "marca"
@@ -218,13 +216,13 @@
     "meta_description_packages": "Búsqueda de paquetes npm",
     "start_typing": "Empieza a escribir para buscar paquetes",
     "exact_match": "exacto",
+    "compare_hint": "Elige paquetes para comparar",
     "instant_search": "Búsqueda instantánea",
     "instant_search_on": "activada",
     "instant_search_off": "desactivada",
     "instant_search_turn_on": "activar",
     "instant_search_turn_off": "desactivar",
     "instant_search_advisory": "{label} {state} — {action}",
-    "compare_hint": "Elige paquetes para comparar",
     "summary_unavailable": "Detalles no disponibles"
   },
   "command_palette": {
@@ -254,32 +252,6 @@
     "open_menu": "Abrir menú",
     "links": "Enlaces",
     "tap_to_search": "Toca para buscar"
-  },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Ideas y novedades de la comunidad de npmx",
-    "author": {
-      "view_profile": "Ver el perfil de {name} en Bluesky"
-    },
-    "draft_badge": "Borrador",
-    "draft_banner": "Este es un borrador no publicado. Puede estar incompleto o contener inexactitudes.",
-    "no_posts": "No se encontraron publicaciones.",
-    "atproto": {
-      "view_on_bluesky": "Ver en Bluesky",
-      "reply_on_bluesky": "Responder en Bluesky",
-      "likes_on_bluesky": "Me gusta en Bluesky",
-      "like_or_reply_on_bluesky": "Dale me gusta a esta publicación o añade tu comentario en Bluesky",
-      "no_comments_yet": "No hay comentarios todavía.",
-      "could_not_load_comments": "No se pudieron cargar los comentarios.",
-      "comments": "Comentarios",
-      "loading_comments": "Cargando comentarios...",
-      "updating": "Actualizando...",
-      "reply_count": "{count} respuesta | {count} respuestas",
-      "like_count": "{count} me gusta | {count} me gusta",
-      "repost_count": "{count} republicación | {count} republicaciones",
-      "more_replies": "{count} respuesta más... | {count} respuestas más..."
-    }
   },
   "settings": {
     "title": "configuración",
@@ -313,9 +285,6 @@
     "theme": "Tema",
     "theme_light": "Claro",
     "theme_dark": "Oscuro",
-    "ui_style": "Estilo de interfaz",
-    "style_original": "Original",
-    "style_rounded": "Redondeado",
     "color_palette": "Paleta de colores",
     "theme_system": "Sistema",
     "language": "Idioma",
@@ -324,20 +293,13 @@
     "accent_colors": {
       "label": "Colores de acento",
       "sky": "Cielo",
-      "coral": "Coral",
-      "amber": "Ámbar",
-      "emerald": "Esmeralda",
-      "violet": "Violeta",
-      "magenta": "Magenta"
+      "coral": "Coral"
     },
     "clear_accent": "Limpiar color de acento",
     "translation_progress": "Progreso de traducción",
     "background_themes": {
       "label": "Tema de fondo",
       "neutral": "Neutral",
-      "stone": "Piedra",
-      "zinc": "Cinc",
-      "slate": "Pizarra",
       "black": "Negro"
     },
     "keyboard_shortcuts_enabled": "Activar atajos de teclado",
@@ -365,6 +327,7 @@
     "end_of_results": "Fin de los resultados",
     "try_again": "Intentar de nuevo",
     "close": "Cerrar",
+    "cancel": "cancelar",
     "or": "o",
     "retry": "Reintentar",
     "copy": "copiar",
@@ -396,8 +359,7 @@
       "tangled": "Ver en Tangled"
     },
     "collapse": "Contraer",
-    "expand": "Expandir",
-    "cancel": "cancelar"
+    "expand": "Expandir"
   },
   "profile": {
     "website": "Sitio web",
@@ -982,6 +944,7 @@
       "size": "Tamaño"
     },
     "markdown_view_mode": {
+      "label": "Vista del Markdown",
       "preview": "vista previa",
       "code": "código"
     },
@@ -1180,6 +1143,27 @@
     "pr": "Abrir pull request #{prNumber} en GitHub"
   },
   "compare": {
+    "packages": {
+      "title": "comparar paquetes",
+      "tagline": "Compara paquetes de Python y sus versiones para elegir la opción que más te convenga.",
+      "meta_title": "Comparar {packages} - pypix",
+      "meta_title_empty": "Comparar paquetes - pypix",
+      "meta_description": "Comparación lado a lado de {packages}",
+      "meta_description_empty": "Compara paquetes de Python y sus versiones.",
+      "section_packages": "Paquetes",
+      "section_facets": "Facetas",
+      "section_comparison": "Comparación",
+      "copy_as_markdown": "Copiar tabla",
+      "loading": "Cargando datos del paquete...",
+      "error": "Error al cargar datos del paquete. Por favor, inténtalo de nuevo.",
+      "empty_title": "Selecciona paquetes o versiones para comparar",
+      "empty_description": "Añade al menos dos paquetes o versiones para comparar sus datos.",
+      "table_view": "Tabla",
+      "charts_view": "Gráficos",
+      "no_chartable_data": "No hay datos disponibles para las facetas seleccionadas.",
+      "bar_chart_nav_hint": "Usa ↑ ↓",
+      "line_chart_nav_hint": "Usa ← →"
+    },
     "release_hint": "Añade una versión como {example} o escribe el nombre de un paquete seleccionado para ver otras versiones.",
     "release_error": "No se pudo cargar {release}. Revisa el nombre y la versión.",
     "requirements": "Requisitos de la versión",
@@ -1201,27 +1185,6 @@
       "no_solution_detail": "{release}: ningún conjunto de wheels cumple todos los requisitos. {package} no tiene una versión compatible.",
       "incomplete_detail": "{release}: no se pudieron leer algunos metadatos de PyPI, así que no hay recuento.",
       "command": "Calcular dependencias totales"
-    },
-    "packages": {
-      "title": "comparar paquetes",
-      "tagline": "Compara paquetes de Python y sus versiones para elegir la opción que más te convenga.",
-      "meta_title": "Comparar {packages} - pypix",
-      "meta_title_empty": "Comparar paquetes - pypix",
-      "meta_description": "Comparación lado a lado de {packages}",
-      "meta_description_empty": "Compara paquetes de Python y sus versiones.",
-      "section_packages": "Paquetes",
-      "section_facets": "Facetas",
-      "section_comparison": "Comparación",
-      "copy_as_markdown": "Copiar tabla",
-      "loading": "Cargando datos del paquete...",
-      "error": "Error al cargar datos del paquete. Por favor, inténtalo de nuevo.",
-      "empty_title": "Selecciona paquetes o versiones para comparar",
-      "empty_description": "Añade al menos dos paquetes o versiones para comparar sus datos.",
-      "table_view": "Tabla",
-      "charts_view": "Gráficos",
-      "no_chartable_data": "No hay datos disponibles para las facetas seleccionadas.",
-      "bar_chart_nav_hint": "Usa ↑ ↓",
-      "line_chart_nav_hint": "Usa ← →"
     },
     "projects": {
       "weekly": "{count} / semana",
@@ -1391,12 +1354,6 @@
     "view_file": "Ver archivo",
     "view_in_code_browser": "Ver en el navegador de código",
     "word_wrap": "Ajuste de línea"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "El Servidor de Datos Personales (PDS) oficial del Protocolo AT para la comunidad de npmx.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "política de privacidad",

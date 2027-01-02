@@ -52,11 +52,7 @@ const numberFormatter = useNumberFormatter()
           dir="ltr"
           >{{ result.package.name }}</NuxtLink
         >
-        <span
-          v-if="isExactMatch"
-          class="text-xs px-1.5 py-0.5 ms-2 rounded bg-bg-elevated border border-border-hover text-fg"
-          >{{ $t('search.exact_match') }}</span
-        >
+        <TagStatic v-if="isExactMatch" class="ms-2">{{ $t('search.exact_match') }}</TagStatic>
       </component>
     </header>
 

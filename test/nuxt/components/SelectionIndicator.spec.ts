@@ -65,9 +65,12 @@ describe('SelectionIndicator', () => {
     reducedMotion = false
     animate.mockReset()
     vi.spyOn(Element.prototype, 'animate').mockImplementation(animate)
-    vi.spyOn(window, 'matchMedia').mockImplementation(
-      query => ({ matches: query.includes('no-preference') && !reducedMotion }) as MediaQueryList,
-    )
+    const matchMedia = window.matchMedia.bind(window)
+    vi.spyOn(window, 'matchMedia').mockImplementation(query => {
+      const list = matchMedia(query)
+      const matches = query.includes('no-preference') && !reducedMotion
+      return Object.defineProperty(list, 'matches', { value: matches })
+    })
   })
 
   afterEach(() => {

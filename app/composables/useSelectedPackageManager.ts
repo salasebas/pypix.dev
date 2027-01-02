@@ -9,7 +9,17 @@
 export const useSelectedPackageManager = createSharedComposable(
   function useSelectedPackageManager() {
     const { settings } = useSettings()
-    const pm = useLocalStorage<PackageManagerId>('npmx-pm', settings.value.pythonInstaller)
+    const pm = useLocalStorage<PackageManagerId>('npmx-pm', settings.value.pythonInstaller, {
+      serializer: {
+        read: raw => {
+          const saved = raw.replaceAll('"', '')
+          return (
+            packageManagers.find(({ id }) => id === saved)?.id ?? settings.value.pythonInstaller
+          )
+        },
+        write: JSON.stringify,
+      },
+    })
 
     // Sync to data-pm attribute on the client
     if (import.meta.client) {
@@ -37,6 +47,6 @@ export const useSelectedPackageManager = createSharedComposable(
       )
     }
 
-    return pm
+    return pm as Ref<PackageManagerId>
   },
 )

@@ -99,8 +99,7 @@ const executeNpmxConnectorCommand = computed(() => {
         <span class="text-fg-subtle">$</span>
         <span class="text-fg-subtle ms-2">{{ executeNpmxConnectorCommand }}</span>
         <div class="ms-auto flex items-center gap-2">
-          <!-- Disable teleport in a modal dialog -->
-          <PackageManagerSelect :teleport="false" />
+          <PackageManagerSelect />
 
           <ButtonBase
             :aria-label="copied ? $t('connector.modal.copied') : $t('connector.modal.copy_command')"
@@ -132,11 +131,8 @@ const executeNpmxConnectorCommand = computed(() => {
           />
         </div>
 
-        <details class="text-sm">
-          <summary class="text-fg-subtle hover:text-fg-muted transition-colors duration-200">
-            {{ $t('connector.modal.advanced') }}
-          </summary>
-          <div class="mt-3">
+        <Disclosure :title="$t('connector.modal.advanced')">
+          <div class="pt-1">
             <label
               for="connector-port"
               class="block text-xs text-fg-subtle uppercase tracking-wider mb-1.5"
@@ -161,7 +157,7 @@ const executeNpmxConnectorCommand = computed(() => {
               />
             </div>
           </div>
-        </details>
+        </Disclosure>
       </div>
 
       <!-- Error message (only show after user explicitly clicks Connect) -->

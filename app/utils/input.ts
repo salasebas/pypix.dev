@@ -28,6 +28,17 @@ export function isEditableElement(target: EventTarget | null): boolean {
 }
 
 /**
+ * Whether a control already used this key, or an open popup has the focus.
+ * Page-wide shortcuts must leave those keys alone.
+ */
+export function isKeyTaken(event: KeyboardEvent): boolean {
+  return (
+    event.defaultPrevented ||
+    (event.target instanceof Element && event.target.closest('[popover]') !== null)
+  )
+}
+
+/**
  * Check if a keyboard event matches a specific key without any modifier keys.
  */
 export function isKeyWithoutModifiers(event: KeyboardEvent, key: string): boolean {

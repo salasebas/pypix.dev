@@ -1,6 +1,6 @@
 import type { RouteLocationRaw } from 'vue-router'
 import { hasProtocol } from 'ufo'
-import { isEditableElement, isKeyWithoutModifiers } from '~/utils/input'
+import { isEditableElement, isKeyTaken, isKeyWithoutModifiers } from '~/utils/input'
 
 type ShortcutTarget = RouteLocationRaw | null | undefined
 type ShortcutTargetFactory = () => ShortcutTarget
@@ -11,7 +11,7 @@ export function initKeyShortcuts() {
   const keyboardShortcuts = useKeyboardShortcuts()
 
   onKeyStroke(
-    e => !e.repeat && keyboardShortcuts.value && !isEditableElement(e.target),
+    e => !e.repeat && keyboardShortcuts.value && !isKeyTaken(e) && !isEditableElement(e.target),
     e => {
       for (const [key, stack] of registry) {
         if (!isKeyWithoutModifiers(e, key)) continue

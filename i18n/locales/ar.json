@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - متصفح الحزم لسجل npm",
@@ -7,13 +14,14 @@
     }
   },
   "built_at": "تم البناء {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "شعار npmx",
   "tagline": "متصفح أفضل لسجل npm",
   "non_affiliation_disclaimer": "غير مرتبط بشركة npm, Inc.",
   "trademark_disclaimer": "npm علامة تجارية مسجلة لشركة npm, Inc. هذا الموقع غير مرتبط بشركة npm, Inc.",
   "footer": {
     "about": "حول",
-    "docs": "التوثيق",
     "source": "المصدر",
     "keyboard_shortcuts": "اختصارات لوحة المفاتيح"
   },
@@ -76,10 +84,6 @@
     "open_menu": "فتح القائمة",
     "links": "روابط",
     "tap_to_search": "اضغط للبحث"
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
   },
   "settings": {
     "title": "الإعدادات",
@@ -837,6 +841,8 @@
       "empty_title": "اختر حزمًا للمقارنة",
       "empty_description": "ابحث وأضف حزمتين على الأقل أعلاه لعرض مقارنة جنبًا إلى جنب لمقاييسها."
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "ابحث عن حزم",
       "search_first": "ابحث عن حزمة…",
@@ -871,6 +877,7 @@
         "security": "الأمان والامتثال"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "حجم التثبيت",
           "description": "إجمالي حجم التثبيت بما في ذلك جميع التبعيات"
@@ -895,6 +902,8 @@
           "label": "تاريخ النشر",
           "description": "متى نُشر هذا الإصدار"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "الأنواع",
           "description": "تعريفات أنواع TypeScript"
@@ -929,10 +938,6 @@
     "version_invalid_url_format": {},
     "file_filter_option": {},
     "filter": {}
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "سياسة الخصوصية",

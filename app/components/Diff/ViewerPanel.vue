@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { onClickOutside } from '@vueuse/core'
 import type { PypiDistributionKind } from '#shared/pypi/archive'
 import type { DiffOptions } from '#shared/utils/diff'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
@@ -21,11 +20,6 @@ const maxChangeRatio = ref(0.45)
 const maxDiffDistance = ref(30)
 const inlineMaxCharEdits = ref(2)
 const wordWrap = ref(false)
-const showOptions = ref(false)
-const optionsDropdownRef = useTemplateRef('optionsDropdownRef')
-onClickOutside(optionsDropdownRef, () => {
-  showOptions.value = false
-})
 
 const MAX_FILE_SIZE = 250 * 1024
 const isFilesTooLarge = computed(() => {
@@ -187,165 +181,141 @@ useCommandPaletteContextCommands(
 
       <div class="flex items-center gap-2 shrink-0">
         <!-- Options dropdown -->
-        <div ref="optionsDropdownRef" class="sm:relative">
-          <button
-            type="button"
-            class="px-2 py-1 text-xs text-fg-muted hover:text-fg bg-bg-muted border border-border rounded transition-colors flex items-center gap-1.5"
-            :class="{ 'bg-bg-elevated text-fg': showOptions }"
-            @click="showOptions = !showOptions"
-          >
-            <span class="i-lucide:settings w-3.5 h-3.5" />
-            {{ $t('compare.options') }}
-            <span
-              class="i-lucide:chevron-down w-3 h-3 transition-transform"
-              :class="{ 'rotate-180': showOptions }"
-            />
-          </button>
+        <PopoverBase
+          align="end"
+          :label="$t('compare.options')"
+          :class="mergeModifiedLines ? 'w-105' : 'w-80'"
+        >
+          <template #trigger="{ props: trigger }">
+            <ButtonBase v-bind="trigger" size="sm" class="min-h-7" classicon="i-lucide:settings">
+              {{ $t('compare.options') }}
+              <span class="popup-chevron i-lucide:chevron-down" aria-hidden="true" />
+            </ButtonBase>
+          </template>
+          <ScrollArea class="popup-scroll p-3" tabindex="-1">
+            <div class="flex flex-col gap-2">
+              <!-- Merge modified lines toggle -->
+              <SettingsToggle
+                :label="$t('compare.merge_modified_lines')"
+                v-model="mergeModifiedLines"
+              />
 
-          <!-- Dropdown menu -->
-          <Transition
-            enter-active-class="transition duration-150 ease-out motion-reduce:transition-none"
-            enter-from-class="opacity-0 scale-95 motion-reduce:scale-100"
-            enter-to-class="opacity-100 scale-100"
-            leave-active-class="transition duration-100 ease-in motion-reduce:transition-none"
-            leave-from-class="opacity-100 scale-100"
-            leave-to-class="opacity-0 scale-95 motion-reduce:scale-100"
-          >
-            <div
-              v-if="showOptions"
-              class="absolute inset-ie-3 sm:inset-ie-0 top-full mt-2 z-20 p-4 bg-bg-elevated border border-border rounded-xl shadow-2xl overflow-auto"
-              :style="{
-                width: mergeModifiedLines
-                  ? 'min(420px, calc(100vw - 24px))'
-                  : 'min(320px, calc(100vw - 24px))',
-                maxWidth: 'calc(100vw - 24px)',
-                maxHeight: '70vh',
-              }"
-            >
-              <div class="flex flex-col gap-2">
-                <!-- Merge modified lines toggle -->
-                <SettingsToggle
-                  :label="$t('compare.merge_modified_lines')"
-                  v-model="mergeModifiedLines"
-                />
+              <!-- Word wrap toggle -->
+              <SettingsToggle :label="$t('compare.word_wrap')" v-model="wordWrap" />
 
-                <!-- Word wrap toggle -->
-                <SettingsToggle :label="$t('compare.word_wrap')" v-model="wordWrap" />
-
-                <!-- Sliders -->
+              <!-- Sliders -->
+              <div
+                class="flex flex-col gap-2 transition-opacity duration-150"
+                :class="mergeModifiedLines ? 'opacity-100' : 'opacity-0'"
+              >
+                <!-- Change ratio slider -->
+                <div class="sr-only">
+                  <label for="change-ratio">{{ $t('compare.change_ratio') }}</label>
+                </div>
                 <div
-                  class="flex flex-col gap-2 transition-opacity duration-150"
-                  :class="mergeModifiedLines ? 'opacity-100' : 'opacity-0'"
+                  class="slider-shell w-full min-w-0"
+                  :class="{ 'is-disabled': !mergeModifiedLines }"
                 >
-                  <!-- Change ratio slider -->
-                  <div class="sr-only">
-                    <label for="change-ratio">{{ $t('compare.change_ratio') }}</label>
+                  <div class="slider-labels">
+                    <span class="slider-label">{{ $t('compare.change_ratio') }}</span>
+                    <span class="slider-value tabular-nums">{{ maxChangeRatio.toFixed(2) }}</span>
                   </div>
-                  <div
-                    class="slider-shell w-full min-w-0"
-                    :class="{ 'is-disabled': !mergeModifiedLines }"
-                  >
-                    <div class="slider-labels">
-                      <span class="slider-label">{{ $t('compare.change_ratio') }}</span>
-                      <span class="slider-value tabular-nums">{{ maxChangeRatio.toFixed(2) }}</span>
-                    </div>
-                    <div class="slider-track">
-                      <div
-                        v-for="mark in changeRatioMarks"
-                        :key="`cr-${mark}`"
-                        class="slider-mark"
-                        :style="{ left: `calc(${mark}% - 11px)` }"
-                      />
-                      <div class="slider-range" :style="{ width: `${changeRatioPercent}%` }" />
-                    </div>
-                    <input
-                      id="change-ratio"
-                      v-model.number="maxChangeRatio"
-                      type="range"
-                      min="0"
-                      max="1"
-                      step="0.01"
-                      :disabled="!mergeModifiedLines"
-                      class="slider-input"
+                  <div class="slider-track">
+                    <div
+                      v-for="mark in changeRatioMarks"
+                      :key="`cr-${mark}`"
+                      class="slider-mark"
+                      :style="{ left: `calc(${mark}% - 11px)` }"
                     />
+                    <div class="slider-range" :style="{ width: `${changeRatioPercent}%` }" />
                   </div>
+                  <input
+                    id="change-ratio"
+                    v-model.number="maxChangeRatio"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    :disabled="!mergeModifiedLines"
+                    class="slider-input"
+                  />
+                </div>
 
-                  <!-- Diff distance slider -->
-                  <div class="sr-only">
-                    <label for="diff-distance">{{ $t('compare.diff_distance') }}</label>
+                <!-- Diff distance slider -->
+                <div class="sr-only">
+                  <label for="diff-distance">{{ $t('compare.diff_distance') }}</label>
+                </div>
+                <div
+                  class="slider-shell w-full min-w-0"
+                  :class="{ 'is-disabled': !mergeModifiedLines }"
+                >
+                  <div class="slider-labels">
+                    <span class="slider-label">{{ $t('compare.diff_distance') }}</span>
+                    <span class="slider-value tabular-nums">{{ maxDiffDistance }}</span>
                   </div>
-                  <div
-                    class="slider-shell w-full min-w-0"
-                    :class="{ 'is-disabled': !mergeModifiedLines }"
-                  >
-                    <div class="slider-labels">
-                      <span class="slider-label">{{ $t('compare.diff_distance') }}</span>
-                      <span class="slider-value tabular-nums">{{ maxDiffDistance }}</span>
-                    </div>
-                    <div class="slider-track">
-                      <div
-                        v-for="mark in diffDistanceMarks"
-                        :key="`dd-${mark}`"
-                        class="slider-mark"
-                        :style="{ left: `calc(${mark}% - 11px)` }"
-                      />
-                      <div class="slider-range" :style="{ width: `${diffDistancePercent}%` }" />
-                    </div>
-                    <input
-                      id="diff-distance"
-                      v-model.number="maxDiffDistance"
-                      type="range"
-                      min="1"
-                      max="60"
-                      step="1"
-                      :disabled="!mergeModifiedLines"
-                      class="slider-input"
+                  <div class="slider-track">
+                    <div
+                      v-for="mark in diffDistanceMarks"
+                      :key="`dd-${mark}`"
+                      class="slider-mark"
+                      :style="{ left: `calc(${mark}% - 11px)` }"
                     />
+                    <div class="slider-range" :style="{ width: `${diffDistancePercent}%` }" />
                   </div>
+                  <input
+                    id="diff-distance"
+                    v-model.number="maxDiffDistance"
+                    type="range"
+                    min="1"
+                    max="60"
+                    step="1"
+                    :disabled="!mergeModifiedLines"
+                    class="slider-input"
+                  />
+                </div>
 
-                  <!-- Char edits slider -->
-                  <div class="sr-only">
-                    <label for="char-edits">{{ $t('compare.char_edits') }}</label>
+                <!-- Char edits slider -->
+                <div class="sr-only">
+                  <label for="char-edits">{{ $t('compare.char_edits') }}</label>
+                </div>
+                <div
+                  class="slider-shell w-full min-w-0"
+                  :class="{ 'is-disabled': !mergeModifiedLines }"
+                >
+                  <div class="slider-labels">
+                    <span class="slider-label">{{ $t('compare.char_edits') }}</span>
+                    <span class="slider-value tabular-nums">{{ inlineMaxCharEdits }}</span>
                   </div>
-                  <div
-                    class="slider-shell w-full min-w-0"
-                    :class="{ 'is-disabled': !mergeModifiedLines }"
-                  >
-                    <div class="slider-labels">
-                      <span class="slider-label">{{ $t('compare.char_edits') }}</span>
-                      <span class="slider-value tabular-nums">{{ inlineMaxCharEdits }}</span>
-                    </div>
-                    <div class="slider-track">
-                      <div
-                        v-for="mark in charEditMarks"
-                        :key="`ce-${mark}`"
-                        class="slider-mark"
-                        :style="{ left: `calc(${mark}% - 11px)` }"
-                      />
-                      <div class="slider-range" :style="{ width: `${charEditPercent}%` }" />
-                    </div>
-                    <input
-                      id="char-edits"
-                      v-model.number="inlineMaxCharEdits"
-                      type="range"
-                      min="0"
-                      max="10"
-                      step="1"
-                      :disabled="!mergeModifiedLines"
-                      class="slider-input"
+                  <div class="slider-track">
+                    <div
+                      v-for="mark in charEditMarks"
+                      :key="`ce-${mark}`"
+                      class="slider-mark"
+                      :style="{ left: `calc(${mark}% - 11px)` }"
                     />
+                    <div class="slider-range" :style="{ width: `${charEditPercent}%` }" />
                   </div>
+                  <input
+                    id="char-edits"
+                    v-model.number="inlineMaxCharEdits"
+                    type="range"
+                    min="0"
+                    max="10"
+                    step="1"
+                    :disabled="!mergeModifiedLines"
+                    class="slider-input"
+                  />
                 </div>
               </div>
             </div>
-          </Transition>
-        </div>
+          </ScrollArea>
+        </PopoverBase>
 
         <!-- View in code browser -->
         <NuxtLink
           v-if="file.type !== 'removed'"
           :to="fileUrl"
-          class="px-2 py-1 text-xs text-fg-muted hover:text-fg bg-bg-muted border border-border rounded transition-colors"
+          class="inline-flex items-center min-h-7 px-2 text-xs text-fg-muted hover:text-fg border border-border rounded-md transition-colors"
           target="_blank"
         >
           {{ $t('compare.view_file') }}

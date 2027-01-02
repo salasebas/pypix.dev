@@ -22,7 +22,6 @@
   "trademark_disclaimer": "npm, npm, Inc. ನ ನೋಂದಾಯಿತ ಟ್ರೇಡ್‌ಮಾರ್ಕ್. ಈ ಸೈಟ್ npm, Inc. ಜೊತೆ ಸಂಬಂಧ ಹೊಂದಿಲ್ಲ.",
   "footer": {
     "about": "ನಮ್ಮ ಬಗ್ಗೆ",
-    "docs": "ದಸ್ತಾವೇಜುಗಳು",
     "source": "ಮೂಲ"
   },
   "shortcuts": {
@@ -65,10 +64,6 @@
     "open_menu": "ಮೆನು ತೆರೆಯಿರಿ",
     "links": "ಲಿಂಕ್‌ಗಳು",
     "tap_to_search": "ಹುಡುಕಲು ಟ್ಯಾಪ್ ಮಾಡಿ"
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
   },
   "settings": {
     "title": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
@@ -801,10 +796,6 @@
     "version_invalid_url_format": {},
     "file_filter_option": {},
     "filter": {}
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "cookies": {

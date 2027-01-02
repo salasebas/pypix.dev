@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Paket-Browser für die npm Registry",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "erstellt {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx Logo",
   "tagline": "ein schneller, moderner Browser für die npm Registry",
   "non_affiliation_disclaimer": "nicht verbunden mit npm, Inc.",
   "trademark_disclaimer": "npm ist eine eingetragene Marke von npm, Inc. Diese Seite ist nicht mit npm, Inc. verbunden.",
   "footer": {
     "about": "über uns",
-    "blog": "blog",
-    "docs": "dokumentation",
     "source": "quellcode",
     "keyboard_shortcuts": "tastaturkürzel",
     "brand": "marke"
@@ -168,32 +175,6 @@
     "links": "Links",
     "tap_to_search": "Tippen zum Suchen"
   },
-  "blog": {
-    "title": "blog",
-    "heading": "blog",
-    "meta_description": "Neuigkeiten, Updates und Artikel rund um npmx.",
-    "author": {
-      "view_profile": "Profil von {name} anzeigen"
-    },
-    "draft_badge": "Entwurf",
-    "draft_banner": "Dies ist ein Entwurf und noch nicht öffentlich sichtbar.",
-    "no_posts": "Keine Beiträge gefunden.",
-    "atproto": {
-      "view_on_bluesky": "Auf Bluesky ansehen",
-      "reply_on_bluesky": "Auf Bluesky antworten",
-      "likes_on_bluesky": "{count} Like auf Bluesky | {count} Likes auf Bluesky",
-      "like_or_reply_on_bluesky": "Auf Bluesky liken oder antworten",
-      "no_comments_yet": "Noch keine Kommentare. Sei der Erste!",
-      "could_not_load_comments": "Kommentare konnten nicht geladen werden.",
-      "comments": "Kommentare",
-      "loading_comments": "Kommentare werden geladen...",
-      "updating": "(wird aktualisiert...)",
-      "reply_count": "{count} Antwort | {count} Antworten",
-      "like_count": "{count} Like | {count} Likes",
-      "repost_count": "{count} Repost | {count} Reposts",
-      "more_replies": "noch {count} Antwort… | noch {count} Antworten…"
-    }
-  },
   "settings": {
     "title": "einstellungen",
     "tagline": "Passe npmx an deine Vorlieben an",
@@ -221,20 +202,13 @@
       "label": "Akzentfarben",
       "neutral": "Neutral",
       "sky": "Himmelblau",
-      "coral": "Koralle",
-      "amber": "Bernstein",
-      "emerald": "Smaragd",
-      "violet": "Violett",
-      "magenta": "Magenta"
+      "coral": "Koralle"
     },
     "clear_accent": "Akzentfarbe zurücksetzen",
     "translation_progress": "Übersetzungsfortschritt",
     "background_themes": {
       "label": "Hintergrundschattierung",
       "neutral": "Neutral",
-      "stone": "Stein",
-      "zinc": "Zink",
-      "slate": "Schiefer",
       "black": "Schwarz"
     },
     "keyboard_shortcuts_enabled": "Tastenkombinationen aktivieren",
@@ -1088,6 +1062,8 @@
       "bar_chart_nav_hint": "Verwende ↑ ↓",
       "line_chart_nav_hint": "Verwende ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Nach Paketen suchen",
       "search_first": "Nach einem Paket suchen...",
@@ -1126,6 +1102,7 @@
         "security": "Sicherheit & Compliance"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Installationsgröße",
           "description": "Gesamtgröße inklusive aller Abhängigkeiten"
@@ -1150,6 +1127,8 @@
           "label": "Veröffentlicht",
           "description": "Wann diese Version veröffentlicht wurde"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Typen",
           "description": "TypeScript-Typdefinitionen"
@@ -1232,12 +1211,6 @@
     "view_file": "Datei anzeigen",
     "view_in_code_browser": "Im Code-Browser anzeigen",
     "word_wrap": "Zeilenumbruch"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "Der offizielle AT-Protokoll Personal Data Server (PDS) für die npmx-Community.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "datenschutzerklärung",

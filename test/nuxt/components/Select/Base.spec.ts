@@ -1,78 +1,59 @@
-import { describe, expect, it } from 'vitest'
+import type { VueWrapper } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { userEvent } from 'vitest/browser'
 import SelectBase from '~/components/Select/Base.vue'
 
+const items = [
+  { value: '', label: 'Latest' },
+  { value: 'wheel', label: 'Wheels' },
+  { value: 'yanked', label: 'Yanked', disabled: true },
+  { value: 'sdist', label: 'Source' },
+]
+
 describe('SelectBase', () => {
-  describe('rendering', () => {
-    it('renders native select with slot options', async () => {
-      const component = await mountSuspended(SelectBase, {
-        slots: {
-          default:
-            '<option value="option1">option 1</option><option value="option2">option 2</option>',
-        },
-      })
-      const select = component.find('select')
-      expect(select.exists()).toBe(true)
-      expect(component.findAll('option')).toHaveLength(2)
+  let component: VueWrapper<unknown>
+  const mount = async (props: { modelValue?: string; disabled?: boolean }) => {
+    component = await mountSuspended(SelectBase, {
+      props: { items, ...props },
+      attrs: { 'aria-label': 'Files' },
+      attachTo: document.body,
     })
+    return component.get<HTMLButtonElement>('[role="combobox"]')
+  }
+  afterEach(() => component.unmount())
 
-    it('renders with initial modelValue', async () => {
-      const component = await mountSuspended(SelectBase, {
-        props: { modelValue: 'option2' },
-        slots: {
-          default:
-            '<option value="option1">option 1</option><option value="option2">option 2</option>',
-        },
-      })
-      const select = component.find('select').element
-      expect(select.value).toBe('option2')
-    })
-
-    it('renders without disabled attribute when disabled is false', async () => {
-      const component = await mountSuspended(SelectBase, {
-        props: { disabled: false },
-        slots: { default: '<option value="option1">option 1</option>' },
-      })
-      const select = component.find('select')
-      expect(select.attributes('disabled')).toBeUndefined()
-    })
-
-    it('renders disabled when disabled is true', async () => {
-      const component = await mountSuspended(SelectBase, {
-        props: { disabled: true },
-        slots: { default: '<option value="option1">option 1</option>' },
-      })
-      const select = component.find('select').element
-      expect(select.disabled).toBe(true)
-    })
+  it('shows the label of the current value and follows it', async () => {
+    const trigger = await mount({ modelValue: 'wheel' })
+    expect(trigger.text()).toBe('Wheels')
+    await component.setProps({ modelValue: 'sdist' })
+    expect(trigger.text()).toBe('Source')
   })
 
-  describe('v-model', () => {
-    it('emits update:modelValue when selection changes', async () => {
-      const component = await mountSuspended(SelectBase, {
-        props: { modelValue: 'option1' },
-        slots: {
-          default:
-            '<option value="option1">option 1</option><option value="option2">option 2</option>',
-        },
-      })
-      const select = component.find('select')
-      await select.setValue('option2')
-      expect(component.emitted('update:modelValue')).toBeTruthy()
-      expect(component.emitted('update:modelValue')?.at(-1)).toEqual(['option2'])
-    })
+  it('treats an empty string as a value', async () => {
+    const trigger = await mount({ modelValue: '' })
+    expect(trigger.text()).toBe('Latest')
+  })
 
-    it('reflects modelValue prop changes', async () => {
-      const component = await mountSuspended(SelectBase, {
-        props: { modelValue: 'option1' },
-        slots: {
-          default:
-            '<option value="option1">option 1</option><option value="option2">option 2</option>',
-        },
-      })
-      await component.setProps({ modelValue: 'option2' })
-      const select = component.find('select').element
-      expect(select.value).toBe('option2')
-    })
+  it('opens a list and emits the option the user clicks', async () => {
+    const trigger = await mount({ modelValue: 'wheel' })
+    await userEvent.click(trigger.element)
+    const options = component.findAll('[role="option"]')
+    expect(options.map(option => option.text())).toEqual(['Latest', 'Wheels', 'Yanked', 'Source'])
+    await userEvent.click(options[3]!.element)
+    expect(component.emitted('update:modelValue')).toEqual([['sdist']])
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('skips disabled options from the keyboard', async () => {
+    const trigger = await mount({ modelValue: 'wheel' })
+    trigger.element.focus()
+    await userEvent.keyboard('{Enter}{ArrowDown}{Enter}')
+    expect(component.emitted('update:modelValue')).toEqual([['sdist']])
+  })
+
+  it('does not open while disabled', async () => {
+    const trigger = await mount({ modelValue: 'wheel', disabled: true })
+    expect(trigger.element.disabled).toBe(true)
   })
 })

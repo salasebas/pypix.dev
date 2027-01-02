@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Pakkeleser for npm-registeret",
@@ -7,20 +14,19 @@
     }
   },
   "built_at": "bygget {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logo",
   "tagline": "en bedre leser for npm-registeret",
   "non_affiliation_disclaimer": "ikke tilknyttet npm, Inc.",
   "trademark_disclaimer": "npm er et registrert varemerke for npm, Inc. Dette nettstedet er ikke tilknyttet npm, Inc.",
   "footer": {
     "about": "om",
-    "blog": "blogg",
-    "docs": "dokumentasjon",
     "source": "kildekode",
     "keyboard_shortcuts": "tastatursnarveier",
     "brand": "merkevare",
     "resources": "Ressurser",
-    "features": "Funksjoner",
-    "other": "Annet"
+    "features": "Funksjoner"
   },
   "shortcuts": {
     "section": {
@@ -172,32 +178,6 @@
     "links": "Lenker",
     "tap_to_search": "Trykk for å søke"
   },
-  "blog": {
-    "title": "Blogg",
-    "heading": "blogg",
-    "meta_description": "Innsikt og oppdateringer fra npmx-fellesskapet",
-    "author": {
-      "view_profile": "Vis {name}s profil på Bluesky"
-    },
-    "draft_badge": "Utkast",
-    "draft_banner": "Dette er et upublisert utkast. Det kan være ufullstendig eller inneholde unøyaktigheter.",
-    "no_posts": "Ingen innlegg funnet.",
-    "atproto": {
-      "view_on_bluesky": "Vis på Bluesky",
-      "reply_on_bluesky": "Svar på Bluesky",
-      "likes_on_bluesky": "Likerklikk på Bluesky",
-      "like_or_reply_on_bluesky": "Lik dette innlegget eller legg til en kommentar på Bluesky",
-      "no_comments_yet": "Ingen kommentarer ennå.",
-      "could_not_load_comments": "Kunne ikke laste kommentarer.",
-      "comments": "Kommentarer",
-      "loading_comments": "Laster kommentarer...",
-      "updating": "Oppdaterer...",
-      "reply_count": "{count} svar | {count} svar",
-      "like_count": "{count} likerklikk | {count} likerklikk",
-      "repost_count": "{count} deling | {count} delinger",
-      "more_replies": "{count} svar til... | {count} svar til..."
-    }
-  },
   "settings": {
     "title": "innstillinger",
     "tagline": "tilpass din npmx-opplevelse",
@@ -225,20 +205,13 @@
       "label": "Aksentfarger",
       "neutral": "Nøytral",
       "sky": "Himmel",
-      "coral": "Korall",
-      "amber": "Rav",
-      "emerald": "Smaragd",
-      "violet": "Fiolett",
-      "magenta": "Magenta"
+      "coral": "Korall"
     },
     "clear_accent": "Fjern aksentfarge",
     "translation_progress": "Oversettelsesfremdrift",
     "background_themes": {
       "label": "Bakgrunnsnyanse",
       "neutral": "Nøytral",
-      "stone": "Stein",
-      "zinc": "Sink",
-      "slate": "Skifer",
       "black": "Svart"
     },
     "keyboard_shortcuts_enabled": "Aktiver tastatursnarveier",
@@ -1118,6 +1091,8 @@
       "bar_chart_nav_hint": "Bruk ↑ ↓",
       "line_chart_nav_hint": "Bruk ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Søk etter pakker",
       "search_first": "Søk etter en pakke...",
@@ -1164,6 +1139,7 @@
         "security": "Sikkerhet og samsvar"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Installasjonsstr.",
           "description": "Total installasjonsstørrelse inkludert alle avhengigheter"
@@ -1188,6 +1164,8 @@
           "label": "Publisert",
           "description": "Når denne versjonen ble publisert"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Typer",
           "description": "TypeScript typedefinisjoner"
@@ -1279,12 +1257,6 @@
     "view_file": "Vis fil",
     "view_in_code_browser": "Vis i kodenettleser",
     "word_wrap": "Tekstbryting"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "Den offisielle AT Protocol Personal Data Server (PDS) for npmx-fellesskapet.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "personvernpolicy",

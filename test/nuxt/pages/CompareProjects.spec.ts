@@ -56,7 +56,7 @@ async function mountCompare(packages: string) {
       summary: Array.from(row.get('div').element.children, cell => cell.textContent?.trim()).join(
         ' ',
       ),
-      versions: row.findAll('select').map(select => select.attributes('aria-label')),
+      versions: row.findAll('[role="combobox"]').map(select => select.attributes('aria-label')),
     }))
   return { wrapper, rows }
 }

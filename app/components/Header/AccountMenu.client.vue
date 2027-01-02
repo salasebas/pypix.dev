@@ -1,53 +1,25 @@
 <script setup lang="ts">
-const isOpen = shallowRef(false)
-
-const accountMenuRef = useTemplateRef('accountMenuRef')
-
-onClickOutside(accountMenuRef, () => {
-  isOpen.value = false
-})
-
-useEventListener('keydown', event => {
-  if (event.key === 'Escape' && isOpen.value) {
-    isOpen.value = false
-  }
-})
+const actions = usePypiAdminActions()
 </script>
 
 <template>
-  <div ref="accountMenuRef" class="relative flex min-w-28 justify-end">
-    <ButtonBase
-      type="button"
-      :aria-expanded="isOpen"
-      aria-haspopup="true"
-      @click="isOpen = !isOpen"
-      class="border-none sm:min-h-[2.25rem]"
-    >
-      <span class="font-mono text-sm">
-        {{ $t('account_menu.connect') }}
-      </span>
-
-      <span
-        class="i-lucide:chevron-down w-3 h-3 transition-transform duration-200"
-        :class="{ 'rotate-180': isOpen }"
-        aria-hidden="true"
-      />
-    </ButtonBase>
-
-    <Transition
-      enter-active-class="transition-all duration-150"
-      leave-active-class="transition-all duration-100"
-      enter-from-class="opacity-0 translate-y-1"
-      leave-to-class="opacity-0 translate-y-1"
-    >
-      <div v-if="isOpen" class="absolute inset-ie-0 top-full pt-2 w-72 z-50" role="menu">
-        <div
-          class="bg-bg-subtle/80 backdrop-blur-sm border border-border-subtle rounded-lg shadow-lg shadow-bg-elevated/50 overflow-hidden px-1"
-          @click="isOpen = false"
-        >
-          <PyPIAdminActions />
-        </div>
-      </div>
-    </Transition>
+  <div class="flex min-w-28 justify-end">
+    <MenuBase align="end" :label="$t('account_menu.connect')" class="w-76">
+      <template #trigger="{ props: trigger }">
+        <ButtonBase v-bind="trigger" class="border-none sm:min-h-[2.25rem]">
+          {{ $t('account_menu.connect') }}
+          <span class="popup-chevron i-lucide:chevron-down" aria-hidden="true" />
+        </ButtonBase>
+      </template>
+      <MenuItem v-for="action in actions" :key="action.id" :to="action.to" class="gap-3 py-2">
+        <span class="size-8 shrink-0 rounded-full bg-bg-muted flex items-center justify-center">
+          <span :class="action.icon" class="size-4" aria-hidden="true" />
+        </span>
+        <span class="flex-1 min-w-0">
+          <span class="block text-sm text-fg">{{ action.label }}</span>
+          <span class="block text-xs text-fg-subtle">{{ action.description }}</span>
+        </span>
+      </MenuItem>
+    </MenuBase>
   </div>
 </template>

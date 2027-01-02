@@ -22,7 +22,6 @@ describe('SHOWCASED_FRAMEWORKS', () => {
       'uvicorn',
       'typer',
       'httpx',
-      'better-auth-py',
     ])
   })
 })

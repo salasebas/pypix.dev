@@ -17,9 +17,6 @@ const TEST_CASES = [
   // Page OG image template
   { path: '/accessibility', label: 'page' },
 
-  // Blog post OG image template
-  { path: '/blog/alpha-release', label: 'blog post' },
-
   // Compare OG image template
   { path: '/compare?packages=vue,react,svelte', label: 'compare' },
 

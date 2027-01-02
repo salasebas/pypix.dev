@@ -68,6 +68,26 @@ function changeVersion(index: number, name: string, version?: string) {
   if (!packages.value.includes(spec)) packages.value = packages.value.with(index, spec)
 }
 
+function versionItems(
+  spec: string,
+  name: string,
+  version: string | undefined,
+  options: ReturnType<typeof releaseOptions>,
+) {
+  return [
+    {
+      value: '',
+      label: t('compare.selector.latest'),
+      disabled: !!version && packages.value.includes(name),
+    },
+    ...options.map(option => ({
+      value: option.version,
+      label: option.label,
+      disabled: spec !== option.spec && packages.value.includes(option.spec),
+    })),
+  ]
+}
+
 const repeatProject = computed(() => {
   const term = normalizePypiSearchTerm(inputValue.value.replace(/@$/, ''))
   return selected.value.find(
@@ -322,31 +342,14 @@ onClickOutside(containerRef, () => {
           :key="index"
           class="flex min-w-0 max-w-full items-center gap-1"
         >
-          <span class="relative flex min-w-0 max-w-72 items-center">
-            <SelectBase
-              :model-value="version ?? ''"
-              :aria-label="$t('compare.selector.version', { package: name, column: index + 1 })"
-              size="none"
-              class="min-w-0 appearance-none rounded-md text-xs text-ellipsis ps-2.5 pe-6 py-1.75 max-sm:min-h-11 active:border-accent"
-              @update:model-value="changeVersion(index, name, $event)"
-            >
-              <option value="" :disabled="!!version && packages.includes(name)">
-                {{ $t('compare.selector.latest') }}
-              </option>
-              <option
-                v-for="option in options"
-                :key="option.version"
-                :value="option.version"
-                :disabled="spec !== option.spec && packages.includes(option.spec)"
-              >
-                {{ option.label }}
-              </option>
-            </SelectBase>
-            <span
-              aria-hidden="true"
-              class="i-lucide:chevron-down absolute inset-ie-2 size-3.5 pointer-events-none"
-            />
-          </span>
+          <SelectBase
+            :model-value="version ?? ''"
+            :aria-label="$t('compare.selector.version', { package: name, column: index + 1 })"
+            size="sm"
+            class="min-w-0 max-w-72 max-sm:min-h-11"
+            :items="versionItems(spec, name, version, options)"
+            @update:model-value="changeVersion(index, name, $event)"
+          />
           <ButtonBase
             size="sm"
             :aria-label="$t('compare.selector.remove_package', { package: spec })"
@@ -425,7 +428,7 @@ onClickOutside(containerRef, () => {
         <div
           v-if="showResults"
           ref="listRef"
-          class="absolute top-full inset-x-0 mt-1 bg-bg-elevated border border-border rounded-lg shadow-lg z-50 overflow-hidden"
+          class="popup max-w-none absolute top-full inset-x-0 mt-1 z-50"
           @mousedown.prevent
         >
           <ScrollArea
@@ -433,7 +436,7 @@ onClickOutside(containerRef, () => {
             role="listbox"
             tabindex="-1"
             :aria-label="$t('compare.selector.search_label')"
-            class="px-0.5 max-h-64"
+            class="max-h-64"
           >
             <!-- No dependency option (easter egg with James) -->
             <ButtonBase
@@ -443,8 +446,8 @@ onClickOutside(containerRef, () => {
               tabindex="-1"
               :aria-selected="highlightedIndex === 0"
               data-navigable
-              class="block w-full text-start !border-transparent"
-              :class="highlightedIndex === 0 ? '!bg-accent/15' : ''"
+              class="popup-item block border-none!"
+              :data-focused="highlightedIndex === 0"
               :aria-label="$t('compare.no_dependency.add_column')"
               @mouseenter="highlightedIndex = 0"
               @click="addPackage(NO_DEPENDENCY_ID)"
@@ -474,8 +477,8 @@ onClickOutside(containerRef, () => {
               tabindex="-1"
               :aria-selected="highlightedIndex === index + resultIndexOffset"
               data-navigable
-              class="block w-full text-start my-0.5 !border-transparent"
-              :class="highlightedIndex === index + resultIndexOffset ? '!bg-accent/15' : ''"
+              class="popup-item block border-none!"
+              :data-focused="highlightedIndex === index + resultIndexOffset"
               @mouseenter="highlightedIndex = index + resultIndexOffset"
               @click="addPackage(result.name)"
             >

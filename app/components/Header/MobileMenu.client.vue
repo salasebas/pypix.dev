@@ -77,10 +77,12 @@ onUnmounted(deactivate)
           <nav
             v-if="isOpen"
             ref="navRef"
-            class="absolute inset-ie-0 top-0 bottom-0 w-72 bg-bg border-is border-border shadow-xl flex flex-col"
+            class="absolute inset-ie-0 top-0 bottom-0 w-72 max-w-[calc(100%-3rem)] bg-bg border-is border-border shadow-xl overflow-y-auto overscroll-contain"
           >
             <!-- Header -->
-            <div class="flex items-center justify-between p-4 border-b border-border">
+            <div
+              class="sticky top-0 z-1 flex items-center justify-between p-4 bg-bg border-b border-border"
+            >
               <span class="font-mono text-sm text-fg-muted">{{ $t('nav.menu') }}</span>
               <button
                 type="button"
@@ -128,7 +130,7 @@ onUnmounted(deactivate)
             <div class="mx-4 my-2 border-t border-border" />
 
             <!-- Navigation links -->
-            <div class="flex-1 overflow-y-auto overscroll-contain py-2">
+            <div class="py-2">
               <template v-for="(group, index) in links">
                 <div
                   v-if="group.type === 'separator'"

@@ -1,7 +1,6 @@
 // @unocss-include
 import type { CommandPaletteCommand, CommandPaletteView } from '~/types/command-palette'
 import { COLOR_PALETTES } from '~/composables/useSettings'
-import { NPMX_DOCS_SITE } from '#shared/utils/constants'
 import { getPublishingGuidePath, getPyPIProjectsUrl } from '~/utils/pypi-admin'
 
 type CommandPaletteSubview = Exclude<CommandPaletteView, 'root'>
@@ -286,19 +285,6 @@ export function useCommandPaletteGlobalCommands() {
         to: { name: 'about' },
       },
       {
-        id: 'blog',
-        group: 'npmx',
-        label: t('footer.blog'),
-        keywords: [t('blog.title')],
-        iconClass: 'i-lucide:notebook-pen',
-        active: `${route.name ?? ''}`.startsWith('blog'),
-        activeLabel: activeLabel(
-          `${route.name ?? ''}`.startsWith('blog'),
-          t('command_palette.here'),
-        ),
-        to: { name: 'blog' },
-      },
-      {
         id: 'privacy',
         group: 'npmx',
         label: t('privacy_policy.title'),
@@ -333,22 +319,6 @@ export function useCommandPaletteGlobalCommands() {
         keywords: [t('pypi_admin.descriptions.publishing_guide'), 'OIDC', 'publish'],
         iconClass: 'i-lucide:book-open',
         to: getPublishingGuidePath(),
-      },
-      {
-        id: 'help-docs-link',
-        group: 'help',
-        label: t('footer.docs'),
-        keywords: [t('footer.docs')],
-        iconClass: 'i-lucide:file-text',
-        href: NPMX_DOCS_SITE,
-      },
-      {
-        id: 'docs-link',
-        group: 'npmx',
-        label: t('footer.docs'),
-        keywords: [t('footer.docs')],
-        iconClass: 'i-lucide:file-text',
-        href: NPMX_DOCS_SITE,
       },
       {
         id: 'source-link',

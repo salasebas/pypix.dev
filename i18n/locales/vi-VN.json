@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Trình duyệt cho package từ npm",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "dựng ngày {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "logo npmx",
   "tagline": "trình duyệt tốc độ và hiện đại cho npm",
   "non_affiliation_disclaimer": "không thuộc npm, Inc.",
   "trademark_disclaimer": "npm là một thương hiệu đã đăng ký của npm, Inc. Trang này không liên quan đến npm, Inc.",
   "footer": {
     "about": "giới thiệu",
-    "blog": "blog",
-    "docs": "tài liệu",
     "source": "mã nguồn",
     "keyboard_shortcuts": "phím tắt",
     "brand": "thương hiệu"
@@ -88,32 +95,6 @@
     "links": "Liên kết",
     "tap_to_search": "Nhấn để tìm kiếm"
   },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Góc nhìn và cập nhật từ cộng đồng npmx",
-    "author": {
-      "view_profile": "Xem hồ sơ của {name} trên Bluesky"
-    },
-    "draft_badge": "Bản nháp",
-    "draft_banner": "Đây là bản nháp chưa xuất bản. Nội dung có thể chưa hoàn chỉnh hoặc có sai sót.",
-    "no_posts": "Không tìm thấy bài viết nào.",
-    "atproto": {
-      "view_on_bluesky": "Xem trên Bluesky",
-      "reply_on_bluesky": "Trả lời trên Bluesky",
-      "likes_on_bluesky": "Lượt thích trên Bluesky",
-      "like_or_reply_on_bluesky": "Thích bài viết này hoặc thêm bình luận trên Bluesky",
-      "no_comments_yet": "Chưa có bình luận nào.",
-      "could_not_load_comments": "Không thể tải bình luận.",
-      "comments": "Bình luận",
-      "loading_comments": "Đang tải bình luận...",
-      "updating": "Đang cập nhật...",
-      "reply_count": "{count} phản hồi | {count} phản hồi",
-      "like_count": "{count} lượt thích | {count} lượt thích",
-      "repost_count": "{count} lượt đăng lại | {count} lượt đăng lại",
-      "more_replies": "Thêm {count} phản hồi... | Thêm {count} phản hồi..."
-    }
-  },
   "settings": {
     "title": "cài đặt",
     "tagline": "tùy chỉnh trải nghiệm npmx của riêng bạn",
@@ -140,20 +121,13 @@
     "accent_colors": {
       "label": "Màu nổi",
       "sky": "Sky",
-      "coral": "Coral",
-      "amber": "Amber",
-      "emerald": "Emerald",
-      "violet": "Violet",
-      "magenta": "Magenta"
+      "coral": "Coral"
     },
     "clear_accent": "Đặt lại màu nổi",
     "translation_progress": "Tiến độ dịch",
     "background_themes": {
       "label": "Màu nền",
       "neutral": "Trung tính",
-      "stone": "Stone",
-      "zinc": "Zinc",
-      "slate": "Slate",
       "black": "Black"
     },
     "keyboard_shortcuts_enabled": "Phím tắt",
@@ -998,6 +972,8 @@
       "bar_chart_nav_hint": "Dùng ↑ ↓",
       "line_chart_nav_hint": "Dùng ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Tìm kiếm package",
       "search_first": "Tìm kiếm package...",
@@ -1036,6 +1012,7 @@
         "security": "Bảo mật & Tuân thủ"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Kích thước cài đặt",
           "description": "Tổng kích thước cài đặt bao gồm tất cả dependency"
@@ -1060,6 +1037,8 @@
           "label": "Đã xuất bản",
           "description": "Thời điểm phiên bản này được xuất bản"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Types",
           "description": "Định nghĩa kiểu TypeScript"
@@ -1142,12 +1121,6 @@
     "view_file": "Xem tệp",
     "view_in_code_browser": "Xem trong trình duyệt mã nguồn",
     "word_wrap": "Ngắt dòng"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "Server Dữ liệu Cá nhân (PDS) chính thức của AT Protocol cho cộng đồng npmx.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "chính sách bảo mật",

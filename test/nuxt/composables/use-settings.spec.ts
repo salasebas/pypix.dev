@@ -24,6 +24,30 @@ describe('useSettings - PyPI settings', () => {
   })
 })
 
+describe('useSettings - retired colors', () => {
+  beforeEach(() => {
+    vi.resetModules()
+  })
+
+  it.each([
+    ['emerald', 'slate', 'menta', 'neutral'],
+    ['constructor', 'constructor', 'python', 'python'],
+  ])('reads %s on %s as %s on %s', async (accent, background, newAccent, newBackground) => {
+    const { useSettings } = await import('~/composables/useSettings')
+    const { settings } = useSettings()
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: 'npmx-settings',
+        newValue: JSON.stringify({ accentColorId: accent, preferredBackgroundTheme: background }),
+        storageArea: localStorage,
+      }),
+    )
+    expect(settings.value.accentColorId).toBe(newAccent)
+    expect(settings.value.preferredBackgroundTheme).toBe(newBackground)
+    localStorage.clear()
+  })
+})
+
 describe('useSettings - keyboardShortcuts', () => {
   beforeEach(() => {
     vi.resetModules()

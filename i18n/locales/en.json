@@ -177,14 +177,11 @@
   "trademark_disclaimer": "PyPI is operated by the Python Software Foundation. This site is not affiliated with the Python Software Foundation.",
   "footer": {
     "about": "about",
-    "blog": "blog",
-    "docs": "docs",
     "source": "source",
     "keyboard_shortcuts": "keyboard shortcuts",
     "brand": "brand",
     "resources": "Resources",
-    "features": "Features",
-    "other": "Other"
+    "features": "Features"
   },
   "shortcuts": {
     "section": {
@@ -340,33 +337,6 @@
     "links": "Links",
     "tap_to_search": "Tap to search"
   },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Updates from pypix.",
-    "author": {
-      "view_profile": "View {name}'s profile on Bluesky"
-    },
-    "draft_badge": "Draft",
-    "draft_banner": "This is an unpublished draft. It may be incomplete or contain inaccuracies.",
-    "empty_title": "Coming soon",
-    "no_posts": "There are no pypix blog posts yet. Updates will live here when they are ready.",
-    "atproto": {
-      "view_on_bluesky": "View on Bluesky",
-      "reply_on_bluesky": "Reply on Bluesky",
-      "likes_on_bluesky": "Likes on Bluesky",
-      "like_or_reply_on_bluesky": "Like this post or add your comment on Bluesky",
-      "no_comments_yet": "No comments yet.",
-      "could_not_load_comments": "Could not load comments.",
-      "comments": "Comments",
-      "loading_comments": "Loading comments...",
-      "updating": "Updating...",
-      "reply_count": "{count} reply | {count} replies",
-      "like_count": "{count} like | {count} likes",
-      "repost_count": "{count} repost | {count} reposts",
-      "more_replies": "{count} more reply... | {count} more replies..."
-    }
-  },
   "settings": {
     "title": "settings",
     "tagline": "customize your pypix experience",
@@ -399,9 +369,6 @@
     "theme": "Theme",
     "theme_light": "Light",
     "theme_dark": "Dark",
-    "ui_style": "Interface style",
-    "style_original": "Original",
-    "style_rounded": "Rounded",
     "color_palette": "Color palette",
     "theme_system": "System",
     "language": "Language",
@@ -411,20 +378,13 @@
       "label": "Accent colors",
       "neutral": "Neutral",
       "sky": "Sky",
-      "coral": "Coral",
-      "amber": "Amber",
-      "emerald": "Emerald",
-      "violet": "Violet",
-      "magenta": "Magenta"
+      "coral": "Coral"
     },
     "clear_accent": "Clear accent color",
     "translation_progress": "Translation progress",
     "background_themes": {
       "label": "Background shade",
       "neutral": "Neutral",
-      "stone": "Stone",
-      "zinc": "Zinc",
-      "slate": "Slate",
       "black": "Black"
     },
     "keyboard_shortcuts_enabled": "Enable keyboard shortcuts",
@@ -1101,6 +1061,7 @@
       "size": "Size"
     },
     "markdown_view_mode": {
+      "label": "Markdown view",
       "preview": "Preview",
       "code": "Code"
     },
@@ -1548,20 +1509,6 @@
     "view_file": "View file",
     "view_in_code_browser": "View in code browser",
     "word_wrap": "Word wrap"
-  },
-  "pds": {
-    "title": "pypix.social",
-    "meta_description": "pypix.social is reserved for a future AT Protocol identity experience.",
-    "status": {
-      "title": "Not available yet",
-      "description": "pypix does not currently operate a public AT Protocol Personal Data Server.",
-      "future": "A PDS or Atmosphere-based identity flow may come later, but for now there are no server details or community accounts to display."
-    },
-    "moover": {
-      "title": "About PDS MOOver",
-      "description": "PDS MOOver is a migration tool for AT Protocol accounts. It helps move an existing account from one Personal Data Server to another while preserving the identity and social graph where the protocol allows it.",
-      "note": "Because pypix.social is not active yet, there is no pypix migration flow to use right now."
-    }
   },
   "privacy_policy": {
     "title": "privacy policy",

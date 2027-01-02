@@ -138,7 +138,7 @@ function prefetchReadmeMarkdown() {
 // Track active TOC item based on scroll position
 const readmeData = computed(() => (readmeStatus.value === 'success' ? readmeResponse.value : null))
 const tocItems = computed(() => readmeData.value?.toc ?? [])
-const { activeId: activeTocId } = useActiveTocItem(tocItems)
+const { activeId: activeTocId } = useActiveTocItem(tocItems, useTemplateRef('readme'))
 
 function packageError() {
   if (error.value && error.value.statusCode !== 404) return error.value
@@ -149,10 +149,7 @@ function packageError() {
   })
 }
 
-if (import.meta.server) {
-  await packageRequest
-  if (!resolvedVersion.value || error.value) throw packageError()
-} else {
+if (import.meta.client) {
   watch(
     [packageStatus, resolvedVersion],
     ([status, version]) => {
@@ -260,7 +257,10 @@ const versionUrlPattern = computed(
 
 useCommandPaletteVersionCommands(commandPalettePackageContext, versionUrlPattern)
 
-const selectedPythonInstaller = useSelectedPackageManager()
+const selectedPythonInstaller = useAfterHydration(
+  useSelectedPackageManager(),
+  DEFAULT_SETTINGS.pythonInstaller,
+)
 const pythonInstallCommand = computed(() => {
   const version =
     requestedVersion.value && requestedVersion.value !== 'latest' ? resolvedVersion.value : null
@@ -295,6 +295,11 @@ useSeoMeta({
 })
 
 const showSkeleton = shallowRef(false)
+
+if (import.meta.server) {
+  await packageRequest
+  if (!resolvedVersion.value || error.value) throw packageError()
+}
 </script>
 
 <template>
@@ -566,7 +571,7 @@ const showSkeleton = shallowRef(false)
           </div>
 
           <!-- eslint-disable vue/no-v-html -- HTML is sanitized server-side -->
-          <Readme v-if="readmeData?.html" :html="readmeData.html" />
+          <Readme v-if="readmeData?.html" ref="readme" :html="readmeData.html" />
           <p
             v-else-if="readmeStatus === 'pending'"
             class="flex items-center gap-2 text-fg-subtle italic"

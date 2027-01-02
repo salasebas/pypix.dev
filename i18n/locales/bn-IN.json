@@ -21,7 +21,6 @@
   "trademark_disclaimer": "npm, npm, Inc. এর একটি নিবন্ধিত ট্রেডমার্ক। এই সাইটটি npm, Inc. এর সাথে সংযুক্ত নয়।",
   "footer": {
     "about": "আমাদের সম্পর্কে",
-    "docs": "ডকুমেন্টেশন",
     "source": "সোর্স"
   },
   "shortcuts": {
@@ -64,10 +63,6 @@
     "open_menu": "মেনু খুলুন",
     "links": "লিংকগুলি",
     "tap_to_search": "অনুসন্ধানের জন্য ট্যাপ করুন"
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
   },
   "settings": {
     "title": "সেটিংস",
@@ -800,10 +795,6 @@
     "version_invalid_url_format": {},
     "file_filter_option": {},
     "filter": {}
-  },
-  "pds": {
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "cookies": {

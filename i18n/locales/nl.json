@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Pakket Browser voor de npm Register",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "gebouwd {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logo",
   "tagline": "een snelle, moderne browser voor de npm register",
   "non_affiliation_disclaimer": "niet affiliëerd met npm, Inc.",
   "trademark_disclaimer": "npm is een geregisteerd trademark van npm, Inc. Deze website is niet affiliëerd met npm, Inc.",
   "footer": {
     "about": "over ons",
-    "blog": "blog",
-    "docs": "documentatie",
     "source": "bron code",
     "keyboard_shortcuts": "toetsenbordnavigatie",
     "brand": "merk"
@@ -168,32 +175,6 @@
     "links": "Links",
     "tap_to_search": "Tik om te zoeken"
   },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Inzichten en updates van de npmx community",
-    "author": {
-      "view_profile": "Bekijk {name}'s profiel op Bluesky"
-    },
-    "draft_badge": "Ontwerp",
-    "draft_banner": "Dit is een ongepubliceerd concept. Het kan onvolledig zijn of onjuistheden bevatten.",
-    "no_posts": "Geen blog posts gevonden",
-    "atproto": {
-      "view_on_bluesky": "Bekijk op Bluesky",
-      "reply_on_bluesky": "Reageer op Bluesky",
-      "likes_on_bluesky": "Vind leuk op Bluesky",
-      "like_or_reply_on_bluesky": "Vind deze post leuk of voeg een opmerking Bluesky",
-      "no_comments_yet": "Nog geen opmerkingen.",
-      "could_not_load_comments": "Kon geen opmerkingen laden.",
-      "comments": "Opmerkingen",
-      "loading_comments": "Opmerkingen laden...",
-      "updating": "Bijwerken...",
-      "reply_count": "{count} antwoord | {count} antwoorden",
-      "like_count": "{count} vind leuk | {count} vinden leuk",
-      "repost_count": "{count} herplaatsing | {count} herplaatsing",
-      "more_replies": "{count} meer reactie... | {count} meer reacties..."
-    }
-  },
   "settings": {
     "title": "instellingen",
     "tagline": "Pas uw npmx.dev ervaring aan",
@@ -221,20 +202,13 @@
       "label": "Accentkleuren",
       "neutral": "Neutraal",
       "sky": "Hemelsblauw",
-      "coral": "Koraalrood",
-      "amber": "Ambergeel",
-      "emerald": "Smaragdgroen",
-      "violet": "Violet",
-      "magenta": "Magenta"
+      "coral": "Koraalrood"
     },
     "clear_accent": "Geen accentkleur",
     "translation_progress": "Voortgang vertaling",
     "background_themes": {
       "label": "Achtergrondkleur",
       "neutral": "Neutraal",
-      "stone": "Steen",
-      "zinc": "Zink",
-      "slate": "Leisteen",
       "black": "Zwart"
     },
     "keyboard_shortcuts_enabled": "toetsenbordnavigatie inschakelen",
@@ -1088,6 +1062,8 @@
       "bar_chart_nav_hint": "Gebruik ↑ ↓",
       "line_chart_nav_hint": "Gebruik ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Zoek voor pakketten",
       "search_first": "Zoek voor een pakket...",
@@ -1126,6 +1102,7 @@
         "security": "Beveiliging & Naleving"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Installatiegrootte",
           "description": "Totale installatiegrootte inclusief alle depenencies"
@@ -1150,6 +1127,8 @@
           "label": "Gepubliceerd",
           "description": "Wanneer deze versie is gepubliceerd"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Types",
           "description": "TypeScript type definities"
@@ -1232,12 +1211,6 @@
     "view_file": "Bekijk bestand",
     "view_in_code_browser": "Bekijk in code browser",
     "word_wrap": "Tekstomloop"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "De officiële AT Protocol Persoonlijke Data Server (PDS) voor de npmx community.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "privacy beleid",

@@ -1,5 +1,12 @@
 {
   "$schema": "../schema.json",
+  "pypi_stats": {},
+  "chart_tools": {},
+  "pypi_wheels": {},
+  "pypi_distributions": {
+    "metadata": {}
+  },
+  "pypi_overview": {},
   "seo": {
     "home": {
       "title": "npmx - Prohlížeč balíčků pro registr npm",
@@ -7,14 +14,14 @@
     }
   },
   "built_at": "sestaveno {0}",
+  "release_notes": {},
+  "pypi_release": {},
   "alt_logo": "npmx logo",
   "tagline": "rychlý a moderní prohlížeč pro registr npm",
   "non_affiliation_disclaimer": "není spojen s npm, Inc.",
   "trademark_disclaimer": "npm je registrovaná ochranná známka společnosti npm, Inc. Tato stránka není spojena s npm, Inc.",
   "footer": {
     "about": "o projektu",
-    "blog": "blog",
-    "docs": "dokumentace",
     "source": "zdrojový kód",
     "keyboard_shortcuts": "klávesové zkratky",
     "brand": "značka"
@@ -168,32 +175,6 @@
     "links": "Odkazy",
     "tap_to_search": "Klepněte pro hledání"
   },
-  "blog": {
-    "title": "Blog",
-    "heading": "blog",
-    "meta_description": "Postřehy a novinky od npmx komunity",
-    "author": {
-      "view_profile": "Zobrazit profil uživatele {name} na Bluesky"
-    },
-    "draft_badge": "Návrh",
-    "draft_banner": "Toto je nepublikovaný návrh. Může být neúplný nebo obsahovat nepřesnosti.",
-    "no_posts": "Nebyly nalezeny žádné příspěvky.",
-    "atproto": {
-      "view_on_bluesky": "Zobrazit na Bluesky",
-      "reply_on_bluesky": "Odpovědět na Bluesky",
-      "likes_on_bluesky": "Lajky na Bluesky",
-      "like_or_reply_on_bluesky": "Olajkujte tento příspěvek nebo přidejte svůj komentář na Bluesky",
-      "no_comments_yet": "Ještě žádné komentáře.",
-      "could_not_load_comments": "Komentáře se nepodařilo načíst.",
-      "comments": "Komentáře",
-      "loading_comments": "Načítání komentářů ...",
-      "updating": "Aktualizace ...",
-      "reply_count": "{count} odpověď | {count} odpovědi | {count} odpovědí",
-      "like_count": "{count} lajk | {count} lajky | {count} lajků",
-      "repost_count": "{count} repost | {count} reposty | {count} repostů",
-      "more_replies": "ještě {count} odpověď… | ještě {count} odpovědi… | ještě {count} odpovědí…"
-    }
-  },
   "settings": {
     "title": "nastavení",
     "tagline": "přizpůsobte si své npmx",
@@ -221,20 +202,13 @@
       "label": "Akcentová barva",
       "neutral": "Neutrální",
       "sky": "Obloha",
-      "coral": "Korál",
-      "amber": "Jantar",
-      "emerald": "Smaragd",
-      "violet": "Fialová",
-      "magenta": "Magenta"
+      "coral": "Korál"
     },
     "clear_accent": "Vymazat barvu akcentu",
     "translation_progress": "Pokrok překladu",
     "background_themes": {
       "label": "Odstín pozadí",
       "neutral": "Neutrální",
-      "stone": "Kámen",
-      "zinc": "Zinek",
-      "slate": "Břidlice",
       "black": "Černá"
     },
     "keyboard_shortcuts_enabled": "Povolit klávesové zkratky",
@@ -1090,6 +1064,8 @@
       "bar_chart_nav_hint": "Použijte ↑ ↓",
       "line_chart_nav_hint": "Použijte ← →"
     },
+    "resolution": {},
+    "projects": {},
     "selector": {
       "search_label": "Vyhledat balíčky",
       "search_first": "Vyhledat balíček...",
@@ -1128,6 +1104,7 @@
         "security": "Bezpečnost"
       },
       "items": {
+        "packageSize": {},
         "installSize": {
           "label": "Velikost instalace",
           "description": "Celková velikost instalace včetně všech závislostí"
@@ -1152,6 +1129,8 @@
           "label": "Publikováno",
           "description": "Kdy byla tato verze publikována"
         },
+        "extras": {},
+        "engines": {},
         "types": {
           "label": "Typy",
           "description": "Definice typů TypeScript"
@@ -1234,12 +1213,6 @@
     "view_file": "Zobrazit soubor",
     "view_in_code_browser": "Zobrazit v prohlížeči kódu",
     "word_wrap": "Zalomení slov"
-  },
-  "pds": {
-    "title": "npmx.social",
-    "meta_description": "Oficiální AT Protocol Personal Data Server (PDS) pro npmx komunitu.",
-    "status": {},
-    "moover": {}
   },
   "privacy_policy": {
     "title": "zásady ochrany osobních údajů",
