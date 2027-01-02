@@ -1,26 +1,25 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { SortOption } from '#shared/types/preferences'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import type { SearchRequest } from '~/workers/pypi-index'
 
 const pending = new Map<string, (names: string[] | null) => void>()
 
-class SearchWorker extends EventTarget {
-  postMessage({ query, id }: SearchRequest) {
-    pending.set(query, names => {
-      this.dispatchEvent(
-        new MessageEvent('message', {
-          data: { id, result: names && { names, total: names.length } },
-        }),
-      )
-    })
-  }
-}
+const request = vi.fn(
+  (url: string, { query }: { query: { q: string } }) =>
+    new Promise((resolve, reject) => {
+      if (url !== '/api/pypi/names') throw new Error(`Unexpected request: ${url}`)
+      pending.set(query.q, names => {
+        if (names) resolve({ names, total: names.length })
+        else reject(new Error('unavailable'))
+      })
+    }),
+)
 
 describe('useSearch', () => {
   beforeEach(() => {
-    vi.stubGlobal('Worker', SearchWorker)
+    vi.stubGlobal('$fetch', request.mockClear())
     pending.clear()
   })
 
@@ -58,8 +57,6 @@ describe('useSearch', () => {
         },
       }),
     )
-    const fetch = vi.fn()
-    vi.stubGlobal('$fetch', fetch)
     pending.get('requests')!(['requests'])
     await flushPromises()
     expect(wrapper.text()).toBe('requests')
@@ -80,6 +77,46 @@ describe('useSearch', () => {
     pending.get('django')!(['django-rest'])
     await flushPromises()
     expect(wrapper.text()).toBe('django-rest')
-    expect(fetch).not.toHaveBeenCalled()
+    expect(request).toHaveBeenCalledTimes(4)
+  })
+
+  it('appends only missing names when more are requested, and starts over on a new order', async () => {
+    const size = ref(2)
+    const sort = ref<SortOption>('relevance-desc')
+    const all = ['a', 'b', 'c', 'd']
+    const ranges: [number, number][] = []
+    vi.stubGlobal(
+      '$fetch',
+      async (_: string, { query }: { query: { size: number; offset?: number; sort?: string } }) => {
+        const offset = query.offset ?? 0
+        ranges.push([offset, query.size])
+        const names = query.sort === 'name-desc' ? all.toReversed() : all
+        return { names: names.slice(offset, offset + query.size), total: all.length }
+      },
+    )
+    const wrapper = await mountSuspended(
+      defineComponent({
+        setup() {
+          const { data } = useSearch('letters', size, sort)
+          return () => h('div', data.value.objects.map(result => result.package.name).join(','))
+        },
+      }),
+    )
+    await flushPromises()
+    size.value = 3
+    await flushPromises()
+    expect(wrapper.text()).toBe('a,b,c')
+    sort.value = 'name-desc'
+    await flushPromises()
+    expect(wrapper.text()).toBe('d,c,b')
+    size.value = 4
+    await flushPromises()
+    expect(wrapper.text()).toBe('d,c,b,a')
+    expect(ranges).toEqual([
+      [0, 2],
+      [2, 1],
+      [0, 3],
+      [3, 1],
+    ])
   })
 })

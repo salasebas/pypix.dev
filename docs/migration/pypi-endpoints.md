@@ -28,7 +28,9 @@ Important PyPI API notes:
 
 ### Package search
 
-Nuxt prerenders the search page. A web worker downloads the [PyPI project list](https://docs.pypi.org/api/index-api/#list-all-projects) on the first search. The browser caches project names for seven days and can reuse a stale list if PyPI is offline. The worker ranks normalized names and returns the requested results. Open a package to load metadata.
+Nuxt prerenders the search page. The browser calls `/api/pypi/names`, which returns only the requested names and the match count. Open a package to load metadata.
+
+On the first search, each server instance downloads the [PyPI project list](https://docs.pypi.org/api/index-api/#list-all-projects) and builds an index in memory. It refreshes the list in the background after a day. If PyPI fails, the old index keeps answering and the next try waits five minutes. The CDN reuses an answer for an hour, then can serve it for one more day while it refreshes. See the [measurements](./search-measurements.md).
 
 ### Total dependency counts
 
@@ -63,7 +65,8 @@ Core constants and fetch clients:
 Primary package data and search callers:
 
 - `app/composables/npm/usePackage.ts`
-- `app/workers/pypi.worker.ts`
+- `app/utils/pypi-search.ts`
+- `server/utils/pypi-names.ts`
 - `app/composables/npm/useSearch.ts`
 - `app/composables/npm/useUserPackages.ts`
 - `app/composables/npm/useOrgPackages.ts`

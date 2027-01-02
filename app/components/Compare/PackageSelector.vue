@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SlimVersion } from '#shared/types/npm-registry'
 import { isPypiPrerelease } from '#shared/utils/pypi'
-import { normalizePypiSearchTerm } from '~/workers/pypi-index'
+import { normalizePypiSearchTerm } from '#shared/pypi/name-search'
 import { refDebounced } from '@vueuse/core'
 import {
   NO_DEPENDENCY_ID,
