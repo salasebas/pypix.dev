@@ -80,20 +80,17 @@ function handleKey(event: KeyboardEvent) {
 
 <template>
   <figure class="flex flex-col gap-1.5 text-xs text-fg-muted" dir="ltr">
-    <div class="readout flex items-center h-7">
+    <div class="readout relative flex items-center h-7" :class="{ inspecting }">
+      <span class="summary">{{
+        hasData ? $t('pypi_stats.peak', { count: $n(peak) }) : $t('pypi_stats.missing')
+      }}</span>
+      <span class="summary hint ms-auto">{{ $t('chart_tools.hint') }}</span>
       <output
-        v-if="inspecting"
         aria-hidden="true"
-        class="relative rounded-md bg-fg text-bg font-medium px-2 py-1"
+        class="absolute rounded-md bg-fg text-bg font-medium px-2 py-1 whitespace-nowrap"
         :style="{ '--position': `${((index + 0.5) / visible.length) * 100}cqi` }"
         >{{ readout }}</output
       >
-      <template v-else>
-        <span>{{
-          hasData ? $t('pypi_stats.peak', { count: $n(peak) }) : $t('pypi_stats.missing')
-        }}</span>
-        <span class="hint ms-auto">{{ $t('chart_tools.hint') }}</span>
-      </template>
     </div>
     <div
       class="bars relative flex flex-1 items-end border-y border-border"
@@ -148,6 +145,39 @@ output {
   translate: clamp(calc(-1 * var(--position)), -50%, calc(100cqi - var(--position) - 100%));
 }
 
+.readout:not(.inspecting) output,
+.readout.inspecting .summary {
+  opacity: 0;
+}
+
+.readout:not(.inspecting) output {
+  visibility: hidden;
+}
+
+.summary,
+.bars span {
+  transition: opacity 180ms ease;
+}
+
+output {
+  transition:
+    opacity 150ms ease,
+    visibility 150ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .readout:not(.inspecting) output {
+    transform: translateY(0.25rem);
+  }
+
+  output {
+    transition:
+      opacity 150ms ease,
+      transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 150ms;
+  }
+}
+
 .bars {
   background: linear-gradient(
     transparent calc(50% - 0.5px),
@@ -172,11 +202,12 @@ output {
   background: var(--fg-muted);
 }
 
-.inspecting span:not(.current) {
+.bars.inspecting span:not(.current) {
   opacity: 0.53;
 }
 
-.current {
+.bars .current {
+  transition-duration: 0s;
   outline: 1px solid var(--accent);
 }
 
